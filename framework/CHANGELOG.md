@@ -140,6 +140,7 @@ Yii Framework 2 Change Log
 - Bug (CVE-2026-57182): Prevent XSS via crafted tag and attribute names in `yii\helpers\BaseHtml::tag()`, `beginTag()`, `endTag()` and `renderTagAttributes()` (terabytesoftw)
 - Bug (CVE-2026-63331): Harden `yii\base\Component` to reject `self`, `static`, and `parent` references in event handlers attached through the `on` config syntax (terabytesoftw)
 - Bug (CVE-2026-63332): Strip attacker-controlled path info from `yii\web\Request::getScriptUrl()` to prevent reflected XSS via `SCRIPT_NAME`, `PHP_SELF`, and `ORIG_SCRIPT_NAME` (terabytesoftw)
+- Bug #20900: Split `SELECT` columns on top-level commas in `Query::normalizeSelect()` so commas inside expressions like `COALESCE()` keep the column intact (WarLikeLaux)
 
 
 2.0.55 May 09, 2026
