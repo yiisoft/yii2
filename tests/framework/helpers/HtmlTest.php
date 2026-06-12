@@ -11,7 +11,6 @@ namespace yiiunit\framework\helpers;
 use ArrayObject;
 use yii\base\InvalidArgumentException;
 use Closure;
-use yii\base\Model;
 use Yii;
 use yii\base\DynamicModel;
 use yii\db\ArrayExpression;
@@ -81,6 +80,67 @@ class HtmlTest extends TestCase
         $this->assertEquals('</span>', Html::endTag('span'));
         $this->assertEquals('', Html::endTag(null));
         $this->assertEquals('', Html::endTag(false));
+    }
+
+    public static function invalidNameProvider(): array
+    {
+        return [
+            'empty' => [''],
+            'space' => ['x onclick=alert(1)'],
+            'tab' => ["x\tonclick=alert(1)"],
+            'newline' => ["x\nonclick=alert(1)"],
+            'carriage return' => ["x\ronclick=alert(1)"],
+            'form feed' => ["x\fonclick=alert(1)"],
+            'vertical tab' => ["x\vonclick=alert(1)"],
+            'slash' => ['x/y'],
+            'equals sign' => ['x=y'],
+            'less than' => ['x<y'],
+            'greater than' => ['x>y'],
+            'double quote' => ['x"y'],
+            'single quote' => ["x'y"],
+        ];
+    }
+
+    /**
+     * @dataProvider invalidNameProvider
+     */
+    public function testThrowInvalidArgumentExceptionForTagNameWithInvalidCharacters(string $name): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('Tag name must not be empty');
+
+        Html::tag($name, 'content');
+    }
+
+    /**
+     * @dataProvider invalidNameProvider
+     */
+    public function testThrowInvalidArgumentExceptionForBeginTagNameWithInvalidCharacters(string $name): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('Tag name must not be empty');
+
+        Html::beginTag($name);
+    }
+
+    /**
+     * @dataProvider invalidNameProvider
+     */
+    public function testThrowInvalidArgumentExceptionForEndTagNameWithInvalidCharacters(string $name): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('Tag name must not be empty');
+
+        Html::endTag($name);
+    }
+
+    public function testTagAllowsCustomElementNames(): void
+    {
+        $this->assertEquals(
+            '<my-widget>x</my-widget>',
+            Html::tag('my-widget', 'x'),
+            'Hyphenated names must be allowed.',
+        );
     }
 
     public function testStyle(): void
@@ -1286,6 +1346,90 @@ EOD;
             ],
         ];
         $this->assertEquals('', Html::renderTagAttributes($attributes));
+    }
+
+    /**
+     * @dataProvider invalidNameProvider
+     */
+    public function testThrowInvalidArgumentExceptionForAttributeNameWithInvalidCharacters(string $name): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('Attribute name must not be empty');
+
+        Html::renderTagAttributes([$name => 'value']);
+    }
+
+    /**
+     * @dataProvider invalidNameProvider
+     */
+    public function testThrowInvalidArgumentExceptionForBooleanAttributeNameWithInvalidCharacters(string $name): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('Attribute name must not be empty');
+
+        Html::renderTagAttributes([$name => true]);
+    }
+
+    /**
+     * @dataProvider invalidNameProvider
+     */
+    public function testThrowInvalidArgumentExceptionForDataSubKeyNameWithInvalidCharacters(string $name): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('Attribute name must not be empty');
+
+        Html::renderTagAttributes(['data' => [$name => 'value']]);
+    }
+
+    /**
+     * @dataProvider invalidNameProvider
+     */
+    public function testThrowInvalidArgumentExceptionForBooleanDataSubKeyNameWithInvalidCharacters(string $name): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('Attribute name must not be empty');
+
+        Html::renderTagAttributes(['data' => [$name => true]]);
+    }
+
+    /**
+     * @dataProvider invalidNameProvider
+     */
+    public function testThrowInvalidArgumentExceptionForJsonDataSubKeyNameWithInvalidCharacters(string $name): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('Attribute name must not be empty');
+
+        Html::renderTagAttributes(['data' => [$name => ['a' => 1]]]);
+    }
+
+    public function testRenderTagAttributesValidatesNamesWithoutFalsePositives(): void
+    {
+        $this->assertEquals(
+            ' name="Items[O&#039;Brien][qty]"',
+            Html::renderTagAttributes(['name' => "Items[O'Brien][qty]"]),
+            'Quote in value position must stay encoded, not rejected.'
+        );
+        $this->assertEquals(
+            ' data-0="zero"',
+            Html::renderTagAttributes(['data' => ['zero']]),
+            'Numeric data sub-key must be allowed.'
+        );
+        $this->assertEquals(
+            ' xml:lang="en"',
+            Html::renderTagAttributes(['xml:lang' => 'en']),
+            'Colon in name must be allowed.'
+        );
+        $this->assertEquals(
+            ' @click="onClick" :class="classes"',
+            Html::renderTagAttributes(['@click' => 'onClick', ':class' => 'classes']),
+            'Vue-style shorthand names must be allowed.'
+        );
+        $this->assertEquals(
+            ' aria-labelledby="label-1"',
+            Html::renderTagAttributes(['aria' => ['labelledby' => 'label-1']]),
+            'Aria sub-key must be allowed.'
+        );
     }
 
     public function testAddCssClass(): void
