@@ -147,7 +147,7 @@ class BaseHtml
      * See [[renderTagAttributes()]] for details on how attributes are being rendered.
      *
      * @return string the generated HTML tag
-     * @throws InvalidArgumentException if the tag name is empty or contains whitespace, quotes, `<`, `>`, `/` or `=`.
+     * @throws InvalidArgumentException if the tag name does not match `[A-Za-z][A-Za-z0-9:-]*`.
      * @see beginTag()
      * @see endTag()
      */
@@ -157,7 +157,7 @@ class BaseHtml
             return $content;
         }
 
-        self::validateName($name, 'Tag');
+        self::validateTagName($name);
 
         $html = "<$name" . static::renderTagAttributes($options) . '>';
         return isset(static::$voidElements[strtolower($name)]) ? $html : "$html$content</$name>";
@@ -171,7 +171,7 @@ class BaseHtml
      * If a value is null, the corresponding attribute will not be rendered.
      * See [[renderTagAttributes()]] for details on how attributes are being rendered.
      * @return string the generated start tag
-     * @throws InvalidArgumentException if the tag name is empty or contains whitespace, quotes, `<`, `>`, `/` or `=`.
+     * @throws InvalidArgumentException if the tag name does not match `[A-Za-z][A-Za-z0-9:-]*`.
      * @see endTag()
      * @see tag()
      */
@@ -181,7 +181,7 @@ class BaseHtml
             return '';
         }
 
-        self::validateName($name, 'Tag');
+        self::validateTagName($name);
 
         return "<$name" . static::renderTagAttributes($options) . '>';
     }
@@ -190,7 +190,7 @@ class BaseHtml
      * Generates an end tag.
      * @param string|bool|null $name the tag name. If $name is `null` or `false`, the corresponding content will be rendered without any tag.
      * @return string the generated end tag
-     * @throws InvalidArgumentException if the tag name is empty or contains whitespace, quotes, `<`, `>`, `/` or `=`.
+     * @throws InvalidArgumentException if the tag name does not match `[A-Za-z][A-Za-z0-9:-]*`.
      * @see beginTag()
      * @see tag()
      */
@@ -200,7 +200,7 @@ class BaseHtml
             return '';
         }
 
-        self::validateName($name, 'Tag');
+        self::validateTagName($name);
 
         return "</$name>";
     }
@@ -2003,7 +2003,7 @@ class BaseHtml
      * into a string with a leading white space (so that it can be directly appended to the tag name
      * in a tag). If there is no attribute, an empty string will be returned.
      * @throws InvalidArgumentException if an attribute name or a `data`, `aria` or `ng` sub-key name is empty or
-     * contains whitespace, quotes, `<`, `>`, `/` or `=`.
+     * contains a control character, whitespace, `"`, `'`, `<`, `>`, `/` or `=`.
      * @see addCssClass()
      */
     public static function renderTagAttributes($attributes)
@@ -2020,7 +2020,7 @@ class BaseHtml
 
         $html = '';
         foreach ($attributes as $name => $value) {
-            self::validateName($name, 'Attribute');
+            self::validateAttributeName($name);
 
             if (is_bool($value)) {
                 if ($value) {
@@ -2029,7 +2029,7 @@ class BaseHtml
             } elseif (is_array($value)) {
                 if (in_array($name, static::$dataAttributes)) {
                     foreach ($value as $n => $v) {
-                        self::validateName($n, 'Attribute');
+                        self::validateAttributeName($n);
 
                         if (is_array($v)) {
                             $html .= " $name-$n='" . Json::htmlEncode($v) . "'";
@@ -2068,25 +2068,45 @@ class BaseHtml
     }
 
     /**
-     * Validates a tag or attribute name for rendering.
+     * Validates a tag name for rendering through an allow-list.
      *
-     * Rejects the empty string and names containing characters that terminate the name position in HTML markup
-     * (whitespace, `"`, `'`, `<`, `>`, `/`, `=`). This prevents user-controlled names from injecting arbitrary
-     * attributes, such as event handlers, or markup into the rendered HTML. HTML-encoding is not a substitute for
-     * this check because [[encode()]] leaves whitespace and `=` untouched.
+     * Accepts only names matching `[A-Za-z][A-Za-z0-9:-]*`, the conservative subset of the HTML, SVG, MathML and
+     * custom-element grammars that is unambiguously safe in tag position. An allow-list is required here because a tag
+     * name is emitted verbatim right after `<`, where any unexpected byte (a control character, `!`, `?`, a leading
+     * digit) can change how the parser tokenizes the surrounding markup.
      *
-     * @param string|int $name the tag or attribute name to validate.
-     * @param string $type the name type used in the exception message, either `'Tag'` or `'Attribute'`.
-     * @throws InvalidArgumentException if the name is empty or contains invalid characters.
+     * @param string|int $name the tag name to validate.
+     * @throws InvalidArgumentException if the name does not match `[A-Za-z][A-Za-z0-9:-]*`.
      * @since 2.0.56
      */
-    private static function validateName($name, $type)
+    private static function validateTagName($name)
     {
         $name = (string) $name;
-        if ($name === '' || strpbrk($name, " \t\n\r\v\f\"'<>/=") !== false) {
-            throw new InvalidArgumentException(
-                "$type name must not be empty or contain whitespace, quotes, '<', '>', '/' or '=': $name",
-            );
+
+        if (preg_match('/\A[A-Za-z][A-Za-z0-9:-]*\z/', $name) !== 1) {
+            throw new InvalidArgumentException("Tag name is invalid: $name");
+        }
+    }
+
+    /**
+     * Validates an attribute name for rendering through a deny-list.
+     *
+     * Rejects the empty string and names containing a control character (`\x00`-`\x1F`, `\x7F`), whitespace, `"`,
+     * `'`, `<`, `>`, `/` or `=`, the characters that terminate the name position in HTML markup. A deny-list is used
+     * instead of an allow-list because attribute names legitimately include framework binding syntax (`@click`,
+     * `:class`, `v-bind:href`, `data-*`). HTML-encoding is not a substitute for this check because [[encode()]]
+     * leaves whitespace, `=` and control characters untouched.
+     *
+     * @param string|int $name the attribute name to validate.
+     * @throws InvalidArgumentException if the name is empty or contains an invalid character.
+     * @since 2.0.56
+     */
+    private static function validateAttributeName($name)
+    {
+        $name = (string) $name;
+
+        if ($name === '' || preg_match('/[\x00-\x20\x7F"\'<>\/=]/', $name) === 1) {
+            throw new InvalidArgumentException("Attribute name is invalid: $name");
         }
     }
 

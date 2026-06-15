@@ -82,10 +82,23 @@ class HtmlTest extends TestCase
         $this->assertEquals('', Html::endTag(false));
     }
 
-    public static function invalidNameProvider(): array
+    /**
+     * Provides tag names rejected by the allow-list `[A-Za-z][A-Za-z0-9:-]*`.
+     */
+    public static function invalidTagNameProvider(): array
     {
         return [
             'empty' => [''],
+            'leading digit' => ['1abc'],
+            'only digits' => ['123'],
+            'leading hyphen' => ['-abc'],
+            'leading colon' => [':abc'],
+            'underscore' => ['a_b'],
+            'dot' => ['a.b'],
+            'at sign' => ['@click'],
+            'leading bang' => ['!--'],
+            'leading question mark' => ['?xml'],
+            'non-ascii' => ["caf\xc3\xa9"],
             'space' => ['x onclick=alert(1)'],
             'tab' => ["x\tonclick=alert(1)"],
             'newline' => ["x\nonclick=alert(1)"],
@@ -98,40 +111,67 @@ class HtmlTest extends TestCase
             'greater than' => ['x>y'],
             'double quote' => ['x"y'],
             'single quote' => ["x'y"],
+            'null byte' => ["x\0y"],
+            'control char' => ["x\x01y"],
+            'delete char' => ["x\x7fy"],
         ];
     }
 
     /**
-     * @dataProvider invalidNameProvider
+     * Provides tag names accepted by the allow-list `[A-Za-z][A-Za-z0-9:-]*`.
+     */
+    public static function validTagNameProvider(): array
+    {
+        return [
+            'lowercase' => ['div'],
+            'uppercase' => ['DIV'],
+            'single letter' => ['a'],
+            'trailing digit' => ['h1'],
+            'custom element' => ['my-widget'],
+            'svg camel case' => ['feGaussianBlur'],
+            'namespaced colon' => ['svg:rect'],
+        ];
+    }
+
+    /**
+     * @dataProvider invalidTagNameProvider
      */
     public function testThrowInvalidArgumentExceptionForTagNameWithInvalidCharacters(string $name): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Tag name must not be empty');
+        $this->expectExceptionMessage('Tag name is invalid');
 
         Html::tag($name, 'content');
     }
 
     /**
-     * @dataProvider invalidNameProvider
+     * @dataProvider invalidTagNameProvider
      */
     public function testThrowInvalidArgumentExceptionForBeginTagNameWithInvalidCharacters(string $name): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Tag name must not be empty');
+        $this->expectExceptionMessage('Tag name is invalid');
 
         Html::beginTag($name);
     }
 
     /**
-     * @dataProvider invalidNameProvider
+     * @dataProvider invalidTagNameProvider
      */
     public function testThrowInvalidArgumentExceptionForEndTagNameWithInvalidCharacters(string $name): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Tag name must not be empty');
+        $this->expectExceptionMessage('Tag name is invalid');
 
         Html::endTag($name);
+    }
+
+    /**
+     * @dataProvider validTagNameProvider
+     */
+    public function testTagAcceptsValidNames(string $name): void
+    {
+        $this->assertSame("<$name>", Html::beginTag($name), 'Valid tag name must render verbatim.');
     }
 
     public function testTagAllowsCustomElementNames(): void
@@ -1349,56 +1389,82 @@ EOD;
     }
 
     /**
-     * @dataProvider invalidNameProvider
+     * Provides attribute names rejected by the deny-list (control characters, whitespace, quotes, `<>/=`).
+     */
+    public static function invalidAttributeNameProvider(): array
+    {
+        return [
+            'empty' => [''],
+            'space' => ['x onclick=alert(1)'],
+            'tab' => ["x\tonclick=alert(1)"],
+            'newline' => ["x\nonclick=alert(1)"],
+            'carriage return' => ["x\ronclick=alert(1)"],
+            'form feed' => ["x\fonclick=alert(1)"],
+            'vertical tab' => ["x\vonclick=alert(1)"],
+            'slash' => ['x/y'],
+            'equals sign' => ['x=y'],
+            'less than' => ['x<y'],
+            'greater than' => ['x>y'],
+            'double quote' => ['x"y'],
+            'single quote' => ["x'y"],
+            'null byte' => ["x\0y"],
+            'control char SOH' => ["x\x01y"],
+            'control char US' => ["x\x1fy"],
+            'delete char' => ["x\x7fy"],
+        ];
+    }
+
+    /**
+     * @dataProvider invalidAttributeNameProvider
      */
     public function testThrowInvalidArgumentExceptionForAttributeNameWithInvalidCharacters(string $name): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Attribute name must not be empty');
+        $this->expectExceptionMessage('Attribute name is invalid');
 
         Html::renderTagAttributes([$name => 'value']);
     }
 
     /**
-     * @dataProvider invalidNameProvider
+     * @dataProvider invalidAttributeNameProvider
      */
     public function testThrowInvalidArgumentExceptionForBooleanAttributeNameWithInvalidCharacters(string $name): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Attribute name must not be empty');
+        $this->expectExceptionMessage('Attribute name is invalid');
 
         Html::renderTagAttributes([$name => true]);
     }
 
     /**
-     * @dataProvider invalidNameProvider
+     * @dataProvider invalidAttributeNameProvider
      */
     public function testThrowInvalidArgumentExceptionForDataSubKeyNameWithInvalidCharacters(string $name): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Attribute name must not be empty');
+        $this->expectExceptionMessage('Attribute name is invalid');
 
         Html::renderTagAttributes(['data' => [$name => 'value']]);
     }
 
     /**
-     * @dataProvider invalidNameProvider
+     * @dataProvider invalidAttributeNameProvider
      */
     public function testThrowInvalidArgumentExceptionForBooleanDataSubKeyNameWithInvalidCharacters(string $name): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Attribute name must not be empty');
+        $this->expectExceptionMessage('Attribute name is invalid');
 
         Html::renderTagAttributes(['data' => [$name => true]]);
     }
 
     /**
-     * @dataProvider invalidNameProvider
+     * @dataProvider invalidAttributeNameProvider
      */
     public function testThrowInvalidArgumentExceptionForJsonDataSubKeyNameWithInvalidCharacters(string $name): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Attribute name must not be empty');
+        $this->expectExceptionMessage('Attribute name is invalid');
 
         Html::renderTagAttributes(['data' => [$name => ['a' => 1]]]);
     }
@@ -1429,6 +1495,11 @@ EOD;
             ' aria-labelledby="label-1"',
             Html::renderTagAttributes(['aria' => ['labelledby' => 'label-1']]),
             'Aria sub-key must be allowed.'
+        );
+        $this->assertEquals(
+            ' v-on:click.stop="handler"',
+            Html::renderTagAttributes(['v-on:click.stop' => 'handler']),
+            'Colon and dot in binding names must be allowed.'
         );
     }
 
