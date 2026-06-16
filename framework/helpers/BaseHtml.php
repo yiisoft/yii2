@@ -147,7 +147,7 @@ class BaseHtml
      * See [[renderTagAttributes()]] for details on how attributes are being rendered.
      *
      * @return string the generated HTML tag
-     * @throws InvalidArgumentException if the tag name does not match `[A-Za-z][A-Za-z0-9:-]*`.
+     * @throws InvalidArgumentException if the tag name is not a valid tag or custom-element name.
      * @see beginTag()
      * @see endTag()
      */
@@ -171,7 +171,7 @@ class BaseHtml
      * If a value is null, the corresponding attribute will not be rendered.
      * See [[renderTagAttributes()]] for details on how attributes are being rendered.
      * @return string the generated start tag
-     * @throws InvalidArgumentException if the tag name does not match `[A-Za-z][A-Za-z0-9:-]*`.
+     * @throws InvalidArgumentException if the tag name is not a valid tag or custom-element name.
      * @see endTag()
      * @see tag()
      */
@@ -190,7 +190,7 @@ class BaseHtml
      * Generates an end tag.
      * @param string|bool|null $name the tag name. If $name is `null` or `false`, the corresponding content will be rendered without any tag.
      * @return string the generated end tag
-     * @throws InvalidArgumentException if the tag name does not match `[A-Za-z][A-Za-z0-9:-]*`.
+     * @throws InvalidArgumentException if the tag name is not a valid tag or custom-element name.
      * @see beginTag()
      * @see tag()
      */
@@ -2020,6 +2020,10 @@ class BaseHtml
 
         $html = '';
         foreach ($attributes as $name => $value) {
+            if ($value === null || $value === false) {
+                continue;
+            }
+
             self::validateAttributeName($name);
 
             if (is_bool($value)) {
@@ -2029,6 +2033,10 @@ class BaseHtml
             } elseif (is_array($value)) {
                 if (in_array($name, static::$dataAttributes)) {
                     foreach ($value as $n => $v) {
+                        if ($v === null || $v === false) {
+                            continue;
+                        }
+
                         self::validateAttributeName($n);
 
                         if (is_array($v)) {
@@ -2068,22 +2076,29 @@ class BaseHtml
     }
 
     /**
-     * Validates a tag name for rendering through an allow-list.
+     * Validates a tag name against an allow-list before rendering.
      *
-     * Accepts only names matching `[A-Za-z][A-Za-z0-9:-]*`, the conservative subset of the HTML, SVG, MathML and
-     * custom-element grammars that is unambiguously safe in tag position. An allow-list is required here because a tag
-     * name is emitted verbatim right after `<`, where any unexpected byte (a control character, `!`, `?`, a leading
-     * digit) can change how the parser tokenizes the surrounding markup.
+     * The name must start with an ASCII letter and use only WHATWG `PCENChar` characters (plus `:` for namespaced
+     * names), blocking markup injection through a name emitted verbatim after `<`.
      *
      * @param string|int $name the tag name to validate.
-     * @throws InvalidArgumentException if the name does not match `[A-Za-z][A-Za-z0-9:-]*`.
+     * @throws InvalidArgumentException if the name is not a valid tag or custom-element name.
      * @since 2.0.56
+     * @link https://html.spec.whatwg.org/multipage/custom-elements.html#valid-custom-element-name
      */
     private static function validateTagName($name)
     {
         $name = (string) $name;
 
-        if (preg_match('/\A[A-Za-z][A-Za-z0-9:-]*\z/', $name) !== 1) {
+        // Allow-list mirroring the full WHATWG `PCENChar` production (plus `:` and uppercase for non-custom elements).
+        $pattern = '/\A[A-Za-z][-._A-Za-z0-9:'
+            . '\x{B7}\x{C0}-\x{D6}\x{D8}-\x{F6}\x{F8}-\x{37D}\x{37F}-\x{1FFF}\x{200C}-\x{200D}\x{203F}-\x{2040}'
+            . '\x{2070}-\x{218F}\x{2C00}-\x{2FEF}\x{3001}-\x{D7FF}\x{F900}-\x{FDCF}\x{FDF0}-\x{FFFD}\x{10000}-\x{EFFFF}'
+            . ']*\z/u';
+
+        // The `@` keeps a malformed UTF-8 name from raising a warning; `preg_match()` then returns `false` and the name
+        // is rejected below.
+        if (@preg_match($pattern, $name) !== 1) {
             throw new InvalidArgumentException("Tag name is invalid: $name");
         }
     }
