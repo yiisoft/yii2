@@ -11,6 +11,10 @@ namespace yii\base;
 use Yii;
 use yii\helpers\StringHelper;
 
+use function in_array;
+use function is_array;
+use function is_string;
+
 /**
  * Component is the base class that implements the *property*, *event* and *behavior* features.
  *
@@ -186,6 +190,12 @@ class Component extends BaseObject
             return;
         } elseif (strncmp($name, 'on ', 3) === 0) {
             // on event: attach event handler
+            if ($this->isForwardingEventHandler($value)) {
+                throw new InvalidConfigException(
+                    'An event handler attached through the "on" syntax cannot reference "self", "static", or "parent".'
+                );
+            }
+
             $this->on(trim(substr($name, 3)), $value);
 
             return;
@@ -795,5 +805,35 @@ class Component extends BaseObject
         }
 
         return $behavior;
+    }
+
+    /**
+     * Determines whether the given event handler is a forwarding-call reference to `self`, `static`, or `parent`.
+     *
+     * @param mixed $handler the event handler supplied through the `on <event>` syntax.
+     *
+     * @return bool whether the handler references `self`, `static`, or `parent`.
+     */
+    private function isForwardingEventHandler($handler)
+    {
+        if (is_string($handler)) {
+            $separator = strpos($handler, '::');
+
+            if ($separator === false) {
+                return false;
+            }
+
+            $class = substr($handler, 0, $separator);
+        } elseif (is_array($handler) && isset($handler[0]) && is_string($handler[0])) {
+            $class = $handler[0];
+        } else {
+            return false;
+        }
+
+        return in_array(
+            strtolower(ltrim(trim($class), '\\')),
+            ['self', 'static', 'parent'],
+            true,
+        );
     }
 }
