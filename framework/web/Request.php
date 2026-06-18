@@ -12,6 +12,12 @@ use Yii;
 use yii\base\InvalidConfigException;
 use yii\validators\IpValidator;
 
+use function basename;
+use function str_replace;
+use function strlen;
+use function strpos;
+use function substr;
+
 /**
  * The web Request class represents an HTTP request.
  *
@@ -881,16 +887,17 @@ class Request extends \yii\base\Request
         if ($this->_scriptUrl === null) {
             $scriptFile = $this->getScriptFile();
             $scriptName = basename($scriptFile);
-            if (isset($_SERVER['SCRIPT_NAME']) && basename($_SERVER['SCRIPT_NAME']) === $scriptName) {
-                $this->_scriptUrl = $_SERVER['SCRIPT_NAME'];
+
+            if (!empty($_SERVER['DOCUMENT_ROOT']) && strpos($scriptFile, $_SERVER['DOCUMENT_ROOT']) === 0) {
+                $this->_scriptUrl = str_replace([$_SERVER['DOCUMENT_ROOT'], '\\'], ['', '/'], $scriptFile);
+            } elseif (isset($_SERVER['SCRIPT_NAME']) && basename($_SERVER['SCRIPT_NAME']) === $scriptName) {
+                $this->_scriptUrl = $this->fixScriptUrlPath($_SERVER['SCRIPT_NAME'], $scriptName);
             } elseif (isset($_SERVER['PHP_SELF']) && basename($_SERVER['PHP_SELF']) === $scriptName) {
-                $this->_scriptUrl = $_SERVER['PHP_SELF'];
+                $this->_scriptUrl = $this->fixScriptUrlPath($_SERVER['PHP_SELF'], $scriptName);
             } elseif (isset($_SERVER['ORIG_SCRIPT_NAME']) && basename($_SERVER['ORIG_SCRIPT_NAME']) === $scriptName) {
-                $this->_scriptUrl = $_SERVER['ORIG_SCRIPT_NAME'];
+                $this->_scriptUrl = $this->fixScriptUrlPath($_SERVER['ORIG_SCRIPT_NAME'], $scriptName);
             } elseif (isset($_SERVER['PHP_SELF']) && ($pos = strpos($_SERVER['PHP_SELF'], '/' . $scriptName)) !== false) {
                 $this->_scriptUrl = substr($_SERVER['SCRIPT_NAME'], 0, $pos) . '/' . $scriptName;
-            } elseif (!empty($_SERVER['DOCUMENT_ROOT']) && strpos($scriptFile, $_SERVER['DOCUMENT_ROOT']) === 0) {
-                $this->_scriptUrl = str_replace([$_SERVER['DOCUMENT_ROOT'], '\\'], ['', '/'], $scriptFile);
             } else {
                 throw new InvalidConfigException('Unable to determine the entry script URL.');
             }
@@ -2031,5 +2038,29 @@ class Request extends \yii\base\Request
             }, []);
         }
         return $this->_secureForwardedHeaderParts;
+    }
+
+    /**
+     * Removes path info appended after the entry script name from a candidate script URL.
+     *
+     * On some server configurations (notably Apache), `$_SERVER` variables such as `SCRIPT_NAME`, `PHP_SELF`, and
+     * `ORIG_SCRIPT_NAME` may carry attacker-controlled path info after the entry script name, for example
+     * `/index.php/"><script>...`. Returns the candidate cut right after the entry script name, so the appended path
+     * info cannot leak into the script URL and cause reflected XSS when rendered without escaping.
+     *
+     * @param string $scriptUrl candidate entry script URL taken from a `$_SERVER` variable.
+     * @param string $scriptName entry script base name (for example, `index.php`).
+     *
+     * @return string entry script URL without appended path info.
+     */
+    private function fixScriptUrlPath($scriptUrl, $scriptName)
+    {
+        $pos = strpos($scriptUrl, "/{$scriptName}");
+
+        if ($pos !== false) {
+            $scriptUrl = substr($scriptUrl, 0, $pos + strlen($scriptName) + 1);
+        }
+
+        return $scriptUrl;
     }
 }

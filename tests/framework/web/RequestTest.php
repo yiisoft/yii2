@@ -571,6 +571,73 @@ class RequestTest extends TestCase
         $request->getScriptUrl();
     }
 
+    public static function getScriptUrlPathInfoProvider(): array
+    {
+        $payload = '/index.php/"><script>alert(\'xss\')</script></index.php';
+
+        return [
+            'directory starting with the script name is preserved via DOCUMENT_ROOT' => [
+                ['DOCUMENT_ROOT' => '/var/www', 'SCRIPT_NAME' => '/index.phpx/index.php'],
+                '/var/www/index.phpx/index.php',
+                '/index.phpx/index.php',
+            ],
+            'DOCUMENT_ROOT derivation ignores malicious SCRIPT_NAME' => [
+                ['DOCUMENT_ROOT' => '/var/www/html', 'SCRIPT_NAME' => $payload],
+                '/var/www/html/index.php',
+                '/index.php',
+            ],
+            'ORIG_SCRIPT_NAME fallback strips appended path info' => [
+                ['ORIG_SCRIPT_NAME' => $payload],
+                '/var/www/html/index.php',
+                '/index.php',
+            ],
+            'PHP_SELF fallback strips appended path info' => [
+                ['PHP_SELF' => $payload],
+                '/var/www/html/index.php',
+                '/index.php',
+            ],
+            'SCRIPT_NAME fallback in subdirectory is preserved' => [
+                ['SCRIPT_NAME' => '/myapp/index.php'],
+                '/var/www/html/myapp/index.php',
+                '/myapp/index.php',
+            ],
+            'SCRIPT_NAME fallback strips appended path info' => [
+                ['SCRIPT_NAME' => $payload],
+                '/var/www/html/index.php',
+                '/index.php',
+            ],
+        ];
+    }
+
+    /**
+     * @dataProvider getScriptUrlPathInfoProvider
+     *
+     * @param array $server
+     * @param string $scriptFile
+     * @param string $expected
+     */
+    public function testGetScriptUrlStripsAppendedPathInfo($server, $scriptFile, $expected): void
+    {
+        $_SERVER = $server;
+
+        $request = new Request();
+
+        $request->setScriptFile($scriptFile);
+
+        $scriptUrl = $request->getScriptUrl();
+
+        $this->assertSame(
+            $expected,
+            $scriptUrl,
+            'Appended path info must be stripped.',
+        );
+        $this->assertStringNotContainsString(
+            '<script',
+            $scriptUrl,
+            'No injected markup may survive.',
+        );
+    }
+
     public function testGetServerName(): void
     {
         $request = new Request();
