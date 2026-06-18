@@ -626,6 +626,26 @@ class RequestTest extends TestCase
                 '/var/www/html/myapp/index.php',
                 '/myapp/index.php',
             ],
+            'SCRIPT_NAME nested under a directory named exactly like the script is preserved' => [
+                ['SCRIPT_NAME' => '/index.php/index.php'],
+                '/var/www/html/index.php/index.php',
+                '/index.php/index.php',
+            ],
+            'SCRIPT_NAME nested under a directory named like the script is preserved' => [
+                ['SCRIPT_NAME' => '/index.php/foo/index.php'],
+                '/var/www/html/index.php/foo/index.php',
+                '/index.php/foo/index.php',
+            ],
+            'SCRIPT_NAME path info appended after a root script is stripped' => [
+                ['SCRIPT_NAME' => '/index.php/foo/index.php'],
+                '/var/www/html/index.php',
+                '/index.php',
+            ],
+            'SCRIPT_NAME path info matching the script name is stripped' => [
+                ['SCRIPT_NAME' => '/index.php/index.php'],
+                '/var/www/html/index.php',
+                '/index.php',
+            ],
             'SCRIPT_NAME strips appended path info' => [
                 ['SCRIPT_NAME' => $payload],
                 '/var/www/html/index.php',
@@ -635,6 +655,11 @@ class RequestTest extends TestCase
                 ['SCRIPT_NAME' => '/myapp' . $payload],
                 '/var/www/html/myapp/index.php',
                 '/myapp/index.php',
+            ],
+            'SCRIPT_NAME strips deep path info but keeps the subdirectory' => [
+                ['SCRIPT_NAME' => '/a/b/index.php/x/index.php'],
+                '/var/www/html/a/b/index.php',
+                '/a/b/index.php',
             ],
         ];
     }
@@ -646,7 +671,7 @@ class RequestTest extends TestCase
      * @param string $scriptFile
      * @param string $expected
      */
-    public function testGetScriptUrlStripsAppendedPathInfo($server, $scriptFile, $expected): void
+    public function testGetScriptUrlResolvesEntryScriptUrl($server, $scriptFile, $expected): void
     {
         $_SERVER = $server;
 
@@ -659,12 +684,12 @@ class RequestTest extends TestCase
         $this->assertSame(
             $expected,
             $scriptUrl,
-            'Appended path info must be stripped.',
+            'Resolved script URL mismatch.',
         );
         $this->assertStringNotContainsString(
             '<script',
             $scriptUrl,
-            'No injected markup may survive.',
+            'No markup may leak into the script URL.',
         );
     }
 

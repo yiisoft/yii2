@@ -889,11 +889,11 @@ class Request extends \yii\base\Request
             $scriptName = basename($scriptFile);
 
             if (isset($_SERVER['SCRIPT_NAME']) && basename($_SERVER['SCRIPT_NAME']) === $scriptName) {
-                $this->_scriptUrl = $this->fixScriptUrlPath($_SERVER['SCRIPT_NAME'], $scriptName);
+                $this->_scriptUrl = $this->fixScriptUrlPath($_SERVER['SCRIPT_NAME'], $scriptFile);
             } elseif (isset($_SERVER['PHP_SELF']) && basename($_SERVER['PHP_SELF']) === $scriptName) {
-                $this->_scriptUrl = $this->fixScriptUrlPath($_SERVER['PHP_SELF'], $scriptName);
+                $this->_scriptUrl = $this->fixScriptUrlPath($_SERVER['PHP_SELF'], $scriptFile);
             } elseif (isset($_SERVER['ORIG_SCRIPT_NAME']) && basename($_SERVER['ORIG_SCRIPT_NAME']) === $scriptName) {
-                $this->_scriptUrl = $this->fixScriptUrlPath($_SERVER['ORIG_SCRIPT_NAME'], $scriptName);
+                $this->_scriptUrl = $this->fixScriptUrlPath($_SERVER['ORIG_SCRIPT_NAME'], $scriptFile);
             } elseif (isset($_SERVER['PHP_SELF']) && ($pos = strpos($_SERVER['PHP_SELF'], '/' . $scriptName)) !== false) {
                 $this->_scriptUrl = substr($_SERVER['SCRIPT_NAME'], 0, $pos) . '/' . $scriptName;
             } elseif (!empty($_SERVER['DOCUMENT_ROOT']) && strpos($scriptFile, $_SERVER['DOCUMENT_ROOT']) === 0) {
@@ -2041,35 +2041,32 @@ class Request extends \yii\base\Request
     }
 
     /**
-     * Removes path info appended after the entry script name from a candidate script URL.
+     * Resolves the entry script URL from a candidate server value using the entry script file path.
      *
-     * On some server configurations (notably Apache), `$_SERVER` variables such as `SCRIPT_NAME`, `PHP_SELF`, and
-     * `ORIG_SCRIPT_NAME` may carry attacker-controlled path info after the entry script name, for example
-     * `/index.php/"><script>...`. Strips everything from the slash that follows the entry script name, so the appended
-     * path info cannot leak into the script URL and cause reflected XSS when rendered without escaping.
+     * Returns the longest leading path of the candidate that the script file path ends with, dropping any trailing path
+     * info so the result stays consistent with the actual entry script location.
      *
-     * A value without appended path info (`/index.php`, `/index.phpx/index.php`) is returned unchanged.
+     * @param string $scriptUrl candidate entry script URL.
+     * @param string $scriptFile entry script file path.
      *
-     * @param string $scriptUrl candidate entry script URL taken from a `$_SERVER` variable.
-     * @param string $scriptName entry script base name (for example, `index.php`).
-     *
-     * @return string entry script URL without appended path info.
+     * @return string the relative URL of the entry script.
      */
-    private function fixScriptUrlPath($scriptUrl, $scriptName)
+    private function fixScriptUrlPath($scriptUrl, $scriptFile)
     {
-        $needle = "/{$scriptName}";
-        $pos = strpos($scriptUrl, $needle);
+        $scriptFile = str_replace('\\', '/', $scriptFile);
 
-        if ($pos === false) {
-            return $scriptUrl;
-        }
+        // Walk the leading path segments of the candidate from longest to shortest and return the first one the script
+        // file path ends with; any trailing path info is dropped.
+        for ($end = strlen($scriptUrl); $end > 0; $end--) {
+            if ($end < strlen($scriptUrl) && $scriptUrl[$end] !== '/') {
+                continue;
+            }
 
-        $end = $pos + strlen($needle);
+            $candidate = substr($scriptUrl, 0, $end);
 
-        // strip path info only when a slash follows the entry script name; the slash is the boundary appended by the
-        // server (PATH_INFO). A legitimate path such as `/index.phpx/index.php` has no such slash here.
-        if ($end < strlen($scriptUrl) && $scriptUrl[$end] === '/') {
-            return substr($scriptUrl, 0, $end);
+            if (substr($scriptFile, -strlen($candidate)) === $candidate) {
+                return $candidate;
+            }
         }
 
         return $scriptUrl;
