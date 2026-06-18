@@ -172,6 +172,11 @@ class Component extends BaseObject
      *  - a behavior in the format of "as xyz": attach the behavior named as "xyz"
      *  - a property of a behavior: set the behavior property value
      *
+     * For security, never assign untrusted input (such as request data) wholesale to component properties.
+     *
+     * The `on <event>` and `as <behavior>` syntax attaches event handlers and behaviors that can reach arbitrary
+     * callables, so map external input only to an explicit list of known, safe property names.
+     *
      * Do not call this method directly as it is a PHP magic method that
      * will be implicitly called when executing `$component->property = $value;`.
      * @param string $name the property name or the event name

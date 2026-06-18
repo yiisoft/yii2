@@ -553,6 +553,11 @@ class BaseYii
 
     /**
      * Configures an object with the initial property values.
+     *
+     * For security, never pass untrusted input (such as request data) as `$properties`: values are assigned through the
+     * object's setters and magic `__set()`, so the `on <event>` and `as <behavior>` syntax can attach event handlers
+     * and behaviors that reach arbitrary callables. Pass only configuration from trusted sources.
+     *
      * @param object $object the object to be configured
      * @param array $properties the property initial values given in terms of name-value pairs.
      * @return object the object itself
