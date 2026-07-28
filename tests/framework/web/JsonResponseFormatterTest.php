@@ -289,6 +289,7 @@ class JsonResponseFormatterTest extends FormatterTest
             'double dot' => ['foo..bar'],
             'bracket access' => ['window[\'x\']'],
             'comment' => ['foo/*'],
+            'trailing newline' => ["callback\n"],
             'not a string' => [['array']],
         ];
     }
