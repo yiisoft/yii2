@@ -17,6 +17,7 @@ Yii Framework 2 Change Log
 - Bug #21188: Fix Korean translations of the required value and image width validation messages (wonjangcloud9, samdark)
 - Bug #21121: Fix `yii\validators\DateValidator` rejecting non-ASCII dates on PHP 8.4.27 and 8.5.12 (eluhr)
 - Bug (CVE-2026-109548): XSS via unsanitized JSONP callback name in `JsonResponseFormatter` (@Rootingg)
+- Bug #17085: Fix `yii\validators\DateValidator` failing to parse values produced by `yii\i18n\Formatter` for `php:` formats when intl outputs localized month names (KalimeroMK)
 - Bug #21020: Fix duplicate `@return` annotation for `yii\db\ActiveRecord::hasOne()` (nazard)
 - Bug #20873: Fix PHPDoc annotations for the `yii\log\Target::$enabled` (mspirkov)
 - Enh #20875: Clarify the type of the `yii\base\Model::$errors` (mspirkov)
