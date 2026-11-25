@@ -18,7 +18,7 @@ final class RequestProvider
     /**
      * Provides request methods with an `X-Http-Method-Override` header value and the expected resolved method.
      *
-     * @phpstan-return array<string, array{string, string, string}>
+     * @return array<string, array{string, string, string}>
      */
     public static function methodOverrideHeader(): array
     {
@@ -65,7 +65,7 @@ final class RequestProvider
      * Provides request methods with both a method parameter and an `X-Http-Method-Override` header value, and the
      * expected resolved method.
      *
-     * @phpstan-return array<string, array{string, string, string, string}>
+     * @return array<string, array{string, string, string, string}>
      */
     public static function rejectedMethodParamWithHeader(): array
     {
