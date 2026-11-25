@@ -99,6 +99,7 @@ Yii Framework 2 Change Log
 - Bug #21141: Allow the `__class` key in configuration arrays in `@return` annotations for `yii\base\Component::behaviors()` and `yii\base\Controller::actions()`, and in the `@var` annotation for `yii\filters\auth\CompositeAuth::$authMethods` (mspirkov)
 - Enh #21142: Add `@throws` annotation for `InvalidConfigException` in `yii\base\Component::__set()` (mspirkov)
 - Enh #21147: Add `@template` annotation for `$default` in `yii\web\HeaderCollection::get()` (mspirkov)
+- Bug: GHSA-7h2p-8q5p-h4h8, Limit input name nesting level in `yii\web\MultipartFormDataParser` (terabytesoftw, NomanProdhan)
 
 
 2.0.55 May 09, 2026
