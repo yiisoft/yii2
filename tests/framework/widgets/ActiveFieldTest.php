@@ -69,6 +69,28 @@ class ActiveFieldTest extends TestCase
         $this->activeField->attribute = $this->attributeName;
     }
 
+    /**
+     * @see https://github.com/yiisoft/yii2/security/advisories/GHSA-wwp6-3v9j-rvhm
+     */
+    public function testUnserializeThrowsException(): void
+    {
+        $this->expectException(\BadMethodCallException::class);
+        $this->expectExceptionMessage('Cannot unserialize yii\\widgets\\ActiveField');
+
+        unserialize(sprintf('O:%d:"%s":0:{}', strlen(ActiveField::class), ActiveField::class));
+    }
+
+    /**
+     * @see https://github.com/yiisoft/yii2/security/advisories/GHSA-wwp6-3v9j-rvhm
+     */
+    public function testUnserializeSubclassThrowsException(): void
+    {
+        $this->expectException(\BadMethodCallException::class);
+        $this->expectExceptionMessage('Cannot unserialize yii\\widgets\\ActiveField');
+
+        unserialize(sprintf('O:%d:"%s":0:{}', strlen(ActiveFieldExtend::class), ActiveFieldExtend::class));
+    }
+
     public function testRenderNoContent(): void
     {
         $expectedValue = <<<EOD
