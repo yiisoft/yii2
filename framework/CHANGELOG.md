@@ -99,6 +99,7 @@ Yii Framework 2 Change Log
 - Bug #21141: Allow the `__class` key in configuration arrays in `@return` annotations for `yii\base\Component::behaviors()` and `yii\base\Controller::actions()`, and in the `@var` annotation for `yii\filters\auth\CompositeAuth::$authMethods` (mspirkov)
 - Enh #21142: Add `@throws` annotation for `InvalidConfigException` in `yii\base\Component::__set()` (mspirkov)
 - Enh #21147: Add `@template` annotation for `$default` in `yii\web\HeaderCollection::get()` (mspirkov)
+- Bug: GHSA-hf8j-cjrj-739c, Fix CSRF validation bypass in `yii\web\Request::validateCsrfToken()` when `validateCsrfHeaderOnly` is enabled and the request method is overridden via `methodParam` (sondt99, dungNHVhust, terabytesoftw)
 
 
 2.0.55 May 09, 2026

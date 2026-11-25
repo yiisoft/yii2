@@ -138,6 +138,8 @@ class Request extends \yii\base\Request
     /**
      * @var array "unsafe" methods not triggered a CORS-preflight request
      * This property is used only when both [[enableCsrfValidation]] and [[validateCsrfHeaderOnly]] are true.
+     * A request whose method is overridden via [[methodParam]] is also matched against the method actually used to
+     * send it, because the override does not make the browser send a CORS-preflight request.
      * @see https://fetch.spec.whatwg.org/#http-cors-protocol
      */
     public $csrfHeaderUnsafeMethods = ['GET', 'HEAD', 'POST'];
@@ -1899,9 +1901,16 @@ class Request extends \yii\base\Request
         $method = $this->getMethod();
 
         if ($this->validateCsrfHeaderOnly) {
-            return in_array($method, $this->csrfHeaderUnsafeMethods, true)
-                ? $this->headers->has($this->csrfHeader)
-                : true;
+            $methods = [$method];
+
+            // A method overridden via [[methodParam]] is still sent by the browser as a plain form POST, which does
+            // not trigger a CORS-preflight request, so the method actually used to send the request is checked too.
+            if (isset($_POST[$this->methodParam], $_SERVER['REQUEST_METHOD'])) {
+                $methods[] = strtoupper($_SERVER['REQUEST_METHOD']);
+            }
+
+            return array_intersect($methods, $this->csrfHeaderUnsafeMethods) === []
+                || $this->headers->has($this->csrfHeader);
         }
 
         if (!$this->enableCsrfValidation || in_array($method, $this->csrfTokenSafeMethods, true)) {
