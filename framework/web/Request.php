@@ -435,17 +435,20 @@ class Request extends \yii\base\Request
      */
     public function getMethod()
     {
-        if (
-            isset($_POST[$this->methodParam])
-            // Never allow to downgrade request from WRITE methods (POST, PATCH, DELETE, etc)
-            // to read methods (GET, HEAD, OPTIONS) for security reasons.
-            && !in_array(strtoupper($_POST[$this->methodParam]), ['GET', 'HEAD', 'OPTIONS'], true)
-        ) {
-            return strtoupper($_POST[$this->methodParam]);
+        $method = null;
+
+        // The method parameter takes precedence over the header; a rejected override never falls through to the
+        // other source.
+        if (isset($_POST[$this->methodParam])) {
+            $method = strtoupper($_POST[$this->methodParam]);
+        } elseif ($this->headers->has('X-Http-Method-Override')) {
+            $method = strtoupper($this->headers->get('X-Http-Method-Override'));
         }
 
-        if ($this->headers->has('X-Http-Method-Override')) {
-            return strtoupper($this->headers->get('X-Http-Method-Override'));
+        // Never allow to downgrade request from WRITE methods (POST, PATCH, DELETE, etc)
+        // to read methods (GET, HEAD, OPTIONS) for security reasons.
+        if ($method !== null && !in_array($method, ['GET', 'HEAD', 'OPTIONS'], true)) {
+            return $method;
         }
 
         if (isset($_SERVER['REQUEST_METHOD'])) {
