@@ -935,7 +935,7 @@ class ActiveField extends Component
             if (!isset($options['aria-required']) && $this->model->isAttributeRequired($attributeName)) {
                 $options['aria-required'] = 'true';
             }
-            if (!isset($options['aria-invalid']) && $this->model->hasErrors($attributeName)) {
+            if (!isset($options['aria-invalid']) && $this->hasAttributeErrors()) {
                 $options['aria-invalid'] = 'true';
             }
         }
@@ -961,11 +961,13 @@ class ActiveField extends Component
      */
     protected function addErrorClassIfNeeded(&$options)
     {
-        // Get proper attribute name when attribute name is tabular.
-        $attributeName = Html::getAttributeName($this->attribute);
-
-        if ($this->model->hasErrors($attributeName)) {
+        if ($this->hasAttributeErrors()) {
             Html::addCssClass($options, $this->form->errorCssClass);
         }
+    }
+
+    private function hasAttributeErrors()
+    {
+        return $this->model->hasErrors(Html::getAttributeErrorKey($this->model, $this->attribute));
     }
 }
