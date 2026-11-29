@@ -205,7 +205,7 @@ Exception: yii\web\NotFoundHttpException', $out);
         $handler->traceLine = '<a href="netbeans://open?file={file}&line={line}">{html}</a>';
         $file = BaseYii::getAlias('@yii/web/Application.php');
 
-        $out = $handler->renderCallStackItem($file, 63, Application::class, null, null, null);
+        $out = $handler->renderCallStackItem($file, 63, Application::class, null, [], 1);
 
         $this->assertStringContainsString('<a href="netbeans://open?file=' . $file . '&line=63">', $out);
     }

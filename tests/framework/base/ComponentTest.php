@@ -59,9 +59,9 @@ class ComponentTest extends TestCase
         $behavior = new NewBehavior();
         $component->attachBehavior('a', $behavior);
         $this->assertSame($behavior, $component->getBehavior('a'));
-        $component->on('test', 'fake');
+        $component->on('test', static fn () => null);
         $this->assertTrue($component->hasEventHandlers('test'));
-        $component->on('*', 'fakeWildcard');
+        $component->on('*', static fn () => null);
         $this->assertTrue($component->hasEventHandlers('foo'));
 
         $clone = clone $component;
@@ -179,7 +179,7 @@ class ComponentTest extends TestCase
     public function testOn(): void
     {
         $this->assertFalse($this->component->hasEventHandlers('click'));
-        $this->component->on('click', 'foo');
+        $this->component->on('click', static fn () => null);
         $this->assertTrue($this->component->hasEventHandlers('click'));
 
         $this->assertFalse($this->component->hasEventHandlers('click2'));
@@ -194,17 +194,21 @@ class ComponentTest extends TestCase
      */
     public function testOff(): void
     {
+        $handler1 = static fn () => null;
+        $handler2 = static fn () => null;
+        $handler3 = static fn () => null;
+
         $this->assertFalse($this->component->hasEventHandlers('click'));
-        $this->component->on('click', 'foo');
+        $this->component->on('click', $handler1);
         $this->assertTrue($this->component->hasEventHandlers('click'));
-        $this->component->off('click', 'foo');
+        $this->component->off('click', $handler1);
         $this->assertFalse($this->component->hasEventHandlers('click'));
 
-        $this->component->on('click2', 'foo');
-        $this->component->on('click2', 'foo2');
-        $this->component->on('click2', 'foo3');
+        $this->component->on('click2', $handler1);
+        $this->component->on('click2', $handler2);
+        $this->component->on('click2', $handler3);
         $this->assertTrue($this->component->hasEventHandlers('click2'));
-        $this->component->off('click2', 'foo3');
+        $this->component->off('click2', $handler3);
         $this->assertTrue($this->component->hasEventHandlers('click2'));
         $this->component->off('click2');
         $this->assertFalse($this->component->hasEventHandlers('click2'));
@@ -246,7 +250,7 @@ class ComponentTest extends TestCase
     public function testOnWildcard(): void
     {
         $this->assertFalse($this->component->hasEventHandlers('group.click'));
-        $this->component->on('group.*', 'foo');
+        $this->component->on('group.*', static fn () => null);
         $this->assertTrue($this->component->hasEventHandlers('group.click'));
         $this->assertFalse($this->component->hasEventHandlers('category.click'));
     }
@@ -257,19 +261,23 @@ class ComponentTest extends TestCase
      */
     public function testOffWildcard(): void
     {
+        $handler1 = static fn () => null;
+        $handler2 = static fn () => null;
+        $handler3 = static fn () => null;
+
         $this->assertFalse($this->component->hasEventHandlers('group.click'));
-        $this->component->on('group.*', 'foo');
+        $this->component->on('group.*', $handler1);
         $this->assertTrue($this->component->hasEventHandlers('group.click'));
-        $this->component->off('*', 'foo');
+        $this->component->off('*', $handler1);
         $this->assertTrue($this->component->hasEventHandlers('group.click'));
-        $this->component->off('group.*', 'foo');
+        $this->component->off('group.*', $handler1);
         $this->assertFalse($this->component->hasEventHandlers('group.click'));
 
-        $this->component->on('category.*', 'foo');
-        $this->component->on('category.*', 'foo2');
-        $this->component->on('category.*', 'foo3');
+        $this->component->on('category.*', $handler1);
+        $this->component->on('category.*', $handler2);
+        $this->component->on('category.*', $handler3);
         $this->assertTrue($this->component->hasEventHandlers('category.click'));
-        $this->component->off('category.*', 'foo3');
+        $this->component->off('category.*', $handler3);
         $this->assertTrue($this->component->hasEventHandlers('category.click'));
         $this->component->off('category.*');
         $this->assertFalse($this->component->hasEventHandlers('category.click'));
@@ -309,10 +317,10 @@ class ComponentTest extends TestCase
     {
         $this->assertFalse($this->component->hasEventHandlers('click'));
 
-        $this->component->on('click', 'foo');
+        $this->component->on('click', static fn () => null);
         $this->assertTrue($this->component->hasEventHandlers('click'));
 
-        $this->component->on('*', 'foo');
+        $this->component->on('*', static fn () => null);
         $this->assertTrue($this->component->hasEventHandlers('some'));
     }
 

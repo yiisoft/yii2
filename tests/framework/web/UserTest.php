@@ -476,6 +476,7 @@ class UserTest extends TestCase
         $this->assertFalse($user->can('doSomething'));
 
         $this->expectException('\yii\base\InvalidValueException');
+        // @phpstan-ignore argument.type (We intentionally pass an invalid value here to test its processing)
         $user->setIdentity(new \stdClass());
     }
 
@@ -587,8 +588,10 @@ class UserTest extends TestCase
         $this->mockWebApplication($appConfig);
 
         // Hardening: non-string tokens are rejected without authenticating.
+        // @phpstan-ignore argument.type (We intentionally pass a non-string token here to test that it is rejected)
         $this->assertNull(Yii::$app->user->loginByAccessToken(['token1']));
         $this->assertTrue(Yii::$app->user->isGuest);
+        // @phpstan-ignore argument.type (We intentionally pass a non-string token here to test that it is rejected)
         $this->assertNull(Yii::$app->user->loginByAccessToken(0));
         $this->assertTrue(Yii::$app->user->isGuest);
     }

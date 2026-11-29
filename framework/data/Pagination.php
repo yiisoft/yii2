@@ -339,8 +339,8 @@ class Pagination extends BaseObject implements Linkable
      * Returns the value of the specified query parameter.
      * This method returns the named parameter value from [[params]]. Null is returned if the value does not exist.
      * @param string $name the parameter name
-     * @param string|null $defaultValue the value to be returned when the specified parameter does not exist in [[params]].
-     * @return string|null the parameter value
+     * @param int|string|null $defaultValue the value to be returned when the specified parameter does not exist in [[params]].
+     * @return int|string|null the parameter value
      */
     protected function getQueryParam($name, $defaultValue = null)
     {

@@ -17,7 +17,7 @@ namespace yii\db;
 class Exception extends \yii\base\Exception
 {
     /**
-     * @var array the error info provided by a PDO exception. This is the same as returned
+     * @var array|null the error info provided by a PDO exception. This is the same as returned
      * by [PDO::errorInfo](https://www.php.net/manual/en/pdo.errorinfo.php).
      */
     public $errorInfo = [];
@@ -26,8 +26,8 @@ class Exception extends \yii\base\Exception
     /**
      * Constructor.
      * @param string $message PDO error message
-     * @param array $errorInfo PDO error info
-     * @param string $code PDO error code
+     * @param array|null $errorInfo PDO error info
+     * @param int|string $code PDO error code
      * @param \Throwable|null $previous The previous exception used for the exception chaining.
      */
     public function __construct($message, $errorInfo = [], $code = '', $previous = null)

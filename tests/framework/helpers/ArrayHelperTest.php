@@ -159,6 +159,7 @@ class ArrayHelperTest extends TestCase
         $this->assertEquals($name, 'b');
         $this->assertEquals($array, ['age' => 3, 1.1 => null]);
 
+        // @phpstan-ignore argument.type (We intentionally use a float key here to test its processing)
         $floatVal = ArrayHelper::remove($array, 1.1);
         $this->assertNull($floatVal);
         $this->assertEquals($array, ['age' => 3]);
@@ -548,9 +549,11 @@ class ArrayHelperTest extends TestCase
         $array[1.1] = 'some value';
         $array[2.1] = null;
 
+        // @phpstan-ignore argument.type (We intentionally use a float key here to test its processing)
         $result = ArrayHelper::getValue($array, 1.2);
         $this->assertEquals('some value', $result);
 
+        // @phpstan-ignore argument.type (We intentionally use a float key here to test its processing)
         $result = ArrayHelper::getValue($array, 2.2);
         $this->assertNull($result);
     }
@@ -829,11 +832,14 @@ class ArrayHelperTest extends TestCase
         ];
 
         $this->assertTrue(ArrayHelper::keyExists(1, $array));
+        // @phpstan-ignore argument.type (We intentionally use a float key here to test its processing)
         $this->assertTrue(ArrayHelper::keyExists(1.1, $array));
         $this->assertTrue(ArrayHelper::keyExists(2, $array));
         $this->assertTrue(ArrayHelper::keyExists('2', $array));
+        // @phpstan-ignore argument.type (We intentionally use a float key here to test its processing)
         $this->assertTrue(ArrayHelper::keyExists(2.2, $array));
         $this->assertTrue(ArrayHelper::keyExists(3, $array));
+        // @phpstan-ignore argument.type (We intentionally use a float key here to test its processing)
         $this->assertTrue(ArrayHelper::keyExists(3.3, $array));
     }
 
@@ -1233,6 +1239,7 @@ class ArrayHelperTest extends TestCase
 
     public function testIsAssociative(): void
     {
+        // @phpstan-ignore argument.type (We intentionally pass an invalid value here to test its processing)
         $this->assertFalse(ArrayHelper::isAssociative('test'));
         $this->assertFalse(ArrayHelper::isAssociative([]));
         $this->assertFalse(ArrayHelper::isAssociative([1, 2, 3]));
@@ -1244,6 +1251,7 @@ class ArrayHelperTest extends TestCase
 
     public function testIsIndexed(): void
     {
+        // @phpstan-ignore argument.type (We intentionally pass an invalid value here to test its processing)
         $this->assertFalse(ArrayHelper::isIndexed('test'));
         $this->assertTrue(ArrayHelper::isIndexed([]));
         $this->assertTrue(ArrayHelper::isIndexed([1, 2, 3]));
@@ -1359,6 +1367,7 @@ class ArrayHelperTest extends TestCase
     {
         $this->expectException('yii\base\InvalidParamException');
         $this->expectExceptionMessage('Argument $haystack must be an array or implement Traversable');
+        // @phpstan-ignore argument.type (We intentionally pass an invalid value here to test its processing)
         ArrayHelper::isIn('value', null);
     }
 
@@ -1378,6 +1387,7 @@ class ArrayHelperTest extends TestCase
     {
         $this->expectException('yii\base\InvalidParamException');
         $this->expectExceptionMessage('Argument $needles must be an array or implement Traversable');
+        // @phpstan-ignore argument.type (We intentionally pass an invalid value here to test its processing)
         ArrayHelper::isSubset('a', new ArrayObject(['a', 'b']));
     }
 
@@ -1723,6 +1733,7 @@ class ArrayHelperTest extends TestCase
         $expected = ['string'];
         $this->expectException('yii\base\InvalidArgumentException');
         $this->expectExceptionMessage('Argument $array must be an array or implement Traversable');
+        // @phpstan-ignore argument.type (We intentionally pass an invalid value here to test its processing)
         $this->assertEquals($expected, ArrayHelper::flatten($array));
 
         // Special characters in keys

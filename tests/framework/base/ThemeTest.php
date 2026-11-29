@@ -92,7 +92,7 @@ class ThemeTest extends TestCase
 
         $this->expectException('yii\base\InvalidConfigException');
 
-        $theme->applyTo(null);
+        $theme->applyTo('/views/site/index.php');
     }
 
     public function testApplyToEmptyPathMap(): void

@@ -111,8 +111,11 @@ class RequestTest extends TestCase
         $request->enableCsrfValidation = false;
         $this->assertTrue($request->validateCsrfToken($token));
         $this->assertTrue($request->validateCsrfToken($token . 'a'));
+        // @phpstan-ignore argument.type (We intentionally pass a non-string token here to test its processing)
         $this->assertTrue($request->validateCsrfToken([]));
+        // @phpstan-ignore argument.type (We intentionally pass a non-string token here to test its processing)
         $this->assertTrue($request->validateCsrfToken([$token]));
+        // @phpstan-ignore argument.type (We intentionally pass a non-string token here to test its processing)
         $this->assertTrue($request->validateCsrfToken(0));
         $this->assertTrue($request->validateCsrfToken(null));
 
@@ -124,8 +127,11 @@ class RequestTest extends TestCase
             $_POST[$request->methodParam] = $method;
             $this->assertTrue($request->validateCsrfToken($token));
             $this->assertTrue($request->validateCsrfToken($token . 'a'));
+            // @phpstan-ignore argument.type (We intentionally pass a non-string token here to test its processing)
             $this->assertTrue($request->validateCsrfToken([]));
+            // @phpstan-ignore argument.type (We intentionally pass a non-string token here to test its processing)
             $this->assertTrue($request->validateCsrfToken([$token]));
+            // @phpstan-ignore argument.type (We intentionally pass a non-string token here to test its processing)
             $this->assertTrue($request->validateCsrfToken(0));
             $this->assertTrue($request->validateCsrfToken(null));
         }
@@ -135,8 +141,11 @@ class RequestTest extends TestCase
             $_POST[$request->methodParam] = $method;
             $this->assertTrue($request->validateCsrfToken($token));
             $this->assertFalse($request->validateCsrfToken($token . 'a'));
+            // @phpstan-ignore argument.type (We intentionally pass a non-string token here to test its processing)
             $this->assertFalse($request->validateCsrfToken([]));
+            // @phpstan-ignore argument.type (We intentionally pass a non-string token here to test its processing)
             $this->assertFalse($request->validateCsrfToken([$token]));
+            // @phpstan-ignore argument.type (We intentionally pass a non-string token here to test its processing)
             $this->assertFalse($request->validateCsrfToken(0));
             $this->assertFalse($request->validateCsrfToken(null));
         }
@@ -231,8 +240,11 @@ class RequestTest extends TestCase
             $_SERVER['REQUEST_METHOD'] = $method;
             $this->assertTrue($request->validateCsrfToken($token));
             $this->assertTrue($request->validateCsrfToken($token . 'a'));
+            // @phpstan-ignore argument.type (We intentionally pass a non-string token here to test its processing)
             $this->assertTrue($request->validateCsrfToken([]));
+            // @phpstan-ignore argument.type (We intentionally pass a non-string token here to test its processing)
             $this->assertTrue($request->validateCsrfToken([$token]));
+            // @phpstan-ignore argument.type (We intentionally pass a non-string token here to test its processing)
             $this->assertTrue($request->validateCsrfToken(0));
             $this->assertTrue($request->validateCsrfToken(null));
             $this->assertTrue($request->validateCsrfToken());
@@ -243,8 +255,11 @@ class RequestTest extends TestCase
             $_SERVER['REQUEST_METHOD'] = $method;
             $this->assertTrue($request->validateCsrfToken($token));
             $this->assertFalse($request->validateCsrfToken($token . 'a'));
+            // @phpstan-ignore argument.type (We intentionally pass a non-string token here to test its processing)
             $this->assertFalse($request->validateCsrfToken([]));
+            // @phpstan-ignore argument.type (We intentionally pass a non-string token here to test its processing)
             $this->assertFalse($request->validateCsrfToken([$token]));
+            // @phpstan-ignore argument.type (We intentionally pass a non-string token here to test its processing)
             $this->assertFalse($request->validateCsrfToken(0));
             $this->assertFalse($request->validateCsrfToken(null));
             $this->assertFalse($request->validateCsrfToken());

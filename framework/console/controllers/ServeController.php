@@ -9,6 +9,7 @@
 namespace yii\console\controllers;
 
 use Yii;
+use yii\base\Module;
 use yii\console\Application;
 use yii\console\Controller;
 use yii\console\ExitCode;
@@ -23,7 +24,7 @@ use yii\helpers\Console;
  * @author Alexander Makarov <sam@rmcreative.ru>
  * @since 2.0.7
  *
- * @template T of Application = Application
+ * @template T of Module = Application
  * @extends Controller<T>
  */
 class ServeController extends Controller

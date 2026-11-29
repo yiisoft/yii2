@@ -143,7 +143,7 @@ class UniqueValidator extends Validator
             $conditions[] = [$key => $value];
         }
 
-        /** @var ActiveRecordInterface $targetClass */
+        /** @var class-string<ActiveRecordInterface> $targetClass */
         $targetClass = $this->getTargetClass($model);
         $db = $targetClass::getDb();
 
@@ -178,7 +178,7 @@ class UniqueValidator extends Validator
     /**
      * Checks whether the $model exists in the database.
      *
-     * @param string $targetClass the name of the ActiveRecord class that should be used to validate the uniqueness
+     * @param class-string<ActiveRecordInterface> $targetClass the name of the ActiveRecord class that should be used to validate the uniqueness
      * of the current attribute value.
      * @param array $conditions conditions, compatible with [[\yii\db\Query::where()|Query::where()]] key-value format.
      * @param Model $model the data model to be validated
@@ -187,7 +187,7 @@ class UniqueValidator extends Validator
      */
     private function modelExists($targetClass, $conditions, $model)
     {
-        /** @var ActiveRecordInterface|\yii\base\BaseObject $targetClass $query */
+        /** @var class-string<ActiveRecordInterface&\yii\base\BaseObject> $targetClass */
         $query = $this->prepareQuery($targetClass, $conditions);
 
         if (!$model instanceof ActiveRecordInterface || $model->getIsNewRecord() || $model::className() !== $targetClass::className()) {
@@ -237,7 +237,7 @@ class UniqueValidator extends Validator
      * Prepares a query by applying filtering conditions defined in $conditions method property
      * and [[filter]] class property.
      *
-     * @param ActiveRecordInterface $targetClass the name of the ActiveRecord class that should be used to validate
+     * @param class-string<ActiveRecordInterface> $targetClass the name of the ActiveRecord class that should be used to validate
      * the uniqueness of the current attribute value.
      * @param array $conditions conditions, compatible with [[\yii\db\Query::where()|Query::where()]] key-value format
      * @return ActiveQueryInterface|ActiveQuery<ActiveRecord>
