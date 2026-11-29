@@ -101,6 +101,7 @@ Yii Framework 2 Change Log
 - Enh #21147: Add `@template` annotation for `$default` in `yii\web\HeaderCollection::get()` (mspirkov)
 - Enh #21155: Validate message categories when `yii\i18n\PhpMessageSource` loads messages, covering `getMessageFilePath()` overrides (terabytesoftw)
 
+- Bug #17717: Fix `isset()` and `empty()` with array access on public properties of `yii\db\BaseActiveRecord` by using `yii\base\Model::offsetExists()` (theluckystrike)
 
 2.0.55 May 09, 2026
 -------------------
