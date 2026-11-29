@@ -65,6 +65,8 @@ use yii\rbac\CheckAccessInterface;
  * ['admin/index', 'ref' => 1]
  * ```
  *
+ * If `null` is given, the remembered URL is reset, so [[getReturnUrl()]] will return the default URL.
+ *
  * @author Qiang Xue <qiang.xue@gmail.com>
  * @since 2.0
  */
