@@ -1,6 +1,30 @@
 parameters:
 	ignoreErrors:
 		-
+			message: '#^Parameter \#1 \$callback of function set_error_handler expects \(callable\(int, string, string, int, array\)\: bool\)\|null, array\{\$this\(yii\\base\\ErrorHandler\), ''handleHhvmError''\} given\.$#'
+			identifier: argument.type
+			count: 1
+			path: framework/base/ErrorHandler.php
+
+		-
+			message: '#^Parameter \#2 \$newvalue of function ini_set expects string, false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: framework/base/ErrorHandler.php
+
+		-
+			message: '#^Parameter \#1 \$flag of function ob_implicit_flush expects int, false given\.$#'
+			identifier: argument.type
+			count: 2
+			path: framework/base/View.php
+
+		-
+			message: '#^Parameter \#1 \$flag of function ob_implicit_flush expects int, false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: framework/base/Widget.php
+
+		-
 			message: '#^Call to an undefined static method BackedEnum\:\:from\(\)\.$#'
 			identifier: staticMethod.notFound
 			count: 1
@@ -49,10 +73,118 @@ parameters:
 			path: framework/db/Command.php
 
 		-
+			message: '#^Parameter \#1 \$flag of function ob_implicit_flush expects int, false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: framework/filters/PageCache.php
+
+		-
+			message: '#^Parameter \#2 \$multiplier of function str_repeat expects int, float given\.$#'
+			identifier: argument.type
+			count: 2
+			path: framework/helpers/BaseConsole.php
+
+		-
+			message: '#^Parameter \#1 \$callback of function set_error_handler expects \(callable\(int, string, string, int, array\)\: bool\)\|null, Closure\(\)\: void given\.$#'
+			identifier: argument.type
+			count: 1
+			path: framework/helpers/BaseJson.php
+
+		-
+			message: '#^Parameter \#1 \$number of function number_format expects float, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: framework/i18n/Formatter.php
+
+		-
+			message: '#^Parameter \#2 \$timestamp of function date expects int, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: framework/log/Target.php
+
+		-
+			message: '#^Parameter \#1 \$flag of function ob_implicit_flush expects int, false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: framework/requirements/YiiRequirementChecker.php
+
+		-
 			message: '#^Call to an undefined method ReflectionType\:\:getName\(\)\.$#'
 			identifier: method.notFound
 			count: 2
 			path: framework/web/Controller.php
+
+		-
+			message: '#^Parameter \#1 \$flag of function ob_implicit_flush expects int, false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: framework/web/ErrorHandler.php
+
+		-
+			message: '#^Parameter \#2 \$newvalue of function ini_set expects string, int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: framework/web/ErrorHandler.php
+
+		-
+			message: '#^Parameter \#2 \$newvalue of function ini_set expects string, float given\.$#'
+			identifier: argument.type
+			count: 1
+			path: framework/web/Session.php
+
+		-
+			message: '#^Parameter \#2 \$newvalue of function ini_set expects string, int given\.$#'
+			identifier: argument.type
+			count: 2
+			path: framework/web/Session.php
+
+		-
+			message: '#^Parameter \#1 \$flag of function ob_implicit_flush expects int, false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: framework/web/View.php
+
+		-
+			message: '#^Parameter \#1 \$flag of function ob_implicit_flush expects int, false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: framework/widgets/ActiveForm.php
+
+		-
+			message: '#^Parameter \#1 \$flag of function ob_implicit_flush expects int, false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: framework/widgets/Block.php
+
+		-
+			message: '#^Parameter \#1 \$flag of function ob_implicit_flush expects int, false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: framework/widgets/ContentDecorator.php
+
+		-
+			message: '#^Parameter \#1 \$flag of function ob_implicit_flush expects int, false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: framework/widgets/FragmentCache.php
+
+		-
+			message: '#^Parameter \#1 \$flag of function ob_implicit_flush expects int, false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: framework/widgets/Pjax.php
+
+		-
+			message: '#^Parameter \#1 \$flag of function ob_implicit_flush expects int, false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: framework/widgets/Spaceless.php
+
+		-
+			message: '#^Parameter \#1 \$flag of function ob_implicit_flush expects int, false given\.$#'
+			identifier: argument.type
+			count: 3
+			path: tests/framework/base/WidgetTest.php
 
 		-
 			message: '#^Access to constant Active on an unknown class yiiunit\\framework\\db\\enums\\StatusTypeString\.$#'
@@ -71,6 +203,24 @@ parameters:
 			identifier: class.notFound
 			count: 1
 			path: tests/framework/behaviors/AttributeTypecastBehaviorTest.php
+
+		-
+			message: '#^Parameter \#1 \$flag of function ob_implicit_flush expects int, false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/framework/behaviors/CacheableWidgetBehaviorTest.php
+
+		-
+			message: '#^Parameter \#1 \$flag of function ob_implicit_flush expects int, false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/framework/console/controllers/MigrateControllerTest.php
+
+		-
+			message: '#^Parameter \#1 \$flag of function ob_implicit_flush expects int, false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/framework/console/controllers/MySQLMigrateControllerTest.php
 
 		-
 			message: '#^Access to constant Active on an unknown class yiiunit\\framework\\db\\stubs\\StringBackedStatus\.$#'
@@ -107,3 +257,45 @@ parameters:
 			identifier: class.notFound
 			count: 1
 			path: tests/framework/db/CommandTest.php
+
+		-
+			message: '#^Parameter \#1 \$flag of function ob_implicit_flush expects int, false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/framework/filters/HostControlTest.php
+
+		-
+			message: '#^Parameter \#1 \$flag of function ob_implicit_flush expects int, false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/framework/helpers/ConsoleTest.php
+
+		-
+			message: '#^Parameter \#1 \$flag of function ob_implicit_flush expects int, true given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/framework/helpers/ConsoleTest.php
+
+		-
+			message: '#^Parameter \#1 \$flag of function ob_implicit_flush expects int, false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/framework/web/session/AbstractDbSessionTest.php
+
+		-
+			message: '#^Parameter \#1 \$flag of function ob_implicit_flush expects int, false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/framework/widgets/ActiveFormTest.php
+
+		-
+			message: '#^Parameter \#1 \$flag of function ob_implicit_flush expects int, false given\.$#'
+			identifier: argument.type
+			count: 13
+			path: tests/framework/widgets/FragmentCacheTest.php
+
+		-
+			message: '#^Parameter \#1 \$flag of function ob_implicit_flush expects int, false given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/framework/widgets/SpacelessTest.php

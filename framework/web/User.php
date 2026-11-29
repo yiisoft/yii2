@@ -56,7 +56,7 @@ use yii\rbac\CheckAccessInterface;
  * returned if the user is not logged in (not authenticated).
  * @property-read bool $isGuest Whether the current user is a guest.
  * @property-read string $returnUrl The URL that the user should be redirected to after login.
- * @property-write string|array $returnUrl The URL that the user should be redirected to after login.
+ * @property-write string|array|null $returnUrl The URL that the user should be redirected to after login.
  * If an array is given, [[UrlManager::createUrl()]] will be called to create the corresponding URL.
  * The first element of the array should be the route, and the rest of
  * the name-value pairs are GET parameters used to construct the URL. For example,
@@ -422,7 +422,7 @@ class User extends Component
 
     /**
      * Remembers the URL in the session so that it can be retrieved back later by [[getReturnUrl()]].
-     * @param string|array $url the URL that the user should be redirected to after login.
+     * @param string|array|null $url the URL that the user should be redirected to after login.
      * If an array is given, [[UrlManager::createUrl()]] will be called to create the corresponding URL.
      * The first element of the array should be the route, and the rest of
      * the name-value pairs are GET parameters used to construct the URL. For example,
@@ -430,6 +430,8 @@ class User extends Component
      * ```
      * ['admin/index', 'ref' => 1]
      * ```
+     *
+     * If `null` is given, the remembered URL is reset, so [[getReturnUrl()]] will return the default URL.
      */
     public function setReturnUrl($url)
     {

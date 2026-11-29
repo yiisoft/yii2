@@ -11,6 +11,7 @@ namespace yii\console\controllers;
 use Yii;
 use yii\base\InvalidConfigException;
 use yii\base\InvalidParamException;
+use yii\base\Module;
 use yii\console\Application;
 use yii\console\Controller;
 use yii\console\Exception;
@@ -45,7 +46,7 @@ use yii\test\FixtureTrait;
  * @author Mark Jebri <mark.github@yandex.ru>
  * @since 2.0
  *
- * @template T of Application = Application
+ * @template T of Module = Application
  * @extends Controller<T>
  */
 class FixtureController extends Controller

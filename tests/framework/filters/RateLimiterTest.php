@@ -9,7 +9,9 @@
 namespace yiiunit\framework\filters;
 
 use Yii;
+use yii\base\Action;
 use yii\filters\RateLimiter;
+use yii\web\Controller;
 use yii\web\Request;
 use yii\web\Response;
 use yii\web\User;
@@ -73,7 +75,7 @@ class RateLimiterTest extends TestCase
             ->setRateLimit([1, 1]);
         $rateLimiter->user = $rateLimit;
 
-        $result = $rateLimiter->beforeAction('test');
+        $result = $rateLimiter->beforeAction($this->createAction());
 
         $this->assertContains('Check rate limit', Yii::getLogger()->messages);
         $this->assertTrue($result);
@@ -83,7 +85,7 @@ class RateLimiterTest extends TestCase
     {
         $rateLimiter = new RateLimiter(['user' => 'User']);
 
-        $result = $rateLimiter->beforeAction('test');
+        $result = $rateLimiter->beforeAction($this->createAction());
 
         $this->assertContains(
             'Rate limit skipped: "user" does not implement RateLimitInterface.',
@@ -98,7 +100,7 @@ class RateLimiterTest extends TestCase
         Yii::$app->set('user', $user);
         $rateLimiter = new RateLimiter();
 
-        $result = $rateLimiter->beforeAction('test');
+        $result = $rateLimiter->beforeAction($this->createAction());
 
         $this->assertContains('Rate limit skipped: user not logged in.', Yii::getLogger()->messages);
         $this->assertTrue($result);
@@ -113,7 +115,7 @@ class RateLimiterTest extends TestCase
         $rateLimiter = new RateLimiter();
 
         $this->expectException('yii\web\TooManyRequestsHttpException');
-        $rateLimiter->checkRateLimit($rateLimit, Yii::$app->request, Yii::$app->response, 'testAction');
+        $rateLimiter->checkRateLimit($rateLimit, Yii::$app->request, Yii::$app->response, $this->createAction());
     }
 
     public function testCheckRateaddRateLimitHeaders(): void
@@ -125,7 +127,7 @@ class RateLimiterTest extends TestCase
 
         $rateLimiter = new RateLimiter();
         $response = Yii::$app->response;
-        $rateLimiter->checkRateLimit($rateLimit, Yii::$app->request, $response, 'testAction');
+        $rateLimiter->checkRateLimit($rateLimit, Yii::$app->request, $response, $this->createAction());
         $headers = $response->getHeaders();
         $this->assertEquals(2, $headers->get('X-Rate-Limit-Limit'));
         $this->assertEquals(1, $headers->get('X-Rate-Limit-Remaining'));
@@ -161,7 +163,7 @@ class RateLimiterTest extends TestCase
         $rateLimiter->user = function ($action) {
             return new User(['identityClass' => RateLimit::class]);
         };
-        $rateLimiter->beforeAction('test');
+        $rateLimiter->beforeAction($this->createAction());
 
         // testing the evaluation of user closure, which in this case returns not the expect object and therefore
         // the log message "does not implement RateLimitInterface" is expected.
@@ -170,5 +172,10 @@ class RateLimiterTest extends TestCase
             'Rate limit skipped: "user" does not implement RateLimitInterface.',
             Yii::getLogger()->messages
         );
+    }
+
+    private function createAction(): Action
+    {
+        return new Action('test', new Controller('test', Yii::$app));
     }
 }

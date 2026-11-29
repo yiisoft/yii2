@@ -1695,7 +1695,7 @@ class Formatter extends Component
      *
      * @param string|int|float $value value in bytes to be formatted.
      * @param int|null $decimals the number of digits after the decimal point
-     * @param int $maxPosition maximum internal position of size unit, ignored if $formatBase is an array
+     * @param int|null $maxPosition maximum internal position of size unit, ignored if $formatBase is an array
      * @param array|int $formatBase the base at which each next unit is calculated, either 1000 or 1024, or an array
      * @param array $options optional configuration for the number formatter. This parameter will be merged with [[numberFormatterOptions]].
      * @param array $textOptions optional configuration for the number formatter. This parameter will be merged with [[numberFormatterTextOptions]].

@@ -134,6 +134,7 @@ class ResponseTest extends TestCase
     {
         $_SERVER['REQUEST_URI'] = 'http://test-domain.com/';
         $this->assertEquals('/', $this->response->redirect('')->headers->get('location'));
+        // @phpstan-ignore argument.type (We intentionally pass an invalid value here to test its processing)
         $this->assertFalse($this->response->redirect(null)->headers->get('location'));
         $this->assertEquals(
             'http://some-external-domain.com',

@@ -323,7 +323,7 @@ class DeadLockTest extends ConnectionTest
     {
         if (null !== $this->logFile) {
             $time = microtime(true);
-            $timeInt = floor($time);
+            $timeInt = (int) floor($time);
             $timeFrac = $time - $timeInt;
             $timestamp = date('Y-m-d H:i:s', $timeInt) . '.' . round($timeFrac * 1000);
             file_put_contents($this->logFile, "[$timestamp] $message\n", FILE_APPEND | LOCK_EX);
