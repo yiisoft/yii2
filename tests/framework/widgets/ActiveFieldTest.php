@@ -266,6 +266,33 @@ EOT;
         $this->assertEquals($expectedValue, $actualValue);
     }
 
+    public static function arrayAttributeErrorsProvider(): array
+    {
+        return [
+            'single model' => ['', 'activefieldtestmodel-attributename-5-data-3'],
+            'tabular' => ['[0]', 'activefieldtestmodel-0-attributename-5-data-3'],
+        ];
+    }
+
+    /**
+     * @dataProvider arrayAttributeErrorsProvider
+     * @param string $prefix
+     * @param string $expectedId
+     */
+    public function testArrayAttributeErrors($prefix, $expectedId): void
+    {
+        $this->helperModel->{$this->attributeName} = [5 => ['data' => [3 => 'Field value']]];
+        $attribute = $this->attributeName . '[5][data][3]';
+        $this->activeField->attribute = $prefix . $attribute;
+        $this->helperModel->addError($attribute, 'Invalid field value');
+
+        $html = $this->activeField->textInput()->render();
+
+        $this->assertStringContainsString("field-$expectedId has-error", $html);
+        $this->assertStringContainsString('aria-invalid="true"', $html);
+        $this->assertStringContainsString('<div class="help-block">Invalid field value</div>', $html);
+    }
+
     public static function hintDataProvider(): array
     {
         return [
