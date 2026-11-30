@@ -2238,8 +2238,11 @@ class BaseHtml
     public static function cssStyleToArray($style)
     {
         $result = [];
-        foreach (explode(';', $style) as $property) {
-            $property = explode(':', $property);
+        // semicolons inside of quoted strings and parentheses, such as `url(data:...;base64,...)`, do not end a property
+        $quoted = '"(?:[^"\\\\]++|\\\\.)*+"|\'(?:[^\'\\\\]++|\\\\.)*+\'';
+        $pattern = '/(?:' . $quoted . '|\((?:[^()"\'\\\\]++|\\\\.|' . $quoted . ')*+\))(*SKIP)(*FAIL)|;/s';
+        foreach (preg_split($pattern, $style) as $property) {
+            $property = explode(':', $property, 2);
             if (count($property) > 1) {
                 $result[trim($property[0])] = trim($property[1]);
             }

@@ -1380,6 +1380,27 @@ EOD;
             'height' => '200px',
         ], Html::cssStyleToArray('width: 100px; height: 200px;'));
         $this->assertEquals([], Html::cssStyleToArray('  '));
+        $this->assertEquals([
+            'background' => 'url(http://example.com/a.png)',
+            'color' => 'red',
+        ], Html::cssStyleToArray('background: url(http://example.com/a.png); color: red;'));
+        $this->assertEquals([
+            'background' => 'url(data:image/png;base64,iVBORw0KGgo=)',
+            'color' => 'red',
+        ], Html::cssStyleToArray('background: url(data:image/png;base64,iVBORw0KGgo=); color: red;'));
+        $this->assertEquals([
+            'background' => 'image-set(url(data:image/png;base64,iVBORw0KGgo=) 1x, "a;b.png" 2x)',
+            'color' => 'red',
+        ], Html::cssStyleToArray('background: image-set(url(data:image/png;base64,iVBORw0KGgo=) 1x, "a;b.png" 2x); color: red;'));
+        $this->assertEquals([
+            'quotes' => '"a;\\";b:" \'c;)\'',
+            'color' => 'red',
+        ], Html::cssStyleToArray('quotes: "a;\\";b:" \'c;)\'; color: red;'));
+        $this->assertEquals([
+            'width' => 'calc(1px',
+            'content' => '"a',
+            'color' => 'red',
+        ], Html::cssStyleToArray('width: calc(1px; content: "a; color: red;'));
     }
 
     public function testAddCssStyle(): void
