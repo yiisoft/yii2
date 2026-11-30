@@ -23,7 +23,6 @@ use yii\db\JsonExpression;
  * @author Wilmer Arambula <terabytesoftw@gmail.com>
  * @since 22.0
  */
-#[Group('db')]
 #[Group('condition')]
 final class InConditionTest extends TestCase
 {

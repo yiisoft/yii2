@@ -18,6 +18,7 @@ use Yii;
  *
  * @group db
  * @group db-session
+ * @group sqlite
  */
 class DbSessionTest extends BaseDbSession
 {

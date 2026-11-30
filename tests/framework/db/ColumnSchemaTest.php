@@ -28,7 +28,6 @@ use function fopen;
 /**
  * Unit tests for {@see \yii\db\ColumnSchema} type-casting and value handling.
  */
-#[Group('db')]
 #[Group('column-schema')]
 final class ColumnSchemaTest extends TestCase
 {

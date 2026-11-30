@@ -30,7 +30,6 @@ use function get_class;
  * @author Wilmer Arambula <terabytesoftw@gmail.com>
  * @since 22.0
  */
-#[Group('db')]
 #[Group('schema')]
 final class SchemaTest extends TestCase
 {
