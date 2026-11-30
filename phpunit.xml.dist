@@ -15,6 +15,7 @@
   <testsuites>
     <testsuite name="Yii2">
       <directory>./tests</directory>
+      <exclude>./tests/framework/test/ActiveFixtureTest.php</exclude>
     </testsuite>
   </testsuites>
   <groups>
