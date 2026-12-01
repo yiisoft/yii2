@@ -78,6 +78,52 @@ final class ModuleActionMapTest extends TestCase
         );
     }
 
+    public function testMappedActionMatchesRouteWithSurroundingSlashes(): void
+    {
+        $module = new Module('mymod');
+
+        $module->actionMap = ['ping' => PingAction::class];
+
+        self::assertSame(
+            'pong-slash',
+            $module->runAction('/ping/', ['name' => 'slash']),
+            'Surrounding slashes must be ignored when matching a key.',
+        );
+    }
+
+    public function testLongerRouteFallsThroughToControllerMapWhenFirstSegmentIsMappedAction(): void
+    {
+        $module = new Module('mymod');
+
+        $module->controllerMap = ['ping' => PingController::class];
+        $module->actionMap = ['ping' => PingAction::class];
+
+        self::assertSame(
+            'pong-exact',
+            $module->runAction('ping', ['name' => 'exact']),
+            'Exact route must run the mapped action.',
+        );
+        self::assertSame(
+            'legacy:hello',
+            $module->runAction('ping/echo'),
+            'Longer route must reach the controller with the same first segment.',
+        );
+    }
+
+    public function testThrowInvalidRouteExceptionWhenMappedActionRouteHasTrailingSegments(): void
+    {
+        $module = new Module('mymod');
+
+        $module->actionMap = ['ping' => PingAction::class];
+
+        $this->expectException(InvalidRouteException::class);
+        $this->expectExceptionMessage(
+            'Unable to resolve the request "mymod/ping/anything/else".',
+        );
+
+        $module->runAction('ping/anything/else', ['name' => 'suffix']);
+    }
+
     public function testActionNotInMapFallsThroughToControllerPipeline(): void
     {
         $module = new Module('mymod');

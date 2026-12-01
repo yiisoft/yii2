@@ -15,6 +15,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use Yii;
 use yii\base\Action;
 use yii\base\InvalidConfigException;
+use yii\base\Module;
 use yii\filters\AccessRule;
 use yii\web\Controller;
 use yii\web\Request;
@@ -138,6 +139,29 @@ class AccessRuleTest extends TestCase
         $this->assertFalse($rule->allows($action, $user, $request));
         $action->id = 'foreign';
         $this->assertNull($rule->allows($action, $user, $request));
+    }
+
+    public function testMatchActionForDiscoveredStandaloneAction(): void
+    {
+        $module = new Module(
+            'mymod',
+            Yii::$app,
+            ['actionNamespace' => 'yiiunit\\framework\\base\\stub\\actions'],
+        );
+
+        $module->runAction('post/view-details');
+
+        $rule = new AccessRule(
+            [
+                'allow' => true,
+                'actions' => ['view-details'],
+            ],
+        );
+
+        $this->assertTrue(
+            $rule->allows(Yii::$app->requestedAction, false, $this->mockRequest()),
+            'Rule keyed by the last route segment must match the discovered action.',
+        );
     }
 
     public function testMatchController(): void

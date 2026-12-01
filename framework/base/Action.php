@@ -51,6 +51,10 @@ class Action extends Component
     /**
      * @var string|null ID of the action; `null` between construction and dispatcher post-assignment for standalone
      * actions resolved through {@see Module::$actionMap} or {@see Module::$actionNamespace}.
+     *
+     * A standalone action receives its {@see Module::$actionMap} key, or the last route segment when it is discovered
+     * through {@see Module::$actionNamespace} (for example `delete` for the route `post/delete`). Filters keyed by action
+     * ID, such as {@see \yii\filters\VerbFilter::$actions}, use this value; {@see getUniqueId()} returns the full route.
      */
     public $id;
     /**
@@ -65,6 +69,11 @@ class Action extends Component
      * @since 22.0
      */
     private Module|null $_module = null;
+    /**
+     * Route segments between the owning module and the action ID of a standalone action discovered through
+     * {@see Module::$actionNamespace}, without leading or trailing slashes; empty otherwise.
+     */
+    private string $_routePrefix = '';
 
     /**
      * Constructor.
@@ -87,8 +96,9 @@ class Action extends Component
      *
      * When the action is hosted by a controller, the ID is composed of the controller's unique ID and the action ID.
      *
-     * For standalone handlers (no controller), the ID falls back to the owning module's unique ID, or to the action ID
-     * alone when no module is attached.
+     * For standalone handlers (no controller), the ID is composed of the owning module's unique ID and the route
+     * relative to that module (for example `admin/post/delete`), or of that route alone when no module is attached or
+     * the module is the application.
      *
      * @return string The unique ID of this action among the whole application.
      */
@@ -101,7 +111,9 @@ class Action extends Component
         $module = $this->getModule();
         $moduleId = $module !== null ? $module->getUniqueId() : '';
 
-        return $moduleId === '' ? $this->id : $moduleId . '/' . $this->id;
+        $route = $this->_routePrefix === '' ? $this->id : "{$this->_routePrefix}/{$this->id}";
+
+        return $moduleId === '' ? $route : "{$moduleId}/{$route}";
     }
 
     /**
@@ -134,6 +146,22 @@ class Action extends Component
     public function setModule(Module|null $module): void
     {
         $this->_module = $module;
+    }
+
+    /**
+     * Sets the route segments between the owning module and the action ID, so that {@see getUniqueId()} returns the
+     * full route of a standalone action discovered through {@see Module::$actionNamespace}.
+     *
+     * Used by {@see Module::createStandaloneAction()} only; application code does not need to call it.
+     *
+     * @param string $prefix The route segments without leading or trailing slashes (for example `post` for the route
+     * `post/delete`), or an empty string when the action ID is the whole route.
+     *
+     * @since 22.0
+     */
+    public function setRoutePrefix(string $prefix): void
+    {
+        $this->_routePrefix = $prefix;
     }
 
     /**

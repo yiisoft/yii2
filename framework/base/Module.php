@@ -10,6 +10,7 @@ declare(strict_types=1);
 
 namespace yii\base;
 
+use ReflectionClass;
 use Yii;
 use yii\di\ServiceLocator;
 
@@ -106,8 +107,9 @@ class Module extends ServiceLocator
      * configurations. Mapped actions are dispatched by {@see runAction()} without requiring a hosting controller, in
      * parallel to {@see $controllerMap}.
      *
-     * Each entry maps an ID (the first route segment) to either a fully qualified class name or an array configuration
-     * accepted by {@see \Yii::createObject()}. The class must extend {@see Action}.
+     * Each entry maps a route relative to this module, without leading or trailing slashes, to either a fully qualified
+     * class name or an array configuration accepted by {@see \Yii::createObject()}. The class must extend
+     * {@see Action}. The key becomes the action's {@see Action::$id}.
      *
      * Usage example:
      *
@@ -118,14 +120,17 @@ class Module extends ServiceLocator
      * ]
      * ```
      *
-     * Action IDs in this map take precedence over IDs in {@see $controllerMap} and over module/controller resolution.
+     * A key takes precedence over {@see $controllerMap} and over module/controller resolution for the exact route only.
      *
-     * Routes whose first segment is not present here fall through to the legacy controller pipeline unchanged.
+     * Routes that do not equal a key fall through to the legacy controller pipeline unchanged, including longer routes
+     * that start with a key (for example `health/status` with a `health` key), so a sub-module or controller with the
+     * same first segment still handles them.
      *
      * Resolution scope: this map is consulted only by the module whose {@see runAction()} handles the route (typically
      * the application). Unlike {@see $controllerMap}, it is NOT resolved recursively across sub-modules during
-     * nested-route dispatch. To expose a standalone action under a sub-module, rely on {@see $actionNamespace} (which
-     * IS resolved recursively), or register the action in the dispatching module's {@see $actionMap}.
+     * nested-route dispatch. To expose a standalone action under a sub-module, set the sub-module's
+     * {@see $actionNamespace} (which IS resolved recursively), or register the action in the dispatching module's
+     * {@see $actionMap}.
      *
      * @since 22.0
      */
@@ -147,9 +152,11 @@ class Module extends ServiceLocator
      * The namespace where standalone {@see Action} subclasses are located for convention-based discovery, parallel to
      * {@see $controllerNamespace} for controllers.
      *
-     * If not set, defaults to the value of {@see $controllerNamespace} during {@see init()}, so standalone actions can
-     * live next to controllers under the same root. Set this property to a different namespace to organize standalone
-     * actions in their own folder (for example, vertical slices under `app\UseCase`):
+     * Discovery is opt-in: when this property is `null` (the default) or an empty string, the module resolves no route
+     * to a standalone action by convention, on applications and sub-modules alike, and a sub-module does not inherit
+     * the setting of its parent. Set it to the value of {@see $controllerNamespace} to keep standalone actions next to
+     * controllers, or to a different namespace to organize them in their own folder (for example, vertical slices
+     * under `app\UseCase`):
      *
      * Usage example:
      *
@@ -159,7 +166,9 @@ class Module extends ServiceLocator
      *
      * With the example above, route `posts/index` resolves to `app\UseCase\posts\IndexAction`, route
      * `posts/view-summary` resolves to `app\UseCase\posts\ViewSummaryAction`, and so on. The same hyphen, slash, and
-     * CamelCase rules apply as for controllers (see {@see createControllerByID()}).
+     * CamelCase rules apply as for controllers (see {@see createControllerByID()}). Only the exact spelling of the
+     * class name resolves. The discovered action's {@see Action::$id} is the last route segment (`view-summary`), and
+     * {@see Action::getUniqueId()} returns the full route.
      *
      * Resolution order in {@see runAction()}: explicit {@see $controllerMap}/{@see $actionMap} entries are checked
      * first, then sub-modules, then controllers by namespace, and finally standalone actions by namespace. When a
@@ -271,10 +280,6 @@ class Module extends ServiceLocator
             if (($pos = strrpos($class, '\\')) !== false) {
                 $this->controllerNamespace = substr($class, 0, $pos) . '\\controllers';
             }
-        }
-
-        if ($this->actionNamespace === null) {
-            $this->actionNamespace = $this->controllerNamespace;
         }
     }
 
@@ -608,12 +613,13 @@ class Module extends ServiceLocator
      *
      * If the route is empty, the method will use [[defaultRoute]].
      *
-     * Since version 22.0, when the first segment of the route matches a key in [[actionMap]], the action is dispatched
-     * as a standalone action via [[runMappedAction()]], without resolving a controller. When no controller resolves the
-     * route either, the method falls back to convention-based standalone action lookup under [[actionNamespace]] via
-     * [[createStandaloneAction()]]. When a controller method AND a standalone Action class both match the same route,
-     * the method throws [[InvalidConfigException]] so the developer disambiguates instead of silently shadowing one or
-     * the other.
+     * Since version 22.0, when the route, trimmed of leading and trailing slashes, equals a key in [[actionMap]], the
+     * action is dispatched as a standalone action via [[runMappedAction()]], without resolving a controller. When no
+     * controller resolves the route either, the method falls back to convention-based standalone action lookup under
+     * [[actionNamespace]] via [[createStandaloneAction()]]; the resulting action runs through the lifecycle of the
+     * module that owns it and of every ancestor of that module. When a controller method AND a standalone Action class
+     * both match the same route, the method throws [[InvalidConfigException]] so the developer disambiguates instead
+     * of silently shadowing one or the other.
      *
      * @param string $route The route that specifies the action.
      * @param array $params The parameters to be passed to the action.
@@ -627,13 +633,8 @@ class Module extends ServiceLocator
     {
         $normalizedRoute = trim((string) $route, '/');
 
-        if ($normalizedRoute !== '' && $this->actionMap !== []) {
-            $separator = strpos($normalizedRoute, '/');
-            $actionId = $separator === false ? $normalizedRoute : substr($normalizedRoute, 0, $separator);
-
-            if (isset($this->actionMap[$actionId])) {
-                return $this->runMappedAction($actionId, $params);
-            }
+        if ($normalizedRoute !== '' && isset($this->actionMap[$normalizedRoute])) {
+            return $this->runMappedAction($normalizedRoute, $params);
         }
 
         $parts = $this->createController($route);
@@ -724,8 +725,13 @@ class Module extends ServiceLocator
      * CamelCased class name with an `Action` suffix, the preceding segments form a sub-namespace prefix, and the result
      * is looked up under the owning module's [[actionNamespace]].
      *
-     * The resolved class must extend [[Action]] and must NOT extend [[Controller]]; otherwise this method returns
-     * `null` and the caller falls through to the controller pipeline (or to `InvalidRouteException`).
+     * The resolved class must be declared with exactly the computed name, so case and hyphen variants of a route do not
+     * resolve, must extend [[Action]], must NOT extend [[Controller]], and must be instantiable (not abstract, no
+     * private constructor); otherwise this method returns `null` and the caller falls through to the controller
+     * pipeline (or to `InvalidRouteException`).
+     *
+     * The returned action is owned by the module that resolved it. Its [[Action::$id]] is the last route segment, and
+     * [[Action::getUniqueId()]] returns the full route including the owning module's unique ID.
      *
      * @param string $route The route relative to this module.
      *
@@ -788,15 +794,26 @@ class Module extends ServiceLocator
             return null;
         }
 
+        $reflection = new ReflectionClass($className);
+
+        if ($reflection->getName() !== $className) {
+            return null;
+        }
+
         if (!is_subclass_of($className, Action::class) || is_subclass_of($className, Controller::class)) {
+            return null;
+        }
+
+        if (!$reflection->isInstantiable()) {
             return null;
         }
 
         /** @var Action $action */
         $action = Yii::createObject($className);
 
-        $action->id = $route;
+        $action->id = $idPart;
 
+        $action->setRoutePrefix(rtrim($prefix, '/'));
         $action->setModule($this);
 
         return $action;
@@ -805,8 +822,10 @@ class Module extends ServiceLocator
     /**
      * Runs a standalone {@see Action} instance through the standard module/action event lifecycle.
      *
-     * Module ancestors fire [[EVENT_BEFORE_ACTION]] outer-to-inner before execution and [[EVENT_AFTER_ACTION]]
-     * inner-to-outer afterwards, mirroring [[Controller::runAction()]]. The action itself also fires
+     * The module chain starts at the module that owns the action ({@see Action::getModule()}, or this module when the
+     * action has none) and includes every ancestor up to the application. The chain fires [[EVENT_BEFORE_ACTION]]
+     * outer-to-inner before execution and [[EVENT_AFTER_ACTION]] inner-to-outer afterwards, mirroring
+     * [[Controller::runAction()]]. The action itself also fires
      * [[Controller::EVENT_BEFORE_ACTION]] and [[Controller::EVENT_AFTER_ACTION]] so behaviors attached via the action's
      * [[behaviors()]] (for example [[\yii\filters\AccessControl]] or [[\yii\filters\VerbFilter]]) participate in the
      * lifecycle.
@@ -826,8 +845,10 @@ class Module extends ServiceLocator
             Yii::$app->requestedAction = $action;
         }
 
-        $modulesOuterToInner = [$this];
-        $ancestor = $this->module;
+        $owner = $action->getModule() ?? $this;
+
+        $modulesOuterToInner = [$owner];
+        $ancestor = $owner->module;
 
         while ($ancestor !== null) {
             array_unshift($modulesOuterToInner, $ancestor);

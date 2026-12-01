@@ -251,6 +251,29 @@ final class WebActionTest extends TestCase
         }
     }
 
+    public function testThrowMethodNotAllowedHttpExceptionWhenDiscoveredActionVerbIsNotAllowed(): void
+    {
+        $originalMethod = $_SERVER['REQUEST_METHOD'] ?? null;
+        $_SERVER['REQUEST_METHOD'] = 'GET';
+
+        $module = new Module(
+            'mymod',
+            Yii::$app,
+            ['actionNamespace' => 'yiiunit\\framework\\web\\stub'],
+        );
+
+        try {
+            $this->expectException(MethodNotAllowedHttpException::class);
+            $this->expectExceptionMessage(
+                'Method Not Allowed. This URL can only handle the following request methods: POST.',
+            );
+
+            $module->runAction('standalone/guarded');
+        } finally {
+            $this->restoreRequestMethod($originalMethod);
+        }
+    }
+
     private function restoreRequestMethod(string|null $method): void
     {
         if ($method === null) {
