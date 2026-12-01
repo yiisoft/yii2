@@ -178,10 +178,11 @@ definition** by type, then the **global container** by type, then `null` if the 
 inside `run()`. A request parameter with the same name as a `run()` parameter is bound before any of these, so do not
 name a route parameter like an injected one (`?db=x` reaches `Connection $db` as a string and fails with a
 `TypeError`). A [[yii\base\Action]] resolves `run()` parameters through
-[[\yii\di\Container::resolveCallableDependencies()]] instead: the container builds an instantiable class without
-registration, and an interface or abstract class without a definition raises [[yii\di\NotInstantiableException]] unless
-the parameter has a default value, even when it is nullable. Route scalars on a [[yii\web\Action]] are coerced and
-validated (`?id=abc` for `int $id` raises [[yii\web\BadRequestHttpException]], not a `TypeError`).
+[[\yii\di\Container::resolveCallableDependencies()]] instead: an application component named like the parameter is
+used first; otherwise the container builds an instantiable class without registration, and an interface or abstract
+class without a definition raises [[yii\di\NotInstantiableException]] unless the parameter has a default value, even
+when it is nullable. Route scalars on a [[yii\web\Action]] are coerced and validated (`?id=abc` for `int $id` raises
+[[yii\web\BadRequestHttpException]], not a `TypeError`).
 
 > **Advanced — `init()` and the action id.** The dispatcher calls `Yii::createObject()` with no positional arguments and
 > assigns [[yii\base\Action::$id]] _after_ construction. Modern actions need not call `parent::__construct()`. Call it
