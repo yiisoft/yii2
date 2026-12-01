@@ -167,12 +167,15 @@ final class HealthAction extends Action
 The container builds `HealthProbe` without any registration. A `Connection` constructor parameter would instead receive
 a new, unconfigured connection from the container, not the `db` component, so take components as `run()` parameters.
 
-For a `run()` parameter, the binder resolves typed non-builtin parameters in this order: a **module component** named
-like the parameter, then a **module DI definition** by type, then the **global container** by type, then `null` if the
-parameter is nullable, otherwise [[yii\web\ServerErrorHttpException]]. A class that is neither a component nor
-registered in a container (such as `HealthProbe` above, or a form model) is therefore not injected into `run()`: take it
-in the constructor or create it inside `run()`. Route scalars on a [[yii\web\Action]] are coerced
-and validated (`?id=abc` for `int $id` raises [[yii\web\BadRequestHttpException]], not a `TypeError`).
+For a `run()` parameter of a [[yii\web\Action]], the binder resolves typed non-builtin parameters in this order: a
+**module component** named like the parameter, then a **module DI definition** by type, then the **global container**
+by type, then `null` if the parameter is nullable, otherwise [[yii\web\ServerErrorHttpException]]. A class that is
+neither a component nor registered in a container (such as `HealthProbe` above, or a form model) is therefore not
+injected into `run()`: take it in the constructor or create it inside `run()`. A [[yii\base\Action]] resolves `run()`
+parameters through [[\yii\di\Container::resolveCallableDependencies()]] instead: the container builds an instantiable
+class without registration, and a type it cannot build raises an exception unless the parameter has a default value,
+even when it is nullable. Route scalars on a [[yii\web\Action]] are coerced and validated (`?id=abc` for `int $id`
+raises [[yii\web\BadRequestHttpException]], not a `TypeError`).
 
 > **Advanced — `init()` and the action id.** The dispatcher calls `Yii::createObject()` with no positional arguments and
 > assigns [[yii\base\Action::$id]] _after_ construction. Modern actions need not call `parent::__construct()`. Call it
