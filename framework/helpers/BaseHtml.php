@@ -2238,15 +2238,66 @@ class BaseHtml
     public static function cssStyleToArray($style)
     {
         $result = [];
-        // semicolons inside of quoted strings and parentheses, such as `url(data:...;base64,...)`, do not end a property
-        $quoted = '"(?:[^"\\\\]++|\\\\.)*+"|\'(?:[^\'\\\\]++|\\\\.)*+\'';
-        $pattern = '/(?:' . $quoted . '|\((?:[^()"\'\\\\]++|\\\\.|' . $quoted . ')*+\))(*SKIP)(*FAIL)|;/s';
-        foreach (preg_split($pattern, $style) as $property) {
+        foreach (self::splitCssStyle($style) as $property) {
             $property = explode(':', $property, 2);
             if (count($property) > 1) {
                 $result[trim($property[0])] = trim($property[1]);
             }
         }
+
+        return $result;
+    }
+
+    /**
+     * Splits a CSS style string at the semicolons that end a property.
+     *
+     * Semicolons in quoted strings, comments, escapes and parentheses, such as `url(data:...;base64,...)`, do not end
+     * a property. Strings, comments and parentheses that are not closed are not taken into account.
+     *
+     * @param string $style the CSS style string
+     * @return string[] the properties
+     */
+    private static function splitCssStyle($style)
+    {
+        $style = (string) $style;
+        $length = strlen($style);
+        $ends = [];
+        $nestedEnds = [];
+        $depth = 0;
+        $i = 0;
+        while (($i += strcspn($style, "\\\"'/();", $i)) < $length) {
+            $char = $style[$i];
+            if ($char === '\\') {
+                $i++;
+            } elseif ($char === '"' || $char === "'") {
+                if (preg_match("/{$char}(?:[^{$char}\\\\]++|\\\\.)*+{$char}/As", $style, $matches, 0, $i)) {
+                    $i += strlen($matches[0]) - 1;
+                }
+            } elseif ($char === '/') {
+                if (substr($style, $i, 2) === '/*' && ($end = strpos($style, '*/', $i + 2)) !== false) {
+                    $i = $end + 1;
+                }
+            } elseif ($char === '(') {
+                $depth++;
+            } elseif ($char === ')') {
+                if ($depth > 0 && --$depth === 0) {
+                    $nestedEnds = [];
+                }
+            } elseif ($depth > 0) {
+                $nestedEnds[] = $i;
+            } else {
+                $ends[] = $i;
+            }
+            $i++;
+        }
+
+        $result = [];
+        $start = 0;
+        foreach (array_merge($ends, $nestedEnds) as $end) {
+            $result[] = substr($style, $start, $end - $start);
+            $start = $end + 1;
+        }
+        $result[] = substr($style, $start);
 
         return $result;
     }

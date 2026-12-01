@@ -1401,6 +1401,28 @@ EOD;
             'content' => '"a',
             'color' => 'red',
         ], Html::cssStyleToArray('width: calc(1px; content: "a; color: red;'));
+        $this->assertEquals([
+            '--x' => 'fn(a();b)',
+            'color' => 'red',
+        ], Html::cssStyleToArray('--x: fn(a();b); color: red;'));
+        $this->assertEquals([
+            'color' => 'red /* ";( */',
+            'width' => '1px',
+            'content' => '"x"',
+        ], Html::cssStyleToArray('color: red /* ";( */; width: 1px; content: "x";'));
+        $this->assertEquals([
+            '--label' => 'a\\"',
+            'color' => 'red',
+            'content' => '"x"',
+        ], Html::cssStyleToArray('--label: a\\"; color: red; content: "x";'));
+        $this->assertEquals([
+            'width' => 'calc(fn(a',
+            'color' => 'red',
+        ], Html::cssStyleToArray('width: calc(fn(a;b); color: red;'));
+        $this->assertEquals([
+            'color' => 'red /* a',
+            'width' => '1px',
+        ], Html::cssStyleToArray('color: red /* a; width: 1px'));
     }
 
     public function testAddCssStyle(): void
