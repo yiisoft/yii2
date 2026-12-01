@@ -12,20 +12,24 @@ namespace yiiunit\framework\base;
 
 use PHPUnit\Framework\Attributes\Group;
 use Yii;
+use yii\base\ActionEvent;
 use yii\base\InvalidConfigException;
 use yii\base\InvalidRouteException;
 use yii\base\Module;
 use yiiunit\framework\base\stub\actions\LegacyDiscoverableAction;
+use yiiunit\framework\base\stub\actions\post\ViewAction;
+use yiiunit\framework\base\stub\actions\post\ViewDetailsAction;
 use yiiunit\framework\base\stub\standalone\ActionTestService;
 use yiiunit\TestCase;
+
+use function class_exists;
 
 /**
  * Unit tests for {@see \yii\base\Module} convention-based standalone action discovery via `Module::$actionNamespace`.
  *
- * Verifies the parallel between controllers and standalone actions: `actionNamespace` defaults to
- * `controllerNamespace`, supports hyphen and sub-namespace prefixes in routes, recurses through sub-modules, yields
- * precedence to controllers when both could match a route, and rejects classes with the `Action` suffix that are
- * actually `Controller` subclasses.
+ * Verifies the parallel between controllers and standalone actions: discovery is opt-in through `actionNamespace`,
+ * supports hyphen and sub-namespace prefixes in routes, recurses through sub-modules, yields precedence to controllers
+ * when both could match a route, and rejects classes with the `Action` suffix that are actually `Controller` subclasses.
  *
  * @author Wilmer Arambula <terabytesoftw@gmail.com>
  * @since 22.0
@@ -43,7 +47,7 @@ final class ModuleActionNamespaceTest extends TestCase
         $this->mockApplication();
     }
 
-    public function testActionNamespaceDefaultsToControllerNamespaceAfterInit(): void
+    public function testActionNamespaceIsNullWhenNotConfigured(): void
     {
         $module = new Module(
             'mymod',
@@ -51,10 +55,9 @@ final class ModuleActionNamespaceTest extends TestCase
             ['controllerNamespace' => self::FIXTURE_NAMESPACE],
         );
 
-        self::assertSame(
-            self::FIXTURE_NAMESPACE,
+        self::assertNull(
             $module->actionNamespace,
-            "'actionNamespace' should default to 'controllerNamespace' when not configured.",
+            "Discovery must stay disabled instead of inheriting 'controllerNamespace'.",
         );
     }
 
@@ -81,7 +84,10 @@ final class ModuleActionNamespaceTest extends TestCase
         $module = new Module(
             'mymod',
             null,
-            ['controllerNamespace' => self::FIXTURE_NAMESPACE],
+            [
+                'controllerNamespace' => self::FIXTURE_NAMESPACE,
+                'actionNamespace' => self::FIXTURE_NAMESPACE,
+            ],
         );
 
         $result = $module->runAction('post/index');
@@ -98,7 +104,10 @@ final class ModuleActionNamespaceTest extends TestCase
         $module = new Module(
             'mymod',
             null,
-            ['controllerNamespace' => self::FIXTURE_NAMESPACE],
+            [
+                'controllerNamespace' => self::FIXTURE_NAMESPACE,
+                'actionNamespace' => self::FIXTURE_NAMESPACE,
+            ],
         );
 
         $result = $module->runAction('post/view-details');
@@ -115,7 +124,10 @@ final class ModuleActionNamespaceTest extends TestCase
         $module = new Module(
             'mymod',
             null,
-            ['controllerNamespace' => self::FIXTURE_NAMESPACE],
+            [
+                'controllerNamespace' => self::FIXTURE_NAMESPACE,
+                'actionNamespace' => self::FIXTURE_NAMESPACE,
+            ],
         );
 
         $result = $module->runAction('admin/posts/view');
@@ -152,7 +164,10 @@ final class ModuleActionNamespaceTest extends TestCase
         $parent = new Module(
             'parent',
             null,
-            ['controllerNamespace' => self::FIXTURE_NAMESPACE],
+            [
+                'controllerNamespace' => self::FIXTURE_NAMESPACE,
+                'actionNamespace' => self::FIXTURE_NAMESPACE,
+            ],
         );
 
         $parent->setModule(
@@ -160,6 +175,7 @@ final class ModuleActionNamespaceTest extends TestCase
             [
                 'class' => Module::class,
                 'controllerNamespace' => self::FIXTURE_NAMESPACE . '\\admin',
+                'actionNamespace' => self::FIXTURE_NAMESPACE . '\\admin',
             ],
         );
 
@@ -172,12 +188,181 @@ final class ModuleActionNamespaceTest extends TestCase
         );
     }
 
+    public function testDiscoveredActionIdIsLastRouteSegment(): void
+    {
+        $module = new Module(
+            'mymod',
+            Yii::$app,
+            ['actionNamespace' => self::FIXTURE_NAMESPACE],
+        );
+
+        $module->runAction('post/view-details');
+
+        self::assertSame(
+            'view-details',
+            Yii::$app->requestedAction?->id,
+            'ID must exclude the sub-namespace segments of the route.',
+        );
+    }
+
+    public function testDiscoveredActionUniqueIdIsFullRouteIncludingModule(): void
+    {
+        $parent = new Module(
+            'parent',
+            Yii::$app,
+        );
+
+        $parent->setModule(
+            'admin',
+            [
+                'class' => Module::class,
+                'actionNamespace' => self::FIXTURE_NAMESPACE . '\\admin',
+            ],
+        );
+
+        $parent->runAction('admin/posts/view');
+
+        self::assertSame(
+            'parent/admin/posts/view',
+            Yii::$app->requestedAction?->getUniqueId(),
+            'Unique ID must combine the owning module ID with the full relative route.',
+        );
+    }
+
+    public function testSubModuleBeforeActionRunsForDiscoveredStandaloneAction(): void
+    {
+        $parent = new Module(
+            'parent',
+            Yii::$app,
+        );
+
+        $parent->setModule(
+            'admin',
+            [
+                'class' => Module::class,
+                'actionNamespace' => self::FIXTURE_NAMESPACE . '\\admin',
+            ],
+        );
+
+        $events = [];
+
+        foreach (['parent' => $parent, 'child' => $parent->getModule('admin')] as $name => $module) {
+            $module->on(
+                Module::EVENT_BEFORE_ACTION,
+                static function () use (&$events, $name): void {
+                    $events[] = "{$name}-before";
+                },
+            );
+            $module->on(
+                Module::EVENT_AFTER_ACTION,
+                static function () use (&$events, $name): void {
+                    $events[] = "{$name}-after";
+                },
+            );
+        }
+
+        $result = $parent->runAction('admin/posts/view');
+
+        self::assertSame(
+            'admin-posts-view',
+            $result,
+            'Action result must pass through the module chain.',
+        );
+        self::assertSame(
+            ['parent-before', 'child-before', 'child-after', 'parent-after'],
+            $events,
+            'Owning sub-module must join the chain after its parent and leave it first.',
+        );
+    }
+
+    public function testSubModuleBeforeActionCancelsDiscoveredStandaloneAction(): void
+    {
+        $parent = new Module(
+            'parent',
+            Yii::$app,
+        );
+
+        $parent->setModule(
+            'admin',
+            [
+                'class' => Module::class,
+                'actionNamespace' => self::FIXTURE_NAMESPACE . '\\admin',
+            ],
+        );
+
+        $parent->getModule('admin')->on(
+            Module::EVENT_BEFORE_ACTION,
+            static function (ActionEvent $event): void {
+                $event->isValid = false;
+            },
+        );
+
+        $result = $parent->runAction('admin/posts/view');
+
+        self::assertNull(
+            $result,
+            "Sub-module veto must yield 'null'.",
+        );
+        self::assertNull(
+            Yii::$app->requestedParams,
+            'Canceled action must not bind parameters.',
+        );
+    }
+
+    public function testNestedSubModulesFireEventsOuterToInnerForDiscoveredStandaloneAction(): void
+    {
+        $parent = new Module(
+            'parent',
+            Yii::$app,
+        );
+        $child = new Module(
+            'admin',
+            $parent,
+        );
+        $grandchild = new Module(
+            'posts',
+            $child,
+            ['actionNamespace' => self::FIXTURE_NAMESPACE . '\\admin\\posts'],
+        );
+
+        $parent->setModule('admin', $child);
+        $child->setModule('posts', $grandchild);
+
+        $events = [];
+
+        foreach (['parent' => $parent, 'child' => $child, 'grandchild' => $grandchild] as $name => $module) {
+            $module->on(
+                Module::EVENT_BEFORE_ACTION,
+                static function () use (&$events, $name): void {
+                    $events[] = "{$name}-before";
+                },
+            );
+            $module->on(
+                Module::EVENT_AFTER_ACTION,
+                static function () use (&$events, $name): void {
+                    $events[] = "{$name}-after";
+                },
+            );
+        }
+
+        $parent->runAction('admin/posts/view');
+
+        self::assertSame(
+            ['parent-before', 'child-before', 'grandchild-before', 'grandchild-after', 'child-after', 'parent-after'],
+            $events,
+            'Order: outermost first before the action, innermost first after it.',
+        );
+    }
+
     public function testStandaloneActionRejectsControllerSubclass(): void
     {
         $module = new Module(
             'mymod',
             null,
-            ['controllerNamespace' => self::FIXTURE_NAMESPACE],
+            [
+                'controllerNamespace' => self::FIXTURE_NAMESPACE,
+                'actionNamespace' => self::FIXTURE_NAMESPACE,
+            ],
         );
 
         $this->expectException(InvalidRouteException::class);
@@ -190,7 +375,10 @@ final class ModuleActionNamespaceTest extends TestCase
         $module = new Module(
             'mymod',
             null,
-            ['controllerNamespace' => self::FIXTURE_NAMESPACE],
+            [
+                'controllerNamespace' => self::FIXTURE_NAMESPACE,
+                'actionNamespace' => self::FIXTURE_NAMESPACE,
+            ],
         );
 
         $this->expectException(InvalidConfigException::class);
@@ -202,12 +390,136 @@ final class ModuleActionNamespaceTest extends TestCase
         $module->runAction('post/view');
     }
 
+    public function testThrowInvalidRouteExceptionWhenLastSegmentCaseVariantMatchesLoadedAction(): void
+    {
+        $module = new Module(
+            'mymod',
+            null,
+            ['actionNamespace' => self::FIXTURE_NAMESPACE],
+        );
+
+        self::assertTrue(
+            class_exists(ViewDetailsAction::class),
+            'Canonical class must be loaded before the variant is dispatched.',
+        );
+
+        $this->expectException(InvalidRouteException::class);
+        $this->expectExceptionMessage(
+            'Unable to resolve the request "mymod/post/viewdetails".',
+        );
+
+        $module->runAction('post/viewdetails');
+    }
+
+    public function testThrowInvalidRouteExceptionWhenHyphenVariantMatchesLoadedAction(): void
+    {
+        $module = new Module(
+            'mymod',
+            null,
+            ['actionNamespace' => self::FIXTURE_NAMESPACE],
+        );
+
+        self::assertTrue(
+            class_exists(ViewDetailsAction::class),
+            'Canonical class must be loaded before the variant is dispatched.',
+        );
+
+        $this->expectException(InvalidRouteException::class);
+        $this->expectExceptionMessage(
+            'Unable to resolve the request "mymod/post/v-iewdetails".',
+        );
+
+        $module->runAction('post/v-iewdetails');
+    }
+
+    public function testThrowInvalidRouteExceptionWhenPrefixCaseVariantMatchesLoadedAction(): void
+    {
+        $module = new Module(
+            'mymod',
+            null,
+            ['actionNamespace' => self::FIXTURE_NAMESPACE],
+        );
+
+        self::assertTrue(
+            class_exists(ViewDetailsAction::class),
+            'Canonical class must be loaded before the variant is dispatched.',
+        );
+
+        $this->expectException(InvalidRouteException::class);
+        $this->expectExceptionMessage(
+            'Unable to resolve the request "mymod/POST/view-details".',
+        );
+
+        $module->runAction('POST/view-details');
+    }
+
+    public function testThrowInvalidRouteExceptionWhenPrefixCaseVariantMatchesShadowedRoute(): void
+    {
+        $module = new Module(
+            'mymod',
+            null,
+            [
+                'controllerNamespace' => self::FIXTURE_NAMESPACE,
+                'actionNamespace' => self::FIXTURE_NAMESPACE,
+            ],
+        );
+
+        self::assertTrue(
+            class_exists(ViewAction::class),
+            'Canonical class must be loaded before the variant is dispatched.',
+        );
+
+        $this->expectException(InvalidRouteException::class);
+        $this->expectExceptionMessage(
+            'Unable to resolve the request "mymod/POST/view".',
+        );
+
+        $module->runAction('POST/view');
+    }
+
+    public function testThrowInvalidRouteExceptionWhenConventionClassIsAbstract(): void
+    {
+        $module = new Module(
+            'mymod',
+            null,
+            ['actionNamespace' => self::FIXTURE_NAMESPACE],
+        );
+
+        $this->expectException(InvalidRouteException::class);
+        $this->expectExceptionMessage(
+            'Unable to resolve the request "mymod/post/base".',
+        );
+
+        $module->runAction('post/base');
+    }
+
+    public function testControllerActionRunsWhenConventionClassIsAbstract(): void
+    {
+        $module = new Module(
+            'mymod',
+            null,
+            [
+                'controllerNamespace' => self::FIXTURE_NAMESPACE,
+                'actionNamespace' => self::FIXTURE_NAMESPACE,
+            ],
+        );
+
+        self::assertSame(
+            'controller-base',
+            $module->runAction('post/base'),
+            'Abstract class must not count as a shadowing standalone action.',
+        );
+    }
+
     public function testThrowInvalidRouteExceptionWhenNoControllerNorActionMatches(): void
     {
         $module = new Module(
             'mymod',
             null,
-            ['controllerNamespace' => self::FIXTURE_NAMESPACE],
+            [
+                'controllerNamespace' => self::FIXTURE_NAMESPACE,
+                'actionNamespace' => self::FIXTURE_NAMESPACE,
+            ],
         );
 
         $this->expectException(InvalidRouteException::class);
@@ -218,12 +530,90 @@ final class ModuleActionNamespaceTest extends TestCase
         $module->runAction('does-not-exist');
     }
 
+    public function testThrowInvalidRouteExceptionWhenActionNamespaceIsNotConfigured(): void
+    {
+        $module = new Module(
+            'mymod',
+            null,
+            ['controllerNamespace' => self::FIXTURE_NAMESPACE],
+        );
+
+        $this->expectException(InvalidRouteException::class);
+        $this->expectExceptionMessage(
+            'Unable to resolve the request "mymod/admin/posts/view".',
+        );
+
+        $module->runAction('admin/posts/view');
+    }
+
+    public function testApplicationAndModuleAgreeOnActionNamespaceDefault(): void
+    {
+        $this->mockWebApplication(['controllerNamespace' => self::FIXTURE_NAMESPACE]);
+
+        $module = new Module(
+            'mymod',
+            null,
+            ['controllerNamespace' => self::FIXTURE_NAMESPACE],
+        );
+
+        self::assertSame(
+            $module->actionNamespace,
+            Yii::$app->actionNamespace,
+            'Application and module must share the unconfigured value.',
+        );
+    }
+
+    public function testThrowInvalidRouteExceptionWhenApplicationActionNamespaceIsNotConfigured(): void
+    {
+        $this->mockWebApplication(['controllerNamespace' => self::FIXTURE_NAMESPACE]);
+
+        $this->expectException(InvalidRouteException::class);
+        $this->expectExceptionMessage(
+            'Unable to resolve the request "admin/posts/view".',
+        );
+
+        Yii::$app->runAction('admin/posts/view');
+    }
+
+    public function testThrowInvalidRouteExceptionWhenSubModuleHostsActionClassWithoutOptIn(): void
+    {
+        $parent = new Module(
+            'parent',
+            Yii::$app,
+            ['actionNamespace' => self::FIXTURE_NAMESPACE],
+        );
+
+        $parent->setModule(
+            'admin',
+            [
+                'class' => Module::class,
+                'controllerNamespace' => 'yiiunit\\framework\\base\\stub\\controller',
+            ],
+        );
+
+        self::assertSame(
+            'external',
+            $parent->runAction('admin/mapped-action/external'),
+            'Action class must stay reachable through its hosting controller.',
+        );
+
+        $this->expectException(InvalidRouteException::class);
+        $this->expectExceptionMessage(
+            'Unable to resolve the request "parent/admin/external".',
+        );
+
+        $parent->runAction('admin/external');
+    }
+
     public function testLegacyConstructorActionDiscoveredByNamespaceReceivesNullIdFromDispatcher(): void
     {
         $module = new Module(
             'mymod',
             Yii::$app,
-            ['controllerNamespace' => self::FIXTURE_NAMESPACE],
+            [
+                'controllerNamespace' => self::FIXTURE_NAMESPACE,
+                'actionNamespace' => self::FIXTURE_NAMESPACE,
+            ],
         );
 
         $result = $module->runAction('legacy-discoverable');
@@ -251,7 +641,10 @@ final class ModuleActionNamespaceTest extends TestCase
         $module = new Module(
             'mymod',
             Yii::$app,
-            ['controllerNamespace' => self::FIXTURE_NAMESPACE],
+            [
+                'controllerNamespace' => self::FIXTURE_NAMESPACE,
+                'actionNamespace' => self::FIXTURE_NAMESPACE,
+            ],
         );
 
         $module->runAction('legacy-discoverable');
@@ -285,7 +678,10 @@ final class ModuleActionNamespaceTest extends TestCase
         $module = new Module(
             'mymod',
             null,
-            ['controllerNamespace' => self::FIXTURE_NAMESPACE],
+            [
+                'controllerNamespace' => self::FIXTURE_NAMESPACE,
+                'actionNamespace' => self::FIXTURE_NAMESPACE,
+            ],
         );
 
         $result = $module->runAction('health');

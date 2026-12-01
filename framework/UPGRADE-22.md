@@ -348,6 +348,21 @@ Yii2 `22.0` adds standalone action discovery through `Module::$actionMap`, `Modu
 - `Module::$actionMap` is consulted by the module whose `runAction()` handles the route. It is not recursively resolved
   through child modules. Use the child module's `actionNamespace`, or register the action in the dispatching module's
   `actionMap`.
+- A `Module::$actionMap` key matches only the exact route, trimmed of leading and trailing slashes. A longer route that
+  starts with a key, such as `health/status` for a `health` key, is not dispatched to the mapped action: it goes through
+  the controller pipeline and raises `InvalidRouteException` when nothing else resolves it. A key that contains a slash
+  matches that full route.
+- Convention-based discovery is opt-in. `Module::$actionNamespace` has no default: while it is `null` or an empty
+  string, the module (application or sub-module) resolves no route to a standalone action class, and a sub-module does
+  not inherit the setting of its parent. Set `'actionNamespace' => 'app\\controllers'` to keep standalone actions next
+  to controllers. Only the exact spelling of the class name resolves, and abstract classes are never dispatched.
+- For an action discovered through `actionNamespace`, `Action::$id` is the last route segment (`delete` for the route
+  `post/delete`), and `Action::getUniqueId()` returns the full route including the owning module (`admin/post/delete`).
+  Key `VerbFilter::$actions`, `AccessRule::$actions`, and the `only`/`except` lists of filters attached to the action by
+  the short ID. Filters attached to a module match the route relative to that module, as for controller actions.
+- A discovered action runs through the lifecycle of every module from the application down to the module that owns
+  it: `beforeAction()` outermost first and `afterAction()` innermost first, including their events and behaviors, so
+  module-level access control applies to standalone actions as it does to controller actions.
 
 ## Database abstraction layer
 

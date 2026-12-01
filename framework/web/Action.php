@@ -26,7 +26,8 @@ use yii\base\Action as BaseAction;
  * HTTP-specific scalar filtering and exception mapping. Reserve that base class for non-HTTP contexts (console actions,
  * queue jobs, scheduled tasks).
  *
- * Usage example:
+ * Usage example, handling the route `health` once the application sets `'actionNamespace' => 'app\\controllers'`
+ * (discovery is disabled until then) or maps the class in [[\yii\base\Module::$actionMap]]:
  *
  * ```php
  * namespace app\controllers;

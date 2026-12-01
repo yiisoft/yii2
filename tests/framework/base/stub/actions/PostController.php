@@ -20,6 +20,11 @@ use yii\base\Controller;
  */
 final class PostController extends Controller
 {
+    public function actionBase(): string
+    {
+        return 'controller-base';
+    }
+
     public function actionView(): string
     {
         return 'controller-view';
