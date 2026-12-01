@@ -335,7 +335,8 @@ need updated expectations.
 
 `yii\base\InlineAction::runWithParams()` now invokes `beforeRun()` and `afterRun()`, matching the lifecycle of other
 actions. If a custom inline-action class called these hooks manually, remove the duplicate calls. A `false` result from
-`beforeRun()` now prevents the action method from running, and `afterRun()` may transform the result.
+`beforeRun()` now prevents the action method from running. `afterRun()` is called after the action method, and its
+return value is ignored.
 
 ### Standalone actions
 
@@ -359,7 +360,10 @@ Yii2 `22.0` adds standalone action discovery through `Module::$actionMap`, `Modu
 - For an action discovered through `actionNamespace`, `Action::$id` is the last route segment (`delete` for the route
   `post/delete`), and `Action::getUniqueId()` returns the full route including the owning module (`admin/post/delete`).
   Key `VerbFilter::$actions`, `AccessRule::$actions`, and the `only`/`except` lists of filters attached to the action by
-  the short ID. Filters attached to a module match the route relative to that module, as for controller actions.
+  the short ID. Filters attached to a module match the route relative to that module, as for controller actions. An
+  `actions` entry written with the full route (`post/delete`) does not match, so a route-specific deny rule falls
+  through to a later allow rule. For a rule of a module-level `AccessControl` that must target one route, use a
+  `matchCallback` such as `fn ($rule, $action) => $action->getUniqueId() === 'admin/post/delete'`.
 - A discovered action runs through the lifecycle of every module from the application down to the module that owns
   it: `beforeAction()` outermost first and `afterAction()` innermost first, including their events and behaviors, so
   module-level access control applies to standalone actions as it does to controller actions.

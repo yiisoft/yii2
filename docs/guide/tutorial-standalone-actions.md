@@ -9,15 +9,21 @@ unchanged. You opt in only where you want it.
 Two optional mechanisms dispatch standalone actions, mirroring the two Yii has always offered for controllers:
 
 - [[yii\base\Module::$actionNamespace]] — convention-based discovery, parallel to
-  [[yii\base\Module::$controllerNamespace]]. Defaults to `$controllerNamespace`, so by default actions live under the
-  same root as controllers. **This is the mechanism you will use most.**
+  [[yii\base\Module::$controllerNamespace]]. It is opt-in: the property has no default, and no route resolves to an
+  action class until you set it. **This is the mechanism you will use most.**
 - [[yii\base\Module::$actionMap]] — explicit registration, parallel to [[yii\base\Module::$controllerMap]]. For
   endpoints that do not follow the convention (custom IDs, third-party classes).
 
 ## Quick start
 
-Drop a class named `<X>Action` (extending [[yii\web\Action]] for HTTP, not [[yii\base\Controller]]) in the right folder
-and a route resolves to it. With the default configuration the folder is `app/controllers/`:
+Drop a class named `<X>Action` (extending [[yii\web\Action]] for HTTP, not [[yii\base\Controller]]) in the folder that
+`actionNamespace` points to and a route resolves to it. To keep actions next to controllers, in `app/controllers/`,
+enable discovery in the application configuration:
+
+```php
+// config/web.php
+'actionNamespace' => 'app\\controllers',
+```
 
 ```php
 // app/controllers/HealthAction.php  ->  route: health
@@ -50,7 +56,8 @@ final class HealthAction extends Action
 
 A request whose route resolves to `health` runs `HealthAction::run()` directly. No controller is instantiated, no
 `actionXxx` method is called, and `Yii::$app->controller` stays `null`. The typed parameters of `run()`
-(`Connection $db`, `Response $response`) are resolved by the DI container. Filters in the action's `behaviors()`
+(`Connection $db`, `Response $response`) receive the application components `db` and `response`, matched by parameter
+name (see [Dependency injection](#dependency-injection)). Filters in the action's `behaviors()`
 (such as [[yii\filters\AccessControl]] or [[yii\filters\VerbFilter]]) participate in the lifecycle exactly as on a
 controller.
 
@@ -60,7 +67,9 @@ The convention is the same as for controllers, with two differences: the class s
 and the parent is [[yii\base\Action]] / [[yii\web\Action]].
 
 **Rule:** the **last** route segment becomes the class name (`<Camel>Action`); every **preceding** segment becomes a
-sub-namespace (folder), appended verbatim to `$actionNamespace`.
+sub-namespace (folder), appended verbatim to `$actionNamespace`. Only this canonical spelling resolves: a route that
+differs from it in letter case (`Post/index`, `post/viewsummary`) or in hyphen placement (`post/view--summary`,
+`post/view-summary-`) does not resolve, even when the class exists.
 
 With `actionNamespace` set to `app\usecase`:
 
@@ -78,9 +87,14 @@ With `actionNamespace` set to `app\usecase`:
 - **The last segment must start with a lowercase letter** (`[a-z]`). Folder segments are matched verbatim, so keep them
   lowercase to match conventional routes.
 - **The first segment must not collide with a registered sub-module id.** If a sub-module with that id exists,
-  resolution recurses into it (using _its_ `actionNamespace`) instead of looking under the current one.
+  resolution recurses into it (using _its_ `actionNamespace`) instead of looking under the current one. A sub-module
+  does not inherit the `actionNamespace` of its parent: while its own is unset, no route under it resolves to an
+  action class.
 - **The class must extend [[yii\base\Action]] (or [[yii\web\Action]]) and must not extend [[yii\base\Controller]].** A
   `<X>Action` class that extends `Controller` is skipped.
+- **The class must be instantiable.** An abstract class, or one with a private constructor, is skipped: its route is
+  unresolved, and it does not count as a match for the controller ambiguity check (see
+  [Coexistence and routing order](#coexistence-and-routing-order)).
 - Empty segments (`//`) never resolve.
 
 ## Choosing the base class
@@ -98,42 +112,82 @@ standalone dispatch also runs through `Module::runAction()`, but is out of scope
 
 Standalone actions support DI in **two places**, and both coexist:
 
-- **Constructor** — typed parameters on `__construct()` are resolved once, before the action runs. Use for long-lived
-  collaborators (DB, mailer, repositories) and anything you need from `behaviors()` or `init()`.
-- **`run()`** — typed parameters are resolved per invocation. Use for request-scoped artifacts ([[yii\web\Request]],
-  [[yii\web\Response]], [[yii\web\User]]) and route scalars (`int $id`, `string $slug`).
+- **Constructor**: typed parameters on `__construct()` are resolved once, before the action runs, by the DI container
+  ([[yii\di\Container]]) only; application components are not looked up by name here. Use for services the container
+  builds or has a definition for (repositories, API clients, your own classes) and anything you need from `behaviors()`
+  or `init()`.
+- **`run()`**: typed parameters are resolved per invocation. Use for application components matched by parameter name
+  (`Connection $db`), request-scoped artifacts ([[yii\web\Request]], [[yii\web\Response]], [[yii\web\User]]) and route
+  scalars (`int $id`, `string $slug`).
 
 ```php
+// app/services/HealthProbe.php
+namespace app\services;
+
+use yii\db\Connection;
+
+final class HealthProbe
+{
+    public function ping(Connection $db): bool
+    {
+        try {
+            $db->createCommand('SELECT 1')->queryScalar();
+        } catch (\Throwable) {
+            return false;
+        }
+
+        return true;
+    }
+}
+```
+
+```php
+// app/controllers/HealthAction.php
+namespace app\controllers;
+
+use app\services\HealthProbe;
+use yii\db\Connection;
+use yii\web\Action;
+use yii\web\Response;
+
 final class HealthAction extends Action
 {
-    public function __construct(private readonly Connection $db) {}
+    public function __construct(private readonly HealthProbe $probe) {}
 
-    public function run(Response $response): Response
+    public function run(Connection $db, Response $response): Response
     {
         $response->format = Response::FORMAT_JSON;
-        $response->data = ['db' => $this->db->open() ? 'ok' : 'down'];
+        $response->data = ['db' => $this->probe->ping($db) ? 'ok' : 'down'];
 
         return $response;
     }
 }
 ```
 
+The container builds `HealthProbe` without any registration. A `Connection` constructor parameter would instead receive
+a new, unconfigured connection from the container, not the `db` component, so take components as `run()` parameters.
+
 For a `run()` parameter, the binder resolves typed non-builtin parameters in this order: a **module component** named
 like the parameter, then a **module DI definition** by type, then the **global container** by type, then `null` if the
-parameter is nullable, otherwise [[yii\web\ServerErrorHttpException]]. Route scalars on a [[yii\web\Action]] are coerced
+parameter is nullable, otherwise [[yii\web\ServerErrorHttpException]]. A class that is neither a component nor
+registered in a container (such as `HealthProbe` above, or a form model) is therefore not injected into `run()`: take it
+in the constructor or create it inside `run()`. Route scalars on a [[yii\web\Action]] are coerced
 and validated (`?id=abc` for `int $id` raises [[yii\web\BadRequestHttpException]], not a `TypeError`).
 
 > **Advanced — `init()` and the action id.** The dispatcher calls `Yii::createObject()` with no positional arguments and
 > assigns [[yii\base\Action::$id]] _after_ construction. Modern actions need not call `parent::__construct()`. Call it
 > explicitly only if you rely on [[yii\base\Action::init()]] (for example, attaching behaviors there) — but note that
 > during `init()` the id is still `null`. Logic that depends on the id belongs in `behaviors()` event handlers, which
-> fire on `EVENT_BEFORE_ACTION` after the id is assigned. Controllers and `actions()`-registered actions keep the
+> fire on `EVENT_BEFORE_ACTION` after the id is assigned. The id of a discovered action is the last route segment
+> (`delete` for `post/delete`), and the id of an `actionMap` entry is its key; [[yii\base\Action::getUniqueId()]]
+> returns the full route, including the owning module. Controllers and `actions()`-registered actions keep the
 > historical `__construct($id, $controller, $config)` contract; the DI-friendly path applies only to standalone actions.
 
 ## Organizing actions
 
-By default `actionNamespace` equals `controllerNamespace`, so actions sit next to controllers. For a separate root
-(vertical slices, use cases, ports/adapters), point `actionNamespace` elsewhere:
+`actionNamespace` has no default. Setting it to the value of `controllerNamespace` (`app\controllers`) puts actions next
+to controllers, as in the quick start. For a separate root (vertical slices, use cases, ports/adapters), point it
+elsewhere:
 
 ```php
 // config/web.php
@@ -159,12 +213,15 @@ this, but three configuration-only approaches give a clean route without writing
 - **`urlManager` rules** — keep the internal route, expose a clean public URL:
   `'user/login' => 'user/login/login'`.
 - **Sub-modules + a uniform class name** — register `user` and `login` as plain [[yii\base\Module]] instances with
-  `actionNamespace`, and name each slice's action `DefaultAction` (the module default route). Then `user/login`
-  resolves natively to `usecase/user/login/DefaultAction.php`, no alias.
+  `actionNamespace`, `login` nested in `user`, each with its own value (`app\usecase\user` and
+  `app\usecase\user\login`), because a sub-module does not inherit it. Name each slice's action `DefaultAction` (the
+  module default route). Then `user/login` resolves natively to `usecase/user/login/DefaultAction.php`, no alias.
 
 > **Note:** `actionMap` is consulted only by the module whose `runAction()` handles the route (typically the
 > application). Unlike `controllerMap`, it is not resolved recursively across sub-modules. `actionNamespace` discovery
-> _is_ recursive, so for sub-module standalone actions prefer the convention.
+> _is_ recursive, so for sub-module standalone actions prefer the convention; each sub-module opts in with its own
+> `actionNamespace`. A discovered action runs the `beforeAction()` and `afterAction()` hooks (with their events and
+> behaviors) of every module from the application down to the module that owns it.
 
 ## A complete CRUD example
 
@@ -324,8 +381,10 @@ final class CreateAction extends Action
         ];
     }
 
-    public function run(Request $request, Response $response, User $user, PostForm $form): Response|string
+    public function run(Request $request, Response $response, User $user): Response|string
     {
+        $form = new PostForm();
+
         if (!$form->load($request->post()) || !$form->validate()) {
             $response->statusCode = 422;
 
@@ -346,9 +405,10 @@ final class CreateAction extends Action
 ```
 
 `AccessControl` and `VerbFilter` attach to the action's `EVENT_BEFORE_ACTION` and run before `run()`. `Request`,
-`Response`, and `User` are application components (resolved by name); `PostForm` is autowired by class. Validation runs
-on the form, not the ActiveRecord. Because no controller runs, add a CSRF filter to `behaviors()` for this POST route
-(see [CSRF protection](#csrf-protection)).
+`Response`, and `User` are application components (resolved by name); `PostForm` is created in `run()`, because a class
+that is not registered in a container is not injected into `run()`. Validation runs on the form, not the ActiveRecord.
+Because no controller runs, add a CSRF filter to `behaviors()` for this POST route (see
+[CSRF protection](#csrf-protection)).
 
 **`UpdateAction`, `DeleteAction`, `SearchAction`** follow the same pattern. Update is Create with a leading lookup
 (`Post::findOne($id) ?? throw …`) guarded by `$request->isPut || $request->isPatch`. Delete only needs a `VerbFilter`
@@ -411,16 +471,18 @@ entries take precedence over the convention.
 The same application can mix controllers (in `app/controllers/`) and standalone actions (wherever `actionNamespace`
 points). `Module::runAction()` resolves a route deterministically:
 
-1. **`actionMap`** (matched on the first segment, at the dispatching module).
+1. **`actionMap`** (matched on the exact route, trimmed of leading and trailing slashes, at the dispatching module; a
+   key may contain slashes). A longer route that starts with a key (`health/status` for a `health` key) is not
+   dispatched to the mapped action and continues with the steps below.
 2. **`controllerMap`**.
 3. **Sub-modules** (matched on the first segment, recursively).
 4. **Controller by namespace** — `<X>Controller` with a matching `actionXxx` method.
 5. **Standalone action by namespace** — `<X>Action` under `actionNamespace`.
 
 If a controller method **and** a standalone Action class both match the same route, `runAction()` throws
-`InvalidConfigException` so you disambiguate explicitly. Existing applications upgrade with no behavioral change,
-because before 22.0 a class file at the convention path was never resolved. You can adopt the pattern feature by
-feature; there is no global switch.
+`InvalidConfigException` so you disambiguate explicitly. Discovery is opt-in: while a module leaves `actionNamespace`
+unset, no route of that module resolves to an action class, so existing applications keep their routing until they set
+it. You can adopt the pattern feature by feature; each module opts in with its own `actionNamespace`.
 
 ## URL generation inside standalone actions
 
