@@ -226,7 +226,7 @@ class Pagination extends BaseObject implements Linkable
     }
 
     /**
-     * @param int $value the number of items per page.
+     * @param int|null $value the number of items per page. Null resets it, so it is computed again by getPageSize().
      * @param bool $validatePageSize whether to validate page size.
      */
     public function setPageSize($value, $validatePageSize = false)
