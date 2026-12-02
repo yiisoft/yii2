@@ -2252,7 +2252,8 @@ class BaseHtml
      * Splits a CSS style string at the semicolons that end a property.
      *
      * Semicolons in quoted strings, comments, escapes and parentheses, such as `url(data:...;base64,...)`, do not end
-     * a property. Strings, comments and parentheses that are not closed are not taken into account.
+     * a property. Strings, comments and parentheses that are not closed are not taken into account. A string also ends
+     * at an unescaped newline, and `/*` in an unquoted URL does not start a comment.
      *
      * @param string $style the CSS style string
      * @return string[] the properties
@@ -2270,7 +2271,8 @@ class BaseHtml
             if ($char === '\\') {
                 $i++;
             } elseif ($char === '"' || $char === "'") {
-                if (preg_match("/{$char}(?:[^{$char}\\\\]++|\\\\.)*+{$char}/As", $style, $matches, 0, $i)) {
+                // a string ends at an unescaped newline
+                if (preg_match("/{$char}(?:[^{$char}\\\\\\n\\r\\f]++|\\\\.)*+{$char}/As", $style, $matches, 0, $i)) {
                     $i += strlen($matches[0]) - 1;
                 }
             } elseif ($char === '/') {
@@ -2278,7 +2280,17 @@ class BaseHtml
                     $i = $end + 1;
                 }
             } elseif ($char === '(') {
-                $depth++;
+                // an unquoted URL, such as `url(/*)`, ends at the first unescaped closing parenthesis
+                if (
+                    $i >= 3
+                    && strcasecmp(substr($style, $i - 3, 3), 'url') === 0
+                    && ($i === 3 || !preg_match('/[\w\-\\\\]/', $style[$i - 4]))
+                    && preg_match('/\(\s*+(?![\'"])(?:[^)\\\\]++|\\\\.)*+\)/As', $style, $matches, 0, $i)
+                ) {
+                    $i += strlen($matches[0]) - 1;
+                } else {
+                    $depth++;
+                }
             } elseif ($char === ')') {
                 if ($depth > 0 && --$depth === 0) {
                     $nestedEnds = [];

@@ -1423,6 +1423,24 @@ EOD;
             'color' => 'red /* a',
             'width' => '1px',
         ], Html::cssStyleToArray('color: red /* a; width: 1px'));
+        $this->assertEquals([
+            'content' => '"a',
+            'color' => 'red',
+            'font-family' => '"x"',
+        ], Html::cssStyleToArray("content: \"a\n; color: red; font-family: \"x\";"));
+        $this->assertEquals([
+            'content' => "\"a\\\nb;c\"",
+            'color' => 'red',
+        ], Html::cssStyleToArray("content: \"a\\\nb;c\"; color: red;"));
+        $this->assertEquals([
+            'background' => 'url(/*)',
+            'color' => 'red',
+            'content' => '"*/"',
+        ], Html::cssStyleToArray('background: url(/*); color: red; content: "*/";'));
+        $this->assertEquals([
+            'background' => 'URL( a;b\\) )',
+            'color' => 'red',
+        ], Html::cssStyleToArray('background: URL( a;b\\) ); color: red;'));
     }
 
     public function testAddCssStyle(): void
