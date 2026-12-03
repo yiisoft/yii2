@@ -201,4 +201,11 @@ class UrlValidatorTest extends TestCase
             'A pattern without the schemes token must be passed through.',
         );
     }
+
+    public function testValidateValueRejectsTrailingNewline(): void
+    {
+        $validator = new UrlValidator();
+
+        $this->assertFalse($validator->validate("http://example.com\n"));
+    }
 }
