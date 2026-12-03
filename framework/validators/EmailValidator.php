@@ -11,7 +11,6 @@ namespace yii\validators;
 use Yii;
 use yii\base\ErrorException;
 use yii\base\InvalidConfigException;
-use yii\helpers\Html;
 use yii\helpers\Json;
 use yii\web\JsExpression;
 
@@ -180,8 +179,8 @@ class EmailValidator extends Validator
     public function getClientOptions($model, $attribute)
     {
         $options = [
-            'pattern' => new JsExpression(Html::escapeJsRegularExpression($this->pattern)),
-            'fullPattern' => new JsExpression(Html::escapeJsRegularExpression($this->fullPattern)),
+            'pattern' => new JsExpression(preg_replace('/D(?=[a-zA-Z]*$)/', '', $this->pattern)),
+            'fullPattern' => new JsExpression(preg_replace('/D(?=[a-zA-Z]*$)/', '', $this->fullPattern)),
             'allowName' => $this->allowName,
             'message' => $this->formatMessage($this->message, [
                 'attribute' => $model->getAttributeLabel($attribute),

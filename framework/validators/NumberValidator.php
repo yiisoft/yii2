@@ -9,7 +9,6 @@
 namespace yii\validators;
 
 use Yii;
-use yii\helpers\Html;
 use yii\helpers\Json;
 use yii\helpers\StringHelper;
 use yii\web\JsExpression;
@@ -168,7 +167,7 @@ class NumberValidator extends Validator
         $label = $model->getAttributeLabel($attribute);
 
         $options = [
-            'pattern' => new JsExpression(Html::escapeJsRegularExpression($this->integerOnly ? $this->integerPattern : $this->numberPattern)),
+            'pattern' => new JsExpression(preg_replace('/D(?=[a-zA-Z]*$)/', '', $this->integerOnly ? $this->integerPattern : $this->numberPattern)),
             'message' => $this->formatMessage($this->message, [
                 'attribute' => $label,
             ]),

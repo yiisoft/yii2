@@ -215,4 +215,14 @@ class UrlValidatorTest extends TestCase
         $this->assertTrue($validator->validate('http://example.com/?query'));
         $this->assertTrue($validator->validate('http://example.com/#fragment'));
     }
+
+    public function testGetClientOptionsKeepsCustomModifiersAndDropsDollarEndOnly(): void
+    {
+        $validator = new UrlValidator(['pattern' => '/^{schemes}:\/\/.+$/sD']);
+        $model = new FakedValidationModel();
+
+        $options = $validator->getClientOptions($model, 'attr_url');
+
+        $this->assertEquals(new JsExpression('/^(http|https):\/\/.+$/s'), $options['pattern']);
+    }
 }

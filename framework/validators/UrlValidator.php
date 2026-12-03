@@ -10,7 +10,6 @@ namespace yii\validators;
 
 use Yii;
 use yii\base\InvalidConfigException;
-use yii\helpers\Html;
 use yii\helpers\Json;
 use yii\web\JsExpression;
 
@@ -141,7 +140,7 @@ class UrlValidator extends Validator
         }
 
         $options = [
-            'pattern' => new JsExpression(Html::escapeJsRegularExpression($pattern)),
+            'pattern' => new JsExpression(preg_replace('/D(?=[a-zA-Z]*$)/', '', $pattern)),
             'message' => $this->formatMessage($this->message, [
                 'attribute' => $model->getAttributeLabel($attribute),
             ]),
