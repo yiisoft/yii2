@@ -2418,7 +2418,7 @@ class BaseHtml
             $pattern = substr($pattern, 0, $pos + 1);
         }
         if (!empty($flag)) {
-            $pattern .= preg_replace('/[^igmu]/', '', $flag);
+            $pattern .= preg_replace('/[^igmsu]/', '', $flag);
         }
 
         return $pattern;

@@ -5,6 +5,7 @@ Yii Framework 2 Change Log
 ------------------------
 
 - Bug #21165: Fix `yii\validators\EmailValidator`, `UrlValidator`, `IpValidator` and `NumberValidator` accepting a value with a trailing newline: their patterns get the `D` modifier, so `$` matches only at the end of the string (lav45)
+- Bug #21165: Keep the `s` modifier in `yii\helpers\BaseHtml::escapeJsRegularExpression()`, JavaScript supports it (lav45)
 - Bug #21150: Fix `yii\web\AssetManager` ignoring the `only`, `except`, `beforeCopy` and `afterCopy` publish options when `linkAssets` is enabled, which published files excluded by these options (rob006)
 - Enh #21150: Add the `files` publish option to `yii\web\AssetManager::publish()` to publish only the listed files and directories of an asset bundle (rob006)
 - Bug #21073: Fix `MultipartFormDataParser` boundary extraction when `Content-Type` has additional parameters (iliaal)

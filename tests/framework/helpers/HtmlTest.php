@@ -2134,6 +2134,11 @@ EOD;
         $expected = '/([a-z0-9-]+)/ugim';
         $actual = Html::escapeJsRegularExpression('/([a-z0-9-]+)/dugimex');
         $this->assertSame($expected, $actual);
+
+        // dotAll is supported by JavaScript, the PCRE-only D modifier is dropped
+        $expected = '/^a.b$/s';
+        $actual = Html::escapeJsRegularExpression('/^a.b$/sD');
+        $this->assertSame($expected, $actual);
     }
 
     /**
