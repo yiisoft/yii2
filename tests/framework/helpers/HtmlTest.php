@@ -1433,6 +1433,10 @@ EOD;
             'color' => 'red',
         ], Html::cssStyleToArray("content: \"a\\\nb;c\"; color: red;"));
         $this->assertEquals([
+            'content' => "\"a\\\r\nb;c\"",
+            'color' => 'red',
+        ], Html::cssStyleToArray("content: \"a\\\r\nb;c\"; color: red;"));
+        $this->assertEquals([
             'background' => 'url(/*)',
             'color' => 'red',
             'content' => '"*/"',
@@ -1441,6 +1445,11 @@ EOD;
             'background' => 'URL( a;b\\) )',
             'color' => 'red',
         ], Html::cssStyleToArray('background: URL( a;b\\) ); color: red;'));
+        $this->assertEquals([
+            '--x' => '#url(a();b)',
+            '--y' => '@url(a();b)',
+            'color' => 'red',
+        ], Html::cssStyleToArray('--x: #url(a();b); --y: @url(a();b); color: red;'));
     }
 
     public function testAddCssStyle(): void

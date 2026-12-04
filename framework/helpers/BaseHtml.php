@@ -2272,7 +2272,7 @@ class BaseHtml
                 $i++;
             } elseif ($char === '"' || $char === "'") {
                 // a string ends at an unescaped newline
-                if (preg_match("/{$char}(?:[^{$char}\\\\\\n\\r\\f]++|\\\\.)*+{$char}/As", $style, $matches, 0, $i)) {
+                if (preg_match("/{$char}(?:[^{$char}\\\\\\n\\r\\f]++|\\\\(?:\\r\\n|.))*+{$char}/As", $style, $matches, 0, $i)) {
                     $i += strlen($matches[0]) - 1;
                 }
             } elseif ($char === '/') {
@@ -2280,11 +2280,12 @@ class BaseHtml
                     $i = $end + 1;
                 }
             } elseif ($char === '(') {
-                // an unquoted URL, such as `url(/*)`, ends at the first unescaped closing parenthesis
+                // an unquoted URL, such as `url(/*)`, ends at the first unescaped closing parenthesis;
+                // `#url(` and `@url(` are a hash and an at-keyword, not URLs
                 if (
                     $i >= 3
                     && strcasecmp(substr($style, $i - 3, 3), 'url') === 0
-                    && ($i === 3 || !preg_match('/[\w\-\\\\]/', $style[$i - 4]))
+                    && ($i === 3 || !preg_match('/[\w\-\\\\#@]/', $style[$i - 4]))
                     && preg_match('/\(\s*+(?![\'"])(?:[^)\\\\]++|\\\\.)*+\)/As', $style, $matches, 0, $i)
                 ) {
                     $i += strlen($matches[0]) - 1;
