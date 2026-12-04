@@ -2265,6 +2265,8 @@ class BaseHtml
         $ends = [];
         $nestedEnds = [];
         $depth = 0;
+        // once a `/*` has no closing `*/`, no later `/*` has one either
+        $hasCommentEnd = true;
         $i = 0;
         while (($i += strcspn($style, "\\\"'/();", $i)) < $length) {
             $char = $style[$i];
@@ -2276,16 +2278,26 @@ class BaseHtml
                     $i += strlen($matches[0]) - 1;
                 }
             } elseif ($char === '/') {
-                if (substr($style, $i, 2) === '/*' && ($end = strpos($style, '*/', $i + 2)) !== false) {
-                    $i = $end + 1;
+                if ($hasCommentEnd && substr($style, $i, 2) === '/*') {
+                    $end = strpos($style, '*/', $i + 2);
+                    if ($end === false) {
+                        $hasCommentEnd = false;
+                    } else {
+                        $i = $end + 1;
+                    }
                 }
             } elseif ($char === '(') {
                 // an unquoted URL, such as `url(/*)`, ends at the first unescaped closing parenthesis;
-                // `#url(` and `@url(` are a hash and an at-keyword, not URLs
+                // `#url(` and `@url(` are a hash and an at-keyword, and `a\ url(` and `\61 url(` are
+                // functions whose names only end in "url" (the space is escaped or ends the escape)
                 if (
                     $i >= 3
                     && strcasecmp(substr($style, $i - 3, 3), 'url') === 0
                     && ($i === 3 || !preg_match('/[\w\-\\\\#@]/', $style[$i - 4]))
+                    && !preg_match(
+                        '/(?<!\\\\)(?:\\\\\\\\)*+\\\\(?:[\s\S]|[0-9a-f]{1,6}(?:\r\n|\s))$/Di',
+                        substr($style, max(0, $i - 24), min($i, 24) - 3)
+                    )
                     && preg_match('/\(\s*+(?![\'"])(?:[^)\\\\]++|\\\\.)*+\)/As', $style, $matches, 0, $i)
                 ) {
                     $i += strlen($matches[0]) - 1;

@@ -1450,6 +1450,18 @@ EOD;
             '--y' => '@url(a();b)',
             'color' => 'red',
         ], Html::cssStyleToArray('--x: #url(a();b); --y: @url(a();b); color: red;'));
+        $this->assertEquals([
+            '--x' => '\\61 url(a();b)',
+            '--y' => 'a\\ url(a();b)',
+            'color' => 'red',
+        ], Html::cssStyleToArray('--x: \\61 url(a();b); --y: a\\ url(a();b); color: red;'));
+        $this->assertEquals([
+            '--x' => '\\\\ url(/*)',
+            'color' => 'red',
+            'content' => '"*/"',
+        ], Html::cssStyleToArray('--x: \\\\ url(/*); color: red; content: "*/";'));
+        $style = str_repeat('/* a; ', 2000) . 'color: red';
+        $this->assertEquals(['color' => 'red'], Html::cssStyleToArray($style));
     }
 
     public function testAddCssStyle(): void
