@@ -68,8 +68,9 @@ use yii\web\Request;
  * statement for fetching the current page of data.
  * @property int $page The zero-based current page number.
  * @property-read int $pageCount Number of pages.
- * @property int $pageSize The number of items per page. If it is less than 1, it means the page size is
- * infinite, and thus a single page contains all items.
+ * @property-read int $pageSize The number of items per page. If it is less than 1, it means the page size is infinite,
+ * and thus a single page contains all items.
+ * @property-write int|null $pageSize The number of items per page. Null resets it, so it is computed again by getPageSize().
  *
  * @author Qiang Xue <qiang.xue@gmail.com>
  * @since 2.0
@@ -226,7 +227,7 @@ class Pagination extends BaseObject implements Linkable
     }
 
     /**
-     * @param int $value the number of items per page.
+     * @param int|null $value the number of items per page. Null resets it, so it is computed again by getPageSize().
      * @param bool $validatePageSize whether to validate page size.
      */
     public function setPageSize($value, $validatePageSize = false)
