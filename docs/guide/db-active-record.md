@@ -495,12 +495,28 @@ $customer->loadDefaultValues();
 Being populated by query results, [[yii\db\ActiveRecord]] performs automatic typecast for its attribute values, using
 information from [database table schema](db-dao.md#database-schema). This allows data retrieved from table column
 declared as integer to be populated in ActiveRecord instance with PHP integer, boolean with boolean and so on.
+The PHP type is chosen by the abstract column type ([[yii\db\ColumnSchema::$type]]) detected from the table schema:
+
+| Abstract column type                        | PHP type                                             |
+|---------------------------------------------|------------------------------------------------------|
+| `tinyint`, `smallint`, `integer`            | `integer`                                            |
+| `bigint`                                    | `integer` (see the limitations below)                |
+| `boolean`                                   | `boolean`                                            |
+| `float`, `double`                           | `float`                                              |
+| `json` (MySQL and PostgreSQL)               | `array` (the value is decoded with `json_decode()`)  |
+| `decimal`, `money` and all the other types  | `string`                                             |
+
+For example, MySQL `FLOAT`, `DOUBLE` and `REAL` columns as well as PostgreSQL `real` and `double precision` columns
+are converted to PHP `float`, while `DECIMAL` and `NUMERIC` columns are not converted and are represented as strings,
+otherwise they may lose precision. Note that MySQL `BOOL`/`BOOLEAN` columns are aliases for `TINYINT(1)` and
+are therefore converted to `integer`; only `BIT(1)` is converted to `boolean`.
+
 However, typecasting mechanism has several limitations:
 
-* Float values are not be converted and will be represented as strings, otherwise they may loose precision.
 * Conversion of the integer values depends on the integer capacity of the operation system you use. In particular:
-  values of column declared as 'unsigned integer' or 'big integer' will be converted to PHP integer only at 64-bit
-  operation system, while on 32-bit ones - they will be represented as strings.
+  values of column declared as 'unsigned integer' will be converted to PHP integer only at 64-bit operation system,
+  values of column declared as 'big integer' will be converted to PHP integer only if the column is signed and only
+  at 64-bit operation system. In all other cases they will be represented as strings.
 
 Note that attribute typecast is performed only during populating ActiveRecord instance from query result. There is no
 automatic conversion for the values loaded from HTTP request or set directly via property access.
