@@ -966,6 +966,13 @@ Upgrade from Yii 2.0.12
 * If you are using "asset" command to compress assets and your web application `assetManager` has `linkAssets` turned on,
   make sure that "asset" command config has `linkAssets` turned on as well.
 
+* The structure of the DB schema cache has changed. The new version ignores schema cache entries created by the old
+  version and rebuilds them, but the old version cannot read entries created by the new one and fails with
+  "Trying to get property of non-object". If you are upgrading multiple servers that share the same cache
+  (for example, one by one behind a load balancer), configure a separate cache instance
+  for the new code and use it only as a schema cache via `yii\db\Connection::$schemaCache`, so that old code uses
+  the old schema cache and new code uses the new one. The primary cache should stay shared as it was.
+
 
 Upgrade from Yii 2.0.11
 -----------------------
