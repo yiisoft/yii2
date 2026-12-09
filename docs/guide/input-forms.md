@@ -97,9 +97,15 @@ to the attribute name:
 ```php
 // allow multiple files to be uploaded:
 echo $form->field($model, 'uploadFile[]')->fileInput(['multiple'=>'multiple']);
+```
 
+Do not append `[]` when using [[yii\widgets\ActiveField::checkboxList()|checkboxList()]] or a
+[[yii\widgets\ActiveField::listBox()|listBox()]] with the `multiple` option. These methods add `[]` to the input name
+automatically, and appending it to the attribute name prevents the currently selected values from being checked:
+
+```php
 // allow multiple items to be checked:
-echo $form->field($model, 'items[]')->checkboxList(['a' => 'Item A', 'b' => 'Item B', 'c' => 'Item C']);
+echo $form->field($model, 'items')->checkboxList(['a' => 'Item A', 'b' => 'Item B', 'c' => 'Item C']);
 ```
 
 Be careful when naming form elements such as submit buttons. According to the [jQuery documentation](https://api.jquery.com/submit/) there
