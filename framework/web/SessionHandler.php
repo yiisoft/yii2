@@ -10,6 +10,9 @@ namespace yii\web;
 
 use SessionHandlerInterface;
 
+use function is_int;
+use function is_string;
+
 /**
  * SessionHandler implements an [[\SessionHandlerInterface]] for handling [[Session]] with custom session storage.
  *
@@ -69,11 +72,25 @@ class SessionHandler implements SessionHandlerInterface
     }
 
     /**
-     * @inheritDoc
+     * Returns the number of sessions deleted by [[Session::gcSession()]].
+     *
+     * PHP accepts an integer from a garbage collection handler, and `true` as one deleted session for handlers written
+     * for the boolean contract. Any other result is reported as a failure, as PHP did before this method declared its
+     * return type, instead of being coerced or raising a `TypeError`.
+     *
+     * @param int $max_lifetime The number of seconds after which data is seen as garbage.
+     *
+     * @return int|false The number of deleted sessions, or `false` on failure.
      */
     public function gc($max_lifetime): int|false
     {
-        return $this->_session->gcSession($max_lifetime);
+        $deleted = $this->_session->gcSession($max_lifetime);
+
+        if ($deleted === true) {
+            return 1;
+        }
+
+        return is_int($deleted) ? $deleted : false;
     }
 
     /**
@@ -87,11 +104,21 @@ class SessionHandler implements SessionHandlerInterface
     }
 
     /**
-     * @inheritDoc
+     * Returns the session data read by [[Session::readSession()]].
+     *
+     * PHP accepts only a string from a read handler. Any other result, such as the `null` that [[DbSession]] reads from
+     * a row without data, is reported as a failure, as PHP did before this method declared its return type, instead of
+     * being coerced or raising a `TypeError`.
+     *
+     * @param string $id The session ID.
+     *
+     * @return string|false The session data, or `false` on failure.
      */
     public function read($id): string|false
     {
-        return $this->_session->readSession($id);
+        $data = $this->_session->readSession($id);
+
+        return is_string($data) ? $data : false;
     }
 
     /**

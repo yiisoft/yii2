@@ -8,13 +8,20 @@
 
 namespace yiiunit\framework\web\session;
 
+use PHPUnit\Framework\Attributes\DataProviderExternal;
+use PHPUnit\Framework\Attributes\Group;
 use yii\web\Session;
 use yii\web\SessionHandler;
+use yiiunit\data\web\session\StorageResultSession;
+use yiiunit\framework\web\providers\SessionHandlerProvider;
 use yiiunit\TestCase;
 
 /**
- * @group web
+ * Unit tests for {@see Session} and {@see SessionHandler}.
+ *
+ * {@see SessionHandlerProvider} for test case data providers.
  */
+#[Group('web')]
 class SessionTest extends TestCase
 {
     use SessionTestTrait;
@@ -184,40 +191,48 @@ class SessionTest extends TestCase
         );
     }
 
-    public function testSessionHandlerGcReturnsResultOfSessionGc(): void
+    public function testSessionHandlerReturnsResultsOfDefaultStorage(): void
     {
         $handler = new SessionHandler(new Session());
 
-        $this->assertSame(0, $handler->gc(100), 'Default storage must report no deleted sessions.');
-
-        $failingSession = new class extends Session {
-            public function gcSession($maxLifetime)
-            {
-                return false;
-            }
-        };
-
-        $handler = new SessionHandler($failingSession);
-
-        $this->assertFalse($handler->gc(100), 'Failure of the session storage must be passed through.');
+        self::assertSame(
+            0,
+            $handler->gc(100),
+            'Default storage must report no deleted sessions.',
+        );
+        self::assertSame(
+            '',
+            $handler->read('id'),
+            'Default storage must report empty session data.',
+        );
     }
 
-    public function testSessionHandlerReadReturnsResultOfSessionRead(): void
+    #[DataProviderExternal(SessionHandlerProvider::class, 'gcResult')]
+    public function testSessionHandlerGcReportsStorageResult(mixed $storageResult, int|false $expected): void
     {
-        $handler = new SessionHandler(new Session());
+        $session = new StorageResultSession();
 
-        $this->assertSame('', $handler->read('id'), 'Default storage must report empty session data.');
+        $session->gcResult = $storageResult;
 
-        $failingSession = new class extends Session {
-            public function readSession($id)
-            {
-                return false;
-            }
-        };
+        self::assertSame(
+            $expected,
+            (new SessionHandler($session))->gc(100),
+            'Only a deleted count or a failure may reach PHP.',
+        );
+    }
 
-        $handler = new SessionHandler($failingSession);
+    #[DataProviderExternal(SessionHandlerProvider::class, 'readResult')]
+    public function testSessionHandlerReadReportsStorageResult(mixed $storageResult, string|false $expected): void
+    {
+        $session = new StorageResultSession();
 
-        $this->assertFalse($handler->read('id'), 'Failure of the session storage must be passed through.');
+        $session->readResult = $storageResult;
+
+        self::assertSame(
+            $expected,
+            (new SessionHandler($session))->read('id'),
+            'Only session data or a failure may reach PHP.',
+        );
     }
 
     public function testStrictModeReplacesUnknownIdWithoutCustomStorage(): void

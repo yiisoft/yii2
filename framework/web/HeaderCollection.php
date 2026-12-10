@@ -61,7 +61,7 @@ class HeaderCollection extends BaseObject implements \IteratorAggregate, \ArrayA
      * Returns the number of headers in the collection.
      * @return int the number of headers in the collection.
      */
-    public function getCount(): int
+    public function getCount()
     {
         return count($this->_headers);
     }
