@@ -323,7 +323,8 @@ Notable changes include:
   `getIterator(): \Traversable`, `read($id): string|false`) instead of `#[\ReturnTypeWillChange]`. Overrides of these
   methods must declare compatible return types. A return type added to an override is also valid against Yii2 `2.0`,
   so it can be added before upgrading. `SessionHandler::read()` and `SessionHandler::gc()` report a storage result of
-  another type as a failure, as PHP did before, instead of raising a `TypeError`.
+  another type as a failure, as PHP did before, instead of raising a `TypeError`; the exception is `true` from
+  `Session::gcSession()`, which `gc()` reports as `1` deleted session.
 - The database connection used to fetch query results is now passed through `Query::populate()`,
   `ActiveQueryTrait::createModels()`, `ActiveRecord::populateRecord()`, and `ActiveRecord::getTableSchema()`. Overrides
   of these methods must accept the new optional `$db` parameter and forward it when calling the parent implementation.
