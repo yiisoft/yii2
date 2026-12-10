@@ -40,7 +40,3 @@ parameters:
             # `Fixture::unload()` is an empty hook meant to be overridden, so `parent::unload()` calls are intentional
             message: '#^Call to yii\\test\\Fixture\:\:unload\(\) on a separate line has no effect\.$#'
             identifier: staticMethod.resultUnused
-        -
-            # `BaseHtmlPurifier::configure()` is an empty hook meant to be overridden in `HtmlPurifier`, so `static::configure()` calls are intentional
-            message: '#^Call to yii\\helpers\\BaseHtmlPurifier\:\:configure\(\) on a separate line has no effect\.$#'
-            identifier: staticMethod.resultUnused
