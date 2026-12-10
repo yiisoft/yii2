@@ -441,7 +441,8 @@ class Controller extends BaseController
      * Note that the values setting via options are not available
      * until [[beforeAction()]] is being called.
      *
-     * @param string $actionID the action id of the current request
+     * @param string $actionID the ID of the action to return the option names for. This is the action being run, or the
+     * action ID passed to [[getOptionValues()]].
      * @return string[] the names of the options valid for the action
      */
     public function options($actionID)
@@ -470,6 +471,9 @@ class Controller extends BaseController
     /**
      * Returns properties corresponding to the options for the action id
      * Child classes may override this method to specify possible properties.
+     *
+     * The values are the current values of the controller properties named by [[options()]]. The action does not need
+     * to be running, and the action ID is not checked against the actions of the controller.
      *
      * @param string $actionID the action id to return the option values for.
      * If it is empty, the option values of [[defaultAction]] are returned.

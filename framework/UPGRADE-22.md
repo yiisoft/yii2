@@ -373,6 +373,18 @@ Yii2 `22.0` adds standalone action discovery through `Module::$actionMap`, `Modu
   it: `beforeAction()` outermost first and `afterAction()` innermost first, including their events and behaviors, so
   module-level access control applies to standalone actions as it does to controller actions.
 
+### Console controller option values
+
+`yii\console\Controller::getOptionValues($actionID)` now returns the option values of the action named by `$actionID`.
+It previously ignored the argument, always used the running action, and failed when no action was running. An empty
+string resolves to `Controller::$defaultAction`, as in `runAction()`. The method signature is unchanged.
+
+Calls that pass the ID of the running action, such as `$this->getOptionValues($this->action->id)`, return the same
+values as before. In a controller whose `options()` returns action-specific options, review calls that pass anything
+else, such as a placeholder (`''` or `null`) or the ID of another action: pass `$this->action->id` to keep the previous
+result. An `options()` override now also receives every action ID passed to `getOptionValues()`, not only the ID of
+the action being run.
+
 ## Database abstraction layer
 
 ### Active Record population uses the query connection
@@ -758,6 +770,7 @@ The following HHVM-specific APIs were removed:
 - Run `composer dump-autoload` and verify that no code references `Yii::$classMap` or `Yii::autoload()`.
 - Search the application and its local extensions for every removed API listed above.
 - Verify that all custom framework subclasses have compatible native signatures.
+- In console controllers, verify that every `getOptionValues()` call passes the ID of the intended action.
 - Confirm that registered asset bundles resolve their NPM files and that no required bundle still uses `@bower`.
 - Test forms, grids, validators, CAPTCHA, PJAX, and inline `registerJs()` calls with and without the jQuery extension as
   appropriate for the application.

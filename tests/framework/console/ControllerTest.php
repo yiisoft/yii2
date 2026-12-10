@@ -25,6 +25,7 @@ use yii\console\Request;
 use yii\console\Response;
 use yii\helpers\Console;
 use yiiunit\framework\console\stubs\DummyService;
+use yiiunit\framework\console\stubs\FakeActionOptionsController;
 use yiiunit\framework\console\stubs\FakeController;
 use yiiunit\framework\console\stubs\FakeHelpController;
 use yiiunit\framework\console\stubs\FakeHelpControllerWithoutOutput;
@@ -38,6 +39,16 @@ use yiiunit\TestCase;
 #[Group('controller')]
 class ControllerTest extends TestCase
 {
+    /**
+     * Option values that every action of {@see FakeActionOptionsController} reports by default.
+     */
+    private const BASE_OPTION_VALUES = [
+        'color' => null,
+        'interactive' => true,
+        'help' => false,
+        'silentExitOnException' => null,
+    ];
+
     private Controller $controller;
 
     protected function setUp(): void
@@ -492,18 +503,19 @@ class ControllerTest extends TestCase
      */
     public function testGetOptionValuesUsesGivenActionId(): void
     {
-        $controller = $this->createControllerWithActionSpecificOption();
+        $controller = new FakeActionOptionsController('fake', Yii::$app);
+
         $controller->action = new InlineAction('index', $controller, 'actionIndex');
 
         self::assertSame(
-            ['color', 'interactive', 'help', 'silentExitOnException'],
-            array_keys($controller->getOptionValues('index')),
-            'Options of the given action should be returned.',
+            self::BASE_OPTION_VALUES,
+            $controller->getOptionValues('index'),
+            'Running action must report its own options only.',
         );
         self::assertSame(
-            ['color', 'interactive', 'help', 'silentExitOnException', 'dryRun'],
-            array_keys($controller->getOptionValues('deploy')),
-            'Options of the given action should be returned, not those of the current action.',
+            [...self::BASE_OPTION_VALUES, 'dryRun' => false],
+            $controller->getOptionValues('deploy'),
+            'Requested action must win over the running action.',
         );
     }
 
@@ -512,12 +524,18 @@ class ControllerTest extends TestCase
      */
     public function testGetOptionValuesWithoutCurrentAction(): void
     {
-        $controller = $this->createControllerWithActionSpecificOption(dryRun: true);
+        $controller = new FakeActionOptionsController('fake', Yii::$app);
 
-        self::assertNull($controller->action);
-        self::assertTrue(
-            $controller->getOptionValues('deploy')['dryRun'],
-            'Option values should be available before an action is run.',
+        $controller->dryRun = true;
+
+        self::assertNull(
+            $controller->action,
+            'Controller must not have a running action.',
+        );
+        self::assertSame(
+            [...self::BASE_OPTION_VALUES, 'dryRun' => true],
+            $controller->getOptionValues('deploy'),
+            'Current property values must be readable before dispatch.',
         );
     }
 
@@ -526,29 +544,81 @@ class ControllerTest extends TestCase
      */
     public function testGetOptionValuesForEmptyActionIdUsesDefaultAction(): void
     {
-        $controller = $this->createControllerWithActionSpecificOption(dryRun: true);
+        $controller = new FakeActionOptionsController('fake', Yii::$app);
+
+        $controller->action = new InlineAction('deploy', $controller, 'actionDeploy');
+
+        self::assertSame(
+            self::BASE_OPTION_VALUES,
+            $controller->getOptionValues(''),
+            'Empty ID must not fall back to the running action.',
+        );
+
         $controller->defaultAction = 'deploy';
 
-        self::assertTrue(
-            $controller->getOptionValues('')['dryRun'],
-            'Options of the default action should be returned for an empty action ID.',
+        $controller->action = new InlineAction('index', $controller, 'actionIndex');
+
+        self::assertSame(
+            [...self::BASE_OPTION_VALUES, 'dryRun' => false],
+            $controller->getOptionValues(''),
+            'Empty ID must follow the configured default action.',
         );
     }
 
-    private function createControllerWithActionSpecificOption(bool $dryRun = false): Controller
+    /**
+     * @see https://github.com/yiisoft/yii2/issues/20694
+     */
+    public function testGetOptionValuesDoesNotTreatZeroActionIdAsEmpty(): void
     {
-        $controller = new class('fake', Yii::$app) extends Controller {
-            public bool $dryRun = false;
+        $controller = new FakeActionOptionsController('fake', Yii::$app);
 
-            public function options($actionID)
-            {
-                $options = parent::options($actionID);
+        self::assertSame(
+            [...self::BASE_OPTION_VALUES, 'dryRun' => false],
+            $controller->getOptionValues('0'),
+            'Only the empty string may resolve to the default action.',
+        );
+    }
 
-                return $actionID === 'deploy' ? [...$options, 'dryRun'] : $options;
-            }
-        };
-        $controller->dryRun = $dryRun;
+    /**
+     * @see https://github.com/yiisoft/yii2/issues/20694
+     */
+    public function testGetOptionValuesReturnsOptionsPassedToRunningAction(): void
+    {
+        $controller = new FakeActionOptionsController('fake', Yii::$app);
 
-        return $controller;
+        self::assertSame(
+            [...self::BASE_OPTION_VALUES, 'dryRun' => true],
+            $controller->runAction('deploy', ['dryRun' => '1']),
+            'Passed option must be typecast and reported for the running action.',
+        );
+        self::assertSame(
+            ['dryRun'],
+            $controller->getPassedOptions(),
+            'Only the passed option must be recorded.',
+        );
+        self::assertSame(
+            ['dryRun' => true],
+            $controller->getPassedOptionValues(),
+            'Passed option values must hold the typecast value.',
+        );
+        self::assertSame(
+            self::BASE_OPTION_VALUES,
+            $controller->runAction('index'),
+            'Action without the option must not report it.',
+        );
+    }
+
+    /**
+     * @see https://github.com/yiisoft/yii2/issues/20694
+     */
+    public function testGetOptionValuesFromClassBasedAction(): void
+    {
+        $controller = new FakeActionOptionsController('fake', Yii::$app);
+
+        self::assertSame(
+            [...self::BASE_OPTION_VALUES, 'dryRun' => true],
+            $controller->runAction('external', ['dry-run' => '1']),
+            'Class-based action must resolve options by its own ID.',
+        );
     }
 }
