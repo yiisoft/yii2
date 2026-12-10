@@ -255,7 +255,8 @@ class ActiveField extends Component
      * Generates a label tag for [[attribute]].
      * @param string|null|false $label the label to use. If `null`, the label will be generated via [[Model::getAttributeLabel()]].
      * If `false`, the generated field will not contain the label part.
-     * Note that this will NOT be [[Html::encode()|encoded]].
+     * Explicit label text (this parameter or the `label` option) is NOT [[Html::encode()|encoded]], while the label
+     * generated from the model is.
      * @param array|null $options the tag options in terms of name-value pairs. It will be merged with [[labelOptions]].
      * The options will be rendered as the attributes of the resulting tag. The values will be HTML-encoded using
      * [[Html::encode()]]. If a value is `null`, the corresponding attribute will not be rendered.
@@ -292,7 +293,7 @@ class ActiveField extends Component
             }
         }
 
-        $label ??= $this->model->getAttributeLabel(Html::getAttributeName($this->attribute));
+        $label ??= Html::encode($this->model->getAttributeLabel(Html::getAttributeName($this->attribute)));
 
         $options['label'] = $label;
 
