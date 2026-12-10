@@ -371,9 +371,15 @@ class FixtureController extends Controller
         $this->stdout("\nBe aware that:\n", Console::BOLD);
         $this->stdout("Applying leads to purging of certain data in the database!\n", Console::FG_RED);
 
-        $this->statusReporter->blocked('waiting for confirmation to load fixtures');
+        if ($this->interactive) {
+            $this->statusReporter->blocked('waiting for confirmation to load fixtures');
+        }
+        $confirmed = $this->confirm("\nLoad above fixtures?");
+        if (!$confirmed) {
+            $this->statusReporter->done('cancelled by user');
+        }
 
-        return $this->confirm("\nLoad above fixtures?");
+        return $confirmed;
     }
 
     /**
@@ -402,9 +408,15 @@ class FixtureController extends Controller
             $this->outputList($except);
         }
 
-        $this->statusReporter->blocked('waiting for confirmation to unload fixtures');
+        if ($this->interactive) {
+            $this->statusReporter->blocked('waiting for confirmation to unload fixtures');
+        }
+        $confirmed = $this->confirm("\nUnload fixtures?");
+        if (!$confirmed) {
+            $this->statusReporter->done('cancelled by user');
+        }
 
-        return $this->confirm("\nUnload fixtures?");
+        return $confirmed;
     }
 
     /**

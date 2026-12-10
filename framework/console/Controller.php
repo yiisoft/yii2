@@ -150,7 +150,10 @@ class Controller extends BaseController
      */
     public function hasProgramStatus()
     {
-        return $this->programStatus !== false;
+        // The option arrives as a string when it is passed on the command line
+        // (`--program-status=0`), so `null` is told apart from an opt-out by the type, and every
+        // other value decides by its truthiness, as [[isColorEnabled()]] already does for [[color]].
+        return $this->programStatus === null || (bool) $this->programStatus;
     }
 
     /**
@@ -230,7 +233,14 @@ class Controller extends BaseController
             return Yii::$app->runAction('help', [$route]);
         }
 
-        return parent::runAction($id, $params);
+        try {
+            return parent::runAction($id, $params);
+        } catch (\Throwable $e) {
+            // The command ends in an error, so the terminal is told before the error renders.
+            // Only the class name is reported: the message can name hosts or files.
+            $this->statusReporter->error(get_class($e));
+            throw $e;
+        }
     }
 
     /**

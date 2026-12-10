@@ -194,6 +194,7 @@ abstract class BaseMigrateController extends Controller
         $migrations = $this->getNewMigrations();
         if (empty($migrations)) {
             $this->stdout("No new migrations found. Your system is up-to-date.\n", Console::FG_GREEN);
+            $this->statusReporter->done('no new migrations');
 
             return ExitCode::OK;
         }
@@ -222,7 +223,9 @@ abstract class BaseMigrateController extends Controller
         $this->stdout("\n");
 
         $applied = 0;
-        $this->statusReporter->blocked('waiting for confirmation to apply ' . ($n === 1 ? '1 migration' : "$n migrations"));
+        if ($this->interactive) {
+            $this->statusReporter->blocked('waiting for confirmation to apply ' . ($n === 1 ? '1 migration' : "$n migrations"));
+        }
         if ($this->confirm('Apply the above ' . ($n === 1 ? 'migration' : 'migrations') . '?')) {
             foreach ($migrations as $migration) {
                 $this->statusReporter->working("applying $migration");
@@ -239,6 +242,8 @@ abstract class BaseMigrateController extends Controller
             $this->statusReporter->done($n === 1 ? '1 migration applied' : "$n migrations applied");
             $this->stdout("\n$n " . ($n === 1 ? 'migration was' : 'migrations were') . " applied.\n", Console::FG_GREEN);
             $this->stdout("\nMigrated up successfully.\n", Console::FG_GREEN);
+        } else {
+            $this->statusReporter->done('cancelled by user');
         }
 
         return ExitCode::OK;
@@ -290,7 +295,9 @@ abstract class BaseMigrateController extends Controller
         $this->stdout("\n");
 
         $reverted = 0;
-        $this->statusReporter->blocked('waiting for confirmation to revert ' . ($n === 1 ? '1 migration' : "$n migrations"));
+        if ($this->interactive) {
+            $this->statusReporter->blocked('waiting for confirmation to revert ' . ($n === 1 ? '1 migration' : "$n migrations"));
+        }
         if ($this->confirm('Revert the above ' . ($n === 1 ? 'migration' : 'migrations') . '?')) {
             foreach ($migrations as $migration) {
                 $this->statusReporter->working("reverting $migration");
@@ -306,6 +313,8 @@ abstract class BaseMigrateController extends Controller
             $this->statusReporter->done($n === 1 ? '1 migration reverted' : "$n migrations reverted");
             $this->stdout("\n$n " . ($n === 1 ? 'migration was' : 'migrations were') . " reverted.\n", Console::FG_GREEN);
             $this->stdout("\nMigrated down successfully.\n", Console::FG_GREEN);
+        } else {
+            $this->statusReporter->done('cancelled by user');
         }
 
         return ExitCode::OK;
@@ -357,7 +366,9 @@ abstract class BaseMigrateController extends Controller
         }
         $this->stdout("\n");
 
-        $this->statusReporter->blocked('waiting for confirmation to redo ' . ($n === 1 ? '1 migration' : "$n migrations"));
+        if ($this->interactive) {
+            $this->statusReporter->blocked('waiting for confirmation to redo ' . ($n === 1 ? '1 migration' : "$n migrations"));
+        }
         if ($this->confirm('Redo the above ' . ($n === 1 ? 'migration' : 'migrations') . '?')) {
             foreach ($migrations as $migration) {
                 $this->statusReporter->working("reverting $migration");
@@ -380,6 +391,8 @@ abstract class BaseMigrateController extends Controller
             $this->statusReporter->done($n === 1 ? '1 migration redone' : "$n migrations redone");
             $this->stdout("\n$n " . ($n === 1 ? 'migration was' : 'migrations were') . " redone.\n", Console::FG_GREEN);
             $this->stdout("\nMigration redone successfully.\n", Console::FG_GREEN);
+        } else {
+            $this->statusReporter->done('cancelled by user');
         }
 
         return ExitCode::OK;
@@ -507,7 +520,9 @@ abstract class BaseMigrateController extends Controller
             return ExitCode::OK;
         }
 
-        $this->statusReporter->blocked('waiting for confirmation to drop all tables');
+        if ($this->interactive) {
+            $this->statusReporter->blocked('waiting for confirmation to drop all tables');
+        }
         if ($this->confirm("Are you sure you want to drop all tables and related constraints and start the migration from the beginning?\nAll data will be lost irreversibly!")) {
             $this->statusReporter->working('dropping all tables');
             $this->truncateDatabase();
@@ -515,6 +530,7 @@ abstract class BaseMigrateController extends Controller
             return $this->actionUp();
         }
 
+        $this->statusReporter->done('cancelled by user');
         $this->stdout('Action was cancelled by user. Nothing has been performed.');
 
         return ExitCode::OK;

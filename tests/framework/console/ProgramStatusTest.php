@@ -163,4 +163,25 @@ class ProgramStatusTest extends TestCase
 
         $this->assertContains('programStatus', $controller->options('index'));
     }
+
+    public function testOptOutPassedAsZeroStringDisablesReports()
+    {
+        // `--program-status=0` reaches the controller as the string `'0'`.
+        $controller = $this->reportingController('0');
+
+        $this->assertFalse($controller->hasProgramStatus());
+        $this->assertFalse((new ProgramStatus($controller))->isEnabled());
+    }
+
+    public function testFailingActionIsReportedAsError()
+    {
+        $controller = $this->reportingController();
+
+        try {
+            $controller->runAction('fail', []);
+            $this->fail('the action should have thrown');
+        } catch (\RuntimeException $e) {
+            $this->assertStringContainsString("\033]7501;error;RuntimeException\x07", $controller->written);
+        }
+    }
 }

@@ -9,6 +9,7 @@
 namespace yiiunit\framework\console\stubs;
 
 use yii\console\Controller;
+use yii\console\ProgramStatus;
 
 /**
  * Collects what a command writes, so a test can read the very bytes a terminal would receive.
@@ -30,12 +31,26 @@ class FakeStatusController extends Controller
      * @var string everything written to `STDOUT`.
      */
     public $written = '';
+    /**
+     * @var ProgramStatus|null the reporter, forced on because a test has no terminal.
+     */
+    private $_statusReporter;
 
     /**
      * {@inheritdoc}
      */
     public function actionIndex()
     {
+    }
+
+    /**
+     * An action that fails, for testing the error report of a failing command.
+     *
+     * @throws \RuntimeException always.
+     */
+    public function actionFail()
+    {
+        throw new \RuntimeException('action failed');
     }
 
     /**
@@ -46,5 +61,19 @@ class FakeStatusController extends Controller
         $this->written .= $string;
 
         return strlen($string);
+    }
+
+    /**
+     * The test has no terminal, so the reporter is created already enabled to read what it writes.
+     *
+     * @return ProgramStatus the reporter.
+     */
+    public function getStatusReporter()
+    {
+        if ($this->_statusReporter === null) {
+            $this->_statusReporter = new ProgramStatus($this, true);
+        }
+
+        return $this->_statusReporter;
     }
 }

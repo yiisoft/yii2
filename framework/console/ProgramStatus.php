@@ -167,9 +167,14 @@ class ProgramStatus
             return $this->enabled;
         }
 
+        // `--color=0` reaches this method as the string `'0'`, so the decision about it goes through
+        // [[Controller::isColorEnabled()]], which reads it by truthiness.
         return $this->controller->hasProgramStatus()
-            && $this->controller->color !== false
-            && Console::streamSupportsAnsiColors(\STDOUT);
+            && $this->controller->isColorEnabled()
+            && Console::streamSupportsAnsiColors(\STDOUT)
+            // The Windows path of `streamSupportsAnsiColors()` looks only at `ANSICON` and
+            // `ConEmuANSI`, so the terminal check is what keeps reports out of redirected output.
+            && stream_isatty(\STDOUT);
     }
 
     /**
