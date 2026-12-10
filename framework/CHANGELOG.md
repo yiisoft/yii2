@@ -163,6 +163,7 @@ Yii Framework 2 Change Log
 - Bug #20694: Fix `yii\console\Controller::getOptionValues()` to return the option values of the given `$actionID` instead of the current action (hrompik)
 - Bug #21164: Fix `ActiveField::label()` to HTML-encode the label generated from the model attribute label (terabytesoftw)
 - Bug #20694: Document the `yii\console\Controller::getOptionValues()` behavior change in `UPGRADE-22.md` and the PHPDoc (terabytesoftw)
+- Bug #20745: Fix `yii\web\SessionHandler::read()` and `gc()` raising `TypeError` for storage results PHP treated as failures (terabytesoftw)
 
 2.0.56 under development
 ------------------------

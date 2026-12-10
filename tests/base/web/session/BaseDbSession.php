@@ -9,21 +9,25 @@
 namespace yiiunit\base\web\session;
 
 use PDO;
+use PHPUnit\Framework\Attributes\Group;
 use Exception;
 use stdClass;
 use Yii;
 use yii\db\Connection;
+use yii\db\Expression;
 use yii\db\Migration;
 use yii\db\Query;
 use yii\web\Application;
 use yii\web\DbSession;
+use yii\web\SessionHandler;
 use yiiunit\framework\console\controllers\EchoMigrateController;
 use yiiunit\framework\web\session\SessionTestTrait;
 use yiiunit\TestCase;
 
 /**
- * @group db
+ * Base tests for {@see DbSession} shared by the database drivers.
  */
+#[Group('db')]
 abstract class BaseDbSession extends TestCase
 {
     use SessionTestTrait;
@@ -319,6 +323,22 @@ abstract class BaseDbSession extends TestCase
         );
 
         $session->close();
+    }
+
+    public function testSessionHandlerReportsRowWithoutDataAsReadFailure(): void
+    {
+        $session = new DbSession();
+
+        $session->writeSession('without-data', 'session data');
+
+        $session->db->createCommand()
+            ->update($session->sessionTable, ['data' => new Expression('NULL')], ['id' => 'without-data'])
+            ->execute();
+
+        self::assertFalse(
+            (new SessionHandler($session))->read('without-data'),
+            'Row without data must be a read failure, not a type error.',
+        );
     }
 
     private function closeNativeSession(): void
