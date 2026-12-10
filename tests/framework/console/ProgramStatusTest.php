@@ -9,8 +9,8 @@
 namespace yiiunit\framework\console;
 
 use Yii;
-use yii\console\Controller;
 use yii\console\ProgramStatus;
+use yiiunit\framework\console\stubs\FakeStatusController;
 use yiiunit\TestCase;
 
 /**
@@ -27,29 +27,12 @@ class ProgramStatusTest extends TestCase
     /**
      * A controller whose reports always reach the stream, whatever the terminal is.
      *
-     * It collects what it writes instead of reaching `STDOUT`, so a test reads the very bytes a
-     * terminal would receive, without needing one.
-     *
      * @param bool $programStatus the value of the [[Controller::$programStatus]] property.
-     * @return Controller the controller.
+     * @return FakeStatusController the controller.
      */
     private function reportingController($programStatus = true)
     {
-        $controller = new class('status', Yii::$app) extends Controller {
-            public $color = true;
-            public $written = '';
-
-            public function actionIndex()
-            {
-            }
-
-            public function stdout($string)
-            {
-                $this->written .= $string;
-
-                return strlen($string);
-            }
-        };
+        $controller = new FakeStatusController('status', Yii::$app);
         $controller->programStatus = $programStatus;
 
         return $controller;
