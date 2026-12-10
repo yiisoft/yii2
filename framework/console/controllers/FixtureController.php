@@ -161,8 +161,10 @@ class FixtureController extends Controller
 
         $fixturesObjects = $this->createFixtures($fixtures);
 
+        $this->statusReporter->working('loading fixtures');
         $this->unloadFixtures($fixturesObjects);
         $this->loadFixtures($fixturesObjects);
+        $this->statusReporter->done('fixtures loaded');
         $this->notifyLoaded($fixturesObjects);
 
         return ExitCode::OK;
@@ -235,7 +237,9 @@ class FixtureController extends Controller
             throw new Exception('No fixtures were found in namespace: ' . $this->namespace . '".');
         }
 
+        $this->statusReporter->working('unloading fixtures');
         $this->unloadFixtures($this->createFixtures($fixtures));
+        $this->statusReporter->done('fixtures unloaded');
         $this->notifyUnloaded($fixtures);
 
         return ExitCode::OK;
@@ -367,6 +371,8 @@ class FixtureController extends Controller
         $this->stdout("\nBe aware that:\n", Console::BOLD);
         $this->stdout("Applying leads to purging of certain data in the database!\n", Console::FG_RED);
 
+        $this->statusReporter->blocked('waiting for confirmation to load fixtures');
+
         return $this->confirm("\nLoad above fixtures?");
     }
 
@@ -395,6 +401,8 @@ class FixtureController extends Controller
             $this->stdout("\nFixtures that will NOT be unloaded:\n\n", Console::FG_YELLOW);
             $this->outputList($except);
         }
+
+        $this->statusReporter->blocked('waiting for confirmation to unload fixtures');
 
         return $this->confirm("\nUnload fixtures?");
     }

@@ -1,0 +1,210 @@
+<?php
+
+/**
+ * @link https://www.yiiframework.com/
+ * @copyright Copyright (c) 2008 Yii Software LLC
+ * @license https://www.yiiframework.com/license/
+ */
+
+namespace yii\console;
+
+use yii\helpers\Console;
+
+/**
+ * ProgramStatus reports what a long-running console command does to the terminal that runs it,
+ * using the program status protocol (OSC 7501).
+ *
+ * Terminals that understand the protocol can then show whether the command still works or waits
+ * for input, instead of leaving the user to guess whether an apparently idle prompt is a question:
+ *
+ * ```
+ * $this->statusReporter->working('migrating');
+ * ```
+ *
+ * Reports go to `STDOUT` only when it is an interactive terminal. Redirected and piped output is
+ * left byte-for-byte unchanged, and so is the output of a run with `--silent` or `--color=0`.
+ * The states are reported for information only; a command keeps working when its terminal does
+ * not understand them.
+ *
+ * @see https://www.superlogical.com/rex/docs/build/program-status
+ * @since 2.0.56
+ */
+class ProgramStatus
+{
+    /**
+     * The command works on a step.
+     */
+    const STATE_WORKING = 'working';
+    /**
+     * The command waits for the user, typically at a confirmation prompt.
+     */
+    const STATE_BLOCKED = 'blocked';
+    /**
+     * The command finished successfully.
+     */
+    const STATE_DONE = 'done';
+    /**
+     * The command ended in an error.
+     */
+    const STATE_ERROR = 'error';
+
+    /**
+     * @var Controller the controller whose `STDOUT` receives the reports.
+     */
+    private $controller;
+    /**
+     * @var string|null the fingerprint of the last written report, so that a repeated report of the
+     * same state and message is not written again.
+     */
+    private $current;
+    /**
+     * @var bool|null overrides the terminal detection when set. Used by tests; a command never sets it.
+     */
+    private $enabled;
+
+    /**
+     * @param Controller $controller the controller whose `STDOUT` receives the reports.
+     * @param bool|null $enabled whether to report, or `null` to decide from the terminal and the
+     * controller options.
+     */
+    public function __construct($controller, $enabled = null)
+    {
+        $this->controller = $controller;
+        $this->enabled = $enabled === null ? null : (bool) $enabled;
+    }
+
+    /**
+     * Reports a state, unless the same state and message were already reported.
+     *
+     * @param string $state one of [[STATE_WORKING]], [[STATE_BLOCKED]], [[STATE_DONE]] or
+     * [[STATE_ERROR]]. An unknown state is reported as [[STATE_WORKING]].
+     * @param string $message a short, single-line description of the current step.
+     * @return bool whether a report was written.
+     */
+    public function report($state, $message = '')
+    {
+        if (!$this->isEnabled()) {
+            return false;
+        }
+
+        $state = $this->normalizeState($state);
+        $message = $this->normalizeMessage($message);
+
+        $report = $state . ':' . $message;
+        if ($report === $this->current) {
+            return false;
+        }
+        $this->current = $report;
+
+        $this->controller->stdout("\033]7501;" . $state . ($message === '' ? '' : ';' . $message) . "\x07");
+
+        return true;
+    }
+
+    /**
+     * Reports that the command works on the given step.
+     *
+     * @param string $message a short, single-line description of the step.
+     * @return bool whether a report was written.
+     */
+    public function working($message = '')
+    {
+        return $this->report(static::STATE_WORKING, $message);
+    }
+
+    /**
+     * Reports that the command waits for the user.
+     *
+     * @param string $message a short, single-line description of what the command waits for.
+     * @return bool whether a report was written.
+     */
+    public function blocked($message = '')
+    {
+        return $this->report(static::STATE_BLOCKED, $message);
+    }
+
+    /**
+     * Reports that the command finished successfully.
+     *
+     * @param string $message a short, single-line description of the finished work.
+     * @return bool whether a report was written.
+     */
+    public function done($message = '')
+    {
+        return $this->report(static::STATE_DONE, $message);
+    }
+
+    /**
+     * Reports that the command ended in an error.
+     *
+     * @param string $message a short, single-line description of the error.
+     * @return bool whether a report was written.
+     */
+    public function error($message = '')
+    {
+        return $this->report(static::STATE_ERROR, $message);
+    }
+
+    /**
+     * Forgets the last report, so that reporting the same state again writes it.
+     *
+     * This is what a command does when it starts a new unit of work that repeats the description
+     * of the previous one.
+     */
+    public function reset()
+    {
+        $this->current = null;
+    }
+
+    /**
+     * Returns whether the reports reach an interactive terminal.
+     *
+     * @return bool whether the reports are written.
+     */
+    public function isEnabled()
+    {
+        if ($this->enabled !== null) {
+            return $this->enabled;
+        }
+
+        return $this->controller->hasProgramStatus()
+            && $this->controller->color !== false
+            && Console::streamSupportsAnsiColors(\STDOUT);
+    }
+
+    /**
+     * Normalizes a state to one of the known states.
+     *
+     * @param string $state the state to normalize.
+     * @return string the normalized state.
+     */
+    private function normalizeState($state)
+    {
+        $known = [static::STATE_WORKING, static::STATE_BLOCKED, static::STATE_DONE, static::STATE_ERROR];
+
+        return in_array($state, $known, true) ? $state : static::STATE_WORKING;
+    }
+
+    /**
+     * Normalizes a message to a single line without control characters.
+     *
+     * The protocol keeps a report on one line, so a message is accepted whatever its source, while
+     * what reaches the terminal cannot switch it out of the report or start another sequence.
+     *
+     * @param string $message the message to normalize.
+     * @return string the normalized message.
+     */
+    private function normalizeMessage($message)
+    {
+        // Escaping the backslash first leaves no way for the remaining replacements to be undone.
+        $message = str_replace(
+            ['\\', "\x1b", "\x07", ';'],
+            ['\\\\', '\\e', '\\a', '\\;'],
+            (string) $message
+        );
+        $message = preg_replace('/[\x00-\x1f\x7f]+/u', ' ', $message);
+        $message = trim(preg_replace('/\s+/u', ' ', $message));
+
+        return mb_substr($message, 0, 120, 'UTF-8');
+    }
+}

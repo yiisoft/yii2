@@ -40,6 +40,7 @@ use yii\base\Module;
  * @property-read string $helpSummary The one-line short summary describing this controller.
  * @property-read array $passedOptionValues The properties corresponding to the passed options.
  * @property-read array $passedOptions The names of the options passed during execution.
+ * @property-read ProgramStatus $statusReporter The reporter of the command status to the terminal.
  *
  * @author Qiang Xue <qiang.xue@gmail.com>
  * @since 2.0
@@ -78,8 +79,20 @@ class Controller extends BaseController
      * @since 2.0.36
      */
     public $silentExitOnException;
+    /**
+     * @var bool|null whether to report the command status to the terminal with the program status
+     * protocol (OSC 7501). The reports are written only when the output stream is an interactive
+     * terminal, so redirected output is unaffected. `null` means the decision is left to the
+     * terminal capabilities, as with [[color]].
+     * @see programStatus
+     * @since 2.0.56
+     */
+    public $programStatus;
 
     /**
+     * @var ProgramStatus|null the reporter that writes the program status reports.
+     */
+    private $_programStatus;    /**
      * @var array the options passed during execution.
      */
     private $_passedOptions = [];
@@ -108,6 +121,36 @@ class Controller extends BaseController
     public function isColorEnabled($stream = \STDOUT)
     {
         return $this->color === null ? Console::streamSupportsAnsiColors($stream) : $this->color;
+    }
+
+    /**
+     * Returns the reporter that reports the command status to the terminal.
+     *
+     * A command reports the progress of long work and the moments it waits for input with it, so
+     * that the terminal can show them. The reports are dropped when `STDOUT` is not an interactive
+     * terminal or when [[programStatus]] is `false`.
+     *
+     * @return ProgramStatus the reporter.
+     * @since 2.0.56
+     */
+    public function getStatusReporter()
+    {
+        if ($this->_programStatus === null) {
+            $this->_programStatus = new ProgramStatus($this);
+        }
+
+        return $this->_programStatus;
+    }
+
+    /**
+     * Returns whether the command status is reported to the terminal.
+     *
+     * @return bool whether the reports are enabled for this command.
+     * @since 2.0.56
+     */
+    public function hasProgramStatus()
+    {
+        return $this->programStatus !== false;
     }
 
     /**
@@ -455,7 +498,7 @@ class Controller extends BaseController
     public function options($actionID)
     {
         // $actionId might be used in subclasses to provide options specific to action id
-        return ['color', 'interactive', 'help', 'silentExitOnException'];
+        return ['color', 'interactive', 'help', 'silentExitOnException', 'programStatus'];
     }
 
     /**
