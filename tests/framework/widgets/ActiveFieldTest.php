@@ -259,6 +259,51 @@ class ActiveFieldTest extends TestCase
         );
     }
 
+    public function testLabelEncodesAttributeLabelByDefault(): void
+    {
+        $this->helperModel->setAttributeLabel('attributeName', 'Terms & <b>Conditions</b>');
+
+        $this->activeField->label();
+
+        self::assertSame(
+            <<<HTML
+            <label for="activefieldtestmodel-attributename">Terms &amp; &lt;b&gt;Conditions&lt;/b&gt;</label>
+            HTML,
+            $this->activeField->parts['{label}'],
+            'Attribute label must be HTML-encoded inside the label tag.',
+        );
+    }
+
+    public function testLabelEncodesAttributeLabelWithCustomTag(): void
+    {
+        $this->helperModel->setAttributeLabel('attributeName', 'Terms & <b>Conditions</b>');
+
+        $this->activeField->label(null, ['tag' => 'span']);
+
+        self::assertSame(
+            <<<HTML
+            <span>Terms &amp; &lt;b&gt;Conditions&lt;/b&gt;</span>
+            HTML,
+            $this->activeField->parts['{label}'],
+            'Attribute label must be HTML-encoded inside the custom tag.',
+        );
+    }
+
+    public function testLabelEncodesAttributeLabelWithTagFalse(): void
+    {
+        $this->helperModel->setAttributeLabel('attributeName', 'Terms & <b>Conditions</b>');
+
+        $this->activeField->label(null, ['tag' => false]);
+
+        self::assertSame(
+            <<<HTML
+            Terms &amp; &lt;b&gt;Conditions&lt;/b&gt;
+            HTML,
+            $this->activeField->parts['{label}'],
+            'Unwrapped attribute label must be HTML-encoded.',
+        );
+    }
+
     public function testLabelInheritsLabelOptions(): void
     {
         $this->activeField->labelOptions = [
@@ -277,6 +322,31 @@ class ActiveFieldTest extends TestCase
             HTML,
             $this->activeField->parts['{label}'],
             'Rendered HTML does not match expected output',
+        );
+    }
+
+    public function testLabelKeepsExplicitContentUnencoded(): void
+    {
+        $this->activeField->label('Terms & <b>Conditions</b>');
+
+        self::assertSame(
+            <<<HTML
+            <label for="activefieldtestmodel-attributename">Terms & <b>Conditions</b></label>
+            HTML,
+            $this->activeField->parts['{label}'],
+            'Markup passed as the argument must render verbatim.',
+        );
+
+        $this->activeField->labelOptions = ['label' => 'Terms & <i>Privacy</i>'];
+
+        $this->activeField->label();
+
+        self::assertSame(
+            <<<HTML
+            <label for="activefieldtestmodel-attributename">Terms & <i>Privacy</i></label>
+            HTML,
+            $this->activeField->parts['{label}'],
+            "Markup from the 'label' option must render verbatim.",
         );
     }
 
@@ -1047,6 +1117,26 @@ class ActiveFieldTest extends TestCase
             '{label}',
             $this->activeField->parts,
             'Label part must remain unset so render() generates it from the model.',
+        );
+    }
+
+    public function testRenderEncodesGeneratedLabelForUnenclosedCheckbox(): void
+    {
+        $this->helperModel->setAttributeLabel('attributeName', 'Terms & <b>Conditions</b>');
+
+        $this->activeField->checkbox([], false);
+
+        self::assertSame(
+            <<<HTML
+            <div class="field-activefieldtestmodel-attributename">
+            <label for="activefieldtestmodel-attributename">Terms &amp; &lt;b&gt;Conditions&lt;/b&gt;</label>
+            <input type="hidden" name="ActiveFieldTestModel[attributeName]" value="0"><input type="checkbox" id="activefieldtestmodel-attributename" name="ActiveFieldTestModel[attributeName]" value="1">
+            <div class="hint-block">Hint for attributeName attribute</div>
+            <div class="field-error"></div>
+            </div>
+            HTML,
+            $this->activeField->render(),
+            'Generated label must be HTML-encoded in the rendered field.',
         );
     }
 
