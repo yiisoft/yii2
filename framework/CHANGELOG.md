@@ -159,6 +159,7 @@ Yii Framework 2 Change Log
 - Enh #21060: Add PSR-3 logging interoperability with `yii\log\PsrLogger` and `yii\log\PsrTarget` (terabytesoftw)
 - Enh #21061: Add precise PHPStan array shapes for logger messages, profiling timings, and target filtering; remove an unreachable dispatcher exception branch (terabytesoftw)
 - Bug #21162: Fix standalone actions: run sub-module hooks, short `Action::$id`, opt-in `actionNamespace`, exact `actionMap` routes (terabytesoftw)
+- Enh #20745: Declare native return types on `yii\web\CookieCollection`, `yii\web\HeaderCollection`, `yii\web\Session`, `yii\web\SessionHandler`, and `yii\web\SessionIterator` SPL and session handler methods and remove `#[\ReturnTypeWillChange]` (hrompik)
 - Bug #20694: Fix `yii\console\Controller::getOptionValues()` to return the option values of the given `$actionID` instead of the current action (hrompik)
 
 2.0.56 under development
