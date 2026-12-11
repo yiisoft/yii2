@@ -193,10 +193,12 @@ class AssetController extends Controller
      */
     public function actionCompress($configFile, $bundleFile)
     {
+        $this->statusReporter->working('loading the asset configuration');
         $this->loadConfiguration($configFile);
         $bundles = $this->loadBundles($this->bundles);
         $targets = $this->loadTargets($this->targets, $bundles);
         foreach ($targets as $name => $target) {
+            $this->statusReporter->working("compressing bundle '$name'");
             $this->stdout("Creating output bundle '{$name}':\n");
             if (!empty($target->js)) {
                 $this->buildTarget($target, 'js', $bundles);
@@ -208,11 +210,16 @@ class AssetController extends Controller
         }
 
         $targets = $this->adjustDependency($targets, $bundles);
+        $this->statusReporter->working('writing the bundle file');
         $this->saveTargets($targets, $bundleFile);
 
         if ($this->deleteSource) {
+            $this->statusReporter->working('deleting the published assets');
             $this->deletePublishedAssets($bundles);
         }
+
+        $count = count($targets);
+        $this->statusReporter->done($count === 1 ? '1 bundle compressed' : "$count bundles compressed");
     }
 
     /**

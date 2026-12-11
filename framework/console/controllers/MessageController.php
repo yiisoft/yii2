@@ -230,7 +230,13 @@ class MessageController extends Controller
             }
         }
 
-        $array = VarDumper::export($this->getOptionValues($this->action->id));
+        // The generated file describes the extraction, not the run, so only the extraction
+        // options go in; the global console options (color, interactive, help,
+        // silentExitOnException, programStatus) stay out.
+        $array = VarDumper::export(array_intersect_key(
+            $this->getOptionValues($this->action->id),
+            array_flip($this->options('extract'))
+        ));
         $content = <<<EOD
 <?php
 /**
@@ -301,6 +307,7 @@ EOD;
     {
         $this->initConfig($configFile);
 
+        $this->statusReporter->working('scanning the source files');
         $files = FileHelper::findFiles(realpath($this->config['sourcePath']), $this->config);
 
         $messages = [];
@@ -312,6 +319,7 @@ EOD;
 
         if (in_array($this->config['format'], ['php', 'po'])) {
             foreach ($this->config['languages'] as $language) {
+                $this->statusReporter->working("writing the '$language' catalogue");
                 $dir = $this->config['messagePath'] . DIRECTORY_SEPARATOR . $language;
                 if (!is_dir($dir) && !@mkdir($dir)) {
                     throw new Exception("Directory '{$dir}' can not be created.");
@@ -323,6 +331,7 @@ EOD;
                 }
             }
         } elseif ($this->config['format'] === 'db') {
+            $this->statusReporter->working('writing the messages to the database');
             /** @var Connection $db */
             $db = Instance::ensure($this->config['db'], Connection::className());
             $sourceMessageTable = isset($this->config['sourceMessageTable']) ? $this->config['sourceMessageTable'] : '{{%source_message}}';
@@ -337,8 +346,12 @@ EOD;
                 $this->config['markUnused']
             );
         } elseif ($this->config['format'] === 'pot') {
+            $this->statusReporter->working('writing the POT catalogue');
             $this->saveMessagesToPOT($messages, $this->config['messagePath'], $catalog);
         }
+
+        $count = count($files);
+        $this->statusReporter->done($count === 1 ? '1 file scanned' : "$count files scanned");
     }
 
     /**
