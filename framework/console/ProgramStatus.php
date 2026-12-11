@@ -22,11 +22,11 @@ use yii\helpers\Console;
  * ```
  *
  * Reports go to `STDOUT` only when it is an interactive terminal. Redirected and piped output is
- * left byte-for-byte unchanged, and so is the output of a run with `--silent` or `--color=0`.
- * The states are reported for information only; a command keeps working when its terminal does
- * not understand them.
+ * left byte-for-byte unchanged, and so is the output of a run with `--interactive=0` or
+ * `--color=0`. The states are reported for information only; a command keeps working when its
+ * terminal does not understand them.
  *
- * @see https://www.superlogical.com/rex/docs/build/program-status
+ * @see https://control-codes.page/proposals/osc-7501/
  * @since 2.0.56
  */
 class ProgramStatus
@@ -94,9 +94,20 @@ class ProgramStatus
         if ($report === $this->current) {
             return false;
         }
-        $this->current = $report;
 
-        $this->controller->stdout("\033]7501;" . $state . ($message === '' ? '' : ';' . $message) . "\x07");
+        // The protocol body is `key=value` pairs joined by colons, `state` is required and `msg`
+        // carries the base64 of a UTF-8 single-line message:
+        // OSC 7501 ; state=working:msg=QnVpbGRpbmcgZG9jcw== BEL
+        $payload = 'state=' . $state;
+        if ($message !== '') {
+            $payload .= ':msg=' . base64_encode($message);
+        }
+
+        $written = $this->controller->stdout("\033]7501;" . $payload . "\x07");
+        if ($written === false || $written === 0) {
+            return false;
+        }
+        $this->current = $report;
 
         return true;
     }
@@ -193,20 +204,15 @@ class ProgramStatus
     /**
      * Normalizes a message to a single line without control characters.
      *
-     * The protocol keeps a report on one line, so a message is accepted whatever its source, while
-     * what reaches the terminal cannot switch it out of the report or start another sequence.
+     * The protocol carries the message base64-encoded, but still rejects any message that decodes
+     * to a control character, so the newlines of a pasted message are collapsed before encoding.
      *
      * @param string $message the message to normalize.
      * @return string the normalized message.
      */
     private function normalizeMessage($message)
     {
-        // Escaping the backslash first leaves no way for the remaining replacements to be undone.
-        $message = str_replace(
-            ['\\', "\x1b", "\x07", ';'],
-            ['\\\\', '\\e', '\\a', '\\;'],
-            (string) $message
-        );
+        $message = (string) $message;
         $message = preg_replace('/[\x00-\x1f\x7f]+/u', ' ', $message);
         $message = trim(preg_replace('/\s+/u', ' ', $message));
 

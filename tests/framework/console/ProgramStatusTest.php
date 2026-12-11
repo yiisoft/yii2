@@ -44,7 +44,7 @@ class ProgramStatusTest extends TestCase
         $status = new ProgramStatus($controller, true);
 
         $this->assertTrue($status->working('migrating'));
-        $this->assertSame("\033]7501;working;migrating\x07", $controller->written);
+        $this->assertSame("\033]7501;state=working:msg=bWlncmF0aW5n\x07", $controller->written);
     }
 
     public function testReportIsASingleLineEvenWhenTheMessageIsNot()
@@ -54,18 +54,25 @@ class ProgramStatusTest extends TestCase
 
         $status->working("applying\nm123\\456");
 
+        // The newline collapses into the space that separates the two words; the backslash stays
+        // where it was, right after `m123`, and the whole message goes base64.
         $this->assertStringNotContainsString("\n", $controller->written);
-        $this->assertStringContainsString('applying m123', $controller->written);
+        $this->assertSame(
+            "\033]7501;state=working:msg=" . base64_encode("applying m123\\456") . "\x07",
+            $controller->written
+        );
     }
 
-    public function testReportEscapesTheSequenceTerminators()
+    public function testControlCharactersDoNotReachTheMessage()
     {
         $controller = $this->reportingController();
         $status = new ProgramStatus($controller, true);
 
         $status->working("a;b\x1b]0;c\x07");
 
-        $this->assertSame("\033]7501;working;a\\;b\\e]0\\;c\\a\x07", $controller->written);
+        // The protocol discards a report whose message decodes to a control character, so the
+        // escapes and the bell are collapsed to spaces and the trimmed spaces drop from the ends.
+        $this->assertSame("\033]7501;state=working:msg=" . base64_encode('a;b ]0;c') . "\x07", $controller->written);
     }
 
     public function testRepeatedReportOfTheSameStateIsWrittenOnce()
@@ -89,9 +96,9 @@ class ProgramStatusTest extends TestCase
         $status->working('applying m1');
         $status->done('m1 applied');
 
-        $this->assertStringContainsString("\033]7501;blocked;waiting\x07", $controller->written);
-        $this->assertStringContainsString("\033]7501;working;applying m1\x07", $controller->written);
-        $this->assertStringContainsString("\033]7501;done;m1 applied\x07", $controller->written);
+        $this->assertStringContainsString("\033]7501;state=blocked:msg=d2FpdGluZw==\x07", $controller->written);
+        $this->assertStringContainsString("\033]7501;state=working:msg=YXBwbHlpbmcgbTE=\x07", $controller->written);
+        $this->assertStringContainsString("\033]7501;state=done:msg=bTEgYXBwbGllZA==\x07", $controller->written);
     }
 
     public function testErrorStateIsReported()
@@ -101,7 +108,7 @@ class ProgramStatusTest extends TestCase
 
         $status->error('migration m1 failed');
 
-        $this->assertSame("\033]7501;error;migration m1 failed\x07", $controller->written);
+        $this->assertSame("\033]7501;state=error:msg=bWlncmF0aW9uIG0xIGZhaWxlZA==\x07", $controller->written);
     }
 
     public function testUnknownStateIsReportedAsWorking()
@@ -111,7 +118,7 @@ class ProgramStatusTest extends TestCase
 
         $status->report('nonsense', 'step');
 
-        $this->assertSame("\033]7501;working;step\x07", $controller->written);
+        $this->assertSame("\033]7501;state=working:msg=c3RlcA==\x07", $controller->written);
     }
 
     public function testResetAllowsTheSameReportAgain()
@@ -181,7 +188,7 @@ class ProgramStatusTest extends TestCase
             $controller->runAction('fail', []);
             $this->fail('the action should have thrown');
         } catch (\RuntimeException $e) {
-            $this->assertStringContainsString("\033]7501;error;RuntimeException\x07", $controller->written);
+            $this->assertStringContainsString("\033]7501;state=error:msg=UnVudGltZUV4Y2VwdGlvbg==\x07", $controller->written);
         }
     }
 }
