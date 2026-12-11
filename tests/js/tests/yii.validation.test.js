@@ -779,6 +779,30 @@ describe('yii.validation', function () {
                 });
             });
         });
+
+        describe('with input element', function () {
+            // An `<input type="number">` with a value the browser cannot parse (e.g. "1e")
+            // returns an empty value and has `validity.badInput` set to `true`.
+            withData({
+                'bad input, empty value, skip on empty': ['', {skipOnEmpty: true}, {validity: {badInput: true}}, ['Not a number.']],
+                'bad input, empty value': ['', {}, {validity: {badInput: true}}, ['Not a number.']],
+                'bad input, empty value, min': ['', {skipOnEmpty: true, min: 2}, {validity: {badInput: true}}, ['Not a number.']],
+                'valid input, empty value, skip on empty': ['', {skipOnEmpty: true}, {validity: {badInput: false}}, []],
+                'valid input, number': ['2', {}, {validity: {badInput: false}}, []],
+                'valid input, number less than minimum': ['1', {min: 2}, {validity: {badInput: false}}, ['Number is too small.']],
+                'input without validity, empty value, skip on empty': ['', {skipOnEmpty: true}, {}, []],
+                'no input, empty value, skip on empty': ['', {skipOnEmpty: true}, undefined, []]
+            }, function (value, customOptions, input, expectedMessages) {
+                it(getValidatorMessage(expectedMessages), function () {
+                    customOptions.pattern = numberPattern;
+                    var options = $.extend({}, defaultOptions, customOptions);
+                    var messages = [];
+
+                    yii.validation.number(value, messages, options, input);
+                    assert.deepEqual(messages, expectedMessages);
+                });
+            });
+        });
     });
 
     describe('range validator', function () {

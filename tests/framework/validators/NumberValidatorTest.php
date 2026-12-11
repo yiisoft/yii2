@@ -603,6 +603,19 @@ class NumberValidatorTest extends TestCase
         $this->assertStringContainsString('"max":13.37', $js);
     }
 
+    public function testClientValidatePassesInputElement(): void
+    {
+        $val = new NumberValidator();
+        $model = new FakedValidationModel();
+        $js = $val->clientValidateAttribute($model, 'attr_number', new View(['assetBundles' => ['yii\validators\ValidationAsset' => true]]));
+
+        $this->assertStringStartsWith('yii.validation.number(value, messages, {', $js);
+        $this->assertStringEndsWith(
+            '}, typeof $form === "object" && typeof attribute === "object" ? $form.find(attribute.input).get(0) : undefined);',
+            $js
+        );
+    }
+
     public function testValidateObject(): void
     {
         $val = new NumberValidator();
