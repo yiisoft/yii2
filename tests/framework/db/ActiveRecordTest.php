@@ -24,6 +24,7 @@ use yiiunit\data\ar\Customer;
 use yiiunit\data\ar\CustomerWithAlias;
 use yiiunit\data\ar\Document;
 use yiiunit\data\ar\Dossier;
+use yiiunit\data\ar\Employee;
 use yiiunit\data\ar\CustomerQuery;
 use yiiunit\data\ar\Dog;
 use yiiunit\data\ar\Item;
@@ -1283,6 +1284,184 @@ abstract class ActiveRecordTest extends DatabaseTestCase
         $this->assertEquals($customer['id'], $orders2['customer2']['id']);
     }
 
+    public function testInverseOfWithArrayRelation(): void
+    {
+        // hasMany (object primary) -> hasOne inverse (array related)
+        $customer = Customer::find()->with([
+            'orders2' => function (ActiveQuery $query) {
+                $query->asArray();
+            },
+        ])->where(['id' => 1])->one();
+        $this->assertIsArray($customer->orders2[0]);
+        $this->assertSame($customer, $customer->orders2[0]['customer2']);
+
+        $customers = Customer::find()->with([
+            'orders2' => function (ActiveQuery $query) {
+                $query->asArray();
+            },
+        ])->where(['id' => [1, 2, 3]])->orderBy('id')->all();
+        $this->assertSame($customers[0], $customers[0]->orders2[0]['customer2']);
+        $this->assertCount(2, $customers[1]->orders2);
+        $this->assertSame($customers[1], $customers[1]->orders2[0]['customer2']);
+        $this->assertSame($customers[1], $customers[1]->orders2[1]['customer2']);
+        $this->assertEmpty($customers[2]->orders2);
+
+        $customer = Customer::find()->with([
+            'orders2' => function (ActiveQuery $query) {
+                $query->asArray()->indexBy('id');
+            },
+        ])->where(['id' => 2])->one();
+        $this->assertSame([2, 3], array_keys($customer->orders2));
+        $this->assertSame($customer, $customer->orders2[2]['customer2']);
+        $this->assertSame($customer, $customer->orders2[3]['customer2']);
+
+        // hasOne (object primary) -> hasMany inverse (array related)
+        $order = Order::find()->with([
+            'customer2' => function (ActiveQuery $query) {
+                $query->asArray();
+            },
+        ])->where(['id' => 1])->one();
+        $this->assertIsArray($order->customer2);
+        $this->assertSame([$order], $order->customer2['orders2']);
+
+        $orders = Order::find()->with([
+            'customer2' => function (ActiveQuery $query) {
+                $query->asArray();
+            },
+        ])->where(['id' => [2, 3]])->orderBy('id')->all();
+        $this->assertSame($orders, $orders[0]->customer2['orders2']);
+        $this->assertSame($orders, $orders[1]->customer2['orders2']);
+
+        // hasOne (object primary) -> hasOne inverse (array related)
+        $employee = Employee::find()->with([
+            'dossier' => function (ActiveQuery $query) {
+                $query->asArray();
+            },
+        ])->where(['id' => 1, 'department_id' => 1])->one();
+        $this->assertIsArray($employee->dossier);
+        $this->assertSame($employee, $employee->dossier['employee']);
+
+        $employees = Employee::find()->with([
+            'dossier' => function (ActiveQuery $query) {
+                $query->asArray();
+            },
+        ])->where(['department_id' => 2])->orderBy('id')->all();
+        $this->assertCount(2, $employees);
+        $this->assertIsArray($employees[0]->dossier);
+        $this->assertSame($employees[0], $employees[0]->dossier['employee']);
+        $this->assertIsArray($employees[1]->dossier);
+        $this->assertSame($employees[1], $employees[1]->dossier['employee']);
+
+        // hasMany (array primary) -> hasOne inverse (array related) with all()
+        $customers = Customer::find()->with('orders2')->where(['id' => [1, 2, 3]])->orderBy('id')->asArray()->all();
+        $this->assertEquals(1, $customers[0]['orders2'][0]['customer2']['id']);
+        $this->assertCount(2, $customers[1]['orders2']);
+        $this->assertEquals(2, $customers[1]['orders2'][0]['customer2']['id']);
+        $this->assertEquals(2, $customers[1]['orders2'][1]['customer2']['id']);
+        $this->assertEmpty($customers[2]['orders2']);
+
+        // hasOne (object primary) -> hasMany inverse (array related) with null related record
+        $order = Order::find()->with([
+            'customer2' => function (ActiveQuery $query) {
+                $query->asArray()->andWhere(['id' => 1]);
+            },
+        ])->where(['id' => 2])->one();
+        $this->assertNull($order->customer2);
+
+        $orders = Order::find()->with([
+            'customer2' => function (ActiveQuery $query) {
+                $query->asArray()->andWhere(['id' => 1]);
+            },
+        ])->where(['id' => [1, 2]])->orderBy('id')->all();
+        $this->assertIsArray($orders[0]->customer2);
+        $this->assertSame([$orders[0]], $orders[0]->customer2['orders2']);
+        $this->assertNull($orders[1]->customer2);
+
+        // hasOne (array primary) -> hasOne inverse (array related)
+        $employee = Employee::find()->with('dossier')
+            ->where(['id' => 1, 'department_id' => 1])
+            ->asArray()->one();
+        $this->assertIsArray($employee['dossier']);
+        $this->assertEquals(1, $employee['dossier']['employee']['id']);
+        $this->assertEquals(1, $employee['dossier']['employee']['department_id']);
+
+        $employees = Employee::find()->with('dossier')
+            ->where(['department_id' => 2])
+            ->orderBy('id')
+            ->asArray()->all();
+        $this->assertCount(2, $employees);
+        $this->assertEquals(1, $employees[0]['dossier']['employee']['id']);
+        $this->assertEquals(2, $employees[0]['dossier']['employee']['department_id']);
+        $this->assertEquals(2, $employees[1]['dossier']['employee']['id']);
+        $this->assertEquals(2, $employees[1]['dossier']['employee']['department_id']);
+
+        // hasOne (object primary) -> hasOne inverse (array related) with null related record
+        $employee = Employee::find()->with([
+            'dossier' => function (ActiveQuery $query) {
+                $query->asArray()->andWhere(['employee_id' => 1]);
+            },
+        ])->where(['id' => 2, 'department_id' => 2])->one();
+        $this->assertNull($employee->dossier);
+
+        $employees = Employee::find()->with([
+            'dossier' => function (ActiveQuery $query) {
+                $query->asArray()->andWhere(['employee_id' => 1]);
+            },
+        ])->where(['department_id' => 2])->orderBy('id')->all();
+        $this->assertIsArray($employees[0]->dossier);
+        $this->assertSame($employees[0], $employees[0]->dossier['employee']);
+        $this->assertNull($employees[1]->dossier);
+
+        // hasMany (object primary) -> hasMany inverse (array related)
+        $order = OrderWithPeerOrders::find()->with([
+            'peerOrders' => function (ActiveQuery $query) {
+                $query->asArray();
+            },
+        ])->where(['id' => 2])->one();
+        $this->assertCount(2, $order->peerOrders);
+        $this->assertIsArray($order->peerOrders[0]);
+        $this->assertSame([$order], $order->peerOrders[0]['peerOrders']);
+        $this->assertSame([$order], $order->peerOrders[1]['peerOrders']);
+
+        $orders = OrderWithPeerOrders::find()->with([
+            'peerOrders' => function (ActiveQuery $query) {
+                $query->asArray();
+            },
+        ])->where(['id' => [1, 2, 3]])->orderBy('id')->all();
+        $this->assertCount(1, $orders[0]->peerOrders);
+        $this->assertSame([$orders[0]], $orders[0]->peerOrders[0]['peerOrders']);
+        $this->assertCount(2, $orders[1]->peerOrders);
+        $this->assertSame([$orders[1], $orders[2]], $orders[1]->peerOrders[0]['peerOrders']);
+        $this->assertSame([$orders[1], $orders[2]], $orders[1]->peerOrders[1]['peerOrders']);
+        $this->assertSame([$orders[1], $orders[2]], $orders[2]->peerOrders[0]['peerOrders']);
+
+        $orders = OrderWithPeerOrders::find()->with([
+            'peerOrders' => function (ActiveQuery $query) {
+                $query->asArray()->andWhere(['id' => 1]);
+            },
+        ])->where(['id' => [1, 2]])->orderBy('id')->all();
+        $this->assertCount(1, $orders[0]->peerOrders);
+        $this->assertSame([$orders[0]], $orders[0]->peerOrders[0]['peerOrders']);
+        $this->assertEmpty($orders[1]->peerOrders);
+
+        // hasMany (array primary) -> hasMany inverse (array related)
+        $order = OrderWithPeerOrders::find()->with('peerOrders')
+            ->where(['id' => 2])
+            ->asArray()->one();
+        $this->assertCount(2, $order['peerOrders']);
+        $this->assertCount(1, $order['peerOrders'][0]['peerOrders']);
+        $this->assertEquals(2, $order['peerOrders'][0]['peerOrders'][0]['id']);
+        $this->assertEquals(2, $order['peerOrders'][1]['peerOrders'][0]['id']);
+
+        $orders = OrderWithPeerOrders::find()->with('peerOrders')
+            ->where(['id' => [1, 2, 3]])->orderBy('id')
+            ->asArray()->all();
+        $this->assertEquals(1, $orders[0]['peerOrders'][0]['peerOrders'][0]['id']);
+        $this->assertCount(2, $orders[1]['peerOrders'][0]['peerOrders']);
+        $this->assertEquals(2, $orders[1]['peerOrders'][0]['peerOrders'][0]['id']);
+        $this->assertEquals(3, $orders[1]['peerOrders'][0]['peerOrders'][1]['id']);
+    }
+
     public function testDefaultValues(): void
     {
         $model = new Type();
@@ -2233,5 +2412,21 @@ class LabelTestModel3 extends \yii\db\ActiveRecord
             'attr1' => 'attr1 from model3',
             'attr2' => 'attr2 from model3',
         ];
+    }
+}
+
+/**
+ * @property-read self[]|array<int, array<string, mixed>> $peerOrders
+ */
+class OrderWithPeerOrders extends Order
+{
+    /**
+     * @return ActiveQuery
+     */
+    public function getPeerOrders()
+    {
+        return $this->hasMany(self::class, ['customer_id' => 'customer_id'])
+            ->inverseOf('peerOrders')
+            ->orderBy('id');
     }
 }

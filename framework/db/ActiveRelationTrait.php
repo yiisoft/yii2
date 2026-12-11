@@ -359,32 +359,62 @@ trait ActiveRelationTrait
             } else {
                 foreach ($primaryModels as $i => $primaryModel) {
                     if ($this->multiple) {
-                        foreach ($primaryModel as $j => $m) {
-                            $key = $this->getModelKey($m, $relation->link);
-                            $primaryModels[$i][$j][$name] = isset($buckets[$key]) ? $buckets[$key] : [];
+                        if (!empty($primaryModel[$primaryName])) {
+                            $relatedModels = $primaryModel[$primaryName];
+                            foreach ($relatedModels as $j => $m) {
+                                $key = $this->getModelKey($m, $relation->link);
+                                $relatedModels[$j][$name] = isset($buckets[$key]) ? $buckets[$key] : [];
+                            }
+                            if ($primaryModel instanceof ActiveRecordInterface) {
+                                $primaryModel->populateRelation($primaryName, $relatedModels);
+                            } else {
+                                $primaryModels[$i][$primaryName] = $relatedModels;
+                            }
                         }
                     } elseif (!empty($primaryModel[$primaryName])) {
-                        $key = $this->getModelKey($primaryModel[$primaryName], $relation->link);
-                        $primaryModels[$i][$primaryName][$name] = isset($buckets[$key]) ? $buckets[$key] : [];
+                        $relatedModel = $primaryModel[$primaryName];
+                        $key = $this->getModelKey($relatedModel, $relation->link);
+                        $relatedModel[$name] = isset($buckets[$key]) ? $buckets[$key] : [];
+                        if ($primaryModel instanceof ActiveRecordInterface) {
+                            $primaryModel->populateRelation($primaryName, $relatedModel);
+                        } else {
+                            $primaryModels[$i][$primaryName] = $relatedModel;
+                        }
                     }
                 }
             }
         } elseif ($this->multiple) {
             foreach ($primaryModels as $i => $primaryModel) {
-                foreach ($primaryModel[$primaryName] as $j => $m) {
+                $relatedModels = $primaryModel[$primaryName];
+                $updated = false;
+                foreach ($relatedModels as $j => $m) {
                     if ($m instanceof ActiveRecordInterface) {
                         $m->populateRelation($name, $primaryModel);
                     } else {
-                        $primaryModels[$i][$primaryName][$j][$name] = $primaryModel;
+                        $relatedModels[$j][$name] = $primaryModel;
+                        $updated = true;
+                    }
+                }
+                if ($updated) {
+                    if ($primaryModel instanceof ActiveRecordInterface) {
+                        $primaryModel->populateRelation($primaryName, $relatedModels);
+                    } else {
+                        $primaryModels[$i][$primaryName] = $relatedModels;
                     }
                 }
             }
         } else {
             foreach ($primaryModels as $i => $primaryModel) {
-                if ($primaryModels[$i][$primaryName] instanceof ActiveRecordInterface) {
-                    $primaryModels[$i][$primaryName]->populateRelation($name, $primaryModel);
-                } elseif (!empty($primaryModels[$i][$primaryName])) {
-                    $primaryModels[$i][$primaryName][$name] = $primaryModel;
+                $relatedModel = $primaryModel[$primaryName];
+                if ($relatedModel instanceof ActiveRecordInterface) {
+                    $relatedModel->populateRelation($name, $primaryModel);
+                } elseif (!empty($relatedModel)) {
+                    $relatedModel[$name] = $primaryModel;
+                    if ($primaryModel instanceof ActiveRecordInterface) {
+                        $primaryModel->populateRelation($primaryName, $relatedModel);
+                    } else {
+                        $primaryModels[$i][$primaryName] = $relatedModel;
+                    }
                 }
             }
         }
