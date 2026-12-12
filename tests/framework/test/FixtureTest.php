@@ -86,6 +86,22 @@ class Fixture5 extends Fixture
 }
 
 
+class Fixture6 extends Fixture
+{
+    public $value;
+
+    public function load(): void
+    {
+        MyTestCase::$load .= $this->value;
+    }
+
+    public function unload(): void
+    {
+        MyTestCase::$unload .= $this->value;
+    }
+}
+
+
 class MyTestCase
 {
     use FixtureTrait;
@@ -158,8 +174,19 @@ class MyTestCase
                 ];
             case 10:
                 return [
-                    'fixture3a' => Fixture3::class, // duplicate fixtures may occur two fixtures depend on the same fixture.
+                    'fixture3a' => Fixture3::class,
                     'fixture3b' => Fixture3::class,
+                ];
+            case 11:
+                return [
+                    'fixture6a' => [
+                        'class' => Fixture6::class,
+                        'value' => '6a',
+                    ],
+                    'fixture6b' => [
+                        'class' => Fixture6::class,
+                        'value' => '6b',
+                    ],
                 ];
             default:
                 return [];
@@ -211,6 +238,8 @@ class FixtureTest extends TestCase
             7 => ['fixture1' => true, 'fixture2' => true, 'fixture3' => true, 'fixture4' => false, 'fixture5' => false],
             8 => ['fixture1' => false, 'fixture2' => false, 'fixture3' => false, 'fixture4' => true, 'fixture5' => false],
             9 => ['fixture1' => false, 'fixture2' => false, 'fixture3' => false, 'fixture4' => true, 'fixture5' => true],
+            10 => ['fixture3a' => true, 'fixture3b' => true],
+            11 => ['fixture6a' => true, 'fixture6b' => true],
         ];
     }
 
@@ -227,7 +256,8 @@ class FixtureTest extends TestCase
             7 => ['321', '123'],
             8 => ['54', '45'],
             9 => ['45', '54'],
-            10 => ['3', '3'],
+            10 => ['33', '33'],
+            11 => ['6a6b', '6b6a'],
         ];
     }
 }
