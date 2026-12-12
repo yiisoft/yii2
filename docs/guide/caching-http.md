@@ -6,7 +6,9 @@ also exploit client-side caching to save the time for generating and transmittin
 
 To use client-side caching, you may configure [[yii\filters\HttpCache]] as a filter for controller
 actions whose rendering result may be cached on the client-side. [[yii\filters\HttpCache|HttpCache]]
-only works for `GET` and `HEAD` requests. It can handle three kinds of cache-related HTTP headers for these requests:
+only works for `GET` and `HEAD` requests, and only if [[yii\filters\HttpCache::lastModified|lastModified]] or
+[[yii\filters\HttpCache::etagSeed|etagSeed]] is configured. It can handle three kinds of cache-related HTTP headers
+for these requests:
 
 * [[yii\filters\HttpCache::lastModified|Last-Modified]]
 * [[yii\filters\HttpCache::etagSeed|Etag]]
@@ -122,6 +124,15 @@ header will be sent:
 ```
 Cache-Control: public, max-age=3600
 ```
+
+> Note: The `Cache-Control` header is sent only together with the `Last-Modified` or `ETag` header, that is, when
+  [[yii\filters\HttpCache::lastModified|lastModified]] or [[yii\filters\HttpCache::etagSeed|etagSeed]] is
+  configured. If neither of them is configured, `HttpCache` sends no headers. To send only a `Cache-Control` header,
+  set it on the response, for example in the action:
+>
+> ```php
+> Yii::$app->response->headers->set('Cache-Control', 'private, max-age=60');
+> ```
 
 ## Session Cache Limiter <span id="session-cache-limiter"></span>
 
