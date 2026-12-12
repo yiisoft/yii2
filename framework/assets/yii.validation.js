@@ -117,7 +117,16 @@ yii.validation = (function ($) {
             fileReader.readAsDataURL(file);
         },
 
-        number: function (value, messages, options) {
+        number: function (value, messages, options, input) {
+            // An input such as `<input type="number">` returns an empty value when the browser cannot parse what the
+            // user has typed (for example, "1e"). In this case, its `validity.badInput` is `true`.
+            var badInput = !!(input && input.validity && input.validity.badInput);
+
+            if (badInput) {
+                pub.addMessage(messages, options.message, value);
+                return;
+            }
+
             if (options.skipOnEmpty && pub.isEmpty(value)) {
                 return;
             }
