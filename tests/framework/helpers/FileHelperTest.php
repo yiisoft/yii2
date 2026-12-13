@@ -596,6 +596,26 @@ class FileHelperTest extends TestCase
     /**
      * @depends testFindFiles
      */
+    public function testFindFilesWithEscapedPattern(): void
+    {
+        $this->createFileStructure([
+            '!important!.txt' => '',
+            'important.txt' => '',
+            'pages' => ['[id].js' => '', 'i.js' => ''],
+        ]);
+
+        $files = array_map(
+            'basename',
+            FileHelper::findFiles($this->testFilePath, ['except' => ['\!important!.txt', '/pages/\[id\].js']])
+        );
+        sort($files);
+
+        $this->assertSame(['i.js', 'important.txt'], $files);
+    }
+
+    /**
+     * @depends testFindFiles
+     */
     public function testFindFilesExclude(): void
     {
         $basePath = $this->testFilePath . DIRECTORY_SEPARATOR;
