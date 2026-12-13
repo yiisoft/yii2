@@ -594,8 +594,6 @@ class FileHelperTest extends TestCase
     }
 
     /**
-     * @depends testFindFiles
-     *
      * @dataProvider dataProviderFindFilesWithZeroSuffix
      *
      * @param array $options
@@ -612,7 +610,7 @@ class FileHelperTest extends TestCase
         ]);
 
         $files = array_map(
-            fn(string $path): string => str_replace(DIRECTORY_SEPARATOR, '/', substr($path, strlen($this->testFilePath) + 1)),
+            fn (string $path): string => str_replace(DIRECTORY_SEPARATOR, '/', substr($path, strlen($this->testFilePath) + 1)),
             FileHelper::findFiles($this->testFilePath, $options)
         );
         sort($files);
