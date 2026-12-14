@@ -103,6 +103,11 @@ Upgrade from Yii 2.0.55
   stream-wrapper scheme (such as `php://`) with `yii\base\InvalidArgumentException`, unless they are listed in
   `fileMap`. The check runs when messages are loaded, before `getMessageFilePath()` is called, so it also applies to
   subclasses that override `getMessageFilePath()`, and such overrides receive only categories that passed it.
+* `yii\helpers\StringHelper::matchWildcard()` (and `FileHelper` patterns, which use it) now treats `\[`, `\]`, `\!`
+  and `\-` as escaped characters, also inside brackets, as `fnmatch()` does. A backslash right before the closing `]`
+  of a bracket expression now escapes it, so a pattern like `[/\]` is an unterminated bracket expression, like `[abc`:
+  `preg_match()` raises a warning and the pattern matches nothing. Escape the backslash to keep matching it
+  (`[/\\]`), or disable escaping with `'escape' => false`.
 
 Upgrade from Yii 2.0.53
 -----------------------
