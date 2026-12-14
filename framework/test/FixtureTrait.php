@@ -172,44 +172,50 @@ trait FixtureTrait
      */
     protected function createFixtures(array $fixtures)
     {
-        // normalize fixture configurations
-        $config = [];  // configuration provided in test case
-        $aliases = [];  // class name => alias or class name
+        $config = [];
+        $names = [];
         foreach ($fixtures as $name => $fixture) {
             if (!is_array($fixture)) {
                 $class = ltrim($fixture, '\\');
-                $fixtures[$name] = ['class' => $class];
-                $aliases[$class] = is_int($name) ? $class : $name;
+                $fixture = ['class' => $class];
             } elseif (isset($fixture['class'])) {
                 $class = ltrim($fixture['class'], '\\');
-                $config[$class] = $fixture;
-                $aliases[$class] = $name;
             } else {
                 throw new InvalidConfigException("You must specify 'class' for the fixture '$name'.");
             }
+            if (is_int($name)) {
+                $name = $class;
+            }
+            $config[$name] = $fixture;
+            if (!isset($names[$class])) {
+                $names[$class] = $name;
+            }
         }
 
-        // create fixture instances
         $instances = [];
-        $stack = array_reverse($fixtures);
-        while (($fixture = array_pop($stack)) !== null) {
+        $stack = [];
+        foreach (array_reverse($config, true) as $name => $fixture) {
+            $stack[] = [$name, $fixture];
+        }
+        while (($item = array_pop($stack)) !== null) {
+            list($name, $fixture) = $item;
             if ($fixture instanceof Fixture) {
-                $class = get_class($fixture);
-                $name = isset($aliases[$class]) ? $aliases[$class] : $class;
-                unset($instances[$name]);  // unset so that the fixture is added to the last in the next line
+                unset($instances[$name]);
                 $instances[$name] = $fixture;
             } else {
-                $class = ltrim($fixture['class'], '\\');
-                $name = isset($aliases[$class]) ? $aliases[$class] : $class;
                 if (!isset($instances[$name])) {
                     $instances[$name] = false;
-                    $stack[] = $fixture = Yii::createObject($fixture);
+                    $stack[] = [$name, $fixture = Yii::createObject($fixture)];
                     foreach ($fixture->depends as $dep) {
-                        // need to use the configuration provided in test case
-                        $stack[] = isset($config[$dep]) ? $config[$dep] : ['class' => $dep];
+                        $depClass = ltrim($dep, '\\');
+                        if (isset($names[$depClass])) {
+                            $depName = $names[$depClass];
+                            $stack[] = [$depName, $config[$depName]];
+                        } else {
+                            $stack[] = [$depClass, ['class' => $dep]];
+                        }
                     }
                 }
-                // if the fixture is already loaded (ie. a circular dependency or if two fixtures depend on the same fixture) just skip it.
             }
         }
 
