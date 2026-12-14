@@ -182,9 +182,13 @@ class ProgramStatus
         // [[Controller::isColorEnabled()]], which reads it by truthiness.
         return $this->controller->hasProgramStatus()
             && $this->controller->isColorEnabled()
+            // A quiet run asks for nothing beyond its own output, and a non-interactive run is
+            // driven by a script, so neither receives the reports.
+            && $this->controller->interactive
             && Console::streamSupportsAnsiColors(\STDOUT)
             // The Windows path of `streamSupportsAnsiColors()` looks only at `ANSICON` and
-            // `ConEmuANSI`, so the terminal check is what keeps reports out of redirected output.
+            // `ConEmuANSI`, so the terminal check is what keeps reports out of redirected output
+            // there.
             && stream_isatty(\STDOUT);
     }
 

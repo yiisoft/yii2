@@ -233,9 +233,10 @@ class MessageController extends Controller
         // The generated file describes the extraction, not the run, so only the extraction
         // options go in; the global console options (color, interactive, help,
         // silentExitOnException, programStatus) stay out.
+        $extractionOptions = array_diff($this->options($this->action->id), parent::options($this->action->id));
         $array = VarDumper::export(array_intersect_key(
             $this->getOptionValues($this->action->id),
-            array_flip($this->options('extract'))
+            array_flip($extractionOptions)
         ));
         $content = <<<EOD
 <?php

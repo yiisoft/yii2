@@ -54,6 +54,16 @@ class FakeStatusController extends Controller
     }
 
     /**
+     * An action that asks to exit, for testing that a normal exit is not an error.
+     *
+     * @throws \yii\base\ExitException always.
+     */
+    public function actionExit()
+    {
+        throw new \yii\base\ExitException();
+    }
+
+    /**
      * {@inheritdoc}
      */
     public function stdout($string)

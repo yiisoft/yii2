@@ -191,4 +191,29 @@ class ProgramStatusTest extends TestCase
             $this->assertStringContainsString("\033]7501;state=error:msg=UnVudGltZUV4Y2VwdGlvbg==\x07", $controller->written);
         }
     }
+    public function testNoReportWhenNotInteractive()
+    {
+        $controller = $this->reportingController();
+        $controller->interactive = false;
+        $status = new ProgramStatus($controller);
+
+        // A non-interactive run is driven by a script, so the reports stay out of its terminal.
+        $this->assertFalse($status->isEnabled());
+        $this->assertFalse($status->working('migrating'));
+        $this->assertSame('', $controller->written);
+    }
+
+    public function testExitExceptionIsNotReportedAsError()
+    {
+        $controller = $this->reportingController();
+
+        try {
+            $controller->runAction('exit');
+            $this->fail('the action should have thrown');
+        } catch (\Throwable $e) {
+            // A normal exit is not an error, so the terminal is not told about one.
+            $this->assertInstanceOf(\yii\base\ExitException::class, $e);
+            $this->assertStringNotContainsString('state=error', $controller->written);
+        }
+    }
 }

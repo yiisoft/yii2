@@ -10,6 +10,7 @@ namespace yii\console;
 
 use Yii;
 use yii\base\Action;
+use yii\base\ExitException;
 use yii\base\InlineAction;
 use yii\base\InvalidRouteException;
 use yii\helpers\Console;
@@ -236,9 +237,12 @@ class Controller extends BaseController
         try {
             return parent::runAction($id, $params);
         } catch (\Throwable $e) {
-            // The command ends in an error, so the terminal is told before the error renders.
-            // Only the class name is reported: the message can name hosts or files.
-            $this->statusReporter->error(get_class($e));
+            // An ExitException asks the process to exit with a code — a normal end, not an error.
+            // Otherwise the command ends in an error, so the terminal is told before the error
+            // renders. Only the class name is reported: the message can name hosts or files.
+            if (!$e instanceof ExitException) {
+                $this->statusReporter->error(get_class($e));
+            }
             throw $e;
         }
     }
