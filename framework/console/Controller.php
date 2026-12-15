@@ -241,7 +241,12 @@ class Controller extends BaseController
             // Otherwise the command ends in an error, so the terminal is told before the error
             // renders. Only the class name is reported: the message can name hosts or files.
             if (!$e instanceof ExitException) {
-                $this->statusReporter->error(get_class($e));
+                $class = get_class($e);
+                if (strpos($class, '@anonymous') !== false) {
+                    $parent = get_parent_class($e);
+                    $class = $parent !== false ? $parent : 'Exception';
+                }
+                $this->statusReporter->error($class);
             }
             throw $e;
         }

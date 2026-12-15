@@ -899,6 +899,7 @@ abstract class BaseMigrateController extends Controller
         }
         if ($count === 0) {
             $this->stdout("Nothing needs to be done.\n", Console::FG_GREEN);
+            $this->statusReporter->done('nothing to migrate');
         } else {
             return $this->actionDown($count);
         }
@@ -930,6 +931,7 @@ abstract class BaseMigrateController extends Controller
             if (strpos($migration, $version) === 0) {
                 if ($i === 0) {
                     $this->stdout("Already at '$originalVersion'. Nothing needs to be done.\n", Console::FG_YELLOW);
+                    $this->statusReporter->done('nothing to migrate');
                 } else {
                     return $this->actionDown($i);
                 }

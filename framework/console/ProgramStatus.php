@@ -103,8 +103,9 @@ class ProgramStatus
             $payload .= ':msg=' . base64_encode($message);
         }
 
-        $written = $this->controller->stdout("\033]7501;" . $payload . "\x07");
-        if ($written === false || $written === 0) {
+        $sequence = "\033]7501;" . $payload . "\x07";
+        $written = $this->controller->stdout($sequence);
+        if ($written !== strlen($sequence)) {
             return false;
         }
         $this->current = $report;
@@ -182,8 +183,8 @@ class ProgramStatus
         // [[Controller::isColorEnabled()]], which reads it by truthiness.
         return $this->controller->hasProgramStatus()
             && $this->controller->isColorEnabled()
-            // A quiet run asks for nothing beyond its own output, and a non-interactive run is
-            // driven by a script, so neither receives the reports.
+            // Non-interactive runs are driven by scripts rather than an interactive user,
+            // so OSC reports are omitted (alongside `--program-status=0` and `--color=0`).
             && $this->controller->interactive
             && Console::streamSupportsAnsiColors(\STDOUT)
             // The Windows path of `streamSupportsAnsiColors()` looks only at `ANSICON` and
@@ -217,8 +218,15 @@ class ProgramStatus
     private function normalizeMessage($message)
     {
         $message = (string) $message;
-        $message = preg_replace('/[\x00-\x1f\x7f]+/u', ' ', $message);
-        $message = trim(preg_replace('/\s+/u', ' ', $message));
+        if (!mb_check_encoding($message, 'UTF-8')) {
+            $previousSubstitute = mb_substitute_character();
+            mb_substitute_character('none');
+            $cleaned = mb_convert_encoding($message, 'UTF-8', 'UTF-8');
+            mb_substitute_character($previousSubstitute);
+            $message = is_string($cleaned) ? $cleaned : '';
+        }
+        $message = (string) preg_replace('/[\x00-\x1f\x7f\x{0080}-\x{009f}]+/u', ' ', $message);
+        $message = trim((string) preg_replace('/\s+/u', ' ', $message));
 
         return mb_substr($message, 0, 120, 'UTF-8');
     }

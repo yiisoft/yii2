@@ -216,4 +216,240 @@ class ProgramStatusTest extends TestCase
             $this->assertStringNotContainsString('state=error', $controller->written);
         }
     }
+
+    public function testPartialWriteIsNotCached()
+    {
+        $controller = $this->reportingController();
+        $controller->stdoutLimit = 4;
+        $status = new ProgramStatus($controller, true);
+
+        $this->assertFalse($status->working('applying m1'));
+
+        $controller->stdoutLimit = null;
+        $controller->written = '';
+        $this->assertTrue($status->working('applying m1'));
+        $this->assertSame("\033]7501;state=working:msg=" . base64_encode('applying m1') . "\x07", $controller->written);
+    }
+
+    public function testC1ControlsAndInvalidUtf8AreSanitized()
+    {
+        $controller = $this->reportingController();
+        $status = new ProgramStatus($controller, true);
+
+        set_error_handler(static function ($severity, $message, $file, $line) {
+            throw new \ErrorException($message, 0, $severity, $file, $line);
+        });
+        try {
+            $written = $status->working("a\xc2\x85b\xff\x80c");
+        } finally {
+            restore_error_handler();
+        }
+
+        $this->assertTrue($written);
+        $this->assertSame("\033]7501;state=working:msg=" . base64_encode('a bc') . "\x07", $controller->written);
+    }
+
+    public function testAnonymousExceptionUsesParentClassName()
+    {
+        $controller = $this->reportingController();
+
+        try {
+            $controller->runAction('fail-anonymous');
+            $this->fail('the action should have thrown');
+        } catch (\RuntimeException $e) {
+            $this->assertStringContainsString(
+                "\033]7501;state=error:msg=" . base64_encode('RuntimeException') . "\x07",
+                $controller->written
+            );
+            $this->assertStringNotContainsString('@anonymous', $controller->written);
+        }
+    }
+
+    public function testMigrateToNoOpReportsDone()
+    {
+        $controller = new class ('migrate', Yii::$app) extends \yii\console\controllers\BaseMigrateController {
+            public $written = '';
+            public $migrationPath = '@yiiunit/runtime';
+            private $_reporter;
+
+            public function getStatusReporter()
+            {
+                if ($this->_reporter === null) {
+                    $this->_reporter = new ProgramStatus($this, true);
+                }
+
+                return $this->_reporter;
+            }
+
+            /**
+             * @return int
+             */
+            public function stdout($string)
+            {
+                $this->written .= $string;
+
+                return strlen($string);
+            }
+
+            protected function getMigrationHistory($limit)
+            {
+                return ['m260101_000000_first' => 100];
+            }
+
+            protected function getNewMigrations()
+            {
+                return [];
+            }
+
+            protected function addMigrationHistory($version)
+            {
+            }
+
+            protected function removeMigrationHistory($version)
+            {
+            }
+        };
+
+        $this->assertSame(0, $controller->actionTo('m260101_000000_first'));
+        $this->assertStringContainsString(
+            "\033]7501;state=done:msg=" . base64_encode('nothing to migrate') . "\x07",
+            $controller->written
+        );
+
+        $controller->written = '';
+        $controller->getStatusReporter()->reset();
+        $this->assertSame(0, $controller->actionTo(200));
+        $this->assertStringContainsString(
+            "\033]7501;state=done:msg=" . base64_encode('nothing to migrate') . "\x07",
+            $controller->written
+        );
+    }
+
+    public function testAssetCompressCountExcludesSourceBundles()
+    {
+        $controller = new class ('asset', Yii::$app) extends \yii\console\controllers\AssetController {
+            public $written = '';
+            private $_reporter;
+
+            public function getStatusReporter()
+            {
+                if ($this->_reporter === null) {
+                    $this->_reporter = new ProgramStatus($this, true);
+                }
+
+                return $this->_reporter;
+            }
+
+            /**
+             * @return int
+             */
+            public function stdout($string)
+            {
+                $this->written .= $string;
+
+                return strlen($string);
+            }
+
+            protected function loadConfiguration($configFile)
+            {
+                $this->bundles = ['app\\MainAsset', 'app\\DepAsset'];
+                $this->targets = ['all' => new \stdClass()];
+            }
+
+            protected function loadBundles($bundles)
+            {
+                return [];
+            }
+
+            protected function loadTargets($targets, $bundles)
+            {
+                $target = new \yii\web\AssetBundle();
+
+                return ['all' => $target];
+            }
+
+            protected function buildTarget($target, $type, $bundles)
+            {
+            }
+
+            protected function adjustDependency($targets, $bundles)
+            {
+                $targets['dep'] = new \yii\web\AssetBundle();
+
+                return $targets;
+            }
+
+            protected function saveTargets($targets, $bundleFile)
+            {
+            }
+        };
+
+        $controller->actionCompress('unused-config.php', 'unused-bundle.php');
+        $this->assertStringContainsString(
+            "\033]7501;state=done:msg=" . base64_encode('1 bundle compressed') . "\x07",
+            $controller->written
+        );
+    }
+
+    public function testMessageExtractCatalogueWriteFailureReportsError()
+    {
+        $baseDir = Yii::getAlias('@yiiunit/runtime') . DIRECTORY_SEPARATOR . 'msg_fail_' . uniqid();
+        $srcDir = $baseDir . DIRECTORY_SEPARATOR . 'src';
+        $msgDir = $baseDir . DIRECTORY_SEPARATOR . 'messages';
+        \yii\helpers\FileHelper::createDirectory($srcDir);
+        \yii\helpers\FileHelper::createDirectory($msgDir . DIRECTORY_SEPARATOR . 'en' . DIRECTORY_SEPARATOR . 'app.php');
+        file_put_contents($srcDir . DIRECTORY_SEPARATOR . 'Test.php', "<?php\nYii::t('app', 'Hello');\n");
+        $configFile = $baseDir . DIRECTORY_SEPARATOR . 'config.php';
+        file_put_contents($configFile, "<?php\nreturn " . \yii\helpers\VarDumper::export([
+            'sourcePath' => $srcDir,
+            'messagePath' => $msgDir,
+            'languages' => ['en'],
+            'translator' => ['Yii::t'],
+            'format' => 'php',
+            'overwrite' => true,
+            'removeUnused' => false,
+            'markUnused' => true,
+            'sort' => false,
+            'phpFileHeader' => '',
+            'phpDocBlock' => '',
+        ]) . ";\n");
+
+        $controller = new class ('message', Yii::$app) extends \yii\console\controllers\MessageController {
+            public $written = '';
+            private $_reporter;
+
+            public function getStatusReporter()
+            {
+                if ($this->_reporter === null) {
+                    $this->_reporter = new ProgramStatus($this, true);
+                }
+
+                return $this->_reporter;
+            }
+
+            /**
+             * @return int
+             */
+            public function stdout($string)
+            {
+                $this->written .= $string;
+
+                return strlen($string);
+            }
+
+            protected function saveMessagesCategoryToPHP($messages, $fileName, $overwrite, $removeUnused, $sort, $category, $markUnused)
+            {
+                return \yii\console\ExitCode::UNSPECIFIED_ERROR;
+            }
+        };
+
+        try {
+            $exitCode = $controller->runAction('extract', [$configFile]);
+            $this->assertSame(\yii\console\ExitCode::UNSPECIFIED_ERROR, $exitCode);
+            $this->assertStringContainsString('state=error:', $controller->written);
+            $this->assertStringNotContainsString('state=done:', $controller->written);
+        } finally {
+            \yii\helpers\FileHelper::removeDirectory($baseDir);
+        }
+    }
 }

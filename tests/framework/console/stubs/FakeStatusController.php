@@ -32,6 +32,10 @@ class FakeStatusController extends Controller
      */
     public $written = '';
     /**
+     * @var int|false|null simulates a partial or failed write when set.
+     */
+    public $stdoutLimit;
+    /**
      * @var ProgramStatus|null the reporter, forced on because a test has no terminal.
      */
     private $_statusReporter;
@@ -64,10 +68,29 @@ class FakeStatusController extends Controller
     }
 
     /**
+     * An action that throws an anonymous exception, for testing path redaction.
+     *
+     * @throws \RuntimeException always.
+     */
+    public function actionFailAnonymous()
+    {
+        throw new class ('sensitive /tmp/secret/path') extends \RuntimeException {
+        };
+    }
+
+    /**
      * {@inheritdoc}
      */
     public function stdout($string)
     {
+        if ($this->stdoutLimit === false) {
+            return false;
+        }
+        if (is_int($this->stdoutLimit)) {
+            $this->written .= substr($string, 0, $this->stdoutLimit);
+
+            return $this->stdoutLimit;
+        }
         $this->written .= $string;
 
         return strlen($string);

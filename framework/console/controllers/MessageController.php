@@ -328,7 +328,10 @@ EOD;
                 if ($this->config['format'] === 'po') {
                     $this->saveMessagesToPO($messages, $dir, $this->config['overwrite'], $this->config['removeUnused'], $this->config['sort'], $catalog, $this->config['markUnused']);
                 } else {
-                    $this->saveMessagesToPHP($messages, $dir, $this->config['overwrite'], $this->config['removeUnused'], $this->config['sort'], $this->config['markUnused']);
+                    if ($this->saveMessagesToPHP($messages, $dir, $this->config['overwrite'], $this->config['removeUnused'], $this->config['sort'], $this->config['markUnused']) !== ExitCode::OK) {
+                        $this->statusReporter->error("failed writing the '$language' catalogue");
+                        return ExitCode::UNSPECIFIED_ERROR;
+                    }
                 }
             }
         } elseif ($this->config['format'] === 'db') {
@@ -722,9 +725,11 @@ EOD;
      * @param bool $removeUnused if obsolete translations should be removed
      * @param bool $sort if translations should be sorted
      * @param bool $markUnused if obsolete translations should be marked
+     * @return int exit code
      */
     protected function saveMessagesToPHP($messages, $dirName, $overwrite, $removeUnused, $sort, $markUnused)
     {
+        $exitCode = ExitCode::OK;
         foreach ($messages as $category => $msgs) {
             $file = str_replace('\\', '/', "$dirName/$category.php");
             $path = dirname($file);
@@ -732,12 +737,16 @@ EOD;
             $msgs = array_values(array_unique($msgs));
             $coloredFileName = Console::ansiFormat($file, [Console::FG_CYAN]);
             $this->stdout("Saving messages to $coloredFileName...\n");
-            $this->saveMessagesCategoryToPHP($msgs, $file, $overwrite, $removeUnused, $sort, $category, $markUnused);
+            if ($this->saveMessagesCategoryToPHP($msgs, $file, $overwrite, $removeUnused, $sort, $category, $markUnused) !== ExitCode::OK) {
+                $exitCode = ExitCode::UNSPECIFIED_ERROR;
+            }
         }
 
         if ($removeUnused) {
             $this->deleteUnusedPhpMessageFiles(array_keys($messages), $dirName);
         }
+
+        return $exitCode;
     }
 
     /**

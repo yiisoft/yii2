@@ -197,6 +197,7 @@ class AssetController extends Controller
         $this->loadConfiguration($configFile);
         $bundles = $this->loadBundles($this->bundles);
         $targets = $this->loadTargets($this->targets, $bundles);
+        $count = count($targets);
         foreach ($targets as $name => $target) {
             $this->statusReporter->working("compressing bundle '$name'");
             $this->stdout("Creating output bundle '{$name}':\n");
@@ -218,7 +219,6 @@ class AssetController extends Controller
             $this->deletePublishedAssets($bundles);
         }
 
-        $count = count($targets);
         $this->statusReporter->done($count === 1 ? '1 bundle compressed' : "$count bundles compressed");
     }
 
