@@ -2416,7 +2416,7 @@ class LabelTestModel3 extends \yii\db\ActiveRecord
 }
 
 /**
- * @property-read self[]|array<int, array<string, mixed>> $peerOrders
+ * @property-read self[] $peerOrders
  */
 class OrderWithPeerOrders extends Order
 {
