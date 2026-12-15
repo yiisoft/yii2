@@ -106,8 +106,10 @@ Upgrade from Yii 2.0.55
 * `yii\base\ArrayableTrait::toArray()`, which `yii\base\Model::toArray()` and `yii\rest\Serializer` rely on, reads
   fields that are defined by a property name directly again, as it did before 2.0.53. Since 2.0.53, a field that does
   not exist was exported as `null`, and so was an `ActiveRecord` field whose getter or relation threw an exception.
-  Such fields throw `yii\base\UnknownPropertyException` or the original exception again, so check the names returned
-  by `fields()` and `extraFields()`. Typed properties that are not initialized yet are still exported as `null`.
+  A field that does not exist throws `yii\base\UnknownPropertyException` again, or raises PHP's undefined property
+  warning in a class that uses the trait without `__get()`, and a failing getter or relation throws its original
+  exception, so check the names returned by `fields()` and `extraFields()`. Typed properties that are not initialized
+  yet are still exported as `null`.
 
 Upgrade from Yii 2.0.53
 -----------------------

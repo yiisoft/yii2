@@ -2203,6 +2203,16 @@ abstract class ActiveRecordTest extends DatabaseTestCase
         $customer->toArray([], ['quotient']);
     }
 
+    public function testThrowDivisionByZeroErrorWhenToArrayExpandsGetterBackedByPrivateProperty(): void
+    {
+        $customer = ToArrayExpandCustomer::findOne(1);
+
+        $this->expectException(DivisionByZeroError::class);
+        $this->expectExceptionMessage('Division by zero');
+
+        $customer->toArray([], ['ratio']);
+    }
+
     public function testThrowUnknownPropertyExceptionForToArrayUnknownExpand(): void
     {
         $customer = ToArrayExpandCustomer::findOne(1);

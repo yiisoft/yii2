@@ -123,11 +123,14 @@ trait ArrayableTrait
     public function toArray(array $fields = [], array $expand = [], $recursive = true)
     {
         $data = [];
+        // Properties that this scope reads without `__get()`: `get_class_vars()` leaves out the private properties of
+        // subclasses and includes typed properties that are not initialized yet.
+        $readableProperties = get_class_vars(get_class($this));
         foreach ($this->resolveFields($fields, $expand) as $field => $definition) {
             if (!is_string($definition)) {
                 $attribute = $definition($this, $field);
-            } elseif (property_exists($this, $definition)) {
-                // Declared property: `??` only guards a typed property that is not initialized yet.
+            } elseif (array_key_exists($definition, $readableProperties)) {
+                // Readable property: `??` only guards a typed property that is not initialized yet.
                 $attribute = $this->$definition ?? null;
             } else {
                 // Magic property: `??` would go through `__isset()`, which hides exceptions thrown by getters and
