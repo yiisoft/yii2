@@ -124,7 +124,16 @@ trait ArrayableTrait
     {
         $data = [];
         foreach ($this->resolveFields($fields, $expand) as $field => $definition) {
-            $attribute = is_string($definition) ? ($this->$definition ?? null) : $definition($this, $field);
+            if (!is_string($definition)) {
+                $attribute = $definition($this, $field);
+            } elseif (property_exists($this, $definition)) {
+                // Declared property: `??` only guards a typed property that is not initialized yet.
+                $attribute = $this->$definition ?? null;
+            } else {
+                // Magic property: `??` would go through `__isset()`, which hides exceptions thrown by getters and
+                // relations, and evaluates them twice.
+                $attribute = $this->$definition;
+            }
 
             if ($recursive) {
                 $nestedFields = $this->extractFieldsFor($fields, $field);

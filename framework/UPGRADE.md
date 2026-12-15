@@ -103,6 +103,11 @@ Upgrade from Yii 2.0.55
   stream-wrapper scheme (such as `php://`) with `yii\base\InvalidArgumentException`, unless they are listed in
   `fileMap`. The check runs when messages are loaded, before `getMessageFilePath()` is called, so it also applies to
   subclasses that override `getMessageFilePath()`, and such overrides receive only categories that passed it.
+* `yii\base\ArrayableTrait::toArray()`, which `yii\base\Model::toArray()` and `yii\rest\Serializer` rely on, reads
+  fields that are defined by a property name directly again, as it did before 2.0.53. Since 2.0.53, a field that does
+  not exist was exported as `null`, and so was an `ActiveRecord` field whose getter or relation threw an exception.
+  Such fields throw `yii\base\UnknownPropertyException` or the original exception again, so check the names returned
+  by `fields()` and `extraFields()`. Typed properties that are not initialized yet are still exported as `null`.
 
 Upgrade from Yii 2.0.53
 -----------------------
