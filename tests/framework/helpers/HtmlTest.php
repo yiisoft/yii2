@@ -1760,6 +1760,24 @@ EOD;
     }
 
     /**
+     * @testWith ["types[1]"]
+     *           ["[0]types[1]"]
+     *
+     * @param string $attribute
+     */
+    public function testErrorSourceReceivesBaseAttributeName($attribute): void
+    {
+        $model = new HtmlTestModel();
+        $model->addError('types[1]', 'Invalid type');
+
+        $html = Html::error($model, $attribute, ['errorSource' => function ($model, $attribute) {
+            return $attribute;
+        }]);
+
+        $this->assertSame('<div>types</div>', $html);
+    }
+
+    /**
      * Test that attributes that output same errors, return unique message error
      * @see https://github.com/yiisoft/yii2/pull/15859
      */
@@ -1995,6 +2013,52 @@ EOD;
         $this->expectException('yii\base\InvalidArgumentException');
 
         Html::getAttributeName($name);
+    }
+
+    /**
+     * Data provider for [[testGetAttributeErrorKey()]].
+     * @return array test data
+     */
+    public static function attributeErrorKeyProvider(): array
+    {
+        return [
+            'plain' => ['types', 'types', 'types'],
+            'tabular' => ['[0]types', 'types', 'types'],
+            'indexed with error' => ['types[1]', 'types[1]', 'types[1]'],
+            'tabular indexed with error' => ['[0]types[1]', 'types[1]', 'types[1]'],
+            'indexed without error' => ['types[1]', null, 'types'],
+            'sibling index without error' => ['types[2]', 'types[1]', 'types'],
+        ];
+    }
+
+    /**
+     * @dataProvider attributeErrorKeyProvider
+     *
+     * @param string $attribute
+     * @param string|null $errorKey
+     * @param string $expected
+     */
+    public function testGetAttributeErrorKey($attribute, $errorKey, $expected): void
+    {
+        $model = new HtmlTestModel();
+        if ($errorKey !== null) {
+            $model->addError($errorKey, 'Invalid type');
+        }
+
+        $this->assertSame($expected, Html::getAttributeErrorKey($model, $attribute));
+    }
+
+    /**
+     * @dataProvider invalidAttributeNamesProvider
+     *
+     * @param string $attribute
+     */
+    public function testGetAttributeErrorKeyException($attribute): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('Attribute name must contain word characters only.');
+
+        Html::getAttributeErrorKey(new HtmlTestModel(), $attribute);
     }
 
     public function testActiveFileInput(): void

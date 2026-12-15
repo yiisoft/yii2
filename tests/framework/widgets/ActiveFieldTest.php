@@ -293,6 +293,32 @@ EOT;
         $this->assertStringContainsString('<div class="help-block">Invalid field value</div>', $html);
     }
 
+    public static function arrayAttributeBaseErrorsProvider(): array
+    {
+        return [
+            'indexed' => ['attributeName[0]', 'activefieldtestmodel-attributename-0'],
+            'tabular indexed' => ['[0]attributeName[1]', 'activefieldtestmodel-0-attributename-1'],
+            'empty index' => ['attributeName[]', 'activefieldtestmodel-attributename'],
+        ];
+    }
+
+    /**
+     * @dataProvider arrayAttributeBaseErrorsProvider
+     * @param string $attribute
+     * @param string $expectedId
+     */
+    public function testArrayAttributeBaseErrors($attribute, $expectedId): void
+    {
+        $this->activeField->attribute = $attribute;
+        $this->helperModel->addError($this->attributeName, 'Invalid base value');
+
+        $html = $this->activeField->textInput()->render();
+
+        $this->assertStringContainsString("field-$expectedId has-error", $html);
+        $this->assertStringContainsString('aria-invalid="true"', $html);
+        $this->assertStringContainsString('<div class="help-block">Invalid base value</div>', $html);
+    }
+
     public static function hintDataProvider(): array
     {
         return [

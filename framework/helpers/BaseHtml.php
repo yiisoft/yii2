@@ -1351,6 +1351,9 @@ class BaseHtml
      * - errorSource (since 2.0.14): \Closure|callable, callback that will be called to obtain an error message.
      *   The signature of the callback must be: `function ($model, $attribute)` and return a string.
      *   When not set, the `$model->getFirstError()` method will be called.
+     *   Note that `$attribute` is the attribute name without prefix and suffix, e.g. `dates` for `[0]dates[1]`.
+     *   If an error is stored only under `dates[1]`, [[\yii\widgets\ActiveField]] marks the field as invalid, but a callback
+     *   that looks up errors by `$attribute` does not find that error and the message is empty.
      *
      * See [[renderTagAttributes()]] for details on how attributes are being rendered.
      *

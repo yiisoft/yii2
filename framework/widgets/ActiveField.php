@@ -966,6 +966,10 @@ class ActiveField extends Component
         }
     }
 
+    /**
+     * Checks whether the model has validation errors for the attribute of this field.
+     * @return bool whether there is an error for the attribute expression or its base attribute.
+     */
     private function hasAttributeErrors()
     {
         return $this->model->hasErrors(Html::getAttributeErrorKey($this->model, $this->attribute));
