@@ -118,6 +118,47 @@ class FormatterNumberTest extends TestCase
     }
 
     /**
+     * Numeric strings in exponent notation or padded with whitespace must be formatted by their value.
+     */
+    public function testAsNumbersFromNumericStringsNotInPlainNotation(): void
+    {
+        $this->assertSame('1,000', $this->formatter->asInteger('1e3'));
+        $this->assertSame('1,500', $this->formatter->asInteger('1.5E3'));
+        $this->assertSame('0', $this->formatter->asInteger('1e-2'));
+        $this->assertSame('5', $this->formatter->asInteger(' 5'));
+        $this->assertSame('5', $this->formatter->asInteger("5\n"));
+
+        $this->assertSame('1,000.00', $this->formatter->asDecimal('1e3'));
+        $this->assertSame('0.01', $this->formatter->asDecimal('1e-2'));
+        $this->assertSame('5.00', $this->formatter->asDecimal(' 5 '));
+
+        $this->assertSame('100,000%', $this->formatter->asPercent('1e3'));
+        $this->assertSame('500%', $this->formatter->asPercent(' 5'));
+
+        $this->formatter->currencyCode = 'USD';
+        $this->assertSame('USD 1,000.00', $this->formatter->asCurrency('1e3'));
+    }
+
+    public function testIntlAsNumbersFromNumericStringsNotInPlainNotation(): void
+    {
+        $this->assertSame('1,000', $this->formatter->asInteger('1e3'));
+        $this->assertSame('1,500', $this->formatter->asInteger('1.5E3'));
+        $this->assertSame('0', $this->formatter->asInteger('1e-2'));
+        $this->assertSame('5', $this->formatter->asInteger(' 5'));
+        $this->assertSame('5', $this->formatter->asInteger("5\n"));
+
+        $this->assertSame('1,000', $this->formatter->asDecimal('1e3'));
+        $this->assertSame('0.01', $this->formatter->asDecimal('1e-2'));
+        $this->assertSame('5', $this->formatter->asDecimal(' 5 '));
+
+        $this->assertSame('100,000%', $this->formatter->asPercent('1e3'));
+        $this->assertSame('500%', $this->formatter->asPercent(' 5'));
+
+        $this->formatter->currencyCode = 'USD';
+        $this->assertSame('$1,000.00', $this->formatter->asCurrency('1e3'));
+    }
+
+    /**
      * @see https://github.com/yiisoft/yii2/issues/16900
      */
     public function testIntlAsIntegerOptions(): void
