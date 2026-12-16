@@ -2238,12 +2238,91 @@ class BaseHtml
     public static function cssStyleToArray($style)
     {
         $result = [];
-        foreach (explode(';', $style) as $property) {
-            $property = explode(':', $property);
+        foreach (self::splitCssStyle($style) as $property) {
+            $property = explode(':', $property, 2);
             if (count($property) > 1) {
                 $result[trim($property[0])] = trim($property[1]);
             }
         }
+
+        return $result;
+    }
+
+    /**
+     * Splits a CSS style string at the semicolons that end a property.
+     *
+     * Semicolons in quoted strings, comments, escapes and parentheses, such as `url(data:...;base64,...)`, do not end
+     * a property. Strings, comments and parentheses that are not closed are not taken into account. A string also ends
+     * at an unescaped newline, and `/*` in an unquoted URL does not start a comment.
+     *
+     * @param string $style the CSS style string
+     * @return string[] the properties
+     */
+    private static function splitCssStyle($style)
+    {
+        $style = (string) $style;
+        $length = strlen($style);
+        $ends = [];
+        $nestedEnds = [];
+        $depth = 0;
+        // once a `/*` has no closing `*/`, no later `/*` has one either
+        $hasCommentEnd = true;
+        $i = 0;
+        while (($i += strcspn($style, "\\\"'/();", $i)) < $length) {
+            $char = $style[$i];
+            if ($char === '\\') {
+                $i++;
+            } elseif ($char === '"' || $char === "'") {
+                // a string ends at an unescaped newline
+                if (preg_match("/{$char}(?:[^{$char}\\\\\\n\\r\\f]++|\\\\(?:\\r\\n|.))*+{$char}/As", $style, $matches, 0, $i)) {
+                    $i += strlen($matches[0]) - 1;
+                }
+            } elseif ($char === '/') {
+                if ($hasCommentEnd && substr($style, $i, 2) === '/*') {
+                    $end = strpos($style, '*/', $i + 2);
+                    if ($end === false) {
+                        $hasCommentEnd = false;
+                    } else {
+                        $i = $end + 1;
+                    }
+                }
+            } elseif ($char === '(') {
+                // an unquoted URL, such as `url(/*)`, ends at the first unescaped closing parenthesis;
+                // `#url(` and `@url(` are a hash and an at-keyword, and `a\ url(` and `\61 url(` are
+                // functions whose names only end in "url" (the space is escaped or ends the escape)
+                if (
+                    $i >= 3
+                    && strcasecmp(substr($style, $i - 3, 3), 'url') === 0
+                    && ($i === 3 || !preg_match('/[\w\-\\\\#@]/', $style[$i - 4]))
+                    && !preg_match(
+                        '/(?<!\\\\)(?:\\\\\\\\)*+\\\\(?:[\s\S]|[0-9a-f]{1,6}(?:\r\n|\s))$/Di',
+                        substr($style, max(0, $i - 24), min($i, 24) - 3)
+                    )
+                    && preg_match('/\(\s*+(?![\'"])(?:[^)\\\\]++|\\\\.)*+\)/As', $style, $matches, 0, $i)
+                ) {
+                    $i += strlen($matches[0]) - 1;
+                } else {
+                    $depth++;
+                }
+            } elseif ($char === ')') {
+                if ($depth > 0 && --$depth === 0) {
+                    $nestedEnds = [];
+                }
+            } elseif ($depth > 0) {
+                $nestedEnds[] = $i;
+            } else {
+                $ends[] = $i;
+            }
+            $i++;
+        }
+
+        $result = [];
+        $start = 0;
+        foreach (array_merge($ends, $nestedEnds) as $end) {
+            $result[] = substr($style, $start, $end - $start);
+            $start = $end + 1;
+        }
+        $result[] = substr($style, $start);
 
         return $result;
     }

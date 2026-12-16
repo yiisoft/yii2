@@ -1380,6 +1380,88 @@ EOD;
             'height' => '200px',
         ], Html::cssStyleToArray('width: 100px; height: 200px;'));
         $this->assertEquals([], Html::cssStyleToArray('  '));
+        $this->assertEquals([
+            'background' => 'url(http://example.com/a.png)',
+            'color' => 'red',
+        ], Html::cssStyleToArray('background: url(http://example.com/a.png); color: red;'));
+        $this->assertEquals([
+            'background' => 'url(data:image/png;base64,iVBORw0KGgo=)',
+            'color' => 'red',
+        ], Html::cssStyleToArray('background: url(data:image/png;base64,iVBORw0KGgo=); color: red;'));
+        $this->assertEquals([
+            'background' => 'image-set(url(data:image/png;base64,iVBORw0KGgo=) 1x, "a;b.png" 2x)',
+            'color' => 'red',
+        ], Html::cssStyleToArray('background: image-set(url(data:image/png;base64,iVBORw0KGgo=) 1x, "a;b.png" 2x); color: red;'));
+        $this->assertEquals([
+            'quotes' => '"a;\\";b:" \'c;)\'',
+            'color' => 'red',
+        ], Html::cssStyleToArray('quotes: "a;\\";b:" \'c;)\'; color: red;'));
+        $this->assertEquals([
+            'width' => 'calc(1px',
+            'content' => '"a',
+            'color' => 'red',
+        ], Html::cssStyleToArray('width: calc(1px; content: "a; color: red;'));
+        $this->assertEquals([
+            '--x' => 'fn(a();b)',
+            'color' => 'red',
+        ], Html::cssStyleToArray('--x: fn(a();b); color: red;'));
+        $this->assertEquals([
+            'color' => 'red /* ";( */',
+            'width' => '1px',
+            'content' => '"x"',
+        ], Html::cssStyleToArray('color: red /* ";( */; width: 1px; content: "x";'));
+        $this->assertEquals([
+            '--label' => 'a\\"',
+            'color' => 'red',
+            'content' => '"x"',
+        ], Html::cssStyleToArray('--label: a\\"; color: red; content: "x";'));
+        $this->assertEquals([
+            'width' => 'calc(fn(a',
+            'color' => 'red',
+        ], Html::cssStyleToArray('width: calc(fn(a;b); color: red;'));
+        $this->assertEquals([
+            'color' => 'red /* a',
+            'width' => '1px',
+        ], Html::cssStyleToArray('color: red /* a; width: 1px'));
+        $this->assertEquals([
+            'content' => '"a',
+            'color' => 'red',
+            'font-family' => '"x"',
+        ], Html::cssStyleToArray("content: \"a\n; color: red; font-family: \"x\";"));
+        $this->assertEquals([
+            'content' => "\"a\\\nb;c\"",
+            'color' => 'red',
+        ], Html::cssStyleToArray("content: \"a\\\nb;c\"; color: red;"));
+        $this->assertEquals([
+            'content' => "\"a\\\r\nb;c\"",
+            'color' => 'red',
+        ], Html::cssStyleToArray("content: \"a\\\r\nb;c\"; color: red;"));
+        $this->assertEquals([
+            'background' => 'url(/*)',
+            'color' => 'red',
+            'content' => '"*/"',
+        ], Html::cssStyleToArray('background: url(/*); color: red; content: "*/";'));
+        $this->assertEquals([
+            'background' => 'URL( a;b\\) )',
+            'color' => 'red',
+        ], Html::cssStyleToArray('background: URL( a;b\\) ); color: red;'));
+        $this->assertEquals([
+            '--x' => '#url(a();b)',
+            '--y' => '@url(a();b)',
+            'color' => 'red',
+        ], Html::cssStyleToArray('--x: #url(a();b); --y: @url(a();b); color: red;'));
+        $this->assertEquals([
+            '--x' => '\\61 url(a();b)',
+            '--y' => 'a\\ url(a();b)',
+            'color' => 'red',
+        ], Html::cssStyleToArray('--x: \\61 url(a();b); --y: a\\ url(a();b); color: red;'));
+        $this->assertEquals([
+            '--x' => '\\\\ url(/*)',
+            'color' => 'red',
+            'content' => '"*/"',
+        ], Html::cssStyleToArray('--x: \\\\ url(/*); color: red; content: "*/";'));
+        $style = str_repeat('/* a; ', 2000) . 'color: red';
+        $this->assertEquals(['color' => 'red'], Html::cssStyleToArray($style));
     }
 
     public function testAddCssStyle(): void
