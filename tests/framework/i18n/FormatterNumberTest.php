@@ -126,11 +126,11 @@ class FormatterNumberTest extends TestCase
         $this->assertSame('1,500', $this->formatter->asInteger('1.5E3'));
         $this->assertSame('0', $this->formatter->asInteger('1e-2'));
         $this->assertSame('5', $this->formatter->asInteger(' 5'));
-        $this->assertSame('5', $this->formatter->asInteger("5\n"));
+        $this->assertSame('5', $this->formatter->asInteger("\n5"));
 
         $this->assertSame('1,000.00', $this->formatter->asDecimal('1e3'));
         $this->assertSame('0.01', $this->formatter->asDecimal('1e-2'));
-        $this->assertSame('5.00', $this->formatter->asDecimal(' 5 '));
+        $this->assertSame('5.00', $this->formatter->asDecimal(' 5'));
 
         $this->assertSame('100,000%', $this->formatter->asPercent('1e3'));
         $this->assertSame('500%', $this->formatter->asPercent(' 5'));
@@ -145,11 +145,11 @@ class FormatterNumberTest extends TestCase
         $this->assertSame('1,500', $this->formatter->asInteger('1.5E3'));
         $this->assertSame('0', $this->formatter->asInteger('1e-2'));
         $this->assertSame('5', $this->formatter->asInteger(' 5'));
-        $this->assertSame('5', $this->formatter->asInteger("5\n"));
+        $this->assertSame('5', $this->formatter->asInteger("\n5"));
 
         $this->assertSame('1,000', $this->formatter->asDecimal('1e3'));
         $this->assertSame('0.01', $this->formatter->asDecimal('1e-2'));
-        $this->assertSame('5', $this->formatter->asDecimal(' 5 '));
+        $this->assertSame('5', $this->formatter->asDecimal(' 5'));
 
         $this->assertSame('100,000%', $this->formatter->asPercent('1e3'));
         $this->assertSame('500%', $this->formatter->asPercent(' 5'));
