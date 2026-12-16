@@ -267,7 +267,7 @@ class ProgramStatusTest extends TestCase
 
     public function testMigrateToNoOpReportsDone()
     {
-        $controller = new class ('migrate', Yii::$app) extends \yii\console\controllers\BaseMigrateController {
+        $controller = new class('migrate', Yii::$app) extends \yii\console\controllers\BaseMigrateController {
             public $written = '';
             public $migrationPath = '@yiiunit/runtime';
             private $_reporter;
@@ -327,7 +327,7 @@ class ProgramStatusTest extends TestCase
 
     public function testAssetCompressCountExcludesSourceBundles()
     {
-        $controller = new class ('asset', Yii::$app) extends \yii\console\controllers\AssetController {
+        $controller = new class('asset', Yii::$app) extends \yii\console\controllers\AssetController {
             public $written = '';
             private $_reporter;
 
@@ -414,7 +414,7 @@ class ProgramStatusTest extends TestCase
             'phpDocBlock' => '',
         ]) . ";\n");
 
-        $controller = new class ('message', Yii::$app) extends \yii\console\controllers\MessageController {
+        $controller = new class('message', Yii::$app) extends \yii\console\controllers\MessageController {
             public $written = '';
             private $_reporter;
 
