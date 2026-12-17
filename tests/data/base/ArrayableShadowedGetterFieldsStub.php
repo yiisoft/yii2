@@ -26,6 +26,14 @@ class ArrayableShadowedGetterFieldsStub extends Model
      */
     public static $ratio;
     /**
+     * @var int|null static property that shares its name with the field exported by {@see getStored()}.
+     */
+    public static $stored;
+    /**
+     * @var Error|null error created by {@see storeError()} and thrown by {@see getStored()}.
+     */
+    public $storedError;
+    /**
      * @var int|null property that is unset, so that {@see getQuotient()} provides its value.
      */
     public $quotient;
@@ -60,12 +68,25 @@ class ArrayableShadowedGetterFieldsStub extends Model
 
     public function extraFields()
     {
-        return ['ratio', 'quotient', 'erroring', 'mistyped'];
+        return ['ratio', 'stored', 'quotient', 'erroring', 'mistyped'];
     }
 
     public function getRatio(): int
     {
         return intdiv(1, 0);
+    }
+
+    /**
+     * Creates the error at the depth of the caller, which is the depth of an error raised by `toArray()` itself.
+     */
+    public function storeError(): void
+    {
+        $this->storedError = new Error('Stored error.');
+    }
+
+    public function getStored(): int
+    {
+        throw $this->storedError;
     }
 
     public function getQuotient(): int

@@ -504,6 +504,23 @@ class ArrayableTraitTest extends TestCase
         $model->toArray([], ['ratio']);
     }
 
+    /**
+     * @see https://github.com/yiisoft/yii2/pull/21186#discussion_r4962111032
+     */
+    public function testThrowErrorWhenGetterOfStaticPropertyThrowsErrorCreatedAtExportDepth(): void
+    {
+        $model = new ArrayableShadowedGetterFieldsStub();
+
+        $model->storeError();
+
+        $this->expectException(Error::class);
+        $this->expectExceptionMessage(
+            'Stored error.',
+        );
+
+        $model->toArray([], ['stored']);
+    }
+
     public function testThrowDivisionByZeroErrorWhenGetterOfUnsetPropertyFails(): void
     {
         $model = new ArrayableShadowedGetterFieldsStub();

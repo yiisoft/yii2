@@ -13,10 +13,9 @@ use yii\helpers\ArrayHelper;
 use yii\web\Link;
 use yii\web\Linkable;
 
-use function array_key_exists;
 use function count;
-use function get_class;
-use function get_class_vars;
+use function strlen;
+use function substr;
 
 /**
  * ArrayableTrait provides a common implementation of the [[Arrayable]] interface.
@@ -137,11 +136,13 @@ trait ArrayableTrait
                     /** @throws \Error */
                     $attribute = $this->$definition;
                 } catch (\Error $e) {
-                    // Only an uninitialized typed property is exported as `null`; any other error propagates.
+                    // Only PHP's own error for this uninitialized typed property, raised by the read above and not
+                    // inside a getter, is exported as `null`; any other error propagates.
+                    $suffix = "::\$$definition must not be accessed before initialization";
+
                     if (
-                        get_class($e) !== \Error::class
+                        substr($e->getMessage(), -strlen($suffix)) !== $suffix
                         || count($e->getTrace()) !== count(debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS))
-                        || !array_key_exists($definition, get_class_vars(get_class($this)))
                     ) {
                         throw $e;
                     }
