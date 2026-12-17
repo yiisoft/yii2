@@ -126,6 +126,7 @@ Yii Framework 2 Change Log
 - Bug #21158: Fix `@property-write` annotation for `yii\web\User::$returnUrl` (mspirkov)
 - Bug #21158: Fix `@param` annotation for `$class` in `yii\widgets\LinkPager::renderPageButton()` (mspirkov)
 - Enh #21155: Validate message categories when `yii\i18n\PhpMessageSource` loads messages, covering `getMessageFilePath()` overrides (terabytesoftw)
+- Bug #21190: Fix `yii\helpers\Inflector::ordinalize()` returning the `th` suffix for negative numbers such as `-1`, `-2` and `-21` (shaurya703)
 - Bug #21185: Fix `yii\base\ArrayableTrait::toArray()` exporting `null` for unknown fields and failing getters or relations (terabytesoftw)
 - Bug #18423: Fix invalid jQuery selector built from empty `yii\widgets\ActiveForm::$errorSummaryCssClass` and `yii\widgets\ActiveField::$errorOptions['class']` (WarLikeLaux)
 
