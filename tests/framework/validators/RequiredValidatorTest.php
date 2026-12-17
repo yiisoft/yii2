@@ -150,6 +150,7 @@ class RequiredValidatorTest extends TestCase
         $options = $val->getClientOptions($model, 'attr');
 
         $this->assertArrayHasKey('message', $options);
+        $this->assertArrayNotHasKey('messageParts', $options);
         $this->assertArrayNotHasKey('requiredValue', $options);
         $this->assertArrayNotHasKey('strict', $options);
     }
@@ -161,6 +162,7 @@ class RequiredValidatorTest extends TestCase
         $options = $val->getClientOptions($model, 'attr');
 
         $this->assertArrayHasKey('message', $options);
+        $this->assertArrayNotHasKey('messageParts', $options);
         $this->assertArrayHasKey('requiredValue', $options);
         $this->assertSame('yes', $options['requiredValue']);
     }

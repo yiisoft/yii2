@@ -100,6 +100,7 @@ class RequiredValidator extends Validator
 
     /**
      * {@inheritdoc}
+     * When the label or required value contains literal `{value}` text, the client joins `messageParts` with the submitted value.
      */
     public function getClientOptions($model, $attribute)
     {
