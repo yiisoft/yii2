@@ -117,6 +117,10 @@ Upgrade from Yii 2.0.55
   warning in a class that uses the trait without `__get()`, and a failing getter or relation throws its original
   exception, so check the names returned by `fields()` and `extraFields()`. Typed properties that are not initialized
   yet are still exported as `null`.
+* `yii\db\BaseActiveRecord::refresh()` now keeps already loaded relations whose foreign keys did not
+  change instead of resetting all of them. If your code relied on `refresh()` reloading related
+  records, unset the relation explicitly (e.g. `unset($model->relationName)`) to force a reload.
+
 
 Upgrade from Yii 2.0.53
 -----------------------
