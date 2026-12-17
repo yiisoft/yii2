@@ -39,14 +39,14 @@ class PunycodeAsset extends AssetBundle
             $publisher = clone $am;
             $publisher->linkAssets = false;
             list($this->basePath, $this->baseUrl) = $publisher->publish(
-                $this->getBrowserScriptDirectory(),
+                $this->getBrowserScriptDirectory($am->beforeCopy !== null || $am->afterCopy !== null),
                 $this->publishOptions
             );
         }
         parent::publish($am);
     }
 
-    private function getBrowserScriptDirectory(): string
+    private function getBrowserScriptDirectory(bool $hasCopyCallbacks): string
     {
         // Keep CommonJS declarations local, even when concatenated with other assets.
         $path = $this->sourcePath . '/punycode.js';
@@ -56,13 +56,25 @@ class PunycodeAsset extends AssetBundle
         }
         $script = ";(function (module) {\n" . $source . "\nwindow.punycode = window.punycode || module.exports;\n})({});\n";
 
-        $files = $this->publishOptions['files'] ?? ['punycode.js'];
+        // Keep callbacks out of the cache key because they may be closures.
+        $selection = array_intersect_key(
+            $this->publishOptions,
+            array_flip(['files', 'only', 'except', 'caseSensitive', 'recursive'])
+        );
+        $includePackage = $hasCopyCallbacks || $selection !== []
+            || isset($this->publishOptions['filter'])
+            || isset($this->publishOptions['beforeCopy'])
+            || isset($this->publishOptions['afterCopy']);
+        if (isset($selection['files'])) {
+            $includePackage = $selection['files'] !== ['punycode.js'];
+        }
+
         $key = $script;
-        if ($files !== ['punycode.js']) {
+        if ($includePackage) {
             // Let AssetManager validate and filter the selection. Never use unchecked option values as paths.
             $paths = FileHelper::findFiles($this->sourcePath);
             sort($paths);
-            $key .= serialize($files);
+            $key .= serialize($selection);
             foreach ($paths as $path) {
                 $key .= $path . hash_file('sha256', $path);
             }
@@ -75,7 +87,7 @@ class PunycodeAsset extends AssetBundle
                 if (!@FileHelper::createDirectory($tmp) && !is_dir($tmp)) {
                     throw new Exception("Failed to create directory: $tmp");
                 }
-                if ($files !== ['punycode.js']) {
+                if ($includePackage) {
                     FileHelper::copyDirectory($this->sourcePath, $tmp, ['except' => ['/punycode.js']]);
                 }
                 if (file_put_contents($tmp . '/punycode.js', $script) !== strlen($script)) {

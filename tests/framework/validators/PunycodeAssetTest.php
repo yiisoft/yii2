@@ -48,7 +48,22 @@ class PunycodeAssetTest extends TestCase
         }
     }
 
-    public function testSelectedFilesSurviveRuntimeCleanup(): void
+    public static function publishOptionsProvider(): array
+    {
+        return [
+            'files' => [['files' => ['punycode.js', 'LICENSE-MIT.txt']]],
+            'only' => [['only' => ['*.js', 'LICENSE-MIT.txt']]],
+            'except' => [['except' => ['README.md']]],
+            'beforeCopy' => [['beforeCopy' => static function ($from) {
+                return basename($from) !== 'README.md';
+            }]],
+        ];
+    }
+
+    /**
+     * @dataProvider publishOptionsProvider
+     */
+    public function testSelectedFilesSurviveRuntimeCleanup(array $options): void
     {
         $dir = sys_get_temp_dir() . '/yii-punycode-' . bin2hex(random_bytes(8));
         $this->mockWebApplication(['runtimePath' => $dir . '/runtime', 'aliases' => ['@bower' => $dir . '/bower']]);
@@ -61,7 +76,7 @@ class PunycodeAssetTest extends TestCase
             file_put_contents($source . '/README.md', 'excluded');
 
             $manager = new AssetManager(['basePath' => $dir . '/assets', 'baseUrl' => '/assets', 'linkAssets' => true]);
-            $config = ['publishOptions' => ['files' => ['punycode.js', 'LICENSE-MIT.txt']]];
+            $config = ['publishOptions' => $options];
             $bundle = new PunycodeAsset($config);
             $bundle->publish($manager);
             $this->assertTrue($manager->linkAssets);
