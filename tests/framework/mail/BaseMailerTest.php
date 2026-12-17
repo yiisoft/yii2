@@ -9,7 +9,7 @@
 namespace yiiunit\framework\mail;
 
 use Yii;
-use yii\base\View;
+use yii\web\View;
 use yii\helpers\FileHelper;
 use yiiunit\framework\mail\stubs\TestMailer;
 use yiiunit\framework\mail\stubs\TestMessage;

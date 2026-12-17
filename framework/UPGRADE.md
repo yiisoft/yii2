@@ -54,6 +54,13 @@ for both A and B.
 Upgrade from Yii 2.0.55
 -----------------------
 
+* `yii\widgets\PjaxAsset` now publishes only `jquery.pjax.js` by default. Asset bundles that share the
+  `@bower/yii2-pjax` source directory also share the published directory. The first bundle to publish
+  determines which files are available. If another bundle needs additional files, configure every bundle
+  sharing that directory, including `PjaxAsset`, with the same `publishOptions['files']` list. Include
+  `jquery.pjax.js` and all other required files. Remove any `only`, `except` or `filter` entries from
+  `publishOptions` because they cannot be combined with `files`.
+  Clear previously published assets after updating the configuration.
 * When using multiple `\yii\db\Expression`s with the same parameter names in a query, the parameters are renamed to avoid clashes.
   If your code relies on inspecting the SQL created by the query builder, you might need to change it.
 * Client-side validation in `ActiveForm` triggered by a change, by the input losing focus, or by a manual
@@ -103,6 +110,13 @@ Upgrade from Yii 2.0.55
   stream-wrapper scheme (such as `php://`) with `yii\base\InvalidArgumentException`, unless they are listed in
   `fileMap`. The check runs when messages are loaded, before `getMessageFilePath()` is called, so it also applies to
   subclasses that override `getMessageFilePath()`, and such overrides receive only categories that passed it.
+* `yii\base\ArrayableTrait::toArray()`, which `yii\base\Model::toArray()` and `yii\rest\Serializer` rely on, reads
+  fields that are defined by a property name directly again, as it did before 2.0.53. Since 2.0.53, a field that does
+  not exist was exported as `null`, and so was an `ActiveRecord` field whose getter or relation threw an exception.
+  A field that does not exist throws `yii\base\UnknownPropertyException` again, or raises PHP's undefined property
+  warning in a class that uses the trait without `__get()`, and a failing getter or relation throws its original
+  exception, so check the names returned by `fields()` and `extraFields()`. Typed properties that are not initialized
+  yet are still exported as `null`.
 
 Upgrade from Yii 2.0.53
 -----------------------
