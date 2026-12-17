@@ -133,6 +133,7 @@ Yii Framework 2 Change Log
 - Bug #21190: Fix `yii\helpers\Inflector::ordinalize()` returning the `th` suffix for negative numbers such as `-1`, `-2` and `-21` (shaurya703)
 - Bug #21185: Fix `yii\base\ArrayableTrait::toArray()` exporting `null` for unknown fields and failing getters or relations (terabytesoftw)
 - Bug #18423: Fix invalid jQuery selector built from empty `yii\widgets\ActiveForm::$errorSummaryCssClass` and `yii\widgets\ActiveField::$errorOptions['class']` (WarLikeLaux)
+- Bug (CVE-2026-57182): Prevent XSS via crafted tag and attribute names in `yii\helpers\BaseHtml::tag()`, `beginTag()`, `endTag()` and `renderTagAttributes()` (terabytesoftw)
 
 
 2.0.55 May 09, 2026
