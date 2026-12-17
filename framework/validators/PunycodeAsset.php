@@ -8,6 +8,9 @@
 
 namespace yii\validators;
 
+use FilesystemIterator;
+use RecursiveDirectoryIterator;
+use RecursiveIteratorIterator;
 use Yii;
 use yii\base\Exception;
 use yii\helpers\FileHelper;
@@ -59,7 +62,9 @@ class PunycodeAsset extends AssetBundle
 
         if ($scriptOnly) {
             $path = $target . '/punycode.js';
-            if (!$force && !is_link($target) && !is_link($path) && is_file($path) && file_get_contents($path) === $script) {
+            if (get_class($am) === AssetManager::class && !$force && !is_link($target)
+                && !is_link($path) && is_file($path) && file_get_contents($path) === $script
+            ) {
                 $this->basePath = $target;
                 $this->baseUrl = $am->baseUrl . '/' . $key;
                 return;
@@ -71,48 +76,51 @@ class PunycodeAsset extends AssetBundle
         $name = '.punycode-' . bin2hex(random_bytes(16));
         $tmp = $am->basePath . DIRECTORY_SEPARATOR . $name;
         try {
-            $files = $this->copySelection($am, $options, $name, $script);
+            $this->copySelection($am, $options, $name, $script);
             // Forced rebuilds replace the previous selection, including files since excluded.
             if (!$scriptOnly && !$force && !is_callable($am->hashCallback)) {
-                ksort($files);
-                $key = hash('sha256', $key . serialize($files));
+                $key = $this->hashSelection($tmp);
                 $target = $am->basePath . DIRECTORY_SEPARATOR . $key;
             }
-            $this->installDirectory($tmp, $target, $force || $scriptOnly);
+            $parent = dirname($target);
+            if (!FileHelper::createDirectory($parent, $am->dirMode) && !is_dir($parent)) {
+                throw new Exception("Failed to create Punycode asset directory: $parent");
+            }
+            $this->installDirectory($tmp, $target, $force);
             $this->basePath = $target;
             $this->baseUrl = $am->baseUrl . '/' . $key;
         } finally {
             if (is_dir($tmp)) {
-                FileHelper::removeDirectory($tmp);
+                $this->removeCopy($tmp);
             }
         }
     }
 
-    private function copySelection(AssetManager $am, array $options, string $name, string $script): array
+    private function copySelection(AssetManager $am, array $options, string $name, string $script): void
     {
         if ($am->linkAssets && isset($options['files']) && ($options['recursive'] ?? true)
             && !isset($options['beforeCopy']) && !isset($options['afterCopy'])
         ) {
-            // A linked "files" entry includes dotfiles inside the selected directory.
-            $options['beforeCopy'] = static function () {
+            // Linked directory entries include dotfiles and empty subdirectories.
+            $options['beforeCopy'] = static function ($from, $to) use ($am) {
+                if (is_dir($from)) {
+                    FileHelper::createDirectory($to, $am->dirMode);
+                }
                 return true;
             };
         }
 
-        $files = [];
         $source = realpath($this->sourcePath) . DIRECTORY_SEPARATOR . 'punycode.js';
         $afterCopy = $options['afterCopy'];
-        $options['afterCopy'] = function ($from, $to) use ($source, $script, $am, $afterCopy, &$files) {
+        $options['afterCopy'] = function ($from, $to) use ($source, $script, $am, $afterCopy) {
             if (is_file($from)) {
                 if ($from === $source) {
                     $this->writeBrowserScript($to, $script);
-                    $files[$from] = hash('sha256', $script);
                 } else {
                     $hash = hash_file('sha256', $from);
                     if ($hash === false || $hash !== hash_file('sha256', $to)) {
                         throw new Exception("Incomplete copy of Punycode asset: $from");
                     }
-                    $files[$from] = $hash;
                 }
                 if ($am->fileMode !== null) {
                     chmod($to, $am->fileMode);
@@ -120,26 +128,68 @@ class PunycodeAsset extends AssetBundle
             }
             if ($afterCopy !== null) {
                 call_user_func($afterCopy, $from, $to);
-                if (isset($files[$from]) && is_file($to)) {
-                    clearstatcache(true, $to);
-                    $files[$from] .= ':' . fileperms($to);
-                }
             }
         };
 
-        // Let AssetManager validate the selection and traverse only permitted directories.
-        $publisher = new AssetManager([
-            'basePath' => $am->basePath,
-            'baseUrl' => $am->baseUrl,
-            'dirMode' => $am->dirMode,
-            'hashCallback' => static function () use ($name) {
-                return $name;
-            },
-        ]);
-        list($path) = $publisher->publish($this->sourcePath, $options);
+        // Preserve application publication policies, but isolate the temporary destination.
+        $publisher = clone $am;
+        $publisher->linkAssets = false;
+        $publisher->fileMode = null;
+        $publisher->hashCallback = static function () use ($name) {
+            return $name;
+        };
+        $path = $am->basePath . DIRECTORY_SEPARATOR . $name;
+        // A clone can inherit the manager's cached publication of the raw package.
+        $sourcePath = $this->sourcePath;
+        if ($publisher->getPublishedPath($sourcePath) !== $path) {
+            $sourcePath .= DIRECTORY_SEPARATOR . '.';
+        }
+        list($published) = $publisher->publish($sourcePath, $options);
+        if ($published !== $path) {
+            throw new Exception("Unexpected Punycode publication path: $published");
+        }
         FileHelper::createDirectory($path, $am->dirMode);
+    }
 
-        return $files;
+    private function hashSelection(string $dir): string
+    {
+        // Directory callbacks may change previously copied files, so hash the completed tree.
+        $entries = [];
+        $iterator = new RecursiveDirectoryIterator($dir, FilesystemIterator::SKIP_DOTS);
+        foreach (new RecursiveIteratorIterator($iterator, RecursiveIteratorIterator::SELF_FIRST) as $entry) {
+            $path = $entry->getPathname();
+            $relative = substr($path, strlen($dir) + 1);
+            clearstatcache(true, $path);
+            $content = null;
+            if ($entry->isLink()) {
+                $content = readlink($path);
+            } elseif ($entry->isFile()) {
+                $content = hash_file('sha256', $path);
+            }
+            $entries[$relative] = [$entry->getPerms(), $content];
+        }
+        ksort($entries);
+
+        return hash('sha256', serialize($entries));
+    }
+
+    private function removeCopy(string $dir): void
+    {
+        // Only touch discarded copies. A callback may have made a directory read-only.
+        if (is_link($dir)) {
+            FileHelper::unlink($dir);
+            return;
+        }
+        if (DIRECTORY_SEPARATOR === '/') {
+            chmod($dir, 0700);
+            $iterator = new RecursiveDirectoryIterator($dir, FilesystemIterator::SKIP_DOTS);
+            foreach (new RecursiveIteratorIterator($iterator, RecursiveIteratorIterator::SELF_FIRST) as $entry) {
+                if (!$entry->isLink() && $entry->isDir()) {
+                    chmod($entry->getPathname(), 0700);
+                }
+            }
+        }
+        FileHelper::removeDirectory($dir);
     }
 
     private function getBrowserScript(string $path): string
@@ -163,7 +213,16 @@ class PunycodeAsset extends AssetBundle
     private function installDirectory(string $tmp, string $dir, bool $replace): void
     {
         $old = $tmp . '.old';
-        if (is_link($dir) || ($replace && is_dir($dir))) {
+        if (is_link($dir) || is_dir($dir)) {
+            // A custom hash may point at a legacy raw script or at a concurrent publisher's output.
+            $script = $dir . '/punycode.js';
+            $newScript = $tmp . '/punycode.js';
+            if (!$replace && !is_link($dir) && !is_link($script)
+                && is_file($script) === is_file($newScript)
+                && (!is_file($script) || hash_file('sha256', $script) === hash_file('sha256', $newScript))
+            ) {
+                return;
+            }
             if (!@rename($dir, $old) && (is_link($dir) || is_dir($dir))) {
                 throw new Exception("Failed to replace Punycode assets in $dir");
             }
@@ -176,10 +235,8 @@ class PunycodeAsset extends AssetBundle
             }
             throw new Exception("Failed to move Punycode assets to $dir");
         }
-        if (is_link($old)) {
-            FileHelper::unlink($old);
-        } elseif (is_dir($old)) {
-            FileHelper::removeDirectory($old);
+        if (is_link($old) || is_dir($old)) {
+            $this->removeCopy($old);
         }
     }
 }

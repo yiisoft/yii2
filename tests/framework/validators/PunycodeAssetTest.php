@@ -267,6 +267,117 @@ class PunycodeAssetTest extends TestCase
         $this->assertSame(0644, fileperms($bundle->basePath . '/punycode.js') & 0777);
     }
 
+    public function testLegacyPublicationWithCustomHashIsReplaced(): void
+    {
+        file_put_contents($this->source . '/license', 'license');
+        $this->manager->hashCallback = static function () {
+            return 'stable';
+        };
+        $options = ['files' => ['punycode.js', 'license']];
+        [$path] = $this->manager->publish($this->source, $options);
+        $this->assertSame('module.exports = {};', file_get_contents($path . '/punycode.js'));
+
+        $bundle = new PunycodeAsset(['publishOptions' => $options]);
+        $bundle->publish($this->manager);
+        $this->assertSame('/assets/stable', $bundle->baseUrl);
+        $this->assertStringContainsString('window.punycode', file_get_contents($bundle->basePath . '/punycode.js'));
+        $this->assertSame('license', file_get_contents($bundle->basePath . '/license'));
+    }
+
+    public function testNestedHashOnFirstPublication(): void
+    {
+        $this->manager->hashCallback = static function () {
+            return 'v2/punycode';
+        };
+        $bundle = new PunycodeAsset();
+        $bundle->publish($this->manager);
+        $this->assertSame('/assets/v2/punycode', $bundle->baseUrl);
+        $this->assertFileExists($this->dir . '/assets/v2/punycode/punycode.js');
+    }
+
+    public function testFinalCallbackOutputDeterminesUrl(): void
+    {
+        file_put_contents($this->source . '/license', 'original');
+        $urls = [];
+        foreach (['A', 'B', 'B'] as $value) {
+            $this->manager->afterCopy = static function ($from, $to) use ($value) {
+                if (basename($from) === 'license') {
+                    file_put_contents($to, $value);
+                }
+            };
+            $bundle = new PunycodeAsset();
+            $bundle->publish($this->manager);
+            $urls[] = $bundle->baseUrl;
+            $this->assertSame($value, file_get_contents($bundle->basePath . '/license'));
+        }
+        $this->assertNotSame($urls[0], $urls[1]);
+        $this->assertSame($urls[1], $urls[2]);
+    }
+
+    public function testLinkedSelectionPreservesEmptyDirectories(): void
+    {
+        FileHelper::createDirectory($this->source . '/docs');
+        $this->manager->linkAssets = true;
+        $config = ['publishOptions' => ['files' => ['punycode.js', 'docs']]];
+        $first = new PunycodeAsset($config);
+        $first->publish($this->manager);
+        $this->assertDirectoryExists($first->basePath . '/docs');
+
+        FileHelper::createDirectory($this->source . '/docs/empty');
+        $second = new PunycodeAsset($config);
+        $second->publish($this->manager);
+        $this->assertNotSame($first->baseUrl, $second->baseUrl);
+        $this->assertDirectoryExists($second->basePath . '/docs/empty');
+
+        $this->manager->linkAssets = false;
+        $filtered = new PunycodeAsset($config);
+        $filtered->publish($this->manager);
+        $this->assertDirectoryDoesNotExist($filtered->basePath . '/docs');
+    }
+
+    public function testCleanupOfReadOnlyDirectories(): void
+    {
+        if (DIRECTORY_SEPARATOR !== '/') {
+            $this->markTestSkipped('Requires Unix file permissions.');
+        }
+        FileHelper::createDirectory($this->source . '/docs');
+        file_put_contents($this->source . '/docs/license', 'license');
+        $this->manager->hashCallback = static function () {
+            return 'stable';
+        };
+        $this->manager->afterCopy = static function ($from, $to) {
+            if (is_dir($from)) {
+                chmod($to, 0555);
+            }
+        };
+        try {
+            foreach ([false, false, true] as $force) {
+                $this->manager->forceCopy = $force;
+                $bundle = new PunycodeAsset();
+                $bundle->publish($this->manager);
+                $this->assertSame(0555, fileperms($bundle->basePath . '/docs') & 0777);
+                $this->assertSame(['.', '..', 'stable'], scandir($this->manager->basePath));
+            }
+        } finally {
+            foreach (FileHelper::findDirectories($this->manager->basePath) as $dir) {
+                chmod($dir, 0755);
+            }
+        }
+    }
+
+    public function testConfiguredManagerCanRejectPublication(): void
+    {
+        $manager = new class(['basePath' => $this->manager->basePath, 'baseUrl' => '/assets']) extends AssetManager {
+            public function publish($path, $options = [])
+            {
+                throw new InvalidConfigException('Publication denied.');
+            }
+        };
+        $this->expectException(InvalidConfigException::class);
+        $this->expectExceptionMessage('Publication denied.');
+        (new PunycodeAsset())->publish($manager);
+    }
+
     public function testCustomScriptIsPreserved(): void
     {
         $bundle = new PunycodeAsset(['sourcePath' => null, 'js' => ['https://example.com/custom.js']]);
