@@ -163,6 +163,18 @@ class RequiredValidatorTest extends TestCase
         $this->assertSame('yes', $options['requiredValue']);
     }
 
+    public function testRequiredValueContainingValuePlaceholder(): void
+    {
+        $model = new ModelForReqValidator();
+        $validator = new RequiredValidator([
+            'requiredValue' => 'x{value}y',
+            'message' => '{attribute} must be {requiredValue}, got {value}.',
+        ]);
+
+        $options = $validator->getClientOptions($model, 'attr');
+        $this->assertSame('<b>Attr</b> must be {requiredValue}, got {value}.', $options['messageTemplate']);
+    }
+
     public function testGetClientOptionsWithStrict(): void
     {
         $model = new ModelForReqValidator();
