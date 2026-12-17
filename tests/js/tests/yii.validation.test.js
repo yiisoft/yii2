@@ -124,6 +124,16 @@ describe('yii.validation', function () {
     });
 
     describe('required validator', function () {
+        it('preserves literal placeholders in the required and submitted values', function () {
+            var messages = [];
+            yii.validation.required('bad{requiredValue}', messages, {
+                requiredValue: 'x{value}y',
+                message: 'Name {requiredValue} must be x{value}y, got {value}.',
+                messageParts: ['Name {requiredValue} must be x{value}y, got ', '.']
+            });
+            assert.deepEqual(messages, ['Name {requiredValue} must be x{value}y, got bad{requiredValue}.']);
+        });
+
         withData({
             'empty string': ['', {}, false],
             'empty string, strict mode': ['', {strict: true}, true],
