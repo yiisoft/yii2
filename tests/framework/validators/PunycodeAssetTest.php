@@ -84,6 +84,9 @@ class PunycodeAssetTest extends TestCase
         $first = new PunycodeAsset(['publishOptions' => $options]);
         $first->publish(new AssetManager($config));
         $path = $first->basePath . '/' . $first->js[0];
+        $this->assertFalse(is_link($first->basePath));
+        $this->assertSame($linkAssets, is_link($first->basePath . '/punycode.js'));
+        $this->assertFalse(is_link($path));
         $script = file_get_contents($path);
         $this->assertStringContainsString('module.exports = {};', $script);
         $this->assertStringContainsString('window.punycode', $script);
