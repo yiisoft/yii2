@@ -87,6 +87,7 @@ class FormatterDateTest extends TestCase
         // empty input
         $this->assertSame('Jan 1, 1970', $this->formatter->asDate(''));
         $this->assertSame('Jan 1, 1970', $this->formatter->asDate(0));
+        // @phpstan-ignore argument.type (We intentionally pass `false` here to test the processing of empty values)
         $this->assertSame('Jan 1, 1970', $this->formatter->asDate(false));
 
         // null display
@@ -134,6 +135,7 @@ class FormatterDateTest extends TestCase
         $this->formatter->locale = 'de-DE';
         $this->assertSame('00:00:00', $this->formatter->asTime(''));
         $this->assertSame('00:00:00', $this->formatter->asTime(0));
+        // @phpstan-ignore argument.type (We intentionally pass `false` here to test the processing of empty values)
         $this->assertSame('00:00:00', $this->formatter->asTime(false));
     }
 
@@ -154,6 +156,7 @@ class FormatterDateTest extends TestCase
         // empty input
         $this->assertSameAnyWhitespace('12:00:00 AM', $this->formatter->asTime(''));
         $this->assertSameAnyWhitespace('12:00:00 AM', $this->formatter->asTime(0));
+        // @phpstan-ignore argument.type (We intentionally pass `false` here to test the processing of empty values)
         $this->assertSameAnyWhitespace('12:00:00 AM', $this->formatter->asTime(false));
         // null display
         $this->assertSame($this->formatter->nullDisplay, $this->formatter->asTime(null));
@@ -167,6 +170,7 @@ class FormatterDateTest extends TestCase
         $this->formatter->locale = 'de-DE';
         $this->assertMatchesRegularExpression('~01\.01\.1970,? 00:00:00~', $this->formatter->asDatetime(''));
         $this->assertMatchesRegularExpression('~01\.01\.1970,? 00:00:00~', $this->formatter->asDatetime(0));
+        // @phpstan-ignore argument.type (We intentionally pass `false` here to test the processing of empty values)
         $this->assertMatchesRegularExpression('~01\.01\.1970,? 00:00:00~', $this->formatter->asDatetime(false));
     }
 
@@ -218,6 +222,7 @@ class FormatterDateTest extends TestCase
         );
         $this->assertMatchesRegularExpression(
             $this->sanitizeWhitespaces('~Jan 1, 1970,? 12:00:00 AM~'),
+            // @phpstan-ignore argument.type (We intentionally pass `false` here to test the processing of empty values)
             $this->sanitizeWhitespaces($this->formatter->asDatetime(false))
         );
         // null display
@@ -243,6 +248,7 @@ class FormatterDateTest extends TestCase
 
         // empty input
         $this->assertSame('0', $this->formatter->asTimestamp(0));
+        // @phpstan-ignore argument.type (We intentionally pass `false` here to test the processing of empty values)
         $this->assertSame('0', $this->formatter->asTimestamp(false));
         $this->assertSame('0', $this->formatter->asTimestamp(''));
 
@@ -427,6 +433,7 @@ class FormatterDateTest extends TestCase
         $this->assertSame('just now', $this->formatter->asRelativeTime($interval_0_seconds));
 
         // empty input
+        // @phpstan-ignore argument.type (We intentionally pass `false` here to test the processing of empty values)
         $this->assertSame('just now', $this->formatter->asRelativeTime(false, 0));
         $this->assertSame('just now', $this->formatter->asRelativeTime('', 0));
 
@@ -527,6 +534,7 @@ class FormatterDateTest extends TestCase
         // other options
         $this->assertSame('minus 244 seconds', $this->formatter->asDuration($interval_244_seconds, ' and ', 'minus '));
         $this->assertSame('minus 4 minutes and 4 seconds', $this->formatter->asDuration(-244, ' and ', 'minus '));
+        // @phpstan-ignore argument.type (We intentionally pass a float value here to test its processing)
         $this->assertSame('1 second', $this->formatter->asDuration(1.5));
 
         // Pass a inverted DateInterval string
@@ -812,9 +820,9 @@ class FormatterDateTest extends TestCase
         $this->formatter->timeZone = 'Europe/Berlin';
         $this->assertEquals('24.11.2014 12:48:53', $this->formatter->format(1416829733, ['date', 'php:d.m.Y H:i:s']));
 
-        $this->assertFalse(DateTime::createFromFormat('Y-m-d', 1416829733));
+        $this->assertFalse(DateTime::createFromFormat('Y-m-d', '1416829733'));
         $this->assertFalse(DateTime::createFromFormat('Y-m-d', '2014-05-08 12:48:53'));
-        $this->assertFalse(DateTime::createFromFormat('Y-m-d H:i:s', 1416829733));
+        $this->assertFalse(DateTime::createFromFormat('Y-m-d H:i:s', '1416829733'));
         $this->assertFalse(DateTime::createFromFormat('Y-m-d H:i:s', '2014-05-08'));
     }
 
