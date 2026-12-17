@@ -39,6 +39,7 @@ use yiiunit\data\ar\OrderWithConstructor;
 use yiiunit\data\ar\OrderWithNullFK;
 use yiiunit\data\ar\Profile;
 use yiiunit\data\ar\ToArrayExpandCustomer;
+use yiiunit\data\ar\ToArrayShadowedGetterItem;
 use yiiunit\data\ar\Type;
 use yiiunit\data\ar\CroppedType;
 use yiiunit\framework\ar\ActiveRecordTestTrait;
@@ -2234,6 +2235,28 @@ abstract class ActiveRecordTest extends DatabaseTestCase
         $this->expectExceptionMessage('Division by zero');
 
         $model->toArray([], ['calculatedValue']);
+    }
+
+    public function testThrowDivisionByZeroErrorWhenToArrayExpandsGetterOfStaticProperty(): void
+    {
+        $model = new ToArrayShadowedGetterItem();
+
+        $this->expectException(DivisionByZeroError::class);
+        $this->expectExceptionMessage('Division by zero');
+
+        $model->toArray([], ['ratio']);
+    }
+
+    public function testThrowDivisionByZeroErrorWhenToArrayExpandsGetterOfUnsetProperty(): void
+    {
+        $model = new ToArrayShadowedGetterItem();
+
+        unset($model->quotient);
+
+        $this->expectException(DivisionByZeroError::class);
+        $this->expectExceptionMessage('Division by zero');
+
+        $model->toArray([], ['quotient']);
     }
 }
 

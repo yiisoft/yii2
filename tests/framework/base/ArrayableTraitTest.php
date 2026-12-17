@@ -11,8 +11,10 @@ declare(strict_types=1);
 namespace yiiunit\framework\base;
 
 use DivisionByZeroError;
+use Error;
 use JsonSerializable;
 use RuntimeException;
+use TypeError;
 use yii\base\Arrayable;
 use yii\base\ArrayableTrait;
 use yii\base\Model;
@@ -20,8 +22,10 @@ use yii\base\UnknownPropertyException;
 use yii\web\Link;
 use yii\web\Linkable;
 use yiiunit\data\base\ArrayableGetterFieldsStub;
+use yiiunit\data\base\ArrayablePlainPrivateTypedPropertyStub;
 use yiiunit\data\base\ArrayablePlainTypedPropertiesStub;
 use yiiunit\data\base\ArrayableProtectedTypedPropertyStub;
+use yiiunit\data\base\ArrayableShadowedGetterFieldsStub;
 use yiiunit\data\base\ArrayableTypedPropertiesStub;
 use yiiunit\TestCase;
 
@@ -470,6 +474,79 @@ class ArrayableTraitTest extends TestCase
         $this->expectExceptionMessage('Callable errored.');
 
         $model->toArray([], ['callableErroring']);
+    }
+
+    public function testToArrayExportsGetterValueForUnsetTypedProperty(): void
+    {
+        $model = new ArrayableShadowedGetterFieldsStub();
+
+        $this->assertSame(
+            ['lazy' => 42],
+            $model->toArray(),
+            'Getter value must be exported.',
+        );
+        $this->assertSame(
+            1,
+            $model->lazyCalls,
+            'Getter must run once per export.',
+        );
+    }
+
+    public function testThrowDivisionByZeroErrorWhenGetterOfStaticPropertyFails(): void
+    {
+        $model = new ArrayableShadowedGetterFieldsStub();
+
+        $this->expectException(DivisionByZeroError::class);
+        $this->expectExceptionMessage(
+            'Division by zero',
+        );
+
+        $model->toArray([], ['ratio']);
+    }
+
+    public function testThrowDivisionByZeroErrorWhenGetterOfUnsetPropertyFails(): void
+    {
+        $model = new ArrayableShadowedGetterFieldsStub();
+
+        $this->expectException(DivisionByZeroError::class);
+        $this->expectExceptionMessage(
+            'Division by zero',
+        );
+
+        $model->toArray([], ['quotient']);
+    }
+
+    public function testThrowErrorWhenGetterOfUnsetTypedPropertyFails(): void
+    {
+        $model = new ArrayableShadowedGetterFieldsStub();
+
+        $this->expectException(Error::class);
+        $this->expectExceptionMessage(
+            'Getter errored.',
+        );
+
+        $model->toArray([], ['erroring']);
+    }
+
+    public function testThrowTypeErrorWhenGetterOfUnsetTypedPropertyReturnsWrongType(): void
+    {
+        $model = new ArrayableShadowedGetterFieldsStub();
+
+        $this->expectException(TypeError::class);
+
+        $model->toArray([], ['mistyped']);
+    }
+
+    public function testThrowErrorForInaccessiblePrivateTypedProperty(): void
+    {
+        $object = new ArrayablePlainPrivateTypedPropertyStub();
+
+        $this->expectException(Error::class);
+        $this->expectExceptionMessage(
+            'Cannot access private property ' . ArrayablePlainPrivateTypedPropertyStub::class . '::$secret',
+        );
+
+        $object->toArray();
     }
 }
 

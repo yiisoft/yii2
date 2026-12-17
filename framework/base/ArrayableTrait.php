@@ -13,6 +13,11 @@ use yii\helpers\ArrayHelper;
 use yii\web\Link;
 use yii\web\Linkable;
 
+use function array_key_exists;
+use function count;
+use function get_class;
+use function get_class_vars;
+
 /**
  * ArrayableTrait provides a common implementation of the [[Arrayable]] interface.
  *
@@ -123,19 +128,26 @@ trait ArrayableTrait
     public function toArray(array $fields = [], array $expand = [], $recursive = true)
     {
         $data = [];
-        // Properties that this scope reads without `__get()`: `get_class_vars()` leaves out the private properties of
-        // subclasses and includes typed properties that are not initialized yet.
-        $readableProperties = get_class_vars(get_class($this));
         foreach ($this->resolveFields($fields, $expand) as $field => $definition) {
             if (!is_string($definition)) {
                 $attribute = $definition($this, $field);
-            } elseif (array_key_exists($definition, $readableProperties)) {
-                // Readable property: `??` only guards a typed property that is not initialized yet.
-                $attribute = $this->$definition ?? null;
             } else {
-                // Magic property: `??` would go through `__isset()`, which hides exceptions thrown by getters and
-                // relations, and evaluates them twice.
-                $attribute = $this->$definition;
+                try {
+                    // `??` would call `__isset()`, which hides getter exceptions.
+                    /** @throws \Error */
+                    $attribute = $this->$definition;
+                } catch (\Error $e) {
+                    // Only an uninitialized typed property is exported as `null`; any other error propagates.
+                    if (
+                        get_class($e) !== \Error::class
+                        || count($e->getTrace()) !== count(debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS))
+                        || !array_key_exists($definition, get_class_vars(get_class($this)))
+                    ) {
+                        throw $e;
+                    }
+
+                    $attribute = null;
+                }
             }
 
             if ($recursive) {
