@@ -674,6 +674,9 @@ class User extends Component
         }
 
         $session = Yii::$app->getSession();
+
+        // the session must be active, otherwise `regenerateID()` has no effect and the pre-login session ID is kept
+        $session->open();
         $session->regenerateID(true);
         $session->remove($this->idParam);
         $session->remove($this->authTimeoutParam);

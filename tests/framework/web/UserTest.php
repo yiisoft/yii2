@@ -576,6 +576,67 @@ class UserTest extends TestCase
         $this->assertNotSame($id, Yii::$app->session->id);
     }
 
+    /**
+     * @see https://github.com/yiisoft/yii2/issues/18063
+     */
+    public function testLoginRegeneratesSessionIdWhenSessionIsNotActive(): void
+    {
+        $appConfig = [
+            'components' => [
+                'user' => [
+                    'identityClass' => UserIdentity::class,
+                ],
+            ],
+        ];
+
+        $this->mockWebApplication($appConfig);
+
+        $session = Yii::$app->session;
+        $fixedId = 'fixedsessionid0123456789abcdef';
+
+        // simulate a request carrying a pre-set session ID, where nothing has opened the session before login
+        $session->close();
+        $session->setId($fixedId);
+
+        $this->assertFalse(
+            $session->getIsActive(),
+            'Session must be inactive before login.',
+        );
+
+        Yii::$app->user->login(UserIdentity::findIdentity('user1'));
+
+        $this->assertTrue(
+            $session->getIsActive(),
+            'Session must be active after login.',
+        );
+        $this->assertNotSame(
+            $fixedId,
+            $session->getId(),
+            'Pre-login session ID must not survive authentication.',
+        );
+        $this->assertSame(
+            'user1',
+            $session->get('__id'),
+            'Identity must be stored in the new session.',
+        );
+
+        $newId = $session->getId();
+
+        // the pre-login session ID must not give access to the authenticated session
+        $session->close();
+        $session->setId($fixedId);
+        $session->open();
+
+        $this->assertNull(
+            $session->get('__id'),
+            'Pre-login session ID must not be authenticated.',
+        );
+
+        $session->destroy();
+        $session->close();
+        $session->setId($newId);
+    }
+
     public function testLoginByAccessTokenRejectsNonString(): void
     {
         $appConfig = [
