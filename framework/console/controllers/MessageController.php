@@ -230,14 +230,9 @@ class MessageController extends Controller
             }
         }
 
-        // The generated file describes the extraction, not the run, so only the extraction
-        // options go in; the global console options (color, interactive, help,
-        // silentExitOnException, programStatus) stay out.
-        $extractionOptions = array_diff($this->options($this->action->id), parent::options($this->action->id));
-        $array = VarDumper::export(array_intersect_key(
-            $this->getOptionValues($this->action->id),
-            array_flip($extractionOptions)
-        ));
+        $options = $this->getOptionValues($this->action->id);
+        unset($options['programStatus']);
+        $array = VarDumper::export($options);
         $content = <<<EOD
 <?php
 /**
@@ -306,56 +301,59 @@ EOD;
      */
     public function actionExtract($configFile = null)
     {
-        $this->initConfig($configFile);
+        return $this->runWithProgramStatus(function () use ($configFile) {
+            $this->initConfig($configFile);
 
-        $this->statusReporter->working('scanning the source files');
-        $files = FileHelper::findFiles(realpath($this->config['sourcePath']), $this->config);
+            $this->statusReporter->working('scanning the source files');
+            $files = FileHelper::findFiles(realpath($this->config['sourcePath']), $this->config);
 
-        $messages = [];
-        foreach ($files as $file) {
-            $messages = array_merge_recursive($messages, $this->extractMessages($file, $this->config['translator'], $this->config['ignoreCategories']));
-        }
+            $messages = [];
+            foreach ($files as $file) {
+                $messages = array_merge_recursive($messages, $this->extractMessages($file, $this->config['translator'], $this->config['ignoreCategories']));
+            }
 
-        $catalog = isset($this->config['catalog']) ? $this->config['catalog'] : 'messages';
+            $catalog = isset($this->config['catalog']) ? $this->config['catalog'] : 'messages';
 
-        if (in_array($this->config['format'], ['php', 'po'])) {
-            foreach ($this->config['languages'] as $language) {
-                $this->statusReporter->working("writing the '$language' catalogue");
-                $dir = $this->config['messagePath'] . DIRECTORY_SEPARATOR . $language;
-                if (!is_dir($dir) && !@mkdir($dir)) {
-                    throw new Exception("Directory '{$dir}' can not be created.");
-                }
-                if ($this->config['format'] === 'po') {
-                    $this->saveMessagesToPO($messages, $dir, $this->config['overwrite'], $this->config['removeUnused'], $this->config['sort'], $catalog, $this->config['markUnused']);
-                } else {
-                    if ($this->saveMessagesToPHP($messages, $dir, $this->config['overwrite'], $this->config['removeUnused'], $this->config['sort'], $this->config['markUnused']) !== ExitCode::OK) {
-                        $this->statusReporter->error("failed writing the '$language' catalogue");
-                        return ExitCode::UNSPECIFIED_ERROR;
+            if (in_array($this->config['format'], ['php', 'po'])) {
+                foreach ($this->config['languages'] as $language) {
+                    $this->statusReporter->working("writing the '$language' catalogue");
+                    $dir = $this->config['messagePath'] . DIRECTORY_SEPARATOR . $language;
+                    if (!is_dir($dir) && !@mkdir($dir)) {
+                        throw new Exception("Directory '{$dir}' can not be created.");
+                    }
+                    if ($this->config['format'] === 'po') {
+                        $this->saveMessagesToPO($messages, $dir, $this->config['overwrite'], $this->config['removeUnused'], $this->config['sort'], $catalog, $this->config['markUnused']);
+                    } else {
+                        $result = $this->saveMessagesToPHP($messages, $dir, $this->config['overwrite'], $this->config['removeUnused'], $this->config['sort'], $this->config['markUnused']);
+                        if ($result !== null && $result !== ExitCode::OK) {
+                            $this->statusReporter->error("failed writing the '$language' catalogue");
+                            return ExitCode::UNSPECIFIED_ERROR;
+                        }
                     }
                 }
+            } elseif ($this->config['format'] === 'db') {
+                $this->statusReporter->working('writing the messages to the database');
+                /** @var Connection $db */
+                $db = Instance::ensure($this->config['db'], Connection::className());
+                $sourceMessageTable = isset($this->config['sourceMessageTable']) ? $this->config['sourceMessageTable'] : '{{%source_message}}';
+                $messageTable = isset($this->config['messageTable']) ? $this->config['messageTable'] : '{{%message}}';
+                $this->saveMessagesToDb(
+                    $messages,
+                    $db,
+                    $sourceMessageTable,
+                    $messageTable,
+                    $this->config['removeUnused'],
+                    $this->config['languages'],
+                    $this->config['markUnused']
+                );
+            } elseif ($this->config['format'] === 'pot') {
+                $this->statusReporter->working('writing the POT catalogue');
+                $this->saveMessagesToPOT($messages, $this->config['messagePath'], $catalog);
             }
-        } elseif ($this->config['format'] === 'db') {
-            $this->statusReporter->working('writing the messages to the database');
-            /** @var Connection $db */
-            $db = Instance::ensure($this->config['db'], Connection::className());
-            $sourceMessageTable = isset($this->config['sourceMessageTable']) ? $this->config['sourceMessageTable'] : '{{%source_message}}';
-            $messageTable = isset($this->config['messageTable']) ? $this->config['messageTable'] : '{{%message}}';
-            $this->saveMessagesToDb(
-                $messages,
-                $db,
-                $sourceMessageTable,
-                $messageTable,
-                $this->config['removeUnused'],
-                $this->config['languages'],
-                $this->config['markUnused']
-            );
-        } elseif ($this->config['format'] === 'pot') {
-            $this->statusReporter->working('writing the POT catalogue');
-            $this->saveMessagesToPOT($messages, $this->config['messagePath'], $catalog);
-        }
 
-        $count = count($files);
-        $this->statusReporter->done($count === 1 ? '1 file scanned' : "$count files scanned");
+            $count = count($files);
+            $this->statusReporter->done($count === 1 ? '1 file scanned' : "$count files scanned");
+        });
     }
 
     /**
@@ -725,7 +723,7 @@ EOD;
      * @param bool $removeUnused if obsolete translations should be removed
      * @param bool $sort if translations should be sorted
      * @param bool $markUnused if obsolete translations should be marked
-     * @return int exit code
+     * @return int|null exit code
      */
     protected function saveMessagesToPHP($messages, $dirName, $overwrite, $removeUnused, $sort, $markUnused)
     {
@@ -737,7 +735,8 @@ EOD;
             $msgs = array_values(array_unique($msgs));
             $coloredFileName = Console::ansiFormat($file, [Console::FG_CYAN]);
             $this->stdout("Saving messages to $coloredFileName...\n");
-            if ($this->saveMessagesCategoryToPHP($msgs, $file, $overwrite, $removeUnused, $sort, $category, $markUnused) !== ExitCode::OK) {
+            $categoryResult = $this->saveMessagesCategoryToPHP($msgs, $file, $overwrite, $removeUnused, $sort, $category, $markUnused);
+            if ($categoryResult !== null && $categoryResult !== ExitCode::OK) {
                 $exitCode = ExitCode::UNSPECIFIED_ERROR;
             }
         }

@@ -114,60 +114,63 @@ class FixtureController extends Controller
      */
     public function actionLoad(array $fixturesInput = [])
     {
-        if ($fixturesInput === []) {
-            $this->printHelpMessage();
-            return ExitCode::OK;
-        }
-
-        $filtered = $this->filterFixtures($fixturesInput);
-        $except = $filtered['except'];
-
-        if (!$this->needToApplyAll($fixturesInput[0])) {
-            $fixtures = $filtered['apply'];
-
-            $foundFixtures = $this->findFixtures($fixtures);
-            $notFoundFixtures = array_diff($fixtures, $foundFixtures);
-
-            if ($notFoundFixtures !== []) {
-                $this->notifyNotFound($notFoundFixtures);
+        return $this->runWithProgramStatus(function () use ($fixturesInput) {
+            if ($fixturesInput === []) {
+                $this->printHelpMessage();
+                return ExitCode::OK;
             }
-        } else {
-            $foundFixtures = $this->findFixtures();
-        }
 
-        $fixturesToLoad = array_diff($foundFixtures, $except);
+            $filtered = $this->filterFixtures($fixturesInput);
+            $except = $filtered['except'];
 
-        if (!$foundFixtures) {
-            throw new Exception(
-                'No files were found for: "' . implode(', ', $fixturesInput) . "\".\n" .
-                "Check that files exist under fixtures path: \n\"" . $this->getFixturePath() . '".'
-            );
-        }
+            if (!$this->needToApplyAll($fixturesInput[0])) {
+                $fixtures = $filtered['apply'];
 
-        if ($fixturesToLoad === []) {
-            $this->notifyNothingToLoad($foundFixtures, $except);
+                $foundFixtures = $this->findFixtures($fixtures);
+                $notFoundFixtures = array_diff($fixtures, $foundFixtures);
+
+                if ($notFoundFixtures !== []) {
+                    $this->notifyNotFound($notFoundFixtures);
+                }
+            } else {
+                $foundFixtures = $this->findFixtures();
+            }
+
+            $fixturesToLoad = array_diff($foundFixtures, $except);
+
+            if (!$foundFixtures) {
+                throw new Exception(
+                    'No files were found for: "' . implode(', ', $fixturesInput) . "\".\n" .
+                    "Check that files exist under fixtures path: \n\"" . $this->getFixturePath() . '".'
+                );
+            }
+
+            if ($fixturesToLoad === []) {
+                $this->notifyNothingToLoad($foundFixtures, $except);
+                $this->statusReporter->done('no fixtures to load');
+                return ExitCode::OK;
+            }
+
+            if (!$this->confirmLoad($fixturesToLoad, $except)) {
+                return ExitCode::OK;
+            }
+
+            $fixtures = $this->getFixturesConfig(array_merge($this->globalFixtures, $fixturesToLoad));
+
+            if (!$fixtures) {
+                throw new Exception('No fixtures were found in namespace: "' . $this->namespace . '"' . '');
+            }
+
+            $fixturesObjects = $this->createFixtures($fixtures);
+
+            $this->statusReporter->working('loading fixtures');
+            $this->unloadFixtures($fixturesObjects);
+            $this->loadFixtures($fixturesObjects);
+            $this->statusReporter->done('fixtures loaded');
+            $this->notifyLoaded($fixturesObjects);
+
             return ExitCode::OK;
-        }
-
-        if (!$this->confirmLoad($fixturesToLoad, $except)) {
-            return ExitCode::OK;
-        }
-
-        $fixtures = $this->getFixturesConfig(array_merge($this->globalFixtures, $fixturesToLoad));
-
-        if (!$fixtures) {
-            throw new Exception('No fixtures were found in namespace: "' . $this->namespace . '"' . '');
-        }
-
-        $fixturesObjects = $this->createFixtures($fixtures);
-
-        $this->statusReporter->working('loading fixtures');
-        $this->unloadFixtures($fixturesObjects);
-        $this->loadFixtures($fixturesObjects);
-        $this->statusReporter->done('fixtures loaded');
-        $this->notifyLoaded($fixturesObjects);
-
-        return ExitCode::OK;
+        });
     }
 
     /**
@@ -192,57 +195,60 @@ class FixtureController extends Controller
      */
     public function actionUnload(array $fixturesInput = [])
     {
-        if ($fixturesInput === []) {
-            $this->printHelpMessage();
-            return ExitCode::OK;
-        }
-
-        $filtered = $this->filterFixtures($fixturesInput);
-        $except = $filtered['except'];
-
-        if (!$this->needToApplyAll($fixturesInput[0])) {
-            $fixtures = $filtered['apply'];
-
-            $foundFixtures = $this->findFixtures($fixtures);
-            $notFoundFixtures = array_diff($fixtures, $foundFixtures);
-
-            if ($notFoundFixtures !== []) {
-                $this->notifyNotFound($notFoundFixtures);
+        return $this->runWithProgramStatus(function () use ($fixturesInput) {
+            if ($fixturesInput === []) {
+                $this->printHelpMessage();
+                return ExitCode::OK;
             }
-        } else {
-            $foundFixtures = $this->findFixtures();
-        }
 
-        if ($foundFixtures === []) {
-            throw new Exception(
-                'No files were found for: "' . implode(', ', $fixturesInput) . "\".\n" .
-                "Check that files exist under fixtures path: \n\"" . $this->getFixturePath() . '".'
-            );
-        }
+            $filtered = $this->filterFixtures($fixturesInput);
+            $except = $filtered['except'];
 
-        $fixturesToUnload = array_diff($foundFixtures, $except);
+            if (!$this->needToApplyAll($fixturesInput[0])) {
+                $fixtures = $filtered['apply'];
 
-        if ($fixturesToUnload === []) {
-            $this->notifyNothingToUnload($foundFixtures, $except);
+                $foundFixtures = $this->findFixtures($fixtures);
+                $notFoundFixtures = array_diff($fixtures, $foundFixtures);
+
+                if ($notFoundFixtures !== []) {
+                    $this->notifyNotFound($notFoundFixtures);
+                }
+            } else {
+                $foundFixtures = $this->findFixtures();
+            }
+
+            if ($foundFixtures === []) {
+                throw new Exception(
+                    'No files were found for: "' . implode(', ', $fixturesInput) . "\".\n" .
+                    "Check that files exist under fixtures path: \n\"" . $this->getFixturePath() . '".'
+                );
+            }
+
+            $fixturesToUnload = array_diff($foundFixtures, $except);
+
+            if ($fixturesToUnload === []) {
+                $this->notifyNothingToUnload($foundFixtures, $except);
+                $this->statusReporter->done('no fixtures to unload');
+                return ExitCode::OK;
+            }
+
+            if (!$this->confirmUnload($fixturesToUnload, $except)) {
+                return ExitCode::OK;
+            }
+
+            $fixtures = $this->getFixturesConfig(array_merge($this->globalFixtures, $fixturesToUnload));
+
+            if ($fixtures === []) {
+                throw new Exception('No fixtures were found in namespace: ' . $this->namespace . '".');
+            }
+
+            $this->statusReporter->working('unloading fixtures');
+            $this->unloadFixtures($this->createFixtures($fixtures));
+            $this->statusReporter->done('fixtures unloaded');
+            $this->notifyUnloaded($fixtures);
+
             return ExitCode::OK;
-        }
-
-        if (!$this->confirmUnload($fixturesToUnload, $except)) {
-            return ExitCode::OK;
-        }
-
-        $fixtures = $this->getFixturesConfig(array_merge($this->globalFixtures, $fixturesToUnload));
-
-        if ($fixtures === []) {
-            throw new Exception('No fixtures were found in namespace: ' . $this->namespace . '".');
-        }
-
-        $this->statusReporter->working('unloading fixtures');
-        $this->unloadFixtures($this->createFixtures($fixtures));
-        $this->statusReporter->done('fixtures unloaded');
-        $this->notifyUnloaded($fixtures);
-
-        return ExitCode::OK;
+        });
     }
 
     /**
@@ -376,7 +382,7 @@ class FixtureController extends Controller
         }
         $confirmed = $this->confirm("\nLoad above fixtures?");
         if (!$confirmed) {
-            $this->statusReporter->done('cancelled by user');
+            $this->statusReporter->idle();
         }
 
         return $confirmed;
@@ -413,7 +419,7 @@ class FixtureController extends Controller
         }
         $confirmed = $this->confirm("\nUnload fixtures?");
         if (!$confirmed) {
-            $this->statusReporter->done('cancelled by user');
+            $this->statusReporter->idle();
         }
 
         return $confirmed;

@@ -193,33 +193,35 @@ class AssetController extends Controller
      */
     public function actionCompress($configFile, $bundleFile)
     {
-        $this->statusReporter->working('loading the asset configuration');
-        $this->loadConfiguration($configFile);
-        $bundles = $this->loadBundles($this->bundles);
-        $targets = $this->loadTargets($this->targets, $bundles);
-        $count = count($targets);
-        foreach ($targets as $name => $target) {
-            $this->statusReporter->working("compressing bundle '$name'");
-            $this->stdout("Creating output bundle '{$name}':\n");
-            if (!empty($target->js)) {
-                $this->buildTarget($target, 'js', $bundles);
+        return $this->runWithProgramStatus(function () use ($configFile, $bundleFile) {
+            $this->statusReporter->working('loading the asset configuration');
+            $this->loadConfiguration($configFile);
+            $bundles = $this->loadBundles($this->bundles);
+            $targets = $this->loadTargets($this->targets, $bundles);
+            $count = count($targets);
+            foreach ($targets as $name => $target) {
+                $this->statusReporter->working("compressing bundle '$name'");
+                $this->stdout("Creating output bundle '{$name}':\n");
+                if (!empty($target->js)) {
+                    $this->buildTarget($target, 'js', $bundles);
+                }
+                if (!empty($target->css)) {
+                    $this->buildTarget($target, 'css', $bundles);
+                }
+                $this->stdout("\n");
             }
-            if (!empty($target->css)) {
-                $this->buildTarget($target, 'css', $bundles);
+
+            $targets = $this->adjustDependency($targets, $bundles);
+            $this->statusReporter->working('writing the bundle file');
+            $this->saveTargets($targets, $bundleFile);
+
+            if ($this->deleteSource) {
+                $this->statusReporter->working('deleting the published assets');
+                $this->deletePublishedAssets($bundles);
             }
-            $this->stdout("\n");
-        }
 
-        $targets = $this->adjustDependency($targets, $bundles);
-        $this->statusReporter->working('writing the bundle file');
-        $this->saveTargets($targets, $bundleFile);
-
-        if ($this->deleteSource) {
-            $this->statusReporter->working('deleting the published assets');
-            $this->deletePublishedAssets($bundles);
-        }
-
-        $this->statusReporter->done($count === 1 ? '1 bundle compressed' : "$count bundles compressed");
+            $this->statusReporter->done($count === 1 ? '1 bundle compressed' : "$count bundles compressed");
+        });
     }
 
     /**

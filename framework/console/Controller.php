@@ -93,7 +93,8 @@ class Controller extends BaseController
     /**
      * @var ProgramStatus|null the reporter that writes the program status reports.
      */
-    private $_programStatus;    /**
+    private $_programStatus;
+    /**
      * @var array the options passed during execution.
      */
     private $_passedOptions = [];
@@ -144,7 +145,7 @@ class Controller extends BaseController
     }
 
     /**
-     * Returns whether the command status is reported to the terminal.
+     * Checks whether the command status is reported to the terminal.
      *
      * @return bool whether the reports are enabled for this command.
      * @since 2.0.56
@@ -155,6 +156,33 @@ class Controller extends BaseController
         // (`--program-status=0`), so `null` is told apart from an opt-out by the type, and every
         // other value decides by its truthiness, as [[isColorEnabled()]] already does for [[color]].
         return $this->programStatus === null || (bool) $this->programStatus;
+    }
+
+    /**
+     * Executes a status-reporting command callback and reports uncaught errors.
+     *
+     * @param callable $callback the command body to execute.
+     * @return mixed the callback result.
+     * @throws \Throwable rethrows any throwable raised by `$callback`.
+     * @since 2.0.56
+     */
+    protected function runWithProgramStatus(callable $callback)
+    {
+        try {
+            return $callback();
+        } catch (\Throwable $e) {
+            // A zero-status ExitException asks the process to exit normally, not with an error.
+            // Only the sanitized class name is reported so hostnames or file paths are not leaked.
+            if (!$e instanceof ExitException || (int) $e->statusCode !== 0) {
+                $class = get_class($e);
+                if (strpos($class, '@anonymous') !== false) {
+                    $parent = get_parent_class($e);
+                    $class = $parent !== false ? $parent : 'Exception';
+                }
+                $this->statusReporter->error($class);
+            }
+            throw $e;
+        }
     }
 
     /**
@@ -234,22 +262,7 @@ class Controller extends BaseController
             return Yii::$app->runAction('help', [$route]);
         }
 
-        try {
-            return parent::runAction($id, $params);
-        } catch (\Throwable $e) {
-            // An ExitException asks the process to exit with a code — a normal end, not an error.
-            // Otherwise the command ends in an error, so the terminal is told before the error
-            // renders. Only the class name is reported: the message can name hosts or files.
-            if (!$e instanceof ExitException) {
-                $class = get_class($e);
-                if (strpos($class, '@anonymous') !== false) {
-                    $parent = get_parent_class($e);
-                    $class = $parent !== false ? $parent : 'Exception';
-                }
-                $this->statusReporter->error($class);
-            }
-            throw $e;
-        }
+        return parent::runAction($id, $params);
     }
 
     /**

@@ -32,6 +32,10 @@ use yii\helpers\Console;
 class ProgramStatus
 {
     /**
+     * The command is idle, typically after the user declined a prompt.
+     */
+    const STATE_IDLE = 'idle';
+    /**
      * The command works on a step.
      */
     const STATE_WORKING = 'working';
@@ -51,33 +55,29 @@ class ProgramStatus
     /**
      * @var Controller the controller whose `STDOUT` receives the reports.
      */
-    private $controller;
+    private $_controller;
     /**
      * @var string|null the fingerprint of the last written report, so that a repeated report of the
      * same state and message is not written again.
      */
-    private $current;
-    /**
-     * @var bool|null overrides the terminal detection when set. Used by tests; a command never sets it.
-     */
-    private $enabled;
+    private $_current;
+
 
     /**
+     * Creates a status reporter for a console controller.
+     *
      * @param Controller $controller the controller whose `STDOUT` receives the reports.
-     * @param bool|null $enabled whether to report, or `null` to decide from the terminal and the
-     * controller options.
      */
-    public function __construct($controller, $enabled = null)
+    public function __construct($controller)
     {
-        $this->controller = $controller;
-        $this->enabled = $enabled === null ? null : (bool) $enabled;
+        $this->_controller = $controller;
     }
 
     /**
      * Reports a state, unless the same state and message were already reported.
      *
-     * @param string $state one of [[STATE_WORKING]], [[STATE_BLOCKED]], [[STATE_DONE]] or
-     * [[STATE_ERROR]]. An unknown state is reported as [[STATE_WORKING]].
+     * @param string $state one of [[STATE_IDLE]], [[STATE_WORKING]], [[STATE_BLOCKED]], [[STATE_DONE]]
+     * or [[STATE_ERROR]]. An unknown state is reported as [[STATE_WORKING]].
      * @param string $message a short, single-line description of the current step.
      * @return bool whether a report was written.
      */
@@ -91,7 +91,7 @@ class ProgramStatus
         $message = $this->normalizeMessage($message);
 
         $report = $state . ':' . $message;
-        if ($report === $this->current) {
+        if ($report === $this->_current) {
             return false;
         }
 
@@ -99,18 +99,32 @@ class ProgramStatus
         // carries the base64 of a UTF-8 single-line message:
         // OSC 7501 ; state=working:msg=QnVpbGRpbmcgZG9jcw== BEL
         $payload = 'state=' . $state;
+        if ($state === self::STATE_BLOCKED) {
+            $payload .= ':kind=permission';
+        }
         if ($message !== '') {
             $payload .= ':msg=' . base64_encode($message);
         }
 
         $sequence = "\033]7501;" . $payload . "\x07";
-        $written = $this->controller->stdout($sequence);
+        $written = $this->write($sequence);
         if ($written !== strlen($sequence)) {
             return false;
         }
-        $this->current = $report;
+        $this->_current = $report;
 
         return true;
+    }
+
+    /**
+     * Reports that the command is idle.
+     *
+     * @param string $message an optional short, single-line description.
+     * @return bool whether a report was written.
+     */
+    public function idle($message = '')
+    {
+        return $this->report(self::STATE_IDLE, $message);
     }
 
     /**
@@ -121,7 +135,7 @@ class ProgramStatus
      */
     public function working($message = '')
     {
-        return $this->report(static::STATE_WORKING, $message);
+        return $this->report(self::STATE_WORKING, $message);
     }
 
     /**
@@ -132,7 +146,7 @@ class ProgramStatus
      */
     public function blocked($message = '')
     {
-        return $this->report(static::STATE_BLOCKED, $message);
+        return $this->report(self::STATE_BLOCKED, $message);
     }
 
     /**
@@ -143,7 +157,7 @@ class ProgramStatus
      */
     public function done($message = '')
     {
-        return $this->report(static::STATE_DONE, $message);
+        return $this->report(self::STATE_DONE, $message);
     }
 
     /**
@@ -154,7 +168,7 @@ class ProgramStatus
      */
     public function error($message = '')
     {
-        return $this->report(static::STATE_ERROR, $message);
+        return $this->report(self::STATE_ERROR, $message);
     }
 
     /**
@@ -165,32 +179,39 @@ class ProgramStatus
      */
     public function reset()
     {
-        $this->current = null;
+        $this->_current = null;
     }
 
     /**
-     * Returns whether the reports reach an interactive terminal.
+     * Checks whether the reports reach an interactive terminal.
      *
      * @return bool whether the reports are written.
      */
     public function isEnabled()
     {
-        if ($this->enabled !== null) {
-            return $this->enabled;
-        }
-
         // `--color=0` reaches this method as the string `'0'`, so the decision about it goes through
         // [[Controller::isColorEnabled()]], which reads it by truthiness.
-        return $this->controller->hasProgramStatus()
-            && $this->controller->isColorEnabled()
+        return $this->_controller->hasProgramStatus()
+            && $this->_controller->isColorEnabled()
             // Non-interactive runs are driven by scripts rather than an interactive user,
             // so OSC reports are omitted (alongside `--program-status=0` and `--color=0`).
-            && $this->controller->interactive
+            && $this->_controller->interactive
             && Console::streamSupportsAnsiColors(\STDOUT)
             // The Windows path of `streamSupportsAnsiColors()` looks only at `ANSICON` and
             // `ConEmuANSI`, so the terminal check is what keeps reports out of redirected output
             // there.
             && stream_isatty(\STDOUT);
+    }
+
+    /**
+     * Writes a raw OSC 7501 sequence to `STDOUT`.
+     *
+     * @param string $sequence the complete OSC 7501 escape sequence.
+     * @return int|bool number of bytes written, or `false` on failure.
+     */
+    protected function write($sequence)
+    {
+        return Console::stdout($sequence);
     }
 
     /**
@@ -201,9 +222,9 @@ class ProgramStatus
      */
     private function normalizeState($state)
     {
-        $known = [static::STATE_WORKING, static::STATE_BLOCKED, static::STATE_DONE, static::STATE_ERROR];
+        $known = [self::STATE_IDLE, self::STATE_WORKING, self::STATE_BLOCKED, self::STATE_DONE, self::STATE_ERROR];
 
-        return in_array($state, $known, true) ? $state : static::STATE_WORKING;
+        return in_array($state, $known, true) ? $state : self::STATE_WORKING;
     }
 
     /**
