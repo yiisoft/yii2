@@ -593,10 +593,10 @@ class BaseInflector
      */
     public static function ordinalize($number)
     {
-        if (in_array($number % 100, range(11, 13))) {
+        if (in_array(abs($number % 100), range(11, 13))) {
             return $number . 'th';
         }
-        switch ($number % 10) {
+        switch (abs($number % 10)) {
             case 1:
                 return $number . 'st';
             case 2:

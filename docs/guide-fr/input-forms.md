@@ -61,14 +61,20 @@ Cela crée toutes les balises `<label>`, `<input>` et autres, selon le [[yii\wid
 
 > Tip: si vous avez seulement un modèle dans un formulaire et que vous voulez simplifier le nom des champs de saisie, vous pouvez sauter la partie tableau en redéfinissant la méthode [[yii\base\Model::formName()|formName()]] du modèle pour qu'elle retourne une chaîne vide. Cela peut s'avérer utile pour les modèles de filtres utilisés dans le composant graphique [GridView](output-data-widgets.md#grid-view) pour créer des URL plus élégantes.
 
-Spécifier l'attribut de modèle peut se faire de façon plus sophistiquée. Par exemple, lorsqu'un attribut peut prendre une valeur de tableau lors du chargement sur le serveur de multiples fichiers ou lors de la sélection de multiples items, vous pouvez le spécifier en ajoutant `[]` au nom d'attribut : 
+Pour envoyer plusieurs fichiers, ajoutez `[]` au nom de l’attribut.
 
 ```php
 // permet à de multiples fichiers d'être chargés sur le serveur :
 echo $form->field($model, 'uploadFile[]')->fileInput(['multiple'=>'multiple']);
+```
 
+Avec `checkboxList()`, ou avec `listBox()` et `dropDownList()` lorsque l’option `multiple` est activée,
+n’ajoutez pas `[]` au nom de l’attribut. Ces méthodes ajoutent automatiquement `[]` au nom du champ HTML.
+Si vous l’ajoutez à l’attribut, Yii ne retrouve pas les valeurs sélectionnées.
+
+```php
 // permet à de multiples items d'être cochés :
-echo $form->field($model, 'items[]')->checkboxList(['a' => 'Item A', 'b' => 'Item B', 'c' => 'Item C']);
+echo $form->field($model, 'items')->checkboxList(['a' => 'Item A', 'b' => 'Item B', 'c' => 'Item C']);
 ```
 
 Soyez prudent lorsque vous nommez des éléments de formulaire tels que des boutons de soumission. Selon la [documentation de jQuery](https://api.jquery.com/submit/), certains noms sont réservés car ils peuvent créer des conflits :

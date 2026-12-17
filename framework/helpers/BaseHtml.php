@@ -147,6 +147,7 @@ class BaseHtml
      * See [[renderTagAttributes()]] for details on how attributes are being rendered.
      *
      * @return string the generated HTML tag
+     * @throws InvalidArgumentException if the tag name is not a valid tag or custom-element name.
      * @see beginTag()
      * @see endTag()
      */
@@ -155,6 +156,9 @@ class BaseHtml
         if ($name === null || $name === false) {
             return $content;
         }
+
+        self::validateTagName($name);
+
         $html = "<$name" . static::renderTagAttributes($options) . '>';
         return isset(static::$voidElements[strtolower($name)]) ? $html : "$html$content</$name>";
     }
@@ -167,6 +171,7 @@ class BaseHtml
      * If a value is null, the corresponding attribute will not be rendered.
      * See [[renderTagAttributes()]] for details on how attributes are being rendered.
      * @return string the generated start tag
+     * @throws InvalidArgumentException if the tag name is not a valid tag or custom-element name.
      * @see endTag()
      * @see tag()
      */
@@ -176,6 +181,8 @@ class BaseHtml
             return '';
         }
 
+        self::validateTagName($name);
+
         return "<$name" . static::renderTagAttributes($options) . '>';
     }
 
@@ -183,6 +190,7 @@ class BaseHtml
      * Generates an end tag.
      * @param string|bool|null $name the tag name. If $name is `null` or `false`, the corresponding content will be rendered without any tag.
      * @return string the generated end tag
+     * @throws InvalidArgumentException if the tag name is not a valid tag or custom-element name.
      * @see beginTag()
      * @see tag()
      */
@@ -191,6 +199,8 @@ class BaseHtml
         if ($name === null || $name === false) {
             return '';
         }
+
+        self::validateTagName($name);
 
         return "</$name>";
     }
@@ -803,7 +813,7 @@ class BaseHtml
     /**
      * Generates a drop-down list.
      * @param string $name the input name
-     * @param string|bool|array|null $selection the selected value(s). String/boolean for single or array for multiple
+     * @param string|bool|array|\Traversable|null $selection the selected value(s). String/boolean for single or array for multiple
      * selection(s).
      * @param array $items the option data items. The array keys are option values, and the array values
      * are the corresponding option labels. The array can also be nested (i.e. some array values are arrays too).
@@ -861,7 +871,7 @@ class BaseHtml
     /**
      * Generates a list box.
      * @param string $name the input name
-     * @param string|bool|array|null $selection the selected value(s). String for single or array for multiple
+     * @param string|bool|array|\Traversable|null $selection the selected value(s). String for single or array for multiple
      * selection(s).
      * @param array $items the option data items. The array keys are option values, and the array values
      * are the corresponding option labels. The array can also be nested (i.e. some array values are arrays too).
@@ -941,7 +951,7 @@ class BaseHtml
      * A checkbox list allows multiple selection, like [[listBox()]].
      * As a result, the corresponding submitted value is an array.
      * @param string $name the name attribute of each checkbox.
-     * @param string|array|null $selection the selected value(s). String for single or array for multiple selection(s).
+     * @param string|array|\Traversable|null $selection the selected value(s). String for single or array for multiple selection(s).
      * @param array $items the data item used to generate the checkboxes.
      * The array keys are the checkbox values, while the array values are the corresponding labels.
      * @param array $options options (name => config) for the checkbox list container tag.
@@ -1034,7 +1044,7 @@ class BaseHtml
      * Generates a list of radio buttons.
      * A radio button list is like a checkbox list, except that it only allows single selection.
      * @param string $name the name attribute of each radio button.
-     * @param string|array|null $selection the selected value(s). String for single or array for multiple selection(s).
+     * @param string|array|\Traversable|null $selection the selected value(s). String for single or array for multiple selection(s).
      * @param array $items the data item used to generate the radio buttons.
      * The array keys are the radio button values, while the array values are the corresponding labels.
      * @param array $options options (name => config) for the radio button list container tag.
@@ -1351,6 +1361,9 @@ class BaseHtml
      * - errorSource (since 2.0.14): \Closure|callable, callback that will be called to obtain an error message.
      *   The signature of the callback must be: `function ($model, $attribute)` and return a string.
      *   When not set, the `$model->getFirstError()` method will be called.
+     *   Note that `$attribute` is the attribute name without prefix and suffix, e.g. `dates` for `[0]dates[1]`.
+     *   If an error is stored only under `dates[1]`, [[\yii\widgets\ActiveField]] marks the field as invalid, but a callback
+     *   that looks up errors by `$attribute` does not find that error and the message is empty.
      *
      * See [[renderTagAttributes()]] for details on how attributes are being rendered.
      *
@@ -1358,12 +1371,11 @@ class BaseHtml
      */
     public static function error($model, $attribute, $options = [])
     {
-        $attribute = static::getAttributeName($attribute);
         $errorSource = ArrayHelper::remove($options, 'errorSource');
         if ($errorSource !== null) {
-            $error = call_user_func($errorSource, $model, $attribute);
+            $error = call_user_func($errorSource, $model, static::getAttributeName($attribute));
         } else {
-            $error = $model->getFirstError($attribute);
+            $error = $model->getFirstError(static::getAttributeErrorKey($model, $attribute));
         }
         $tag = ArrayHelper::remove($options, 'tag', 'div');
         $encode = ArrayHelper::remove($options, 'encode', true);
@@ -1873,7 +1885,7 @@ class BaseHtml
 
     /**
      * Renders the option tags that can be used by [[dropDownList()]] and [[listBox()]].
-     * @param string|array|bool|null $selection the selected value(s). String/boolean for single or array for multiple
+     * @param string|array|bool|\Traversable|null $selection the selected value(s). String/boolean for single or array for multiple
      * selection(s).
      * @param array $items the option data items. The array keys are option values, and the array values
      * are the corresponding option labels. The array can also be nested (i.e. some array values are arrays too).
@@ -1992,6 +2004,8 @@ class BaseHtml
      * @return string the rendering result. If the attributes are not empty, they will be rendered
      * into a string with a leading white space (so that it can be directly appended to the tag name
      * in a tag). If there is no attribute, an empty string will be returned.
+     * @throws InvalidArgumentException if an attribute name or a `data`, `aria` or `ng` sub-key name is empty or
+     * contains a control character, whitespace, `"`, `'`, `<`, `>`, `/` or `=`.
      * @see addCssClass()
      */
     public static function renderTagAttributes($attributes)
@@ -2008,6 +2022,12 @@ class BaseHtml
 
         $html = '';
         foreach ($attributes as $name => $value) {
+            if ($value === null || $value === false) {
+                continue;
+            }
+
+            self::validateAttributeName($name);
+
             if (is_bool($value)) {
                 if ($value) {
                     $html .= " $name";
@@ -2015,6 +2035,12 @@ class BaseHtml
             } elseif (is_array($value)) {
                 if (in_array($name, static::$dataAttributes)) {
                     foreach ($value as $n => $v) {
+                        if ($v === null || $v === false) {
+                            continue;
+                        }
+
+                        self::validateAttributeName($n);
+
                         if (is_array($v)) {
                             $html .= " $name-$n='" . Json::htmlEncode($v) . "'";
                         } elseif (is_bool($v)) {
@@ -2049,6 +2075,56 @@ class BaseHtml
         }
 
         return $html;
+    }
+
+    /**
+     * Validates a tag name against an allow-list before rendering.
+     *
+     * The name must start with an ASCII letter and use only WHATWG `PCENChar` characters (plus `:` for namespaced
+     * names), blocking markup injection through a name emitted verbatim after `<`.
+     *
+     * @param string|int $name the tag name to validate.
+     * @throws InvalidArgumentException if the name is not a valid tag or custom-element name.
+     * @since 2.0.56
+     * @link https://html.spec.whatwg.org/multipage/custom-elements.html#valid-custom-element-name
+     */
+    private static function validateTagName($name)
+    {
+        $name = (string) $name;
+
+        // Allow-list mirroring the full WHATWG `PCENChar` production (plus `:` and uppercase for non-custom elements).
+        $pattern = '/\A[A-Za-z][-._A-Za-z0-9:'
+            . '\x{B7}\x{C0}-\x{D6}\x{D8}-\x{F6}\x{F8}-\x{37D}\x{37F}-\x{1FFF}\x{200C}-\x{200D}\x{203F}-\x{2040}'
+            . '\x{2070}-\x{218F}\x{2C00}-\x{2FEF}\x{3001}-\x{D7FF}\x{F900}-\x{FDCF}\x{FDF0}-\x{FFFD}\x{10000}-\x{EFFFF}'
+            . ']*\z/u';
+
+        // The `@` keeps a malformed UTF-8 name from raising a warning; `preg_match()` then returns `false` and the name
+        // is rejected below.
+        if (@preg_match($pattern, $name) !== 1) {
+            throw new InvalidArgumentException("Tag name is invalid: $name");
+        }
+    }
+
+    /**
+     * Validates an attribute name for rendering through a deny-list.
+     *
+     * Rejects the empty string and names containing a control character (`\x00`-`\x1F`, `\x7F`), whitespace, `"`,
+     * `'`, `<`, `>`, `/` or `=`, the characters that terminate the name position in HTML markup. A deny-list is used
+     * instead of an allow-list because attribute names legitimately include framework binding syntax (`@click`,
+     * `:class`, `v-bind:href`, `data-*`). HTML-encoding is not a substitute for this check because [[encode()]]
+     * leaves whitespace, `=` and control characters untouched.
+     *
+     * @param string|int $name the attribute name to validate.
+     * @throws InvalidArgumentException if the name is empty or contains an invalid character.
+     * @since 2.0.56
+     */
+    private static function validateAttributeName($name)
+    {
+        $name = (string) $name;
+
+        if ($name === '' || preg_match('/[\x00-\x20\x7F"\'<>\/=]/', $name) === 1) {
+            throw new InvalidArgumentException("Attribute name is invalid: $name");
+        }
     }
 
     /**
@@ -2272,6 +2348,27 @@ class BaseHtml
         }
 
         throw new InvalidArgumentException('Attribute name must contain word characters only.');
+    }
+
+    /**
+     * Returns the key for looking up validation errors for an attribute expression.
+     * The tabular prefix is removed, and the base attribute name is used if there is no error for the indexed key.
+     * @param Model $model the model object
+     * @param string $attribute the attribute name or expression. See [[getAttributeName()]] for the format.
+     * @return string the attribute key to look up.
+     * @throws InvalidArgumentException if the attribute name contains non-word characters.
+     * @since 2.0.56
+     */
+    public static function getAttributeErrorKey($model, $attribute)
+    {
+        if (!preg_match(static::$attributeRegex, $attribute, $matches)) {
+            throw new InvalidArgumentException('Attribute name must contain word characters only.');
+        }
+
+        $name = $matches[2];
+        $key = $name . $matches[3];
+
+        return $key !== $name && $model->hasErrors($key) ? $key : $name;
     }
 
     /**

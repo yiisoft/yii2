@@ -475,4 +475,14 @@ class IpValidatorTest extends TestCase
             'Client script must pin the whole option set.',
         );
     }
+
+    public function testValidateValueRejectsTrailingNewline(): void
+    {
+        $validator = new IpValidator();
+        $subnetValidator = new IpValidator(['subnet' => null]);
+
+        $this->assertFalse($validator->validate("192.168.10.11\n"));
+        $this->assertFalse($validator->validate("2008:fa::1\n"));
+        $this->assertFalse($subnetValidator->validate("192.168.10.0/24\n"));
+    }
 }

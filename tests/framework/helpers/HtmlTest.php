@@ -82,6 +82,189 @@ class HtmlTest extends TestCase
         $this->assertEquals('', Html::endTag(false));
     }
 
+    /**
+     * Provides tag names rejected by the tag-name allow-list (WHATWG `PCENChar` set plus `:`).
+     */
+    public static function invalidTagNameProvider(): array
+    {
+        return [
+            'empty' => [''],
+            'leading digit' => ['1abc'],
+            'only digits' => ['123'],
+            'leading hyphen' => ['-abc'],
+            'leading colon' => [':abc'],
+            'at sign' => ['@click'],
+            'leading bang' => ['!--'],
+            'leading question mark' => ['?xml'],
+            'non-ascii excluded by spec' => ["a\xc3\x97b"],
+            'malformed utf-8' => ["caf\xe9"],
+            'space' => ['x onclick=alert(1)'],
+            'tab' => ["x\tonclick=alert(1)"],
+            'newline' => ["x\nonclick=alert(1)"],
+            'carriage return' => ["x\ronclick=alert(1)"],
+            'form feed' => ["x\fonclick=alert(1)"],
+            'vertical tab' => ["x\vonclick=alert(1)"],
+            'slash' => ['x/y'],
+            'equals sign' => ['x=y'],
+            'less than' => ['x<y'],
+            'greater than' => ['x>y'],
+            'double quote' => ['x"y'],
+            'single quote' => ["x'y"],
+            'null byte' => ["x\0y"],
+            'control char' => ["x\x01y"],
+            'delete char' => ["x\x7fy"],
+        ];
+    }
+
+    /**
+     * Provides tag names accepted by the tag-name allow-list, including valid non-ASCII custom-element names.
+     */
+    public static function validTagNameProvider(): array
+    {
+        return [
+            'lowercase' => ['div'],
+            'uppercase' => ['DIV'],
+            'single letter' => ['a'],
+            'trailing digit' => ['h1'],
+            'custom element' => ['my-widget'],
+            'svg camel case' => ['feGaussianBlur'],
+            'namespaced colon' => ['svg:rect'],
+            'underscore' => ['a_b'],
+            'dot' => ['a.b'],
+            'custom element with underscore and dot' => ['my-el_2.0'],
+            'non-ascii latin' => ['my-café'],
+            'non-ascii umlaut' => ['app-böx'],
+            'greek letter' => ['math-α'],
+            'cjk' => ['x-名前'],
+            'emoji (U+1F60D)' => ['emotion-😍'],
+        ];
+    }
+
+    /**
+     * @dataProvider invalidTagNameProvider
+     */
+    public function testThrowInvalidArgumentExceptionForTagNameWithInvalidCharacters(string $name): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('Tag name is invalid');
+
+        Html::tag($name, 'content');
+    }
+
+    /**
+     * @dataProvider invalidTagNameProvider
+     */
+    public function testThrowInvalidArgumentExceptionForBeginTagNameWithInvalidCharacters(string $name): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('Tag name is invalid');
+
+        Html::beginTag($name);
+    }
+
+    /**
+     * @dataProvider invalidTagNameProvider
+     */
+    public function testThrowInvalidArgumentExceptionForEndTagNameWithInvalidCharacters(string $name): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('Tag name is invalid');
+
+        Html::endTag($name);
+    }
+
+    /**
+     * @dataProvider validTagNameProvider
+     */
+    public function testTagAcceptsValidNames(string $name): void
+    {
+        $this->assertSame("<$name>", Html::beginTag($name), 'Valid tag name must render verbatim.');
+    }
+
+    public function testTagAllowsCustomElementNames(): void
+    {
+        $this->assertEquals(
+            '<my-widget>x</my-widget>',
+            Html::tag('my-widget', 'x'),
+            'Hyphenated names must be allowed.',
+        );
+    }
+
+    /**
+     * Provides the inclusive boundary code points of every WHATWG `PCENChar` Unicode range.
+     */
+    public static function validTagNameCodePointProvider(): array
+    {
+        return [
+            'U+00B7' => ["x-\u{B7}"],
+            'U+00C0' => ["x-\u{C0}"],
+            'U+00D6' => ["x-\u{D6}"],
+            'U+00D8' => ["x-\u{D8}"],
+            'U+00F6' => ["x-\u{F6}"],
+            'U+00F8' => ["x-\u{F8}"],
+            'U+037D' => ["x-\u{37D}"],
+            'U+037F' => ["x-\u{37F}"],
+            'U+1FFF' => ["x-\u{1FFF}"],
+            'U+200C' => ["x-\u{200C}"],
+            'U+200D' => ["x-\u{200D}"],
+            'U+203F' => ["x-\u{203F}"],
+            'U+2040' => ["x-\u{2040}"],
+            'U+2070' => ["x-\u{2070}"],
+            'U+218F' => ["x-\u{218F}"],
+            'U+2C00' => ["x-\u{2C00}"],
+            'U+2FEF' => ["x-\u{2FEF}"],
+            'U+3001' => ["x-\u{3001}"],
+            'U+D7FF' => ["x-\u{D7FF}"],
+            'U+F900' => ["x-\u{F900}"],
+            'U+FDCF' => ["x-\u{FDCF}"],
+            'U+FDF0' => ["x-\u{FDF0}"],
+            'U+FFFD' => ["x-\u{FFFD}"],
+            'U+10000' => ["x-\u{10000}"],
+            'U+EFFFF' => ["x-\u{EFFFF}"],
+        ];
+    }
+
+    /**
+     * Provides code points just outside the WHATWG `PCENChar` ranges, which must be rejected in a tag name.
+     */
+    public static function excludedTagNameCodePointProvider(): array
+    {
+        return [
+            'U+00B6 below B7' => ["x-\u{B6}"],
+            'U+00D7 gap' => ["x-\u{D7}"],
+            'U+00F7 gap' => ["x-\u{F7}"],
+            'U+037E gap' => ["x-\u{37E}"],
+            'U+2000 gap' => ["x-\u{2000}"],
+            'U+2028 gap' => ["x-\u{2028}"],
+            'U+2041 gap' => ["x-\u{2041}"],
+            'U+2190 gap' => ["x-\u{2190}"],
+            'U+2FF0 gap' => ["x-\u{2FF0}"],
+            'U+E000 gap' => ["x-\u{E000}"],
+            'U+FDD0 noncharacter' => ["x-\u{FDD0}"],
+            'U+FFFE noncharacter' => ["x-\u{FFFE}"],
+            'U+F0000 above EFFFF' => ["x-\u{F0000}"],
+        ];
+    }
+
+    /**
+     * @dataProvider validTagNameCodePointProvider
+     */
+    public function testTagAcceptsPcenCharRangeBoundaries(string $name): void
+    {
+        self::assertSame("<$name>", Html::beginTag($name), 'PCENChar boundary must be accepted in a tag name.');
+    }
+
+    /**
+     * @dataProvider excludedTagNameCodePointProvider
+     */
+    public function testThrowInvalidArgumentExceptionForTagNameWithExcludedCodePoint(string $name): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('Tag name is invalid');
+
+        Html::tag($name, 'content');
+    }
+
     public function testStyle(): void
     {
         $content = 'a <>';
@@ -1287,6 +1470,145 @@ EOD;
         $this->assertEquals('', Html::renderTagAttributes($attributes));
     }
 
+    /**
+     * Provides attribute names rejected by the deny-list (control characters, whitespace, quotes, `<>/=`).
+     */
+    public static function invalidAttributeNameProvider(): array
+    {
+        return [
+            'empty' => [''],
+            'space' => ['x onclick=alert(1)'],
+            'tab' => ["x\tonclick=alert(1)"],
+            'newline' => ["x\nonclick=alert(1)"],
+            'carriage return' => ["x\ronclick=alert(1)"],
+            'form feed' => ["x\fonclick=alert(1)"],
+            'vertical tab' => ["x\vonclick=alert(1)"],
+            'slash' => ['x/y'],
+            'equals sign' => ['x=y'],
+            'less than' => ['x<y'],
+            'greater than' => ['x>y'],
+            'double quote' => ['x"y'],
+            'single quote' => ["x'y"],
+            'null byte' => ["x\0y"],
+            'control char SOH' => ["x\x01y"],
+            'control char US' => ["x\x1fy"],
+            'delete char' => ["x\x7fy"],
+        ];
+    }
+
+    /**
+     * @dataProvider invalidAttributeNameProvider
+     */
+    public function testThrowInvalidArgumentExceptionForAttributeNameWithInvalidCharacters(string $name): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('Attribute name is invalid');
+
+        Html::renderTagAttributes([$name => 'value']);
+    }
+
+    /**
+     * @dataProvider invalidAttributeNameProvider
+     */
+    public function testThrowInvalidArgumentExceptionForBooleanAttributeNameWithInvalidCharacters(string $name): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('Attribute name is invalid');
+
+        Html::renderTagAttributes([$name => true]);
+    }
+
+    /**
+     * @dataProvider invalidAttributeNameProvider
+     */
+    public function testThrowInvalidArgumentExceptionForDataSubKeyNameWithInvalidCharacters(string $name): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('Attribute name is invalid');
+
+        Html::renderTagAttributes(['data' => [$name => 'value']]);
+    }
+
+    /**
+     * @dataProvider invalidAttributeNameProvider
+     */
+    public function testThrowInvalidArgumentExceptionForBooleanDataSubKeyNameWithInvalidCharacters(string $name): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('Attribute name is invalid');
+
+        Html::renderTagAttributes(['data' => [$name => true]]);
+    }
+
+    /**
+     * @dataProvider invalidAttributeNameProvider
+     */
+    public function testThrowInvalidArgumentExceptionForJsonDataSubKeyNameWithInvalidCharacters(string $name): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('Attribute name is invalid');
+
+        Html::renderTagAttributes(['data' => [$name => ['a' => 1]]]);
+    }
+
+    public function testRenderTagAttributesValidatesNamesWithoutFalsePositives(): void
+    {
+        $this->assertEquals(
+            ' name="Items[O&#039;Brien][qty]"',
+            Html::renderTagAttributes(['name' => "Items[O'Brien][qty]"]),
+            'Quote in value position must stay encoded, not rejected.'
+        );
+        $this->assertEquals(
+            ' data-0="zero"',
+            Html::renderTagAttributes(['data' => ['zero']]),
+            'Numeric data sub-key must be allowed.'
+        );
+        $this->assertEquals(
+            ' xml:lang="en"',
+            Html::renderTagAttributes(['xml:lang' => 'en']),
+            'Colon in name must be allowed.'
+        );
+        $this->assertEquals(
+            ' @click="onClick" :class="classes"',
+            Html::renderTagAttributes(['@click' => 'onClick', ':class' => 'classes']),
+            'Vue-style shorthand names must be allowed.'
+        );
+        $this->assertEquals(
+            ' aria-labelledby="label-1"',
+            Html::renderTagAttributes(['aria' => ['labelledby' => 'label-1']]),
+            'Aria sub-key must be allowed.'
+        );
+        $this->assertEquals(
+            ' v-on:click.stop="handler"',
+            Html::renderTagAttributes(['v-on:click.stop' => 'handler']),
+            'Colon and dot in binding names must be allowed.'
+        );
+    }
+
+    public function testRenderTagAttributesSkipsInvalidNameWhenValueRendersNothing(): void
+    {
+        self::assertSame(
+            '',
+            Html::renderTagAttributes(['x onclick=alert(1)' => null]),
+            "'null' value must skip rendering and name validation.",
+        );
+        self::assertSame(
+            '',
+            Html::renderTagAttributes(['x onclick=alert(1)' => false]),
+            "'false' value must skip rendering and name validation.",
+        );
+        self::assertSame(
+            '',
+            Html::renderTagAttributes(['data' => ['y onload=evil' => null]]),
+            "'null' sub-value must skip rendering and name validation.",
+        );
+        self::assertSame(
+            '',
+            Html::renderTagAttributes(['data' => ['y onload=evil' => false]]),
+            "'false' sub-value must skip rendering and name validation.",
+        );
+    }
+
     public function testAddCssClass(): void
     {
         $options = [];
@@ -1760,6 +2082,24 @@ EOD;
     }
 
     /**
+     * @testWith ["types[1]"]
+     *           ["[0]types[1]"]
+     *
+     * @param string $attribute
+     */
+    public function testErrorSourceReceivesBaseAttributeName($attribute): void
+    {
+        $model = new HtmlTestModel();
+        $model->addError('types[1]', 'Invalid type');
+
+        $html = Html::error($model, $attribute, ['errorSource' => function ($model, $attribute) {
+            return $attribute;
+        }]);
+
+        $this->assertSame('<div>types</div>', $html);
+    }
+
+    /**
      * Test that attributes that output same errors, return unique message error
      * @see https://github.com/yiisoft/yii2/pull/15859
      */
@@ -1995,6 +2335,52 @@ EOD;
         $this->expectException('yii\base\InvalidArgumentException');
 
         Html::getAttributeName($name);
+    }
+
+    /**
+     * Data provider for [[testGetAttributeErrorKey()]].
+     * @return array test data
+     */
+    public static function attributeErrorKeyProvider(): array
+    {
+        return [
+            'plain' => ['types', 'types', 'types'],
+            'tabular' => ['[0]types', 'types', 'types'],
+            'indexed with error' => ['types[1]', 'types[1]', 'types[1]'],
+            'tabular indexed with error' => ['[0]types[1]', 'types[1]', 'types[1]'],
+            'indexed without error' => ['types[1]', null, 'types'],
+            'sibling index without error' => ['types[2]', 'types[1]', 'types'],
+        ];
+    }
+
+    /**
+     * @dataProvider attributeErrorKeyProvider
+     *
+     * @param string $attribute
+     * @param string|null $errorKey
+     * @param string $expected
+     */
+    public function testGetAttributeErrorKey($attribute, $errorKey, $expected): void
+    {
+        $model = new HtmlTestModel();
+        if ($errorKey !== null) {
+            $model->addError($errorKey, 'Invalid type');
+        }
+
+        $this->assertSame($expected, Html::getAttributeErrorKey($model, $attribute));
+    }
+
+    /**
+     * @dataProvider invalidAttributeNamesProvider
+     *
+     * @param string $attribute
+     */
+    public function testGetAttributeErrorKeyException($attribute): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('Attribute name must contain word characters only.');
+
+        Html::getAttributeErrorKey(new HtmlTestModel(), $attribute);
     }
 
     public function testActiveFileInput(): void
