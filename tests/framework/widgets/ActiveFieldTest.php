@@ -428,6 +428,31 @@ EOD;
         $this->assertSame($expectedEnableAjaxValidation, $actualValue['enableAjaxValidation']);
     }
 
+    /**
+     * @see https://github.com/yiisoft/yii2/issues/18423
+     */
+    public function testGetClientOptionsErrorSelector(): void
+    {
+        $this->activeField->setClientOptionsEmpty(false);
+        $this->activeField->model->addRule($this->attributeName, 'yiiunit\framework\widgets\TestValidator');
+
+        $this->activeField->errorOptions = ['class' => ''];
+        $options = $this->activeField->getClientOptions();
+        $this->assertSame('', $options['error']);
+
+        $this->activeField->errorOptions = ['class' => '   '];
+        $options = $this->activeField->getClientOptions();
+        $this->assertSame('', $options['error']);
+
+        $this->activeField->errorOptions = ['class' => ['foo', 'bar baz']];
+        $options = $this->activeField->getClientOptions();
+        $this->assertSame('.foo.bar.baz', $options['error']);
+
+        $this->activeField->errorOptions = ['class' => 'foo bar'];
+        $options = $this->activeField->getClientOptions();
+        $this->assertSame('.foo.bar', $options['error']);
+    }
+
     public function testGetClientOptionsValidatorWhenClientSet(): void
     {
         $this->activeField->setClientOptionsEmpty(false);
@@ -706,50 +731,12 @@ HTML;
 
     public function testExceptionToString(): void
     {
-        if (PHP_VERSION_ID < 70400) {
-            $this->markTestSkipped('This test is for PHP 7.4+ only');
-        }
-
         $field = new TestActiveFieldWithException();
 
         $this->expectException(Exception::class);
         $this->expectExceptionMessage('Test exception in toString.');
 
         (string) $field;
-    }
-
-    public function testExceptionToStringLegacy(): void
-    {
-        if (PHP_VERSION_ID >= 70400) {
-            $this->markTestSkipped('This test is for PHP < 7.4 only');
-        }
-
-        $field = new TestActiveFieldWithException();
-
-        $errorTriggered = false;
-        $errorMessage = '';
-
-        set_error_handler(
-            function ($severity, $message, $file, $line) use (&$errorTriggered, &$errorMessage) {
-                if ($severity === E_USER_ERROR) {
-                    $errorTriggered = true;
-                    $errorMessage = $message;
-
-                    return true;
-                }
-
-                return false;
-            },
-            E_USER_ERROR,
-        );
-
-        $result = (string) $field;
-
-        restore_error_handler();
-
-        $this->assertTrue($errorTriggered, 'E_USER_ERROR should have been triggered');
-        $this->assertStringContainsString('Test exception in toString.', $errorMessage);
-        $this->assertSame('', $result, 'Result should be an empty string');
     }
 
     /**
@@ -781,6 +768,8 @@ class ActiveFieldTestModel extends DynamicModel
  * Helper Classes.
  *
  * @property ActiveFieldTestModel $model
+ * @property-read mixed[] $clientOptions The JS options.
+ * @property-write mixed $clientOptionsEmpty
  */
 class ActiveFieldExtend extends ActiveField
 {

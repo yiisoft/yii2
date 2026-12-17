@@ -13,7 +13,6 @@ use yii\base\BaseObject;
 use yii\base\InvalidCallException;
 use yii\base\InvalidConfigException;
 use yii\base\NotSupportedException;
-use yii\caching\Cache;
 use yii\caching\CacheInterface;
 use yii\caching\TagDependency;
 
@@ -24,7 +23,7 @@ use yii\caching\TagDependency;
  *
  * @property-read string $lastInsertID The row ID of the last row inserted, or the last value retrieved from
  * the sequence object.
- * @property-read QueryBuilder $queryBuilder The query builder for this connection.
+ * @property-read TQueryBuilder $queryBuilder The query builder for this connection.
  * @property-read string[] $schemaNames All schema names in the database, except system schemas.
  * @property-read string $serverVersion Server version as a string.
  * @property-read string[] $tableNames All table names in the database.
@@ -40,6 +39,7 @@ use yii\caching\TagDependency;
  * @since 2.0
  *
  * @template T of ColumnSchema = ColumnSchema
+ * @template TQueryBuilder of QueryBuilder = QueryBuilder
  */
 abstract class Schema extends BaseObject
 {
@@ -118,7 +118,7 @@ abstract class Schema extends BaseObject
      */
     private $_tableMetadata = [];
     /**
-     * @var QueryBuilder the query builder for this database
+     * @var TQueryBuilder|null the query builder for this database
      */
     private $_builder;
     /**
@@ -188,6 +188,8 @@ abstract class Schema extends BaseObject
      * @param string $name table name. The table name may contain schema name if any. Do not quote the table name.
      * @param bool $refresh whether to reload the table schema even if it is found in the cache.
      * @return TableSchema|null table metadata. `null` if the named table does not exist.
+     *
+     * @phpstan-impure
      */
     public function getTableSchema($name, $refresh = false)
     {
@@ -241,7 +243,7 @@ abstract class Schema extends BaseObject
     }
 
     /**
-     * @return QueryBuilder the query builder for this connection.
+     * @return TQueryBuilder the query builder for this connection.
      */
     public function getQueryBuilder()
     {
@@ -280,7 +282,7 @@ abstract class Schema extends BaseObject
      */
     public function refresh()
     {
-        /** @var CacheInterface $cache */
+        /** @var CacheInterface|null $cache */
         $cache = is_string($this->db->schemaCache) ? Yii::$app->get($this->db->schemaCache, false) : $this->db->schemaCache;
         if ($this->db->enableSchemaCache && $cache instanceof CacheInterface) {
             TagDependency::invalidate($cache, $this->getCacheTag());
@@ -301,7 +303,7 @@ abstract class Schema extends BaseObject
         $rawName = $this->getRawTableName($name);
         unset($this->_tableMetadata[$rawName]);
         $this->_tableNames = [];
-        /** @var CacheInterface $cache */
+        /** @var CacheInterface|null $cache */
         $cache = is_string($this->db->schemaCache) ? Yii::$app->get($this->db->schemaCache, false) : $this->db->schemaCache;
         if ($this->db->enableSchemaCache && $cache instanceof CacheInterface) {
             $cache->delete($this->getCacheKey($rawName));
@@ -311,7 +313,7 @@ abstract class Schema extends BaseObject
     /**
      * Creates a query builder for the database.
      * This method may be overridden by child classes to create a DBMS-specific query builder.
-     * @return QueryBuilder query builder instance
+     * @return TQueryBuilder query builder instance
      */
     public function createQueryBuilder()
     {
@@ -826,7 +828,7 @@ abstract class Schema extends BaseObject
 
     /**
      * Tries to load and populate table metadata from cache.
-     * @param Cache|null $cache
+     * @param CacheInterface|null $cache
      * @param string $name
      */
     private function loadTableMetadataFromCache($cache, $name)
@@ -848,7 +850,7 @@ abstract class Schema extends BaseObject
 
     /**
      * Saves table metadata to cache.
-     * @param Cache|null $cache
+     * @param CacheInterface|null $cache
      * @param string $name
      */
     private function saveTableMetadataToCache($cache, $name)
