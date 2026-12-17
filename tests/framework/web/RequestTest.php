@@ -291,6 +291,89 @@ class RequestTest extends TestCase
         }
     }
 
+    public function testCsrfHeaderValidationRequiresHeaderWhenMethodIsOverriddenByMethodParam(): void
+    {
+        $this->mockWebApplication();
+
+        $_SERVER['REQUEST_METHOD'] = 'POST';
+        $methods = [
+            'PUT',
+            'PATCH',
+            'DELETE',
+            'put',
+            'CUSTOM',
+        ];
+
+        foreach ($methods as $method) {
+            $_POST = ['_method' => $method];
+
+            $request = new Request();
+
+            $request->validateCsrfHeaderOnly = true;
+            $request->enableCsrfValidation = true;
+
+            $this->assertSame(
+                strtoupper($method),
+                $request->getMethod(),
+                'Method must be overridden.',
+            );
+            $this->assertFalse(
+                $request->validateCsrfToken(),
+                "Missing header must be rejected for '{$method}'.",
+            );
+
+            $request->headers->add(Request::CSRF_HEADER, '');
+
+            $this->assertTrue(
+                $request->validateCsrfToken(),
+                "Present header must be accepted for '{$method}'.",
+            );
+        }
+
+        $_POST = ['custom_method' => 'DELETE'];
+
+        $request = new Request();
+
+        $request->methodParam = 'custom_method';
+        $request->validateCsrfHeaderOnly = true;
+        $request->enableCsrfValidation = true;
+
+        $this->assertFalse(
+            $request->validateCsrfToken(),
+            'Custom method parameter must not skip the header.',
+        );
+
+        $_POST = [];
+    }
+
+    public function testCsrfHeaderValidationHonorsCustomUnsafeMethodsWhenMethodIsOverriddenByMethodParam(): void
+    {
+        $this->mockWebApplication();
+
+        $_SERVER['REQUEST_METHOD'] = 'POST';
+        $_POST = ['_method' => 'PUT'];
+
+        $request = new Request();
+
+        $request->csrfHeaderUnsafeMethods = ['GET', 'HEAD'];
+        $request->validateCsrfHeaderOnly = true;
+        $request->enableCsrfValidation = true;
+
+        $this->assertTrue(
+            $request->validateCsrfToken(),
+            "Header must not be required when 'POST' is not listed.",
+        );
+
+        $request->csrfHeaderUnsafeMethods = ['PUT'];
+
+        $this->assertFalse(
+            $request->validateCsrfToken(),
+            'Overridden method must still be matched.',
+        );
+
+        $_POST = [];
+    }
+
     public function testCustomHeaderCsrfHeaderValidation(): void
     {
         $this->mockWebApplication();
