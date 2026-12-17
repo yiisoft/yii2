@@ -18,6 +18,7 @@ var StringUtils = {
 };
 
 var jsdom = require('mocha-jsdom');
+var JSDOM = require('jsdom').JSDOM;
 
 var fs = require('fs');
 var vm = require('vm');
@@ -1725,5 +1726,31 @@ describe('yii.validation', function () {
                 assert.deepEqual(messages, expectedMessages);
             })
         });
+    });
+});
+
+describe('Combined validation assets', function () {
+    it('validate IDN URLs and emails without CommonJS', function () {
+        var combined = execFileSync('php', ['tests/js/data/punycode.php', 'combined']);
+        var dom = new JSDOM('', {runScripts: 'outside-only', url: 'https://example.com/'});
+        try {
+            assert.isUndefined(dom.window.module);
+            new vm.Script(combined).runInContext(dom.getInternalVMContext());
+            var validation = dom.window.yii.validation;
+            var messages = [];
+            validation.url('https://пример.рф/path', messages, {
+                enableIDN: true,
+                pattern: /^https:\/\/xn--e1afmkfd\.xn--p1ai\/path$/,
+                message: 'Invalid URL'
+            });
+            validation.email('user@пример.рф', messages, {
+                enableIDN: true,
+                pattern: /^user@xn--e1afmkfd\.xn--p1ai$/,
+                message: 'Invalid email'
+            });
+            assert.deepEqual(messages, []);
+        } finally {
+            dom.window.close();
+        }
     });
 });
