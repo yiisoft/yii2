@@ -64,10 +64,12 @@ use yii\helpers\FileHelper;
  *
  * For more details and usage information on Theme, see the [guide article on theming](guide:output-theming).
  *
- * @property string $basePath The root path of this theme. All resources of this theme are located under this
- * directory.
- * @property string $baseUrl The base URL (without ending slash) for this theme. All resources of this theme
- * are considered to be under this base URL.
+ * @property-read string|null $basePath The root path of this theme. All resources of this theme are located
+ * under this directory.
+ * @property-write string $basePath The root path or [path alias](guide:concept-aliases) of this theme. All
+ * resources of this theme are located under this directory.
+ * @property string|null $baseUrl The base URL (without ending slash) for this theme. All resources of this
+ * theme are considered to be under this base URL.
  *
  * @author Qiang Xue <qiang.xue@gmail.com>
  * @since 2.0
@@ -82,11 +84,12 @@ class Theme extends Component
      */
     public $pathMap;
 
+    /** @var string|null */
     private $_baseUrl;
 
 
     /**
-     * @return string the base URL (without ending slash) for this theme. All resources of this theme are considered
+     * @return string|null the base URL (without ending slash) for this theme. All resources of this theme are considered
      * to be under this base URL.
      */
     public function getBaseUrl()
@@ -95,18 +98,19 @@ class Theme extends Component
     }
 
     /**
-     * @param string $url the base URL or [path alias](guide:concept-aliases) for this theme. All resources of this theme are considered
-     * to be under this base URL.
+     * @param string|null $url the base URL or [path alias](guide:concept-aliases) for this theme. All resources of this
+     * theme are considered to be under this base URL.
      */
     public function setBaseUrl($url)
     {
         $this->_baseUrl = $url === null ? null : rtrim(Yii::getAlias($url), '/');
     }
 
+    /** @var string|null */
     private $_basePath;
 
     /**
-     * @return string the root path of this theme. All resources of this theme are located under this directory.
+     * @return string|null the root path of this theme. All resources of this theme are located under this directory.
      * @see pathMap
      */
     public function getBasePath()

@@ -49,12 +49,6 @@ parameters:
 			path: framework/db/Command.php
 
 		-
-			message: '#^Parameter &\$constraints by\-ref type of method yii\\db\\QueryBuilder\:\:getTableUniqueColumnNames\(\) expects array\<yii\\db\\Constraint\>, array\<string, yii\\db\\Constraint\>\|false given\.$#'
-			identifier: parameterByRef.type
-			count: 1
-			path: framework/db/QueryBuilder.php
-
-		-
 			message: '#^Call to an undefined method ReflectionType\:\:getName\(\)\.$#'
 			identifier: method.notFound
 			count: 2
@@ -79,6 +73,12 @@ parameters:
 			path: tests/framework/behaviors/AttributeTypecastBehaviorTest.php
 
 		-
+			message: '#^Access to constant Active on an unknown class yiiunit\\framework\\db\\stubs\\StringBackedStatus\.$#'
+			identifier: class.notFound
+			count: 1
+			path: tests/framework/db/ColumnSchemaBackedEnumTest.php
+
+		-
 			message: '#^Access to constant Off on an unknown class yiiunit\\framework\\db\\stubs\\IntBackedStatus\.$#'
 			identifier: class.notFound
 			count: 1
@@ -86,12 +86,6 @@ parameters:
 
 		-
 			message: '#^Access to constant On on an unknown class yiiunit\\framework\\db\\stubs\\IntBackedStatus\.$#'
-			identifier: class.notFound
-			count: 1
-			path: tests/framework/db/ColumnSchemaBackedEnumTest.php
-
-		-
-			message: '#^Access to constant Active on an unknown class yiiunit\\framework\\db\\stubs\\StringBackedStatus\.$#'
 			identifier: class.notFound
 			count: 1
 			path: tests/framework/db/ColumnSchemaBackedEnumTest.php

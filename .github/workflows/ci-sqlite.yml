@@ -1,13 +1,12 @@
+---
 name: ci-sqlite
 
 permissions:
   contents: read
-  pull-requests: write
 
 on:
   pull_request: &ignore-paths
     paths-ignore:
-      - ".appveyor.yml"
       - ".dockerignore"
       - ".editorconfig"
       - ".git-blame-ignore-revs"
@@ -39,12 +38,13 @@ jobs:
     name: SQLite tests with coverage
     uses: yiisoft/yii2-actions/.github/workflows/phpunit.yml@master
     with:
+      composer-root-version: 2.0.x-dev
       concurrency-group: sqlite-${{ github.ref }}
       coverage-driver: xdebug
       enable-concurrency: true
       extensions: curl, intl, pdo, pdo_sqlite
       os: '["ubuntu-22.04","windows-latest"]'
-      php-version: '["7.4","8.5"]'
+      php-version: "[7.4, 8.5]"
       phpunit-group: sqlite
     secrets:
       CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
@@ -53,10 +53,12 @@ jobs:
     name: SQLite tests
     uses: yiisoft/yii2-actions/.github/workflows/phpunit.yml@master
     with:
+      composer-root-version: 2.0.x-dev
       concurrency-group: sqlite-dev-${{ github.ref }}
       coverage-driver: none
       enable-concurrency: true
       extensions: curl, intl, pdo, pdo_sqlite
       os: '["ubuntu-22.04"]'
-      php-version: '["8.0","8.1","8.2","8.3","8.4"]'
+      ignore-platform-reqs-php-version: "[8.6]"
+      php-version: "[8.0, 8.1, 8.2, 8.3, 8.4, 8.6]"
       phpunit-group: sqlite

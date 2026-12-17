@@ -1,13 +1,12 @@
-name: linter
+---
+name: code style
 
 permissions:
   contents: read
-  pull-requests: write
 
 on:
   pull_request: &ignore-paths
     paths-ignore:
-      - ".appveyor.yml"
       - ".dockerignore"
       - ".editorconfig"
       - ".git-blame-ignore-revs"
@@ -35,7 +34,9 @@ on:
   push: *ignore-paths
 
 jobs:
-  phpcs:
-    uses: yiisoft/yii2-actions/.github/workflows/linter.yml@master
+  php-cs-fixer:
+    uses: yiisoft/yii2-actions/.github/workflows/php-cs-fixer.yml@master
     with:
-      php-version: '["7.4", "8.5"]'
+      composer-root-version: 2.0.x-dev
+      configuration: .php-cs-fixer.dist.php
+      php-version: "[7.4]"
