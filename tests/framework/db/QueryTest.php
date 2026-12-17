@@ -476,8 +476,9 @@ abstract class QueryTest extends DatabaseTestCase
     {
         $query = new Query();
 
+        // @phpstan-ignore argument.type (We intentionally pass `null` here to test that empty values are ignored)
         $result = $query->andFilterCompare('name', null);
-        $this->assertInstanceOf('yii\db\Query', $result);
+        $this->assertSame($query, $result);
         $this->assertNull($query->where);
 
         $query->andFilterCompare('name', '');

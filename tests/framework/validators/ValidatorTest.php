@@ -11,7 +11,7 @@ declare(strict_types=1);
 namespace yiiunit\framework\validators;
 
 use stdClass;
-use yii\base\View;
+use yii\web\View;
 use yii\base\DynamicModel;
 use yii\validators\BooleanValidator;
 use yii\validators\InlineValidator;
@@ -56,7 +56,6 @@ class ValidatorTest extends TestCase
     public function testCreateValidator(): void
     {
         $model = FakedValidationModel::createWithAttributes(['attr_test1' => 'abc', 'attr_test2' => '2013']);
-        /** @var NumberValidator $numberVal */
         $numberVal = TestValidator::createValidator('number', $model, ['attr_test1']);
         $this->assertInstanceOf(NumberValidator::class, $numberVal);
         $numberVal = TestValidator::createValidator('integer', $model, ['attr_test2']);
@@ -294,7 +293,8 @@ class ValidatorTest extends TestCase
         $this->assertInstanceOf(InlineValidator::class, $val);
 
         $val->clientValidate = 'clientInlineVal';
-        $args = $val->clientValidateAttribute($model, 'val_attr_a', $view);
+        $this->assertSame('clientInlineVal();', $val->clientValidateAttribute($model, 'val_attr_a', $view));
+        $args = $model->getClientInlineValArgs();
 
         $this->assertCount(5, $args);
         $this->assertEquals('val_attr_a', $args[0]);
@@ -384,13 +384,16 @@ class ValidatorTest extends TestCase
     public function testScalarAttributeNames(): void
     {
         $model = new DynamicModel();
+        // @phpstan-ignore argument.type (We intentionally use an integer attribute name here to test its processing)
         $model->defineAttribute(1);
         $model->addRule([1], SafeValidator::class);
 
         $this->assertNull($model->{1});
+        // @phpstan-ignore argument.type (We intentionally use an integer attribute name here to test its processing)
         $this->assertTrue($model->validate([1]));
 
         $validator = SafeValidator::createValidator('safe', $model, [1]);
+        // @phpstan-ignore argument.type (We intentionally use an integer attribute name here to test its processing)
         $this->assertSame([1], $validator->getValidationAttributes(1));
     }
 
@@ -408,6 +411,7 @@ class ValidatorTest extends TestCase
 
         $validator->validateAttribute($model, 'attr');
 
+        // @phpstan-ignore method.impossibleType (The closure is bound to the validated model)
         $this->assertSame(
             $model,
             $boundModel,
@@ -434,6 +438,8 @@ class ValidatorTest extends TestCase
             $validator->clientValidateAttribute($model, 'attr', new View()),
             'Closure result must be returned verbatim.',
         );
+
+        // @phpstan-ignore method.impossibleType (The closure is bound to the validated model)
         $this->assertSame(
             $model,
             $boundModel,

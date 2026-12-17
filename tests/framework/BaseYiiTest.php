@@ -75,7 +75,7 @@ class BaseYiiTest extends TestCase
 
     public function testPowered(): void
     {
-        $this->assertIsString(Yii::powered());
+        $this->assertStringContainsString('https://www.yiiframework.com/', Yii::powered());
     }
 
     public function testCreateObjectArray(): void
@@ -87,7 +87,6 @@ class BaseYiiTest extends TestCase
             'a' => 42,
         ]);
 
-        $this->assertInstanceOf(Qux::class, $qux);
         $this->assertSame(42, $qux->a);
     }
 
@@ -96,6 +95,7 @@ class BaseYiiTest extends TestCase
         Yii::$container = new Container();
 
         // Test passing in of normal params combined with DI params.
+        // @phpstan-ignore argument.type (The DI container resolves the closure parameters, which cannot be described with the current type system)
         $this->assertTrue(Yii::createObject(function (Singer $singer, $a) {
             return $a === 'a';
         }, ['a']));
@@ -103,13 +103,15 @@ class BaseYiiTest extends TestCase
 
         $singer = new Singer();
         $singer->firstName = 'Bob';
+        // @phpstan-ignore argument.type (The DI container resolves the closure parameters, which cannot be described with the current type system)
         $this->assertTrue(Yii::createObject(function (Singer $singer, $a) {
             return $singer->firstName === 'Bob';
         }, [$singer, 'a']));
 
 
+        // @phpstan-ignore argument.type (The DI container resolves the closure parameters, which cannot be described with the current type system)
         $this->assertTrue(Yii::createObject(function (Singer $singer, $a = 3) {
-            return true;
+            return $a === 3;
         }));
 
         $this->assertTrue(Yii::createObject(new CallableClass()));
@@ -128,6 +130,7 @@ class BaseYiiTest extends TestCase
         $this->expectException('yii\base\InvalidConfigException');
         $this->expectExceptionMessage('Unsupported configuration type: ' . gettype(null));
 
+        // @phpstan-ignore argument.type (We intentionally pass an invalid value here to test its processing)
         Yii::createObject(null);
     }
 
@@ -138,7 +141,6 @@ class BaseYiiTest extends TestCase
             'fooDependent' => ['__class' => FooDependentSubclass::class],
         ]);
 
-        $this->assertInstanceOf(FooBaz::class, $object);
         $this->assertInstanceOf(FooDependentSubclass::class, $object->fooDependent);
     }
 
@@ -155,7 +157,7 @@ class BaseYiiTest extends TestCase
 
         BaseYii::setLogger(null);
         $defaultLogger = BaseYii::getLogger();
-        $this->assertInstanceOf(Logger::class, $defaultLogger);
+        $this->assertNotSame($logger, $defaultLogger);
     }
 
     /**

@@ -121,14 +121,17 @@ class EventTest extends TestCase
         $this->assertFalse($triggered);
         $someClass = new SomeClass();
         $someClass->emitEvent();
+
+        // @phpstan-ignore method.impossibleType (PHPStan does not know that the variable is changed by reference in the event handler)
         $this->assertTrue($triggered);
 
         // reset
         $triggered = false;
 
         // class-level
-        $this->assertFalse($triggered);
         Event::trigger(SomeClass::class, 'super.test');
+
+        // @phpstan-ignore method.impossibleType (PHPStan does not know that the variable is changed by reference in the event handler)
         $this->assertTrue($triggered);
     }
 

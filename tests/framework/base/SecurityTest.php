@@ -831,10 +831,8 @@ TEXT;
         // test various string lengths
         for ($length = 1; $length < 64; $length++) {
             $key1 = $this->security->generateRandomKey($length);
-            $this->assertIsString($key1);
             $this->assertEquals($length, strlen($key1));
             $key2 = $this->security->generateRandomKey($length);
-            $this->assertIsString($key2);
             $this->assertEquals($length, strlen($key2));
             if ($length >= 7) { // avoid random test failure, short strings are likely to collide
                 $this->assertNotEquals($key1, $key2);
@@ -844,10 +842,8 @@ TEXT;
         // test for /dev/urandom, reading larger data to see if loop works properly
         $length = 1024 * 1024;
         $key1 = $this->security->generateRandomKey($length);
-        $this->assertIsString($key1);
         $this->assertEquals($length, strlen($key1));
         $key2 = $this->security->generateRandomKey($length);
-        $this->assertIsString($key2);
         $this->assertEquals($length, strlen($key2));
         $this->assertNotEquals($key1, $key2);
     }
@@ -1175,6 +1171,7 @@ TEXT;
     public function testGenerateRandomStringInvalidType(): void
     {
         $this->expectException(InvalidArgumentException::class);
+        // @phpstan-ignore argument.type (We intentionally pass an invalid value here to test its processing)
         $this->security->generateRandomString('abc');
     }
 
@@ -1301,6 +1298,7 @@ TEXT;
     {
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Expected expected value to be a string, integer given');
+        // @phpstan-ignore argument.type (We intentionally pass an invalid value here to test its processing)
         $this->security->compareString(123, 'test');
     }
 
@@ -1308,6 +1306,7 @@ TEXT;
     {
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Expected actual value to be a string, integer given');
+        // @phpstan-ignore argument.type (We intentionally pass an invalid value here to test its processing)
         $this->security->compareString('test', 123);
     }
 

@@ -134,6 +134,7 @@ class ResponseTest extends TestCase
     {
         $_SERVER['REQUEST_URI'] = 'http://test-domain.com/';
         $this->assertEquals('/', $this->response->redirect('')->headers->get('location'));
+        // @phpstan-ignore argument.type (We intentionally pass an invalid value here to test its processing)
         $this->assertFalse($this->response->redirect(null)->headers->get('location'));
         $this->assertEquals(
             'http://some-external-domain.com',
@@ -435,18 +436,16 @@ class ResponseTest extends TestCase
             ],
         ];
 
-        if (version_compare(PHP_VERSION, '5.5.0', '>=')) {
-            $testCases = array_merge($testCases, [
-                'expire-as-date_time' => [
-                    ['expire' => new DateTime('@' . $expireInt)],
-                    ['expires' => $expireString],
-                ],
-                'expire-as-date_time_immutable' => [
-                    ['expire' => new DateTimeImmutable('@' . $expireInt)],
-                    ['expires' => $expireString],
-                ],
-            ]);
-        }
+        $testCases = array_merge($testCases, [
+            'expire-as-date_time' => [
+                ['expire' => new DateTime('@' . $expireInt)],
+                ['expires' => $expireString],
+            ],
+            'expire-as-date_time_immutable' => [
+                ['expire' => new DateTimeImmutable('@' . $expireInt)],
+                ['expires' => $expireString],
+            ],
+        ]);
 
         return $testCases;
     }
@@ -515,7 +514,7 @@ class ResponseTest extends TestCase
         $content = ob_get_clean();
         $this->assertSame($content, '');
 
-        if ($callback && is_callable($callback)) {
+        if ($callback !== null) {
             $callback($response);
         }
     }
