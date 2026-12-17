@@ -50,6 +50,7 @@ use yii\helpers\Url;
  *     beforeCopy?: callable,
  *     afterCopy?: callable,
  *     forceCopy?: bool,
+ *     atomicCopy?: bool,
  *     files?: string[],
  * }
  */
@@ -135,6 +136,7 @@ class AssetManager extends Component
      * Options FollowSymLinks
      * ```
      *
+     * The "atomicCopy" publish option always makes a copy, even when this property is true.
      * How a directory is published with symbolic links depends on the publish options ([[AssetBundle::publishOptions]]):
      *
      * - Without "files" and the options listed below, the whole directory is symlinked.
@@ -503,6 +505,8 @@ class AssetManager extends Component
      * - forceCopy: boolean, whether the directory being published should be copied even if
      *   it is found in the target directory. This option is used only when publishing a directory.
      *   This overrides [[forceCopy]] if set.
+     * - atomicCopy: boolean, whether to build a copy in a temporary directory and replace the target
+     *   instead of merging into it. This overrides [[linkAssets]] when true. Available since version 2.0.56.
      * - files: array, list of files and sub-directories (relative to the published directory) to be published
      *   instead of the whole directory, e.g. `['css', 'js', 'img/logo.png']`. This is an alternative to the "only"
      *   option and cannot be combined with "only" and "except". The paths must match the names in the file system
@@ -589,6 +593,8 @@ class AssetManager extends Component
      * - only: array, list of patterns that the file paths should match if they want to be copied.
      * - except: array, list of patterns that the files or directories should match if they want to be excluded from being copied.
      * - caseSensitive: boolean, whether patterns specified at "only" or "except" should be case sensitive. Defaults to true.
+     * - atomicCopy: boolean, whether to build a copy in a temporary directory and replace the target
+     *   instead of merging into it. This overrides [[linkAssets]] when true. Available since version 2.0.56.
      * - files: array, list of files and sub-directories (relative to `$src`) to be published instead of the whole
      *   directory. It cannot be combined with "only" and "except". The paths must match the names in the file
      *   system exactly, including the case. Available since 2.0.56.
@@ -621,7 +627,13 @@ class AssetManager extends Component
             $options['filter'] = $this->createPublishFilesFilter($src, $files);
         }
 
-        if (!$this->linkAssets) {
+        if ($options['atomicCopy'] ?? false) {
+            if ($forceCopy || !is_dir($dstDir) || is_link($dstDir)) {
+                $this->buildPublishedDirectory($src, $dstDir, $forceCopy, function ($tmpDir) use ($src, $options) {
+                    FileHelper::copyDirectory($src, $tmpDir, $this->getCopyOptions($options));
+                });
+            }
+        } elseif (!$this->linkAssets) {
             if ($forceCopy || !is_dir($dstDir)) {
                 FileHelper::copyDirectory($src, $dstDir, $this->getCopyOptions($options));
             }
