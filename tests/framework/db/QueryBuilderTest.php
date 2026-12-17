@@ -1205,9 +1205,12 @@ abstract class QueryBuilderTest extends DatabaseTestCase
             ],
 
             // in object conditions
+            // @phpstan-ignore argument.type (We intentionally pass a scalar value here to test that it is converted to an array)
             [new InCondition('id', 'in', 1), '[[id]]=:qp0', [':qp0' => 1]],
+            // @phpstan-ignore argument.type (We intentionally pass a scalar value here to test that it is converted to an array)
             [new InCondition(new Expression('id'), 'in', 1), '[[id]]=:qp0', [':qp0' => 1]],
             [new InCondition('id', 'in', [1]), '[[id]]=:qp0', [':qp0' => 1]],
+            // @phpstan-ignore argument.type (We intentionally pass a scalar value here to test that it is converted to an array)
             [new InCondition('id', 'not in', 1), '[[id]]<>:qp0', [':qp0' => 1]],
             [new InCondition('id', 'not in', [1]), '[[id]]<>:qp0', [':qp0' => 1]],
             [new InCondition('id', 'in', [1, 2]), '[[id]] IN (:qp0, :qp1)', [':qp0' => 1, ':qp1' => 2]],
