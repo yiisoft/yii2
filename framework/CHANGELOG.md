@@ -5,6 +5,7 @@ Yii Framework 2 Change Log
 ------------------------
 
 - Bug #19886: Fix `yii\db\ActiveRelationTrait::populateInverseRelation()` failing with an indirect modification error when the primary model is an `ActiveRecordInterface` object and the related model is an array (hemreduru)
+- Bug #21165: Fix `yii\validators\EmailValidator`, `UrlValidator`, `IpValidator` and `NumberValidator` accepting a value with a trailing newline: their patterns get the `D` modifier, so `$` matches only at the end of the string (lav45)
 - Bug #21164: Fix PHPDoc of `yii\data\Pagination::setPageSize()` and the `pageSize` property to allow `null` (XOzymandiasz)
 - Bug #21138: Fix `yii\validators\PunycodeAsset` throwing `module is not defined` during client-side IDN validation (NginxL, samdark)
 - Bug #21150: Fix `yii\web\AssetManager` ignoring the `only`, `except`, `beforeCopy` and `afterCopy` publish options when `linkAssets` is enabled, which published files excluded by these options (rob006)
@@ -127,6 +128,7 @@ Yii Framework 2 Change Log
 - Bug #21158: Fix `@property-write` annotation for `yii\web\User::$returnUrl` (mspirkov)
 - Bug #21158: Fix `@param` annotation for `$class` in `yii\widgets\LinkPager::renderPageButton()` (mspirkov)
 - Enh #21155: Validate message categories when `yii\i18n\PhpMessageSource` loads messages, covering `getMessageFilePath()` overrides (terabytesoftw)
+- Bug #21190: Fix `yii\helpers\Inflector::ordinalize()` returning the `th` suffix for negative numbers such as `-1`, `-2` and `-21` (shaurya703)
 - Bug #21185: Fix `yii\base\ArrayableTrait::toArray()` exporting `null` for unknown fields and failing getters or relations (terabytesoftw)
 - Bug #18423: Fix invalid jQuery selector built from empty `yii\widgets\ActiveForm::$errorSummaryCssClass` and `yii\widgets\ActiveField::$errorOptions['class']` (WarLikeLaux)
 

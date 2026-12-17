@@ -398,6 +398,13 @@ class InflectorTest extends TestCase
         $this->assertEquals('25th', Inflector::ordinalize(25));
         $this->assertEquals('111th', Inflector::ordinalize(111));
         $this->assertEquals('113th', Inflector::ordinalize(113));
+        $this->assertEquals('-1st', Inflector::ordinalize(-1));
+        $this->assertEquals('-2nd', Inflector::ordinalize(-2));
+        $this->assertEquals('-3rd', Inflector::ordinalize(-3));
+        $this->assertEquals('-4th', Inflector::ordinalize(-4));
+        $this->assertEquals('-11th', Inflector::ordinalize(-11));
+        $this->assertEquals('-21st', Inflector::ordinalize(-21));
+        $this->assertEquals('-112th', Inflector::ordinalize(-112));
     }
 
     public function testSentence(): void
