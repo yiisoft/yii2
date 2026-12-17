@@ -18,10 +18,12 @@ var StringUtils = {
 };
 
 var jsdom = require('mocha-jsdom');
-var punycode = require('../../../vendor/bower-asset/punycode/punycode');
+var JSDOM = require('jsdom').JSDOM;
 
 var fs = require('fs');
 var vm = require('vm');
+var execFileSync = require('child_process').execFileSync;
+var punycodeScript;
 var yii;
 
 describe('yii.validation', function () {
@@ -36,8 +38,7 @@ describe('yii.validation', function () {
     }
 
     var $;
-    var code;
-    var script;
+    var script = new vm.Script(fs.readFileSync('framework/assets/yii.validation.js'));
 
     function FileReader() {
         this.readAsDataURL = function() {
@@ -52,25 +53,16 @@ describe('yii.validation', function () {
             customSandbox = {
                 File: {},
                 FileReader: FileReader,
-                Image: Image,
-                punycode: punycode
+                Image: Image
             };
-        }
-
-        var path = 'framework/assets/yii.validation.js';
-
-        if (code === undefined) {
-            code = fs.readFileSync(path);
-        }
-
-        if (script === undefined) {
-            script = new vm.Script(code);
         }
 
         var defaultSandbox = {yii: {}, jQuery: $};
         var sandbox = $.extend({}, defaultSandbox, customSandbox);
+        sandbox.window = sandbox;
         var context = new vm.createContext(sandbox);
 
+        punycodeScript.runInContext(context);
         script.runInContext(context);
         yii = sandbox.yii;
     }
@@ -82,12 +74,21 @@ describe('yii.validation', function () {
 
     before(function () {
         $ = window.$;
+        punycodeScript = new vm.Script(execFileSync('php', ['tests/js/data/punycode.php']));
         registerTestableCode();
         sinon = require('sinon');
     });
 
     it('should exist', function () {
         assert.isObject(yii.validation);
+    });
+
+    it('preserves existing globals when loaded alongside other scripts', function () {
+        var existing = {};
+        var context = vm.createContext({module: {exports: existing}, window: {punycode: existing}});
+        punycodeScript.runInContext(context);
+        assert.strictEqual(context.module.exports, existing);
+        assert.strictEqual(context.window.punycode, existing);
     });
 
     describe('isEmpty method', function () {
@@ -1725,5 +1726,31 @@ describe('yii.validation', function () {
                 assert.deepEqual(messages, expectedMessages);
             })
         });
+    });
+});
+
+describe('Combined validation assets', function () {
+    it('validate IDN URLs and emails without CommonJS', function () {
+        var combined = execFileSync('php', ['tests/js/data/punycode.php', 'combined']);
+        var dom = new JSDOM('', {runScripts: 'outside-only', url: 'https://example.com/'});
+        try {
+            assert.isUndefined(dom.window.module);
+            new vm.Script(combined).runInContext(dom.getInternalVMContext());
+            var validation = dom.window.yii.validation;
+            var messages = [];
+            validation.url('https://пример.рф/path', messages, {
+                enableIDN: true,
+                pattern: /^https:\/\/xn--e1afmkfd\.xn--p1ai\/path$/,
+                message: 'Invalid URL'
+            });
+            validation.email('user@пример.рф', messages, {
+                enableIDN: true,
+                pattern: /^user@xn--e1afmkfd\.xn--p1ai$/,
+                message: 'Invalid email'
+            });
+            assert.deepEqual(messages, []);
+        } finally {
+            dom.window.close();
+        }
     });
 });
