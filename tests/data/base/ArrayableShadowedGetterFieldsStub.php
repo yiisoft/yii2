@@ -84,6 +84,23 @@ class ArrayableShadowedGetterFieldsStub extends Model
         $this->storedError = new Error('Stored error.');
     }
 
+    /**
+     * Stores the error that PHP raises for a typed property of another object which is not initialized and which shares
+     * its name with the field exported by {@see getStored()}.
+     */
+    public function storeUninitializedPropertyError(): void
+    {
+        $source = new class {
+            public int $stored;
+        };
+
+        try {
+            $source->stored;
+        } catch (Error $e) {
+            $this->storedError = $e;
+        }
+    }
+
     public function getStored(): int
     {
         throw $this->storedError;

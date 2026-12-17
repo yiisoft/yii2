@@ -521,6 +521,23 @@ class ArrayableTraitTest extends TestCase
         $model->toArray([], ['stored']);
     }
 
+    /**
+     * @see https://github.com/yiisoft/yii2/pull/21186#discussion_r4962470438
+     */
+    public function testThrowErrorWhenGetterThrowsUninitializedPropertyErrorOfAnotherObject(): void
+    {
+        $model = new ArrayableShadowedGetterFieldsStub();
+
+        $model->storeUninitializedPropertyError();
+
+        $this->expectException(Error::class);
+        $this->expectExceptionMessage(
+            '::$stored must not be accessed before initialization',
+        );
+
+        $model->toArray([], ['stored']);
+    }
+
     public function testThrowDivisionByZeroErrorWhenGetterOfUnsetPropertyFails(): void
     {
         $model = new ArrayableShadowedGetterFieldsStub();

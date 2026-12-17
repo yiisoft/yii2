@@ -13,7 +13,6 @@ use yii\helpers\ArrayHelper;
 use yii\web\Link;
 use yii\web\Linkable;
 
-use function count;
 use function strlen;
 use function substr;
 
@@ -133,16 +132,18 @@ trait ArrayableTrait
             } else {
                 try {
                     // `??` would call `__isset()`, which hides getter exceptions.
+                    $line = __LINE__ + 2;
                     /** @throws \Error */
                     $attribute = $this->$definition;
                 } catch (\Error $e) {
-                    // Only PHP's own error for this uninitialized typed property, raised by the read above and not
-                    // inside a getter, is exported as `null`; any other error propagates.
+                    // Only PHP's own error for this uninitialized typed property, raised by the read above, is exported
+                    // as `null`; any other error propagates.
                     $suffix = "::\$$definition must not be accessed before initialization";
 
                     if (
-                        substr($e->getMessage(), -strlen($suffix)) !== $suffix
-                        || count($e->getTrace()) !== count(debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS))
+                        $e->getFile() !== __FILE__
+                        || $e->getLine() !== $line
+                        || substr($e->getMessage(), -strlen($suffix)) !== $suffix
                     ) {
                         throw $e;
                     }
