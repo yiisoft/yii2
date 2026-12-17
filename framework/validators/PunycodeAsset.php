@@ -47,7 +47,6 @@ class PunycodeAsset extends AssetBundle
         $selection = array_intersect_key($options, array_flip(['files', 'only', 'except', 'caseSensitive', 'recursive']));
         $beforeCopy = $options['beforeCopy'] ?? $am->beforeCopy;
         $afterCopy = $options['afterCopy'] ?? $am->afterCopy;
-        $publisher = clone $am;
         if ($selection === [] && $beforeCopy === null && $afterCopy === null && !isset($options['filter'])) {
             $dir = $this->stageScript();
         } else {
@@ -60,24 +59,18 @@ class PunycodeAsset extends AssetBundle
                     call_user_func($afterCopy, $from, $to);
                 }
             };
-            // A forced rebuild must replace the previous selection at the same URL.
-            if ($options['forceCopy'] ?? $am->forceCopy) {
-                $options['atomicCopy'] = true;
-                list($this->basePath, $this->baseUrl) = $publisher->publish($this->sourcePath, $options);
-                return;
-            }
-
             $options['beforeCopy'] = $beforeCopy;
             $dir = $this->stageSelection($options, $selection);
         }
 
         // The staged files are already filtered. Public URLs must survive runtime cleanup.
+        $publisher = clone $am;
+        $publisher->linkAssets = false;
         $publisher->beforeCopy = static function () {
             return true;
         };
         $publisher->afterCopy = null;
         list($this->basePath, $this->baseUrl) = $publisher->publish($dir, [
-            'atomicCopy' => true,
             'forceCopy' => $options['forceCopy'] ?? $am->forceCopy,
         ]);
     }

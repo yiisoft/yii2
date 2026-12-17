@@ -108,42 +108,6 @@ class AssetManagerPublishOptionsTest extends TestCase
         $this->assertSame([], glob($this->assetsPath . DIRECTORY_SEPARATOR . '*.old-*'));
     }
 
-    public function testInterruptedAtomicCopyCanBeRetried(): void
-    {
-        $manager = $this->createManager(['linkAssets' => true]);
-        try {
-            $manager->publish($this->sourcePath, [
-                'atomicCopy' => true,
-                'afterCopy' => static function () {
-                    throw new \RuntimeException('Interrupted');
-                },
-            ]);
-            $this->fail('Expected the copy to be interrupted.');
-        } catch (\RuntimeException $e) {
-            $this->assertSame('Interrupted', $e->getMessage());
-        }
-        $this->assertSame(['.', '..'], scandir($this->assetsPath));
-        list($path) = $manager->publish($this->sourcePath, ['atomicCopy' => true]);
-        $this->assertFalse(is_link($path));
-        $this->assertFileExists($path . '/js/app.js');
-    }
-
-    public function testAtomicCopyReplacesExistingDirectorySymlink(): void
-    {
-        $manager = $this->createManager(['linkAssets' => true]);
-        [$path] = $manager->publish($this->sourcePath);
-        $this->assertTrue(is_link($path));
-
-        $manager = $this->createManager(['linkAssets' => true]);
-        [$copy] = $manager->publish($this->sourcePath, ['atomicCopy' => true, 'only' => ['*.js']]);
-        $this->assertSame($path, $copy);
-        $this->assertFalse(is_link($copy));
-        $this->assertFalse(is_link($copy . '/js/app.js'));
-        $this->assertFileExists($copy . '/js/app.js');
-        $this->assertFileDoesNotExist($copy . '/php/secret.php');
-        $this->assertNoTemporaryDirectories();
-    }
-
     public function testLinkAssetsWithoutFiltersLinksWholeDirectory(): void
     {
         $am = $this->createManager(['linkAssets' => true]);

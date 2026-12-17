@@ -148,7 +148,7 @@ class PunycodeAssetTest extends TestCase
         }
     }
 
-    public function testForcedCopyReplacesPreviousSelection(): void
+    public function testForcedCopyUsesUpdatedSelection(): void
     {
         $dir = sys_get_temp_dir() . '/yii-punycode-' . bin2hex(random_bytes(8));
         $this->mockWebApplication(['runtimePath' => $dir . '/runtime', 'aliases' => ['@bower' => $dir . '/bower']]);
@@ -175,8 +175,8 @@ class PunycodeAssetTest extends TestCase
             };
             $updated = new PunycodeAsset();
             $updated->publish($manager);
-            $this->assertSame($bundle->baseUrl, $updated->baseUrl);
-            $this->assertFileDoesNotExist($bundle->basePath . '/LICENSE-MIT.txt');
+            $this->assertNotSame($bundle->baseUrl, $updated->baseUrl);
+            $this->assertFileDoesNotExist($updated->basePath . '/LICENSE-MIT.txt');
             $this->assertStringContainsString('window.punycode', file_get_contents($updated->basePath . '/punycode.js'));
         } finally {
             FileHelper::removeDirectory($dir);
