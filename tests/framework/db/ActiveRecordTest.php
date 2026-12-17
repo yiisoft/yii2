@@ -8,10 +8,13 @@
 
 namespace yiiunit\framework\db;
 
+use DivisionByZeroError;
 use Yii;
 use yii\base\InvalidArgumentException;
 use yii\base\InvalidConfigException;
+use yii\base\UnknownPropertyException;
 use yii\db\ActiveQuery;
+use yii\db\Exception;
 use yii\db\Query;
 use yii\helpers\ArrayHelper;
 use yiiunit\data\ar\ActiveRecord;
@@ -27,6 +30,7 @@ use yiiunit\data\ar\Dossier;
 use yiiunit\data\ar\CustomerQuery;
 use yiiunit\data\ar\Dog;
 use yiiunit\data\ar\Item;
+use yiiunit\data\ar\ItemWithCalculatedValue;
 use yiiunit\data\ar\NullValues;
 use yiiunit\data\ar\Order;
 use yiiunit\data\ar\OrderItem;
@@ -34,6 +38,8 @@ use yiiunit\data\ar\OrderItemWithNullFK;
 use yiiunit\data\ar\OrderWithConstructor;
 use yiiunit\data\ar\OrderWithNullFK;
 use yiiunit\data\ar\Profile;
+use yiiunit\data\ar\ToArrayExpandCustomer;
+use yiiunit\data\ar\ToArrayShadowedGetterItem;
 use yiiunit\data\ar\Type;
 use yiiunit\data\ar\CroppedType;
 use yiiunit\framework\ar\ActiveRecordTestTrait;
@@ -2177,6 +2183,80 @@ abstract class ActiveRecordTest extends DatabaseTestCase
             $query->orderBy(['id' => SORT_DESC]);
         }]);
         $this->assertTrue($customer->orders[0]->id > $customer->orders[1]->id, 'Related models should be sorted by ID in descending order.');
+    }
+
+    public function testThrowExceptionWhenToArrayExpandsRelationWithFailingQuery(): void
+    {
+        $customer = ToArrayExpandCustomer::findOne(1);
+
+        $this->expectException(Exception::class);
+
+        $customer->toArray([], ['missingTable']);
+    }
+
+    public function testThrowDivisionByZeroErrorWhenToArrayExpandsFailingGetter(): void
+    {
+        $customer = ToArrayExpandCustomer::findOne(1);
+
+        $this->expectException(DivisionByZeroError::class);
+        $this->expectExceptionMessage('Getter errored.');
+
+        $customer->toArray([], ['quotient']);
+    }
+
+    public function testThrowDivisionByZeroErrorWhenToArrayExpandsGetterBackedByPrivateProperty(): void
+    {
+        $customer = ToArrayExpandCustomer::findOne(1);
+
+        $this->expectException(DivisionByZeroError::class);
+        $this->expectExceptionMessage('Division by zero');
+
+        $customer->toArray([], ['ratio']);
+    }
+
+    public function testThrowUnknownPropertyExceptionForToArrayUnknownExpand(): void
+    {
+        $customer = ToArrayExpandCustomer::findOne(1);
+
+        $this->expectException(UnknownPropertyException::class);
+        $this->expectExceptionMessage('Getting unknown property: ' . ToArrayExpandCustomer::class . '::unknown');
+
+        $customer->toArray([], ['unknown']);
+    }
+
+    /**
+     * @see https://github.com/yiisoft/yii2/issues/21185
+     */
+    public function testThrowDivisionByZeroErrorWhenToArrayExpandsGetterDividingByZero(): void
+    {
+        $model = new ItemWithCalculatedValue();
+
+        $this->expectException(DivisionByZeroError::class);
+        $this->expectExceptionMessage('Division by zero');
+
+        $model->toArray([], ['calculatedValue']);
+    }
+
+    public function testThrowDivisionByZeroErrorWhenToArrayExpandsGetterOfStaticProperty(): void
+    {
+        $model = new ToArrayShadowedGetterItem();
+
+        $this->expectException(DivisionByZeroError::class);
+        $this->expectExceptionMessage('Division by zero');
+
+        $model->toArray([], ['ratio']);
+    }
+
+    public function testThrowDivisionByZeroErrorWhenToArrayExpandsGetterOfUnsetProperty(): void
+    {
+        $model = new ToArrayShadowedGetterItem();
+
+        unset($model->quotient);
+
+        $this->expectException(DivisionByZeroError::class);
+        $this->expectExceptionMessage('Division by zero');
+
+        $model->toArray([], ['quotient']);
     }
 }
 

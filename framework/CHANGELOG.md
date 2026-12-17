@@ -101,6 +101,7 @@ Yii Framework 2 Change Log
 - Enh #21142: Add `@throws` annotation for `InvalidConfigException` in `yii\base\Component::__set()` (mspirkov)
 - Enh #21147: Add `@template` annotation for `$default` in `yii\web\HeaderCollection::get()` (mspirkov)
 - Enh #21155: Validate message categories when `yii\i18n\PhpMessageSource` loads messages, covering `getMessageFilePath()` overrides (terabytesoftw)
+- Bug #21185: Fix `yii\base\ArrayableTrait::toArray()` exporting `null` for unknown fields and failing getters or relations (terabytesoftw)
 
 
 2.0.55 May 09, 2026
