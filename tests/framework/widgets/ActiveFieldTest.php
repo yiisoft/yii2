@@ -266,6 +266,59 @@ EOT;
         $this->assertEquals($expectedValue, $actualValue);
     }
 
+    public static function arrayAttributeErrorsProvider(): array
+    {
+        return [
+            'single model' => ['', 'activefieldtestmodel-attributename-5-data-3'],
+            'tabular' => ['[0]', 'activefieldtestmodel-0-attributename-5-data-3'],
+        ];
+    }
+
+    /**
+     * @dataProvider arrayAttributeErrorsProvider
+     * @param string $prefix
+     * @param string $expectedId
+     */
+    public function testArrayAttributeErrors($prefix, $expectedId): void
+    {
+        $this->helperModel->{$this->attributeName} = [5 => ['data' => [3 => 'Field value']]];
+        $attribute = $this->attributeName . '[5][data][3]';
+        $this->activeField->attribute = $prefix . $attribute;
+        $this->helperModel->addError($attribute, 'Invalid field value');
+
+        $html = $this->activeField->textInput()->render();
+
+        $this->assertStringContainsString("field-$expectedId has-error", $html);
+        $this->assertStringContainsString('aria-invalid="true"', $html);
+        $this->assertStringContainsString('<div class="help-block">Invalid field value</div>', $html);
+    }
+
+    public static function arrayAttributeBaseErrorsProvider(): array
+    {
+        return [
+            'indexed' => ['attributeName[0]', 'activefieldtestmodel-attributename-0'],
+            'tabular indexed' => ['[0]attributeName[1]', 'activefieldtestmodel-0-attributename-1'],
+            'empty index' => ['attributeName[]', 'activefieldtestmodel-attributename'],
+        ];
+    }
+
+    /**
+     * @dataProvider arrayAttributeBaseErrorsProvider
+     * @param string $attribute
+     * @param string $expectedId
+     */
+    public function testArrayAttributeBaseErrors($attribute, $expectedId): void
+    {
+        $this->activeField->attribute = $attribute;
+        $this->helperModel->addError($this->attributeName, 'Invalid base value');
+
+        $html = $this->activeField->textInput()->render();
+
+        $this->assertStringContainsString("field-$expectedId has-error", $html);
+        $this->assertStringContainsString('aria-invalid="true"', $html);
+        $this->assertStringContainsString('<div class="help-block">Invalid base value</div>', $html);
+    }
+
     public static function hintDataProvider(): array
     {
         return [
@@ -426,6 +479,31 @@ EOD;
         $this->assertSame($expectedValidateOnType, $actualValue['validateOnType']);
         $this->assertSame($expectedValidationDelay, $actualValue['validationDelay']);
         $this->assertSame($expectedEnableAjaxValidation, $actualValue['enableAjaxValidation']);
+    }
+
+    /**
+     * @see https://github.com/yiisoft/yii2/issues/18423
+     */
+    public function testGetClientOptionsErrorSelector(): void
+    {
+        $this->activeField->setClientOptionsEmpty(false);
+        $this->activeField->model->addRule($this->attributeName, 'yiiunit\framework\widgets\TestValidator');
+
+        $this->activeField->errorOptions = ['class' => ''];
+        $options = $this->activeField->getClientOptions();
+        $this->assertSame('', $options['error']);
+
+        $this->activeField->errorOptions = ['class' => '   '];
+        $options = $this->activeField->getClientOptions();
+        $this->assertSame('', $options['error']);
+
+        $this->activeField->errorOptions = ['class' => ['foo', 'bar baz']];
+        $options = $this->activeField->getClientOptions();
+        $this->assertSame('.foo.bar.baz', $options['error']);
+
+        $this->activeField->errorOptions = ['class' => 'foo bar'];
+        $options = $this->activeField->getClientOptions();
+        $this->assertSame('.foo.bar', $options['error']);
     }
 
     public function testGetClientOptionsValidatorWhenClientSet(): void

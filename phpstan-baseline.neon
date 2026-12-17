@@ -13,6 +13,12 @@ parameters:
 			path: build/controllers/ReleaseController.php
 
 		-
+			message: '#^Parameter \#3 \$limit of function preg_split expects int, null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: build/controllers/Utf8Controller.php
+
+		-
 			message: '#^If condition is always true\.$#'
 			identifier: if.alwaysTrue
 			count: 1
@@ -25,8 +31,38 @@ parameters:
 			path: framework/base/Component.php
 
 		-
+			message: '#^Parameter \#1 \$action of method yii\\base\\Controller\<T of yii\\base\\Module \= yii\\base\\Module\>\:\:afterAction\(\) expects yii\\base\\Action\<static\(yii\\base\\Controller\<T of yii\\base\\Module \= yii\\base\\Module\>\)\>, yii\\base\\Action\<covariant static\(yii\\base\\Controller\<T of yii\\base\\Module \= yii\\base\\Module\>\)\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: framework/base/Controller.php
+
+		-
+			message: '#^Parameter \#1 \$action of method yii\\base\\Controller\<T of yii\\base\\Module \= yii\\base\\Module\>\:\:beforeAction\(\) expects yii\\base\\Action\<static\(yii\\base\\Controller\<T of yii\\base\\Module \= yii\\base\\Module\>\)\>, yii\\base\\Action\<covariant static\(yii\\base\\Controller\<T of yii\\base\\Module \= yii\\base\\Module\>\)\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: framework/base/Controller.php
+
+		-
+			message: '#^Parameter \#1 \$action of method yii\\base\\Module\:\:afterAction\(\) expects yii\\base\\Action\<yii\\base\\Controller\<yii\\base\\Module\>\>, yii\\base\\Action\<covariant static\(yii\\base\\Controller\<T of yii\\base\\Module \= yii\\base\\Module\>\)\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: framework/base/Controller.php
+
+		-
+			message: '#^Parameter \#1 \$action of method yii\\base\\Module\:\:beforeAction\(\) expects yii\\base\\Action\<yii\\base\\Controller\<yii\\base\\Module\>\>, yii\\base\\Action\<covariant static\(yii\\base\\Controller\<T of yii\\base\\Module \= yii\\base\\Module\>\)\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: framework/base/Controller.php
+
+		-
 			message: '#^Comparison operation "\<" between int\<70400, 80699\> and 70400 is always false\.$#'
 			identifier: smaller.alwaysFalse
+			count: 1
+			path: framework/base/ErrorHandler.php
+
+		-
+			message: '#^Parameter \#1 \$callback of function set_error_handler expects \(callable\(int, string, string, int\)\: bool\)\|null, array\{\$this\(yii\\base\\ErrorHandler\), ''handleHhvmError''\} given\.$#'
+			identifier: argument.type
 			count: 1
 			path: framework/base/ErrorHandler.php
 
@@ -61,6 +97,12 @@ parameters:
 			path: framework/base/Security.php
 
 		-
+			message: '#^Callable passed to call_user_func_array\(\) invoked with 2 parameters, 0 required\.$#'
+			identifier: arguments.count
+			count: 1
+			path: framework/base/View.php
+
+		-
 			message: '#^Call to an undefined method T of yii\\base\\Model \= yii\\base\\Model\:\:canSetOldAttribute\(\)\.$#'
 			identifier: method.notFound
 			count: 1
@@ -71,6 +113,12 @@ parameters:
 			identifier: method.notFound
 			count: 1
 			path: framework/behaviors/AttributeTypecastBehavior.php
+
+		-
+			message: '#^Parameter \#1 \$id of method yii\\base\\View\:\:beginCache\(\) expects string, array\<string\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: framework/behaviors/CacheableWidgetBehavior.php
 
 		-
 			message: '#^Argument of an invalid type static\(yii\\caching\\Dependency\) supplied for foreach, only iterables are supported\.$#'
@@ -109,6 +157,18 @@ parameters:
 			path: framework/captcha/CaptchaAction.php
 
 		-
+			message: '#^Parameter \#3 \$pad_string of function str_pad expects string, int given\.$#'
+			identifier: argument.type
+			count: 2
+			path: framework/captcha/CaptchaAction.php
+
+		-
+			message: '#^Parameter \#5 \$y of function imagettftext expects int, float given\.$#'
+			identifier: argument.type
+			count: 1
+			path: framework/captcha/CaptchaAction.php
+
+		-
 			message: '#^Comparison operation "\>" between int\<7, 8\> and 5 is always true\.$#'
 			identifier: greater.alwaysTrue
 			count: 1
@@ -133,8 +193,26 @@ parameters:
 			path: framework/console/ErrorHandler.php
 
 		-
+			message: '#^Parameter \#1 \$message of method yii\\console\\ErrorHandler\:\:formatMessage\(\) expects string, int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: framework/console/ErrorHandler.php
+
+		-
+			message: '#^Parameter \#1 \$string of static method yii\\helpers\\BaseConsole\:\:ansiFormat\(\) expects string, array given\.$#'
+			identifier: argument.type
+			count: 1
+			path: framework/console/Markdown.php
+
+		-
 			message: '#^Access to an undefined property yii\\base\\BaseObject&yii\\db\\MigrationInterface\:\:\$compact\.$#'
 			identifier: property.notFound
+			count: 1
+			path: framework/console/controllers/BaseMigrateController.php
+
+		-
+			message: '#^Parameter \#1 \$time of method yii\\console\\controllers\\BaseMigrateController\<T of yii\\base\\Module \= yii\\console\\Application\>\:\:migrateToTime\(\) expects int, string given\.$#'
+			identifier: argument.type
 			count: 1
 			path: framework/console/controllers/BaseMigrateController.php
 
@@ -145,10 +223,82 @@ parameters:
 			path: framework/console/controllers/BaseMigrateController.php
 
 		-
+			message: '#^Parameter \#1 \$action of method yii\\console\\Controller\<yii\\base\\Application\>\:\:getActionHelpSummary\(\) expects yii\\base\\Action\<yii\\console\\Controller\<yii\\base\\Application\>\>, yii\\base\\Action\<covariant yii\\console\\Controller\<yii\\base\\Application\>\>\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: framework/console/controllers/HelpController.php
+
+		-
+			message: '#^Parameter \#1 \$action of method yii\\console\\Controller\<yii\\base\\Module\>\:\:getActionArgsHelp\(\) expects yii\\base\\Action\<yii\\base\\Controller\<yii\\console\\Application\>&yii\\console\\Controller\>\|yii\\base\\Action\<yii\\base\\Controller\<yii\\web\\Application\<yii\\web\\IdentityInterface\>\>&yii\\console\\Controller\>, yii\\base\\Action\<covariant yii\\base\\Controller\<yii\\console\\Application\>&yii\\console\\Controller\>\|yii\\base\\Action\<covariant yii\\base\\Controller\<yii\\web\\Application\<yii\\web\\IdentityInterface\>\>&yii\\console\\Controller\> given\.$#'
+			identifier: argument.type
+			count: 2
+			path: framework/console/controllers/HelpController.php
+
+		-
+			message: '#^Parameter \#1 \$action of method yii\\console\\Controller\<yii\\base\\Module\>\:\:getActionArgsHelp\(\) expects yii\\base\\Action\<yii\\console\\Controller\>, yii\\base\\Action\<covariant yii\\console\\Controller\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: framework/console/controllers/HelpController.php
+
+		-
+			message: '#^Parameter \#1 \$action of method yii\\console\\Controller\<yii\\base\\Module\>\:\:getActionHelp\(\) expects yii\\base\\Action\<yii\\console\\Controller\>, yii\\base\\Action\<covariant yii\\console\\Controller\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: framework/console/controllers/HelpController.php
+
+		-
+			message: '#^Parameter \#1 \$action of method yii\\console\\Controller\<yii\\base\\Module\>\:\:getActionHelpSummary\(\) expects yii\\base\\Action\<yii\\console\\Controller\>, yii\\base\\Action\<covariant yii\\console\\Controller\>\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: framework/console/controllers/HelpController.php
+
+		-
+			message: '#^Parameter \#1 \$action of method yii\\console\\Controller\<yii\\base\\Module\>\:\:getActionOptionsHelp\(\) expects yii\\base\\Action\<yii\\base\\Controller\<yii\\console\\Application\>&yii\\console\\Controller\>\|yii\\base\\Action\<yii\\base\\Controller\<yii\\web\\Application\<yii\\web\\IdentityInterface\>\>&yii\\console\\Controller\>, yii\\base\\Action\<covariant yii\\base\\Controller\<yii\\console\\Application\>&yii\\console\\Controller\>\|yii\\base\\Action\<covariant yii\\base\\Controller\<yii\\web\\Application\<yii\\web\\IdentityInterface\>\>&yii\\console\\Controller\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: framework/console/controllers/HelpController.php
+
+		-
+			message: '#^Parameter \#1 \$action of method yii\\console\\Controller\<yii\\base\\Module\>\:\:getActionOptionsHelp\(\) expects yii\\base\\Action\<yii\\console\\Controller\>, yii\\base\\Action\<covariant yii\\console\\Controller\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: framework/console/controllers/HelpController.php
+
+		-
+			message: '#^Parameter \#1 \$controller of method yii\\console\\controllers\\HelpController\<T of yii\\base\\Module \= yii\\console\\Application\>\:\:getActions\(\) expects yii\\console\\Controller, yii\\base\\Controller\<yii\\console\\Application\>\|yii\\base\\Controller\<yii\\web\\Application\<yii\\web\\IdentityInterface\>\> given\.$#'
+			identifier: argument.type
+			count: 3
+			path: framework/console/controllers/HelpController.php
+
+		-
+			message: '#^Parameter \#1 \$controller of method yii\\console\\controllers\\HelpController\<T of yii\\base\\Module \= yii\\console\\Application\>\:\:getCommandHelp\(\) expects yii\\console\\Controller, yii\\base\\Controller\<yii\\console\\Application\>\|yii\\base\\Controller\<yii\\web\\Application\<yii\\web\\IdentityInterface\>\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: framework/console/controllers/HelpController.php
+
+		-
+			message: '#^Parameter \#1 \$controller of method yii\\console\\controllers\\HelpController\<T of yii\\base\\Module \= yii\\console\\Application\>\:\:getSubCommandHelp\(\) expects yii\\console\\Controller, yii\\base\\Controller\<yii\\console\\Application\>\|yii\\base\\Controller\<yii\\web\\Application\<yii\\web\\IdentityInterface\>\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: framework/console/controllers/HelpController.php
+
+		-
 			message: '#^Strict comparison using \=\=\= between string and null will always evaluate to false\.$#'
 			identifier: identical.alwaysFalse
 			count: 1
 			path: framework/console/controllers/HelpController.php
+
+		-
+			message: '#^Parameter \#2 \$port of function fsockopen expects int, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: framework/console/controllers/ServeController.php
+
+		-
+			message: '#^Parameter \#1 \$string of static method yii\\helpers\\BaseConsole\:\:ansiStrwidth\(\) expects string, mixed given\.$#'
+			identifier: argument.type
+			count: 2
+			path: framework/console/widgets/Table.php
 
 		-
 			message: '#^Access to an undefined property yii\\db\\ActiveQueryInterface\:\:\$modelClass\.$#'
@@ -220,6 +370,36 @@ parameters:
 			message: '#^PHPDoc tag @var for variable \$viaQuery has invalid type yii\\db\\ActiveQueryTrait\.$#'
 			identifier: varTag.trait
 			count: 1
+			path: framework/db/ActiveQuery.php
+
+		-
+			message: '#^Parameter \#1 \$model of method yii\\db\\ActiveQuery\<T of array\|yii\\db\\ActiveRecord \= array\<mixed\>\|yii\\db\\ActiveRecord\>\:\:joinWithRelations\(\) expects yii\\db\\ActiveRecord, yii\\db\\ActiveRecordInterface given\.$#'
+			identifier: argument.type
+			count: 1
+			path: framework/db/ActiveQuery.php
+
+		-
+			message: '#^Parameter \#1 \$model of method yii\\db\\ActiveQuery\<T of array\|yii\\db\\ActiveRecord \= array\<mixed\>\|yii\\db\\ActiveRecord\>\:\:normalizeRelations\(\) expects yii\\db\\ActiveRecord, yii\\db\\ActiveRecordInterface given\.$#'
+			identifier: argument.type
+			count: 1
+			path: framework/db/ActiveQuery.php
+
+		-
+			message: '#^Parameter \#1 \$parent of method yii\\db\\ActiveQuery\<T of array\|yii\\db\\ActiveRecord \= array\<mixed\>\|yii\\db\\ActiveRecord\>\:\:joinWithRelation\(\) expects yii\\db\\ActiveQuery, yii\\db\\ActiveQueryInterface given\.$#'
+			identifier: argument.type
+			count: 1
+			path: framework/db/ActiveQuery.php
+
+		-
+			message: '#^Parameter \#1 \$parent of method yii\\db\\ActiveQuery\<T of array\|yii\\db\\ActiveRecord \= array\<mixed\>\|yii\\db\\ActiveRecord\>\:\:joinWithRelation\(\) expects yii\\db\\ActiveQuery, yii\\db\\ActiveQueryInterface\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: framework/db/ActiveQuery.php
+
+		-
+			message: '#^Parameter \#2 \$child of method yii\\db\\ActiveQuery\<T of array\|yii\\db\\ActiveRecord \= array\<mixed\>\|yii\\db\\ActiveRecord\>\:\:joinWithRelation\(\) expects yii\\db\\ActiveQuery, yii\\db\\ActiveQueryInterface given\.$#'
+			identifier: argument.type
+			count: 2
 			path: framework/db/ActiveQuery.php
 
 		-
@@ -329,6 +509,12 @@ parameters:
 			identifier: instanceof.alwaysFalse
 			count: 2
 			path: framework/db/QueryBuilder.php
+
+		-
+			message: '#^Parameter \#1 \$query of method yii\\db\\QueryBuilder\:\:build\(\) expects yii\\db\\Query, yii\\db\\ExpressionInterface given\.$#'
+			identifier: argument.type
+			count: 1
+			path: framework/db/QueryExpressionBuilder.php
 
 		-
 			message: '#^Call to an undefined method yii\\db\\ExpressionInterface\:\:getIntervalEndColumn\(\)\.$#'
@@ -441,6 +627,12 @@ parameters:
 		-
 			message: '#^Call to an undefined method yii\\db\\conditions\\ConditionInterface\:\:getColumn\(\)\.$#'
 			identifier: method.notFound
+			count: 1
+			path: framework/db/conditions/InConditionBuilder.php
+
+		-
+			message: '#^Parameter \#1 \$condition of method yii\\db\\conditions\\InConditionBuilder\:\:buildValues\(\) expects yii\\db\\conditions\\ConditionInterface, yii\\db\\ExpressionInterface given\.$#'
+			identifier: argument.type
 			count: 1
 			path: framework/db/conditions/InConditionBuilder.php
 
@@ -565,6 +757,12 @@ parameters:
 			path: framework/db/oci/conditions/InConditionBuilder.php
 
 		-
+			message: '#^Parameter \#1 \$condition of method yii\\db\\oci\\conditions\\InConditionBuilder\:\:splitCondition\(\) expects yii\\db\\conditions\\InCondition, yii\\db\\ExpressionInterface given\.$#'
+			identifier: argument.type
+			count: 1
+			path: framework/db/oci/conditions/InConditionBuilder.php
+
+		-
 			message: '#^Call to an undefined method yii\\db\\ExpressionInterface\:\:getDimension\(\)\.$#'
 			identifier: method.notFound
 			count: 1
@@ -577,9 +775,39 @@ parameters:
 			path: framework/db/pgsql/ArrayExpressionBuilder.php
 
 		-
+			message: '#^Parameter \#1 \$expression of method yii\\db\\pgsql\\ArrayExpressionBuilder\:\:getTypehint\(\) expects yii\\db\\ArrayExpression, yii\\db\\ExpressionInterface given\.$#'
+			identifier: argument.type
+			count: 1
+			path: framework/db/pgsql/ArrayExpressionBuilder.php
+
+		-
+			message: '#^Parameter \#1 \$expression of method yii\\db\\pgsql\\ArrayExpressionBuilder\:\:typecastValue\(\) expects yii\\db\\ArrayExpression, yii\\db\\ExpressionInterface given\.$#'
+			identifier: argument.type
+			count: 1
+			path: framework/db/pgsql/ArrayExpressionBuilder.php
+
+		-
+			message: '#^Parameter \#1 \$expression of method yii\\db\\pgsql\\ArrayExpressionBuilder\:\:unnestArrayExpression\(\) expects yii\\db\\ArrayExpression, yii\\db\\ExpressionInterface given\.$#'
+			identifier: argument.type
+			count: 1
+			path: framework/db/pgsql/ArrayExpressionBuilder.php
+
+		-
+			message: '#^Parameter \#2 \$expression of method yii\\db\\pgsql\\ArrayExpressionBuilder\:\:buildSubqueryArray\(\) expects yii\\db\\ArrayExpression, yii\\db\\ExpressionInterface given\.$#'
+			identifier: argument.type
+			count: 2
+			path: framework/db/pgsql/ArrayExpressionBuilder.php
+
+		-
 			message: '#^Call to an undefined method yii\\db\\ExpressionInterface\:\:getValue\(\)\.$#'
 			identifier: method.notFound
 			count: 1
+			path: framework/db/pgsql/JsonExpressionBuilder.php
+
+		-
+			message: '#^Parameter \#1 \$expression of method yii\\db\\pgsql\\JsonExpressionBuilder\:\:getTypecast\(\) expects yii\\db\\JsonExpression, yii\\db\\ExpressionInterface given\.$#'
+			identifier: argument.type
+			count: 2
 			path: framework/db/pgsql/JsonExpressionBuilder.php
 
 		-
@@ -619,6 +847,12 @@ parameters:
 			path: framework/filters/HttpCache.php
 
 		-
+			message: '#^Parameter \#2 \$value of method yii\\web\\HeaderCollection\:\:set\(\) expects string, int given\.$#'
+			identifier: argument.type
+			count: 3
+			path: framework/filters/RateLimiter.php
+
+		-
 			message: '#^Access to an undefined property yii\\db\\ActiveQueryInterface\:\:\$modelClass\.$#'
 			identifier: property.notFound
 			count: 1
@@ -629,6 +863,12 @@ parameters:
 			identifier: catch.neverThrown
 			count: 1
 			path: framework/helpers/BaseArrayHelper.php
+
+		-
+			message: '#^Parameter \#2 \$times of function str_repeat expects int, float given\.$#'
+			identifier: argument.type
+			count: 2
+			path: framework/helpers/BaseConsole.php
 
 		-
 			message: '#^Unsafe call to private method yii\\helpers\\BaseConsole\:\:getProgressbarWidth\(\) through static\:\:\.$#'
@@ -661,6 +901,12 @@ parameters:
 			path: framework/helpers/BaseJson.php
 
 		-
+			message: '#^Parameter \#1 \$callback of function set_error_handler expects \(callable\(int, string, string, int\)\: bool\)\|null, Closure\(\)\: void given\.$#'
+			identifier: argument.type
+			count: 1
+			path: framework/helpers/BaseJson.php
+
+		-
 			message: '#^Unreachable statement \- code above always terminates\.$#'
 			identifier: deadCode.unreachable
 			count: 1
@@ -679,8 +925,20 @@ parameters:
 			path: framework/helpers/BaseStringHelper.php
 
 		-
+			message: '#^Parameter \#1 \$num of function number_format expects float, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: framework/i18n/Formatter.php
+
+		-
 			message: '#^Dead catch \- Exception is never thrown in the try block\.$#'
 			identifier: catch.neverThrown
+			count: 1
+			path: framework/i18n/MessageFormatter.php
+
+		-
+			message: '#^Parameter \#2 \$replace of function str_replace expects array\<string\>\|string, \(float\|int\) given\.$#'
+			identifier: argument.type
 			count: 1
 			path: framework/i18n/MessageFormatter.php
 
@@ -703,6 +961,12 @@ parameters:
 			path: framework/log/Dispatcher.php
 
 		-
+			message: '#^Parameter \#2 \$timestamp of function date expects int\|null, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: framework/log/Target.php
+
+		-
 			message: '#^Comparison operation "\<" between int\<70400, 80699\> and 70400 is always false\.$#'
 			identifier: smaller.alwaysFalse
 			count: 1
@@ -713,6 +977,18 @@ parameters:
 			identifier: deadCode.unreachable
 			count: 1
 			path: framework/mail/BaseMessage.php
+
+		-
+			message: '#^Parameter \#2 \$value of method yii\\web\\HeaderCollection\:\:set\(\) expects string, int given\.$#'
+			identifier: argument.type
+			count: 4
+			path: framework/rest/Serializer.php
+
+		-
+			message: '#^Parameter \#1 \$model of method yii\\validators\\ExistValidator\:\:checkTargetRelationExistence\(\) expects yii\\db\\ActiveRecord, yii\\base\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: framework/validators/ExistValidator.php
 
 		-
 			message: '#^Left side of && is always true\.$#'
@@ -739,6 +1015,12 @@ parameters:
 			path: framework/web/Controller.php
 
 		-
+			message: '#^Callable passed to call_user_func_array\(\) invoked with 2 parameters, 0 required\.$#'
+			identifier: arguments.count
+			count: 1
+			path: framework/web/ErrorHandler.php
+
+		-
 			message: '#^Instanceof between mixed and yii\\web\\HttpException will always evaluate to false\.$#'
 			identifier: instanceof.alwaysFalse
 			count: 1
@@ -759,6 +1041,12 @@ parameters:
 		-
 			message: '#^Offset ''seekable'' on array\{timed_out\: bool, blocked\: bool, eof\: bool, unread_bytes\: int, stream_type\: string, wrapper_type\: string, wrapper_data\: mixed, mode\: string, \.\.\.\} in isset\(\) always exists and is not nullable\.$#'
 			identifier: isset.offset
+			count: 1
+			path: framework/web/Response.php
+
+		-
+			message: '#^Parameter \#2 \$value of method yii\\web\\HeaderCollection\:\:setDefault\(\) expects string, int given\.$#'
+			identifier: argument.type
 			count: 1
 			path: framework/web/Response.php
 
@@ -785,3 +1073,9 @@ parameters:
 			identifier: deadCode.unreachable
 			count: 1
 			path: framework/widgets/ActiveField.php
+
+		-
+			message: '#^Parameter \#1 \$label of method yii\\widgets\\LinkPager\:\:renderPageButton\(\) expects string, \(float\|int\) given\.$#'
+			identifier: argument.type
+			count: 1
+			path: framework/widgets/LinkPager.php

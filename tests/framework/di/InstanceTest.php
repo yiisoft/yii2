@@ -10,6 +10,7 @@ namespace yiiunit\framework\di;
 
 use Yii;
 use yii\base\Component;
+use yii\caching\Cache;
 use yii\db\Connection;
 use yii\di\Container;
 use yii\di\Instance;
@@ -63,7 +64,7 @@ class InstanceTest extends TestCase
         $container = new Container();
         $this->expectException('yii\base\InvalidConfigException');
         $this->expectExceptionMessageMatches('/^Failed to instantiate component or class/i');
-        Instance::ensure('cache', 'yii\cache\Cache', $container);
+        Instance::ensure('cache', Cache::class, $container);
     }
 
     /**
@@ -74,7 +75,7 @@ class InstanceTest extends TestCase
         $container = new Container();
         $this->expectException('yii\base\InvalidConfigException');
         $this->expectExceptionMessageMatches('/^Failed to instantiate component or class/i');
-        Instance::ensure('yii\cache\DoesNotExist', 'yii\cache\Cache', $container);
+        Instance::ensure('yii\cache\DoesNotExist', Cache::class, $container);
     }
 
     public function testEnsureWithoutType(): void
