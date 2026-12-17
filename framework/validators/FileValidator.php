@@ -158,6 +158,7 @@ class FileValidator extends Validator
      *
      * - {attribute}: the attribute name
      * - {file}: the uploaded file name
+     * @since 2.0.56
      */
     public $mimeTypeMismatch;
     /**
@@ -290,8 +291,8 @@ class FileValidator extends Validator
                     return [
                         $this->tooSmall,
                         [
-                            'file'           => $value->name,
-                            'limit'          => $this->minSize,
+                            'file' => $value->name,
+                            'limit' => $this->minSize,
                             'formattedLimit' => Yii::$app->formatter->asShortSize($this->minSize),
                         ],
                     ];
