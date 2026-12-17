@@ -40,9 +40,8 @@ class FormatterTest extends TestCase
             'timeZone' => 'UTC',
             'language' => 'ru-RU',
         ]);
-        if (!isset($this->formatter)) {
-            $this->formatter = new Formatter(['locale' => 'en-US']);
-        }
+        $this->formatter = new Formatter(['locale' => 'en-US']);
+        IntlTestHelper::applyIntlStatusToFormatter($this->formatter);
     }
 
     protected function tearDown(): void
@@ -141,6 +140,7 @@ class FormatterTest extends TestCase
         $value = '123';
         $this->assertSame($value, $this->formatter->asText($value));
         $value = 123;
+        // @phpstan-ignore argument.type (We intentionally pass an integer here to test that it is converted to a string)
         $this->assertSame("$value", $this->formatter->asText($value));
         $value = '<>';
         $this->assertSame('&lt;&gt;', $this->formatter->asText($value));
@@ -154,6 +154,7 @@ class FormatterTest extends TestCase
         $value = '123';
         $this->assertSame($value, $this->formatter->asNtext($value));
         $value = 123;
+        // @phpstan-ignore argument.type (We intentionally pass an integer here to test that it is converted to a string)
         $this->assertSame("$value", $this->formatter->asNtext($value));
         $value = '<>';
         $this->assertSame('&lt;&gt;', $this->formatter->asNtext($value));
@@ -169,6 +170,7 @@ class FormatterTest extends TestCase
         $value = '123';
         $this->assertSame("<p>$value</p>", $this->formatter->asParagraphs($value));
         $value = 123;
+        // @phpstan-ignore argument.type (We intentionally pass an integer here to test that it is converted to a string)
         $this->assertSame("<p>$value</p>", $this->formatter->asParagraphs($value));
         $value = '<>';
         $this->assertSame('<p>&lt;&gt;</p>', $this->formatter->asParagraphs($value));
@@ -341,7 +343,9 @@ class FormatterTest extends TestCase
     public function testAsTimestamp(): void
     {
         $this->assertSame('1451606400', $this->formatter->asTimestamp(1451606400));
+        // @phpstan-ignore argument.type (We intentionally pass a float value here to test its processing)
         $this->assertSame('1451606400', $this->formatter->asTimestamp(1451606400.1234));
+        // @phpstan-ignore argument.type (We intentionally pass a float value here to test its processing)
         $this->assertSame('1451606400', $this->formatter->asTimestamp(1451606400.0000));
 
         $this->assertSame('1451606400', $this->formatter->asTimestamp('1451606400'));

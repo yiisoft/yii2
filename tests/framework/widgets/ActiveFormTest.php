@@ -121,6 +121,8 @@ HTML,
 
     public function testRegisterClientScript(): void
     {
+        $this->expectNotToPerformAssertions();
+
         $this->mockWebApplication();
         $_SERVER['REQUEST_URI'] = 'http://example.com/';
 
@@ -144,8 +146,6 @@ HTML,
         $form->field($model, 'name');
         $form::end();
         ob_get_clean();
-
-        $this->assertTrue(true);
     }
 
     /**
@@ -167,6 +167,40 @@ HTML,
         ActiveForm::end();
         ob_end_clean();
         $this->assertTrue($initTriggered);
+    }
+
+    /**
+     * @see https://github.com/yiisoft/yii2/issues/18423
+     */
+    public function testGetClientOptionsErrorSummary(): void
+    {
+        ob_start();
+        $form = ActiveForm::begin([
+            'action' => '/something',
+            'enableClientScript' => false,
+            'errorSummaryCssClass' => false,
+        ]);
+        ActiveForm::end();
+        ob_end_clean();
+
+        $options = $this->invokeMethod($form, 'getClientOptions');
+        $this->assertSame('', $options['errorSummary']);
+
+        $form->errorSummaryCssClass = '';
+        $options = $this->invokeMethod($form, 'getClientOptions');
+        $this->assertSame('', $options['errorSummary']);
+
+        $form->errorSummaryCssClass = '   ';
+        $options = $this->invokeMethod($form, 'getClientOptions');
+        $this->assertSame('', $options['errorSummary']);
+
+        $form->errorSummaryCssClass = 'foo bar';
+        $options = $this->invokeMethod($form, 'getClientOptions');
+        $this->assertSame('.foo.bar', $options['errorSummary']);
+
+        $form->errorSummaryCssClass = 'error-summary';
+        $options = $this->invokeMethod($form, 'getClientOptions');
+        $this->assertArrayNotHasKey('errorSummary', $options);
     }
 
     /**

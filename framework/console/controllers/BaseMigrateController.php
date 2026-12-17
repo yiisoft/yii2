@@ -12,6 +12,7 @@ use Yii;
 use yii\base\Action;
 use yii\base\BaseObject;
 use yii\base\InvalidConfigException;
+use yii\base\Module;
 use yii\base\NotSupportedException;
 use yii\console\Application;
 use yii\console\Controller;
@@ -28,7 +29,7 @@ use yii\helpers\Inflector;
  * @author Qiang Xue <qiang.xue@gmail.com>
  * @since 2.0
  *
- * @template T of Application = Application
+ * @template T of Module = Application
  * @extends Controller<T>
  */
 abstract class BaseMigrateController extends Controller
@@ -685,7 +686,7 @@ abstract class BaseMigrateController extends Controller
 
             FileHelper::changeOwnership($file, $this->newFileOwnership, $this->newFileMode);
 
-            $this->stdout("New migration created successfully.\n", Console::FG_GREEN);
+            $this->stdout("New migration created successfully: $file\n", Console::FG_GREEN);
         }
 
         return ExitCode::OK;

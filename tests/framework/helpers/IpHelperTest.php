@@ -1,5 +1,11 @@
 <?php
 
+/**
+ * @link https://www.yiiframework.com/
+ * @copyright Copyright (c) 2008 Yii Software LLC
+ * @license https://www.yiiframework.com/license/
+ */
+
 namespace yiiunit\framework\helpers;
 
 use Exception;
@@ -55,8 +61,9 @@ class IpHelperTest extends TestCase
     public function testIpv6ExpandingWithInvalidValue(): void
     {
         try {
+            // @phpstan-ignore staticMethod.resultUnused (The call is only needed to trigger the PHP warning, which is converted to an exception)
             IpHelper::expandIPv6('fa01::1/64');
-            $this->assertTrue(true);
+            $this->addToAssertionCount(1);
         } catch (Exception $exception) {
             $this->assertStringEndsWith('Unrecognized address fa01::1/64', $exception->getMessage());
         }

@@ -10,6 +10,7 @@ namespace yii\console\controllers;
 
 use Yii;
 use yii\base\Action;
+use yii\base\Module;
 use yii\console\Application;
 use yii\db\Connection;
 use yii\db\Query;
@@ -37,7 +38,7 @@ use yii\helpers\Inflector;
  * ```
  * CREATE TABLE migration (
  *     version varchar(180) PRIMARY KEY,
- *     apply_time integer
+ *     apply_time bigint
  * )
  * ```
  *
@@ -75,7 +76,7 @@ use yii\helpers\Inflector;
  * @author Qiang Xue <qiang.xue@gmail.com>
  * @since 2.0
  *
- * @template T of Application = Application
+ * @template T of Module = Application
  * @extends BaseMigrateController<T>
  */
 class MigrateController extends BaseMigrateController
@@ -277,7 +278,7 @@ class MigrateController extends BaseMigrateController
         $this->stdout("Creating migration history table \"$tableName\"...", Console::FG_YELLOW);
         $this->db->createCommand()->createTable($this->migrationTable, [
             'version' => 'varchar(' . static::MAX_NAME_LENGTH . ') NOT NULL PRIMARY KEY',
-            'apply_time' => 'integer',
+            'apply_time' => 'bigint',
         ])->execute();
         $this->db->createCommand()->insert($this->migrationTable, [
             'version' => self::BASE_MIGRATION,

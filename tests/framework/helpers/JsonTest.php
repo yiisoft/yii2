@@ -102,18 +102,13 @@ class JsonTest extends TestCase
         $data->data = (object) null;
         $this->assertSame('{}', Json::encode($data));
 
-        // Generator (Only supported since PHP 5.5)
-        if (PHP_VERSION_ID >= 50500) {
-            $data = eval(<<<'PHP'
-                return function () {
-                    foreach (['a' => 1, 'b' => 2] as $name => $value) {
-                        yield $name => $value;
-                    }
-                };
-PHP
-            );
-            $this->assertSame('{"a":1,"b":2}', Json::encode($data()));
-        }
+        // Generator
+        $data = function () {
+            foreach (['a' => 1, 'b' => 2] as $name => $value) {
+                yield $name => $value;
+            }
+        };
+        $this->assertSame('{"a":1,"b":2}', Json::encode($data()));
     }
 
     public function testHtmlEncode(): void
@@ -218,6 +213,7 @@ PHP
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Invalid JSON data.');
 
+        // @phpstan-ignore argument.type (We intentionally pass an invalid value here to test its processing)
         Json::decode([]);
     }
 

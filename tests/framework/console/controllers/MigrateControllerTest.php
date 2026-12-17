@@ -14,6 +14,7 @@ use yii\console\controllers\MigrateController;
 use yii\console\ExitCode;
 use yii\db\Migration;
 use yii\db\Query;
+use yii\db\Schema;
 use yii\helpers\Inflector;
 use yiiunit\TestCase;
 
@@ -23,6 +24,7 @@ use yiiunit\TestCase;
  *
  * @group console
  * @group db
+ * @group sqlite
  */
 class MigrateControllerTest extends TestCase
 {
@@ -442,6 +444,40 @@ class MigrateControllerTest extends TestCase
         $this->assertStringContainsString('Migrated up successfully.', $result);
     }
 
+    public function testMigrationHistoryTableApplyTimeIsBigInt(): void
+    {
+        $this->runMigrateControllerAction('history');
+
+        $column = Yii::$app->db->getTableSchema('migration', true)->getColumn('apply_time');
+
+        $this->assertSame(Schema::TYPE_BIGINT, $column->type);
+    }
+
+    public function testExistingIntegerMigrationHistoryTableRemainsSupported(): void
+    {
+        Yii::$app->db->createCommand()->createTable(
+            'migration',
+            [
+                'version' => 'varchar(180) NOT NULL PRIMARY KEY',
+                'apply_time' => 'integer',
+            ],
+        )->execute();
+        Yii::$app->db->createCommand()->insert(
+            'migration',
+            [
+                'version' => 'm000000_000000_base',
+                'apply_time' => time(),
+            ],
+        )->execute();
+
+        $this->runMigrateControllerAction('history');
+
+        $column = Yii::$app->db->getTableSchema('migration', true)->getColumn('apply_time');
+
+        $this->assertSame(ExitCode::OK, $this->getExitCode());
+        $this->assertSame(Schema::TYPE_INTEGER, $column->type);
+    }
+
     public function testCreateLongNamedMigration(): void
     {
         $this->setOutputCallback(function ($output) {
@@ -460,16 +496,10 @@ class MigrateControllerTest extends TestCase
 
     /**
      * Test the migrate:fresh command.
-     * @dataProvider refreshMigrationDataProvider
-     * @param $db
      * @throws Exception
      */
-    public function testRefreshMigration($db): void
+    public function testRefreshMigration(): void
     {
-        if ($db !== 'default') {
-            $this->switchDbConnection($db);
-        }
-
         Yii::$app->db->createCommand('create table hall_of_fame(id int, string varchar(255))')->execute();
 
         Yii::$app->db->createCommand("insert into hall_of_fame values(1, 'Qiang Xue');")->execute();
@@ -486,14 +516,6 @@ class MigrateControllerTest extends TestCase
 
         // Migration was restarted
         $this->assertStringContainsString('No new migrations found. Your system is up-to-date.', $result);
-    }
-
-    public static function refreshMigrationDataProvider(): array
-    {
-        return [
-            ['default'],
-            ['mysql'],
-        ];
     }
 
     /**
