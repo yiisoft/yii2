@@ -10,6 +10,7 @@ declare(strict_types=1);
 
 namespace yiiunit\framework\validators;
 
+use Yii;
 use yii\base\DynamicModel;
 use yii\validators\RequiredValidator;
 use yii\validators\Validator;
@@ -244,6 +245,19 @@ class RequiredValidatorTest extends TestCase
         $errors = $m->getErrors('attr_val');
         $this->assertStringContainsString('blank', $errors[0]);
         $this->assertStringNotContainsString('{requiredValue}', $errors[0]);
+    }
+
+    public function testKoreanRequiredValueMessage(): void
+    {
+        Yii::$app->language = 'ko';
+        $model = new ModelForReqValidator();
+        $model->attr = 'bad';
+        $validator = new RequiredValidator(['requiredValue' => 'yes']);
+        $validator->validateAttribute($model, 'attr');
+
+        $expected = '<b>Attr</b>는 "yes"이어야 합니다.';
+        $this->assertSame($expected, $model->getFirstError('attr'));
+        $this->assertSame($expected, $validator->getClientOptions($model, 'attr')['message']);
     }
 
     public function testGetClientOptionsMessageContainsRequiredValue(): void

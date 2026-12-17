@@ -284,7 +284,11 @@ class ControllerTest extends TestCase
     public function testGetActionArgsHelp(): void
     {
         $controller = new FakeController('fake', Yii::$app);
-        $help = $controller->getActionArgsHelp($controller->createAction('aksi2'));
+        $action = $controller->createAction('aksi2');
+        $this->assertNotNull($action);
+
+        // @phpstan-ignore argument.type (`createAction()` returns `Action<covariant static>`, while `getActionArgsHelp()` expects `Action<static>`)
+        $help = $controller->getActionArgsHelp($action);
 
         $this->assertArrayHasKey('values', $help);
         // declared type
@@ -299,10 +303,12 @@ class ControllerTest extends TestCase
         $controller = new FakeController('fake', Yii::$app);
 
         $controller->color = false;
+        // @phpstan-ignore argument.type (We intentionally pass `null` here to test the defensive check)
         $helpSummary = $controller->getActionHelpSummary(null);
         $this->assertEquals('Action not found.', $helpSummary);
 
         $controller->color = true;
+        // @phpstan-ignore argument.type (We intentionally pass `null` here to test the defensive check)
         $helpSummary = $controller->getActionHelpSummary(null);
         $this->assertEquals($controller->ansiFormat('Action not found.', Console::FG_RED), $helpSummary);
     }
