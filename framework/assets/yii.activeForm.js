@@ -470,6 +470,7 @@
                 $.each(data.attributes, function () {
                     // Without setTimeout() we would get the input values that are not reset yet.
                     this.value = getValue($form, this);
+                    this.badInput = hasBadInput($form, this);
                     this.status = 0;
                     var $container = $form.find(this.container),
                         $input = findInput($form, this),
@@ -538,7 +539,7 @@
                 if ($.inArray(e.which, [16, 17, 18, 37, 38, 39, 40]) !== -1) {
                     return;
                 }
-                if (attribute.value !== getValue($form, attribute)) {
+                if (attribute.value !== getValue($form, attribute) || isBadInputChanged($form, attribute)) {
                     validateAttribute($form, attribute, false, attribute.validationDelay);
                 }
             });
@@ -564,7 +565,7 @@
             attribute.status = 2;
         }
         $.each(data.attributes, function () {
-            if (!isEqual(this.value, getValue($form, this))) {
+            if (!isEqual(this.value, getValue($form, this)) || isBadInputChanged($form, this)) {
                 this.status = 2;
                 forceValidate = true;
             }
@@ -848,6 +849,7 @@
                     .addClass(data.settings.successCssClass);
             }
             attribute.value = getValue($form, attribute);
+            attribute.badInput = hasBadInput($form, attribute);
         }
 
         $form.trigger(events.afterValidateAttribute, [attribute, messages[attribute.id]]);
@@ -934,6 +936,23 @@
         } else {
             return $input;
         }
+    };
+
+    /**
+     * Checks if an attribute input contains text the browser cannot parse, e.g. "1e" in `<input type="number">`.
+     * The value of such an input is an empty string, so it cannot be distinguished from an empty input by value.
+     * @param $form the form jQuery object
+     * @param attribute object the configuration for a particular attribute.
+     * @return boolean whether the attribute input contains text the browser cannot parse
+     */
+    var hasBadInput = function ($form, attribute) {
+        return findInput($form, attribute).toArray().some(function (input) {
+            return !!input.validity && input.validity.badInput === true;
+        });
+    };
+
+    var isBadInputChanged = function ($form, attribute) {
+        return !!attribute.badInput !== hasBadInput($form, attribute);
     };
 
     var updateAriaInvalid = function ($form, attribute, hasError) {

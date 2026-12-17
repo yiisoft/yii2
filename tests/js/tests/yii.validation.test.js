@@ -779,6 +779,40 @@ describe('yii.validation', function () {
                 });
             });
         });
+
+        describe('with input element', function () {
+            // An `<input type="number">` with a value the browser cannot parse (e.g. "1e")
+            // returns an empty value and has `validity.badInput` set to `true`.
+            withData({
+                'bad input, empty value, skip on empty': ['', {skipOnEmpty: true}, {validity: {badInput: true}}, ['Not a number.']],
+                'bad input, empty value': ['', {}, {validity: {badInput: true}}, ['Not a number.']],
+                'bad input, empty value, min': ['', {skipOnEmpty: true, min: 2}, {validity: {badInput: true}}, ['Not a number.']],
+                'valid input, empty value, skip on empty': ['', {skipOnEmpty: true}, {validity: {badInput: false}}, []],
+                'valid input, number': ['2', {}, {validity: {badInput: false}}, []],
+                'valid input, number less than minimum': ['1', {min: 2}, {validity: {badInput: false}}, ['Number is too small.']],
+                'input without validity, empty value, skip on empty': ['', {skipOnEmpty: true}, {}, []],
+                'no input, empty value, skip on empty': ['', {skipOnEmpty: true}, undefined, []]
+            }, function (value, customOptions, input, expectedMessages) {
+                it(getValidatorMessage(expectedMessages), function () {
+                    customOptions.pattern = numberPattern;
+                    var options = $.extend({}, defaultOptions, customOptions);
+                    var messages = [];
+
+                    yii.validation.number(value, messages, options, input && $(input));
+                    assert.deepEqual(messages, expectedMessages);
+                });
+            });
+
+            it('should find bad input inside a wrapper element', function () {
+                var options = $.extend({}, defaultOptions, {pattern: numberPattern, skipOnEmpty: true});
+                var messages = [];
+                var $wrapper = $('<div><input type="number"></div>');
+                Object.defineProperty($wrapper.find('input')[0], 'validity', {value: {badInput: true}});
+
+                yii.validation.number('', messages, options, $wrapper);
+                assert.deepEqual(messages, ['Not a number.']);
+            });
+        });
     });
 
     describe('range validator', function () {
@@ -1277,6 +1311,17 @@ describe('yii.validation', function () {
                 assert.strictEqual(inputSpy.getCall(0).args[0], undefined);
                 assert.equal(inputSpy.getCall(1).args[0], expectedValue);
             });
+        });
+
+        it('should not set value of element with bad input', function () {
+            var $badForm = $('<form><input id="input-id" type="number"></form>');
+            var $badInput = $badForm.find('input');
+            Object.defineProperty($badInput[0], 'validity', {value: {badInput: true}});
+            var valueSetter = sinon.spy();
+            Object.defineProperty($badInput[0], 'value', {get: function () { return ''; }, set: valueSetter});
+
+            assert.strictEqual(yii.validation.trim($badForm, {input: '#input-id'}, {}, ''), '');
+            assert.isFalse(valueSetter.called);
         });
     });
 

@@ -1,6 +1,7 @@
 var assert = require('chai').assert;
 var sinon;
 var jsdom = require('mocha-jsdom');
+var withData = require('leche').withData;
 
 var fs = require('fs');
 var vm = require('vm');
@@ -384,6 +385,78 @@ describe('yii.activeForm', function () {
             $input.val('manually validated value');
             $activeForm.yiiActiveForm('validateAttribute', inputId);
             assert.deepEqual([0], delays);
+        });
+    });
+
+    // https://github.com/yiisoft/yii2/issues/20075
+
+    describe('input with a value the browser cannot parse', function () {
+        var inputId = 'test-number';
+        var $input;
+        var badInput;
+        var validateSpy;
+        var windowSetTimeoutStub;
+
+        beforeEach(function () {
+            badInput = false;
+            validateSpy = sinon.spy();
+            windowSetTimeoutStub = sinon.stub(window, 'setTimeout', function (callback) {
+                callback();
+            });
+            $input = $('#' + inputId);
+            // The value remains an empty string, only `validity.badInput` changes.
+            Object.defineProperty($input[0], 'validity', {
+                configurable: true,
+                get: function () {
+                    return {badInput: badInput};
+                }
+            });
+            $activeForm = $('#w5');
+            $activeForm.yiiActiveForm([
+                {
+                    id: inputId,
+                    input: '#' + inputId,
+                    container: '.field-' + inputId,
+                    validateOnType: true,
+                    validate: validateSpy
+                }
+            ]);
+        });
+
+        afterEach(function () {
+            $activeForm.yiiActiveForm('destroy');
+            windowSetTimeoutStub.restore();
+        });
+
+        withData({
+            'keyup': ['keyup'],
+            'change': ['change']
+        }, function (eventName) {
+            it('should be validated when bad input appears or disappears', function () {
+                $input.trigger(eventName);
+                assert.equal(validateSpy.callCount, 0);
+
+                badInput = true;
+                $input.trigger(eventName);
+                assert.equal(validateSpy.callCount, 1);
+                $input.trigger(eventName);
+                assert.equal(validateSpy.callCount, 1);
+
+                badInput = false;
+                $input.trigger(eventName);
+                assert.equal(validateSpy.callCount, 2);
+            });
+        });
+
+        it('should not be validated again after the form is reset', function () {
+            badInput = true;
+            $input.trigger('keyup');
+            assert.equal(validateSpy.callCount, 1);
+
+            badInput = false;
+            $activeForm.yiiActiveForm('resetForm');
+            $input.trigger('keyup');
+            assert.equal(validateSpy.callCount, 1);
         });
     });
 });
