@@ -21,7 +21,8 @@ var jsdom = require('mocha-jsdom');
 
 var fs = require('fs');
 var vm = require('vm');
-var punycodeScript = new vm.Script(fs.readFileSync('vendor/bower-asset/punycode/punycode.js', 'utf-8'));
+var execFileSync = require('child_process').execFileSync;
+var punycodeScript;
 var yii;
 
 describe('yii.validation', function () {
@@ -36,8 +37,7 @@ describe('yii.validation', function () {
     }
 
     var $;
-    var code;
-    var script;
+    var script = new vm.Script(fs.readFileSync('framework/assets/yii.validation.js'));
 
     function FileReader() {
         this.readAsDataURL = function() {
@@ -56,18 +56,9 @@ describe('yii.validation', function () {
             };
         }
 
-        var path = 'framework/assets/yii.validation.js';
-
-        if (code === undefined) {
-            code = fs.readFileSync(path);
-        }
-
-        if (script === undefined) {
-            script = new vm.Script(code);
-        }
-
         var defaultSandbox = {yii: {}, jQuery: $};
         var sandbox = $.extend({}, defaultSandbox, customSandbox);
+        sandbox.window = sandbox;
         var context = new vm.createContext(sandbox);
 
         punycodeScript.runInContext(context);
@@ -82,12 +73,21 @@ describe('yii.validation', function () {
 
     before(function () {
         $ = window.$;
+        punycodeScript = new vm.Script(execFileSync('php', ['tests/js/data/punycode.php']));
         registerTestableCode();
         sinon = require('sinon');
     });
 
     it('should exist', function () {
         assert.isObject(yii.validation);
+    });
+
+    it('preserves existing globals when loaded alongside other scripts', function () {
+        var existing = {};
+        var context = vm.createContext({module: {exports: existing}, window: {punycode: existing}});
+        punycodeScript.runInContext(context);
+        assert.strictEqual(context.module.exports, existing);
+        assert.strictEqual(context.window.punycode, existing);
     });
 
     describe('isEmpty method', function () {
