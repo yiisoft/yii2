@@ -18,10 +18,10 @@ var StringUtils = {
 };
 
 var jsdom = require('mocha-jsdom');
-var punycode = require('../../../vendor/bower-asset/punycode/punycode');
 
 var fs = require('fs');
 var vm = require('vm');
+var punycodeScript = new vm.Script(fs.readFileSync('vendor/bower-asset/punycode/punycode.js', 'utf-8'));
 var yii;
 
 describe('yii.validation', function () {
@@ -52,8 +52,7 @@ describe('yii.validation', function () {
             customSandbox = {
                 File: {},
                 FileReader: FileReader,
-                Image: Image,
-                punycode: punycode
+                Image: Image
             };
         }
 
@@ -71,6 +70,7 @@ describe('yii.validation', function () {
         var sandbox = $.extend({}, defaultSandbox, customSandbox);
         var context = new vm.createContext(sandbox);
 
+        punycodeScript.runInContext(context);
         script.runInContext(context);
         yii = sandbox.yii;
     }
