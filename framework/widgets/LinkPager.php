@@ -229,7 +229,7 @@ class LinkPager extends Widget
      * You may override this method to customize the generation of page buttons.
      * @param string $label the text label for the button
      * @param int $page the page number
-     * @param string $class the CSS class for the page button.
+     * @param string|null $class the CSS class for the page button. If empty, [[pageCssClass]] will be used.
      * @param bool $disabled whether this page button is disabled
      * @param bool $active whether this page button is active
      * @return string the rendering result

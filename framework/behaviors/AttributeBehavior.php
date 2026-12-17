@@ -141,7 +141,8 @@ class AttributeBehavior extends Behavior
      * Returns the value for the current attributes.
      * This method is called by [[evaluateAttributes()]]. Its return value will be assigned
      * to the attributes corresponding to the triggering event.
-     * @param Event $event the event that triggers the current attribute updating.
+     * @param Event|null $event the event that triggers the current attribute updating.
+     * It is `null` when the value is requested outside of an event, e.g. by [[TimestampBehavior::touch()]].
      * @return mixed the attribute value
      */
     protected function getValue($event)

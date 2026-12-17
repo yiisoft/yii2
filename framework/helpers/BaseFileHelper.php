@@ -801,7 +801,7 @@ class BaseFileHelper
             $name = StringHelper::byteSubstr($name, $firstWildcard, $namelen);
 
             // If the whole pattern did not have a wildcard, then our prefix match is all we need; we do not need to call fnmatch at all.
-            if (empty($pattern) && empty($name)) {
+            if ($pattern === '' && $name === '') {
                 return true;
             }
         }

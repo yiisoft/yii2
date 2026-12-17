@@ -153,14 +153,13 @@ class ArrayHelperTest extends TestCase
             $this->markTestSkipped('Using floats as array key is deprecated.');
         }
 
-        // @phpstan-ignore array.invalidKey (we intentionally test this for older versions of PHP)
         $array = ['name' => 'b', 'age' => 3, 1.1 => null];
 
         $name = ArrayHelper::remove($array, 'name');
         $this->assertEquals($name, 'b');
-        // @phpstan-ignore array.invalidKey (we intentionally test this for older versions of PHP)
         $this->assertEquals($array, ['age' => 3, 1.1 => null]);
 
+        // @phpstan-ignore argument.type (We intentionally use a float key here to test its processing)
         $floatVal = ArrayHelper::remove($array, 1.1);
         $this->assertNull($floatVal);
         $this->assertEquals($array, ['age' => 3]);
@@ -547,14 +546,14 @@ class ArrayHelperTest extends TestCase
         }
 
         $array = [];
-        // @phpstan-ignore offsetAccess.invalidOffset (we intentionally test this for older versions of PHP)
         $array[1.1] = 'some value';
-        // @phpstan-ignore offsetAccess.invalidOffset (we intentionally test this for older versions of PHP)
         $array[2.1] = null;
 
+        // @phpstan-ignore argument.type (We intentionally use a float key here to test its processing)
         $result = ArrayHelper::getValue($array, 1.2);
         $this->assertEquals('some value', $result);
 
+        // @phpstan-ignore argument.type (We intentionally use a float key here to test its processing)
         $result = ArrayHelper::getValue($array, 2.2);
         $this->assertNull($result);
     }
@@ -828,18 +827,19 @@ class ArrayHelperTest extends TestCase
 
         $array = [
             1 => 3,
-            // @phpstan-ignore array.invalidKey (we intentionally test this for older versions of PHP)
             2.2 => 4, // Note: Floats are cast to ints, which means that the fractional part will be truncated.
-            // @phpstan-ignore array.invalidKey (we intentionally test this for older versions of PHP)
             3.3 => null,
         ];
 
         $this->assertTrue(ArrayHelper::keyExists(1, $array));
+        // @phpstan-ignore argument.type (We intentionally use a float key here to test its processing)
         $this->assertTrue(ArrayHelper::keyExists(1.1, $array));
         $this->assertTrue(ArrayHelper::keyExists(2, $array));
         $this->assertTrue(ArrayHelper::keyExists('2', $array));
+        // @phpstan-ignore argument.type (We intentionally use a float key here to test its processing)
         $this->assertTrue(ArrayHelper::keyExists(2.2, $array));
         $this->assertTrue(ArrayHelper::keyExists(3, $array));
+        // @phpstan-ignore argument.type (We intentionally use a float key here to test its processing)
         $this->assertTrue(ArrayHelper::keyExists(3.3, $array));
     }
 
@@ -1239,6 +1239,7 @@ class ArrayHelperTest extends TestCase
 
     public function testIsAssociative(): void
     {
+        // @phpstan-ignore argument.type (We intentionally pass an invalid value here to test its processing)
         $this->assertFalse(ArrayHelper::isAssociative('test'));
         $this->assertFalse(ArrayHelper::isAssociative([]));
         $this->assertFalse(ArrayHelper::isAssociative([1, 2, 3]));
@@ -1250,6 +1251,7 @@ class ArrayHelperTest extends TestCase
 
     public function testIsIndexed(): void
     {
+        // @phpstan-ignore argument.type (We intentionally pass an invalid value here to test its processing)
         $this->assertFalse(ArrayHelper::isIndexed('test'));
         $this->assertTrue(ArrayHelper::isIndexed([]));
         $this->assertTrue(ArrayHelper::isIndexed([1, 2, 3]));
@@ -1365,6 +1367,7 @@ class ArrayHelperTest extends TestCase
     {
         $this->expectException('yii\base\InvalidParamException');
         $this->expectExceptionMessage('Argument $haystack must be an array or implement Traversable');
+        // @phpstan-ignore argument.type (We intentionally pass an invalid value here to test its processing)
         ArrayHelper::isIn('value', null);
     }
 
@@ -1384,6 +1387,7 @@ class ArrayHelperTest extends TestCase
     {
         $this->expectException('yii\base\InvalidParamException');
         $this->expectExceptionMessage('Argument $needles must be an array or implement Traversable');
+        // @phpstan-ignore argument.type (We intentionally pass an invalid value here to test its processing)
         ArrayHelper::isSubset('a', new ArrayObject(['a', 'b']));
     }
 
@@ -1729,6 +1733,7 @@ class ArrayHelperTest extends TestCase
         $expected = ['string'];
         $this->expectException('yii\base\InvalidArgumentException');
         $this->expectExceptionMessage('Argument $array must be an array or implement Traversable');
+        // @phpstan-ignore argument.type (We intentionally pass an invalid value here to test its processing)
         $this->assertEquals($expected, ArrayHelper::flatten($array));
 
         // Special characters in keys
@@ -1754,6 +1759,9 @@ class Post1
     public $title = 'tt';
 }
 
+/**
+ * @property-read mixed $secret
+ */
 class Post2 extends BaseObject
 {
     public $id = 123;
@@ -1866,6 +1874,10 @@ class TraversableArrayAccessibleObject extends ArrayAccessibleObject implements 
     }
 }
 
+/**
+ * @property-read mixed $magic
+ * @property-read mixed $moreMagic
+ */
 class MagicModel extends Model
 {
     protected $magic;
@@ -1875,6 +1887,7 @@ class MagicModel extends Model
         return 42;
     }
 
+    // @phpstan-ignore property.unused (The property is intentionally inaccessible from outside to test that the getter is used)
     private $moreMagic;
 
     public function getMoreMagic()

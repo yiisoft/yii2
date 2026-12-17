@@ -24,7 +24,6 @@ class InConditionBuilder implements ExpressionBuilderInterface
 {
     use ExpressionBuilderTrait;
 
-
     /**
      * Method builds the raw SQL from the $expression that will not be additionally
      * escaped or quoted.
@@ -154,7 +153,7 @@ class InConditionBuilder implements ExpressionBuilderInterface
      * Builds SQL for IN condition.
      *
      * @param string $operator
-     * @param array|string $columns
+     * @param string|array|Expression $columns
      * @param Query $values
      * @param array $params
      * @return string SQL
