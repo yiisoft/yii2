@@ -4,6 +4,7 @@ Yii Framework 2 Change Log
 2.0.56 under development
 ------------------------
 
+- Bug #20071: Fix `yii\data\Sort::getAttributeOrders()` ignoring `defaultOrder` when the sort parameter is an empty string and multi-sort is disabled (plux96)
 - Bug #19886: Fix `yii\db\ActiveRelationTrait::populateInverseRelation()` failing with an indirect modification error when the primary model is an `ActiveRecordInterface` object and the related model is an array (hemreduru)
 - Bug #21165: Fix `yii\validators\EmailValidator`, `UrlValidator`, `IpValidator` and `NumberValidator` accepting a value with a trailing newline: their patterns get the `D` modifier, so `$` matches only at the end of the string (lav45)
 - Bug #21164: Fix PHPDoc of `yii\data\Pagination::setPageSize()` and the `pageSize` property to allow `null` (XOzymandiasz)
