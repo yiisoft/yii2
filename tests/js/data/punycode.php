@@ -27,7 +27,7 @@ try {
             'aliases' => ['@bower' => $bower],
         ]);
         $controller = new class('asset', $app) extends AssetController {
-            public function stdout($string)
+            public function stdout($string): int
             {
                 // Reserve stdout for the generated JavaScript.
                 return 0;
