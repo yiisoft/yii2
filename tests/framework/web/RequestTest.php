@@ -586,6 +586,128 @@ class RequestTest extends TestCase
         $request->getScriptUrl();
     }
 
+    public static function getScriptUrlPathInfoProvider(): array
+    {
+        $payload = '/index.php/"><script>alert(\'xss\')</script></index.php';
+
+        return [
+            'DOCUMENT_ROOT derivation when request variables are absent' => [
+                ['DOCUMENT_ROOT' => '/var/www/html'],
+                '/var/www/html/index.php',
+                '/index.php',
+            ],
+            'ORIG_SCRIPT_NAME in a directory named like the script is preserved' => [
+                ['ORIG_SCRIPT_NAME' => '/index.phpx/index.php'],
+                '/var/www/html/index.phpx/index.php',
+                '/index.phpx/index.php',
+            ],
+            'ORIG_SCRIPT_NAME strips appended path info' => [
+                ['ORIG_SCRIPT_NAME' => $payload],
+                '/var/www/html/index.php',
+                '/index.php',
+            ],
+            'PHP_SELF in a directory named like the script is preserved' => [
+                ['PHP_SELF' => '/index.phpx/index.php'],
+                '/var/www/html/index.phpx/index.php',
+                '/index.phpx/index.php',
+            ],
+            'PHP_SELF strips appended path info' => [
+                ['PHP_SELF' => $payload],
+                '/var/www/html/index.php',
+                '/index.php',
+            ],
+            'SCRIPT_NAME at web root is preserved' => [
+                ['SCRIPT_NAME' => '/index.php'],
+                '/var/www/html/index.php',
+                '/index.php',
+            ],
+            'SCRIPT_NAME in a directory whose name contains the script name is preserved' => [
+                ['SCRIPT_NAME' => '/myindex.php/index.php'],
+                '/var/www/html/myindex.php/index.php',
+                '/myindex.php/index.php',
+            ],
+            'SCRIPT_NAME in a directory whose name starts with the script name is preserved' => [
+                ['SCRIPT_NAME' => '/index.phpx/index.php'],
+                '/var/www/html/index.phpx/index.php',
+                '/index.phpx/index.php',
+            ],
+            'SCRIPT_NAME in a nested subdirectory is preserved' => [
+                ['SCRIPT_NAME' => '/a/b/c/index.php'],
+                '/var/www/html/a/b/c/index.php',
+                '/a/b/c/index.php',
+            ],
+            'SCRIPT_NAME in a subdirectory is preserved' => [
+                ['SCRIPT_NAME' => '/myapp/index.php'],
+                '/var/www/html/myapp/index.php',
+                '/myapp/index.php',
+            ],
+            'SCRIPT_NAME nested under a directory named exactly like the script is preserved' => [
+                ['SCRIPT_NAME' => '/index.php/index.php'],
+                '/var/www/html/index.php/index.php',
+                '/index.php/index.php',
+            ],
+            'SCRIPT_NAME nested under a directory named like the script is preserved' => [
+                ['SCRIPT_NAME' => '/index.php/foo/index.php'],
+                '/var/www/html/index.php/foo/index.php',
+                '/index.php/foo/index.php',
+            ],
+            'SCRIPT_NAME path info appended after a root script is stripped' => [
+                ['SCRIPT_NAME' => '/index.php/foo/index.php'],
+                '/var/www/html/index.php',
+                '/index.php',
+            ],
+            'SCRIPT_NAME path info matching the script name is stripped' => [
+                ['SCRIPT_NAME' => '/index.php/index.php'],
+                '/var/www/html/index.php',
+                '/index.php',
+            ],
+            'SCRIPT_NAME strips appended path info' => [
+                ['SCRIPT_NAME' => $payload],
+                '/var/www/html/index.php',
+                '/index.php',
+            ],
+            'SCRIPT_NAME strips appended path info but keeps the subdirectory' => [
+                ['SCRIPT_NAME' => '/myapp' . $payload],
+                '/var/www/html/myapp/index.php',
+                '/myapp/index.php',
+            ],
+            'SCRIPT_NAME strips deep path info but keeps the subdirectory' => [
+                ['SCRIPT_NAME' => '/a/b/index.php/x/index.php'],
+                '/var/www/html/a/b/index.php',
+                '/a/b/index.php',
+            ],
+        ];
+    }
+
+    /**
+     * @dataProvider getScriptUrlPathInfoProvider
+     *
+     * @param array $server
+     * @param string $scriptFile
+     * @param string $expected
+     */
+    public function testGetScriptUrlResolvesEntryScriptUrl($server, $scriptFile, $expected): void
+    {
+        $_SERVER = $server;
+
+        $request = new Request();
+
+        $request->setScriptFile($scriptFile);
+
+        $scriptUrl = $request->getScriptUrl();
+
+        $this->assertSame(
+            $expected,
+            $scriptUrl,
+            'Resolved script URL mismatch.',
+        );
+        $this->assertStringNotContainsString(
+            '<script',
+            $scriptUrl,
+            'No markup may leak into the script URL.',
+        );
+    }
+
     public function testGetServerName(): void
     {
         $request = new Request();

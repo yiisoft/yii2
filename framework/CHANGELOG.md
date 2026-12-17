@@ -135,6 +135,7 @@ Yii Framework 2 Change Log
 - Bug #18423: Fix invalid jQuery selector built from empty `yii\widgets\ActiveForm::$errorSummaryCssClass` and `yii\widgets\ActiveField::$errorOptions['class']` (WarLikeLaux)
 - Bug (CVE-2026-57182): Prevent XSS via crafted tag and attribute names in `yii\helpers\BaseHtml::tag()`, `beginTag()`, `endTag()` and `renderTagAttributes()` (terabytesoftw)
 - Bug (CVE-2026-63331): Harden `yii\base\Component` to reject `self`, `static`, and `parent` references in event handlers attached through the `on` config syntax (terabytesoftw)
+- Bug (CVE-2026-63332): Strip attacker-controlled path info from `yii\web\Request::getScriptUrl()` to prevent reflected XSS via `SCRIPT_NAME`, `PHP_SELF`, and `ORIG_SCRIPT_NAME` (terabytesoftw)
 
 
 2.0.55 May 09, 2026
