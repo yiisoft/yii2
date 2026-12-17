@@ -4,9 +4,13 @@ Yii Framework 2 Change Log
 2.0.56 under development
 ------------------------
 
+- Bug #21138: Fix `yii\validators\PunycodeAsset` throwing `module is not defined` during client-side IDN validation (NginxL, samdark)
 - Bug #21150: Fix `yii\web\AssetManager` ignoring the `only`, `except`, `beforeCopy` and `afterCopy` publish options when `linkAssets` is enabled, which published files excluded by these options (rob006)
+- Bug #21182: Fix `yii\helpers\FileHelper` patterns without wildcards also matching paths that have an extra `0` at the end (skybleak333)
 - Enh #21150: Add the `files` publish option to `yii\web\AssetManager::publish()` to publish only the listed files and directories of an asset bundle (rob006)
+- Bug #21145: Fix Latin letters in Cyrillic words of the Serbian (`sr`) framework messages (bardrop)
 - Bug #21073: Fix `MultipartFormDataParser` boundary extraction when `Content-Type` has additional parameters (iliaal)
+- Bug #21188: Fix Korean translations of the required value and image width validation messages (wonjangcloud9, samdark)
 - Bug #21121: Fix `yii\validators\DateValidator` rejecting non-ASCII dates on PHP 8.4.27 and 8.5.12 (eluhr)
 - Bug #21020: Fix duplicate `@return` annotation for `yii\db\ActiveRecord::hasOne()` (nazard)
 - Bug #20873: Fix PHPDoc annotations for the `yii\log\Target::$enabled` (mspirkov)
@@ -19,6 +23,7 @@ Yii Framework 2 Change Log
 - Enh #7616: Add `yii\web\ErrorHandler::EVENT_AFTER_RENDER` and `yii\web\ErrorHandlerRenderEvent` to post-process rendered HTML error output (terabytesoftw)
 - Bug #19854: Deduplicate parameter names in `ExpressionBuilder` (chriscpty)
 - Enh #20884: Add `application/x-rar` as an alias of `application/x-rar-compressed` in MIME aliases (WarLikeLaux)
+- Bug #20838: Publish only `jquery.pjax.js` from `yii\widgets\PjaxAsset` by default (samdark)
 - Bug #20891: Fix `@return` annotation for `RequestParserInterface::parse()`, `JsonParser::parse()`, `Request::getBodyParams()`, and `Request::post()` (mspirkov)
 - Bug #20891: Fix `@param` annotation for `$values` in `Request::setBodyParams()` (mspirkov)
 - Bug #20891: Fix `@property` annotation for `Request::$bodyParams` (mspirkov)
@@ -118,6 +123,9 @@ Yii Framework 2 Change Log
 - Bug #21158: Fix `@param` annotation for `$url` in `yii\web\User::setReturnUrl()` (mspirkov)
 - Bug #21158: Fix `@property-write` annotation for `yii\web\User::$returnUrl` (mspirkov)
 - Bug #21158: Fix `@param` annotation for `$class` in `yii\widgets\LinkPager::renderPageButton()` (mspirkov)
+- Enh #21155: Validate message categories when `yii\i18n\PhpMessageSource` loads messages, covering `getMessageFilePath()` overrides (terabytesoftw)
+- Bug #21185: Fix `yii\base\ArrayableTrait::toArray()` exporting `null` for unknown fields and failing getters or relations (terabytesoftw)
+- Bug #18423: Fix invalid jQuery selector built from empty `yii\widgets\ActiveForm::$errorSummaryCssClass` and `yii\widgets\ActiveField::$errorOptions['class']` (WarLikeLaux)
 
 
 2.0.55 May 09, 2026
