@@ -79,7 +79,7 @@ class AccessRule extends Component
      */
     public $permissions;
     /**
-     * @var array|Closure parameters to pass to the [[User::can()]] function for evaluating
+     * @var array|object|Closure parameters to pass to the [[User::can()]] function for evaluating
      * user permissions in [[$roles]].
      *
      * If this is an array, it will be passed directly to [[User::can()]]. For example for passing an
@@ -130,7 +130,7 @@ class AccessRule extends Component
      */
     public $verbs;
     /**
-     * @var callable a callback that will be called to determine if the rule should be applied.
+     * @var callable|null a callback that will be called to determine if the rule should be applied.
      * The signature of the callback should be as follows:
      *
      * ```

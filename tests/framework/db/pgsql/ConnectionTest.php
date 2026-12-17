@@ -20,12 +20,13 @@ class ConnectionTest extends \yiiunit\framework\db\ConnectionTest
 
     public function testConnection(): void
     {
-        $this->assertIsObject($this->getConnection(true));
+        $this->assertTrue($this->getConnection(true)->getIsActive());
     }
 
     public function testQuoteValue(): void
     {
         $connection = $this->getConnection(false);
+        // @phpstan-ignore argument.type (We intentionally pass a non-string value here to test that it is returned without change)
         $this->assertEquals(123, $connection->quoteValue(123));
         $this->assertEquals("'string'", $connection->quoteValue('string'));
         $this->assertEquals("'It''s interesting'", $connection->quoteValue("It's interesting"));
@@ -80,6 +81,8 @@ class ConnectionTest extends \yiiunit\framework\db\ConnectionTest
 
     public function testTransactionIsolation(): void
     {
+        $this->expectNotToPerformAssertions();
+
         $connection = $this->getConnection(true);
 
         $transaction = $connection->beginTransaction();
@@ -101,7 +104,5 @@ class ConnectionTest extends \yiiunit\framework\db\ConnectionTest
         $transaction = $connection->beginTransaction();
         $transaction->setIsolationLevel(Transaction::SERIALIZABLE . ' READ ONLY DEFERRABLE');
         $transaction->commit();
-
-        $this->assertTrue(true); // No error occurred – assert passed.
     }
 }

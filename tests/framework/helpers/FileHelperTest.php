@@ -364,6 +364,8 @@ class FileHelperTest extends TestCase
      */
     public function testCopyDirWithSameName(): void
     {
+        $this->expectNotToPerformAssertions();
+
         $this->createFileStructure([
             'data' => [],
             'data-backup' => [],
@@ -373,8 +375,6 @@ class FileHelperTest extends TestCase
             $this->testFilePath . DIRECTORY_SEPARATOR . 'data',
             $this->testFilePath . DIRECTORY_SEPARATOR . 'data-backup'
         );
-
-        $this->assertTrue(true);
     }
 
     public function testRemoveDirectory(): void
@@ -591,6 +591,49 @@ class FileHelperTest extends TestCase
             $dirName . DIRECTORY_SEPARATOR . 'file3',
         ];
         $this->assertEquals($expected, FileHelper::findFiles($dirName, ['recursive' => false]));
+    }
+
+    /**
+     * @dataProvider dataProviderFindFilesWithZeroSuffix
+     *
+     * @param array $options
+     * @param string[] $expected
+     */
+    public function testFindFilesWithZeroSuffix(array $options, array $expected): void
+    {
+        $this->createFileStructure([
+            'api' => [
+                'v1' => ['index.php' => ''],
+                'v10' => ['index.php' => ''],
+            ],
+            'logs' => ['app.log.1' => '', 'app.log.10' => ''],
+        ]);
+
+        $files = array_map(
+            fn (string $path): string => str_replace(DIRECTORY_SEPARATOR, '/', substr($path, strlen($this->testFilePath) + 1)),
+            FileHelper::findFiles($this->testFilePath, $options)
+        );
+        sort($files);
+
+        $this->assertSame($expected, $files);
+    }
+
+    public static function dataProviderFindFilesWithZeroSuffix(): array
+    {
+        return [
+            'exclude directory' => [
+                ['except' => ['/api/v1/', '/logs/']],
+                ['api/v10/index.php'],
+            ],
+            'exclude file' => [
+                ['except' => ['/logs/app.log.1', '/api/']],
+                ['logs/app.log.10'],
+            ],
+            'only file' => [
+                ['only' => ['/logs/app.log.1']],
+                ['logs/app.log.1'],
+            ],
+        ];
     }
 
     /**

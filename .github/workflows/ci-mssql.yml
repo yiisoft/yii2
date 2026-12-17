@@ -1,13 +1,12 @@
+---
 name: ci-mssql
 
 permissions:
   contents: read
-  pull-requests: write
 
 on:
   pull_request: &ignore-paths
     paths-ignore:
-      - ".appveyor.yml"
       - ".dockerignore"
       - ".editorconfig"
       - ".git-blame-ignore-revs"
@@ -39,6 +38,7 @@ jobs:
     name: MSSQL tests with coverage
     uses: yiisoft/yii2-actions/.github/workflows/database.yml@master
     with:
+      composer-root-version: 2.0.x-dev
       concurrency-group: mssql-${{ github.ref }}
       coverage-driver: xdebug
       database-env: '{"SA_PASSWORD":"YourStrong!Passw0rd","ACCEPT_EULA":"Y","MSSQL_PID":"Developer"}'
@@ -52,7 +52,8 @@ jobs:
         sudo ACCEPT_EULA=Y apt-get install -y msodbcsql18
         docker exec -i database /opt/mssql-tools18/bin/sqlcmd -C -S localhost -U SA -P 'YourStrong!Passw0rd' -Q "IF DB_ID(N'yiitest') IS NULL CREATE DATABASE yiitest;"
       os: '["ubuntu-22.04"]'
-      php-version: '["7.4","8.5"]'
+      ignore-platform-reqs-php-version: "[8.6]"
+      php-version: "[7.4, 8.6]"
       phpunit-group: mssql
     secrets:
       CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
@@ -61,6 +62,7 @@ jobs:
     name: MSSQL tests
     uses: yiisoft/yii2-actions/.github/workflows/database.yml@master
     with:
+      composer-root-version: 2.0.x-dev
       concurrency-group: mssql-dev-${{ github.ref }}
       coverage-driver: none
       database-env: '{"SA_PASSWORD":"YourStrong!Passw0rd","ACCEPT_EULA":"Y","MSSQL_PID":"Developer"}'
@@ -74,5 +76,5 @@ jobs:
         sudo ACCEPT_EULA=Y apt-get install -y msodbcsql18
         docker exec -i database /opt/mssql-tools18/bin/sqlcmd -C -S localhost -U SA -P 'YourStrong!Passw0rd' -Q "IF DB_ID(N'yiitest') IS NULL CREATE DATABASE yiitest;"
       os: '["ubuntu-22.04"]'
-      php-version: '["8.0","8.1","8.2","8.3","8.4"]'
+      php-version: "[8.0, 8.1, 8.2, 8.3, 8.4, 8.5]"
       phpunit-group: mssql

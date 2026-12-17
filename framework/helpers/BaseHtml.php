@@ -803,7 +803,7 @@ class BaseHtml
     /**
      * Generates a drop-down list.
      * @param string $name the input name
-     * @param string|bool|array|null $selection the selected value(s). String/boolean for single or array for multiple
+     * @param string|bool|array|\Traversable|null $selection the selected value(s). String/boolean for single or array for multiple
      * selection(s).
      * @param array $items the option data items. The array keys are option values, and the array values
      * are the corresponding option labels. The array can also be nested (i.e. some array values are arrays too).
@@ -861,7 +861,7 @@ class BaseHtml
     /**
      * Generates a list box.
      * @param string $name the input name
-     * @param string|bool|array|null $selection the selected value(s). String for single or array for multiple
+     * @param string|bool|array|\Traversable|null $selection the selected value(s). String for single or array for multiple
      * selection(s).
      * @param array $items the option data items. The array keys are option values, and the array values
      * are the corresponding option labels. The array can also be nested (i.e. some array values are arrays too).
@@ -941,7 +941,7 @@ class BaseHtml
      * A checkbox list allows multiple selection, like [[listBox()]].
      * As a result, the corresponding submitted value is an array.
      * @param string $name the name attribute of each checkbox.
-     * @param string|array|null $selection the selected value(s). String for single or array for multiple selection(s).
+     * @param string|array|\Traversable|null $selection the selected value(s). String for single or array for multiple selection(s).
      * @param array $items the data item used to generate the checkboxes.
      * The array keys are the checkbox values, while the array values are the corresponding labels.
      * @param array $options options (name => config) for the checkbox list container tag.
@@ -1034,7 +1034,7 @@ class BaseHtml
      * Generates a list of radio buttons.
      * A radio button list is like a checkbox list, except that it only allows single selection.
      * @param string $name the name attribute of each radio button.
-     * @param string|array|null $selection the selected value(s). String for single or array for multiple selection(s).
+     * @param string|array|\Traversable|null $selection the selected value(s). String for single or array for multiple selection(s).
      * @param array $items the data item used to generate the radio buttons.
      * The array keys are the radio button values, while the array values are the corresponding labels.
      * @param array $options options (name => config) for the radio button list container tag.
@@ -1262,7 +1262,7 @@ class BaseHtml
     /**
      * Generates a summary of the validation errors.
      * If there is no validation error, an empty error summary markup will still be generated, but it will be hidden.
-     * @param Model|Model[] $models the model(s) whose validation errors are to be displayed.
+     * @param Model|array<Model> $models the model(s) whose validation errors are to be displayed.
      * @param array $options the tag options in terms of name-value pairs. The following options are specially handled:
      *
      * - header: string, the header HTML for the error summary. If not set, a default prompt string will be used.
@@ -1303,7 +1303,7 @@ class BaseHtml
 
     /**
      * Return array of the validation errors
-     * @param Model|Model[] $models the model(s) whose validation errors are to be displayed.
+     * @param Model|array<Model> $models the model(s) whose validation errors are to be displayed.
      * @param $encode boolean, if set to false then the error messages won't be encoded.
      * @param $showAllErrors boolean, if set to true every error message for each attribute will be shown otherwise
      * only the first error message for each attribute will be shown.
@@ -1873,7 +1873,7 @@ class BaseHtml
 
     /**
      * Renders the option tags that can be used by [[dropDownList()]] and [[listBox()]].
-     * @param string|array|bool|null $selection the selected value(s). String/boolean for single or array for multiple
+     * @param string|array|bool|\Traversable|null $selection the selected value(s). String/boolean for single or array for multiple
      * selection(s).
      * @param array $items the option data items. The array keys are option values, and the array values
      * are the corresponding option labels. The array can also be nested (i.e. some array values are arrays too).
@@ -2207,7 +2207,7 @@ class BaseHtml
      *
      * @param array $style the CSS style array. The array keys are the CSS property names,
      * and the array values are the corresponding CSS property values.
-     * @return string the CSS style string. If the CSS style is empty, a null will be returned.
+     * @return string|null the CSS style string. If the CSS style is empty, a null will be returned.
      */
     public static function cssStyleFromArray(array $style)
     {
@@ -2285,7 +2285,7 @@ class BaseHtml
      *
      * @param Model $model the model object
      * @param string $attribute the attribute name or expression
-     * @return string|array|null the corresponding attribute value
+     * @return mixed the corresponding attribute value
      * @throws InvalidArgumentException if the attribute name contains non-word characters.
      */
     public static function getAttributeValue($model, $attribute)
@@ -2387,15 +2387,30 @@ class BaseHtml
 
     /**
      * Escapes regular expression to use in JavaScript.
-     * @param string $regexp the regular expression to be escaped.
+     * @param string $regexp the regular expression to be escaped. It is expected to be a valid PCRE pattern,
+     * that is, wrapped in delimiters and optionally followed by modifiers. Bracket style delimiters
+     * (`()`, `{}`, `[]` and `<>`) are supported as well.
      * @return string the escaped result.
      * @since 2.0.6
      */
     public static function escapeJsRegularExpression($regexp)
     {
-        $pattern = preg_replace('/\\\\x\{?([0-9a-fA-F]+)\}?/', '\u$1', $regexp);
+        // JavaScript expects exactly four hex digits after `\u`, while PCRE takes at most two without braces
+        // and any amount within them. Code points above the BMP have to use the `\u{...}` form, which in turn
+        // requires the `u` modifier, kept below among the supported ones.
+        $pattern = preg_replace_callback(
+            '/\\\\x(?:\{([0-9a-fA-F]+)\}|([0-9a-fA-F]{1,2}))/',
+            function ($matches) {
+                $code = hexdec($matches[1] !== '' ? $matches[1] : $matches[2]);
+
+                return $code > 0xFFFF ? sprintf('\u{%X}', $code) : sprintf('\u%04X', $code);
+            },
+            $regexp
+        );
         $deliminator = substr($pattern, 0, 1);
-        $pos = strrpos($pattern, $deliminator, 1);
+        // for bracket style delimiters the pattern is closed by the matching bracket, not by the opening one
+        $closingDeliminator = strtr($deliminator, '({[<', ')}]>');
+        $pos = strrpos($pattern, $closingDeliminator, 1);
         $flag = substr($pattern, $pos + 1);
         if ($deliminator !== '/') {
             $pattern = '/' . str_replace('/', '\\/', substr($pattern, 1, $pos - 1)) . '/';

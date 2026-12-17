@@ -216,8 +216,6 @@ class GridViewTest extends TestCase
         ]);
         $grid->renderTableHeader();
         // If NoAutoLabels::generateAttributeLabel() has not been called no exception will be thrown meaning this test passed successfully.
-
-        $this->assertTrue(true);
     }
 
     public function testFormatterAsArray(): void
@@ -718,7 +716,7 @@ HTML, $grid->renderTableBody());
                 'options' => [
                     'dataProvider'   => new ArrayDataProvider(['allModels' => []]),
                     'id'             => 'test_grid_view',
-                    'filterSelector' => static fn($widgetId, $filterId) => "$widgetId foo $filterId bar",
+                    'filterSelector' => static fn ($widgetId, $filterId) => "$widgetId foo $filterId bar",
                 ]
             ]
         );
@@ -732,7 +730,7 @@ HTML, $grid->renderTableBody());
                 'options' => [
                     'dataProvider'           => new ArrayDataProvider(['allModels' => []]),
                     'id'                     => 'test_grid_view',
-                    'filterSelector'         => static fn($widgetId, $filterId) => "$widgetId foo $filterId bar",
+                    'filterSelector'         => static fn ($widgetId, $filterId) => "$widgetId foo $filterId bar",
                     'overrideFilterSelector' => true
                 ]
             ]

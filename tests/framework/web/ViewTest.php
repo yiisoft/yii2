@@ -10,6 +10,7 @@ namespace yiiunit\framework\web;
 
 use Yii;
 use yii\caching\FileCache;
+use yii\web\AssetBundle;
 use yii\web\View;
 use yiiunit\TestCase;
 
@@ -82,7 +83,7 @@ class ViewTest extends TestCase
 
         // alias with depends
         $view = new View();
-        $view->registerJsFile('@web/js/somefile.js', ['position' => View::POS_END, 'depends' => 'yii\web\AssetBundle']);
+        $view->registerJsFile('@web/js/somefile.js', ['position' => View::POS_END, 'depends' => [AssetBundle::class]]);
         $html = $view->render('@yiiunit/data/views/layout.php', ['content' => 'content']);
         $this->assertStringContainsString('<script src="/baseUrl/js/somefile.js"></script></body>', $html);
     }
@@ -107,7 +108,7 @@ class ViewTest extends TestCase
         $view = new View();
         $view->registerCssFile(
             '@web/css/somefile.css',
-            ['position' => View::POS_END, 'depends' => 'yii\web\AssetBundle']
+            ['position' => View::POS_END, 'depends' => [AssetBundle::class]]
         );
         $html = $view->render('@yiiunit/data/views/layout.php', ['content' => 'content']);
         $this->assertStringContainsString('<link href="/baseUrl/css/somefile.css" rel="stylesheet"></head>', $html);
@@ -191,7 +192,7 @@ class ViewTest extends TestCase
         $view = new View();
         $view->registerJsFile(
             '/assetSources/js/jquery.js',
-            ['depends' => 'yii\web\AssetBundle']
+            ['depends' => [AssetBundle::class]]
         ); // <script src="/assetSources/js/jquery.js?v=1541056962"></script>
         $html = $view->render('@yiiunit/data/views/layout.php', ['content' => 'content']);
         $this->assertMatchesRegularExpression($pattern, $html);
@@ -201,7 +202,7 @@ class ViewTest extends TestCase
         $view = new View();
         $view->registerJsFile(
             Yii::getAlias('@web/assetSources/js/jquery.js'),
-            ['depends' => 'yii\web\AssetBundle']
+            ['depends' => [AssetBundle::class]]
         ); // <script src="/assetSources/js/jquery.js?v=1541056962"></script>
         $html = $view->render('@yiiunit/data/views/layout.php', ['content' => 'content']);
         $this->assertMatchesRegularExpression($pattern, $html);
@@ -211,7 +212,7 @@ class ViewTest extends TestCase
         $view = new View();
         $view->registerJsFile(
             Yii::getAlias('@web/assetSources/js/jquery.js'),
-            ['depends' => 'yii\web\AssetBundle']
+            ['depends' => [AssetBundle::class]]
         ); // <script src="/assetSources/js/jquery.js?v=1541056962"></script>
         $html = $view->render('@yiiunit/data/views/layout.php', ['content' => 'content']);
         $this->assertMatchesRegularExpression($pattern, $html);
@@ -254,7 +255,7 @@ class ViewTest extends TestCase
             '@web/assetSources/js/jquery.js',
             [
                 'appendTimestamp' => false,
-                'depends' => 'yii\web\AssetBundle',
+                'depends' => [AssetBundle::class],
             ]
         ); // <script src="/assetSources/js/jquery.js"></script>
         $html = $view->render('@yiiunit/data/views/layout.php', ['content' => 'content']);
@@ -281,7 +282,7 @@ class ViewTest extends TestCase
         $view = new View();
         $view->registerJsFile(
             '//ajax.googleapis.com/ajax/libs/jquery/2.1.1/jquery.min.js',
-            ['depends' => 'yii\web\AssetBundle']
+            ['depends' => [AssetBundle::class]]
         );
         $html = $view->render('@yiiunit/data/views/layout.php', ['content' => 'content']);
         $this->assertStringContainsString(
@@ -292,7 +293,7 @@ class ViewTest extends TestCase
         $view = new View();
         $view->registerJsFile(
             'http://ajax.googleapis.com/ajax/libs/jquery/2.1.1/jquery.min.js',
-            ['depends' => 'yii\web\AssetBundle']
+            ['depends' => [AssetBundle::class]]
         );
         $html = $view->render('@yiiunit/data/views/layout.php', ['content' => 'content']);
         $this->assertStringContainsString(
@@ -305,7 +306,7 @@ class ViewTest extends TestCase
         $view = new View();
         $view->registerJsFile(
             '/assetSources/js/jquery.js',
-            ['depends' => 'yii\web\AssetBundle']
+            ['depends' => [AssetBundle::class]]
         ); // <script src="/assetSources/js/jquery.js"></script>
         $html = $view->render('@yiiunit/data/views/layout.php', ['content' => 'content']);
         $this->assertDoesNotMatchRegularExpression($pattern, $html);
@@ -329,7 +330,7 @@ class ViewTest extends TestCase
             '/assetSources/js/jquery.js',
             [
                 'appendTimestamp' => true,
-                'depends' => 'yii\web\AssetBundle',
+                'depends' => [AssetBundle::class],
             ]
         ); // <script src="/assetSources/js/jquery.js?v=1602294572"></script>
         $html = $view->render('@yiiunit/data/views/layout.php', ['content' => 'content']);
@@ -355,7 +356,7 @@ class ViewTest extends TestCase
         $view = new View();
         $view->registerJsFile(
             '//ajax.googleapis.com/ajax/libs/jquery/2.1.1/jquery.min.js',
-            ['depends' => 'yii\web\AssetBundle']
+            ['depends' => [AssetBundle::class]]
         );
         $html = $view->render('@yiiunit/data/views/layout.php', ['content' => 'content']);
         $this->assertStringContainsString(
@@ -366,7 +367,7 @@ class ViewTest extends TestCase
         $view = new View();
         $view->registerJsFile(
             'http://ajax.googleapis.com/ajax/libs/jquery/2.1.1/jquery.min.js',
-            ['depends' => 'yii\web\AssetBundle']
+            ['depends' => [AssetBundle::class]]
         );
         $html = $view->render('@yiiunit/data/views/layout.php', ['content' => 'content']);
         $this->assertStringContainsString(
@@ -396,7 +397,7 @@ class ViewTest extends TestCase
         $view = new View();
         $view->registerCssFile(
             '/assetSources/css/stub.css',
-            ['depends' => 'yii\web\AssetBundle']
+            ['depends' => [AssetBundle::class]]
         ); // <link href="/assetSources/css/stub.css?v=1541056962" rel="stylesheet" >
         $html = $view->render('@yiiunit/data/views/layout.php', ['content' => 'content']);
         $this->assertMatchesRegularExpression($pattern, $html);
@@ -406,7 +407,7 @@ class ViewTest extends TestCase
         $view = new View();
         $view->registerCssFile(
             Yii::getAlias('@web/assetSources/css/stub.css'),
-            ['depends' => 'yii\web\AssetBundle']
+            ['depends' => [AssetBundle::class]]
         ); // <link href="/assetSources/css/stub.css?v=1541056962" rel="stylesheet" >
         $html = $view->render('@yiiunit/data/views/layout.php', ['content' => 'content']);
         $this->assertMatchesRegularExpression($pattern, $html);
@@ -416,7 +417,7 @@ class ViewTest extends TestCase
         $view = new View();
         $view->registerCssFile(
             Yii::getAlias('@web/assetSources/css/stub.css'),
-            ['depends' => 'yii\web\AssetBundle']
+            ['depends' => [AssetBundle::class]]
         ); // <link href="/assetSources/css/stub.css?v=1541056962" rel="stylesheet" >
         $html = $view->render('@yiiunit/data/views/layout.php', ['content' => 'content']);
         $this->assertMatchesRegularExpression($pattern, $html);
@@ -459,7 +460,7 @@ class ViewTest extends TestCase
             '@web/assetSources/css/stub.css',
             [
                 'appendTimestamp' => false,
-                'depends' => 'yii\web\AssetBundle',
+                'depends' => [AssetBundle::class],
             ]
         ); // <link href="/assetSources/css/stub.css" rel="stylesheet" >
         $html = $view->render('@yiiunit/data/views/layout.php', ['content' => 'content']);
@@ -486,7 +487,7 @@ class ViewTest extends TestCase
         $view = new View();
         $view->registerCssFile(
             '//cdnjs.cloudflare.com/ajax/libs/balloon-css/1.0.3/balloon.css',
-            ['depends' => 'yii\web\AssetBundle']
+            ['depends' => [AssetBundle::class]]
         );
         $html = $view->render('@yiiunit/data/views/layout.php', ['content' => 'content']);
         $this->assertStringContainsString(
@@ -497,7 +498,7 @@ class ViewTest extends TestCase
         $view = new View();
         $view->registerCssFile(
             'https://cdnjs.cloudflare.com/ajax/libs/balloon-css/1.0.3/balloon.css',
-            ['depends' => 'yii\web\AssetBundle']
+            ['depends' => [AssetBundle::class]]
         );
         $html = $view->render('@yiiunit/data/views/layout.php', ['content' => 'content']);
         $this->assertStringContainsString(
@@ -510,7 +511,7 @@ class ViewTest extends TestCase
         $view = new View();
         $view->registerCssFile(
             '/assetSources/css/stub.css',
-            ['depends' => 'yii\web\AssetBundle']
+            ['depends' => [AssetBundle::class]]
         ); // <link href="/assetSources/css/stub.css" rel="stylesheet" >
         $html = $view->render('@yiiunit/data/views/layout.php', ['content' => 'content']);
         $this->assertDoesNotMatchRegularExpression($pattern, $html);
@@ -534,7 +535,7 @@ class ViewTest extends TestCase
             '/assetSources/css/stub.css',
             [
                 'appendTimestamp' => true,
-                'depends' => 'yii\web\AssetBundle',
+                'depends' => [AssetBundle::class],
             ]
         ); // <link href="/assetSources/css/stub.css?v=1602294572" rel="stylesheet" >
         $html = $view->render('@yiiunit/data/views/layout.php', ['content' => 'content']);
@@ -560,7 +561,7 @@ class ViewTest extends TestCase
         $view = new View();
         $view->registerCssFile(
             '//cdnjs.cloudflare.com/ajax/libs/balloon-css/1.0.3/balloon.css',
-            ['depends' => 'yii\web\AssetBundle']
+            ['depends' => [AssetBundle::class]]
         );
         $html = $view->render('@yiiunit/data/views/layout.php', ['content' => 'content']);
         $this->assertStringContainsString(
@@ -571,7 +572,7 @@ class ViewTest extends TestCase
         $view = new View();
         $view->registerCssFile(
             'https://cdnjs.cloudflare.com/ajax/libs/balloon-css/1.0.3/balloon.css',
-            ['depends' => 'yii\web\AssetBundle']
+            ['depends' => [AssetBundle::class]]
         );
         $html = $view->render('@yiiunit/data/views/layout.php', ['content' => 'content']);
         $this->assertStringContainsString(
