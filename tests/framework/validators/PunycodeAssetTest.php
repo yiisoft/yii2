@@ -11,6 +11,7 @@ declare(strict_types=1);
 namespace yiiunit\framework\validators;
 
 use ArrayObject;
+use yii\base\InvalidConfigException;
 use yii\helpers\FileHelper;
 use yii\validators\PunycodeAsset;
 use yii\web\AssetManager;
@@ -56,6 +57,7 @@ class PunycodeAssetTest extends TestCase
             'linked' => [[], true],
             'only' => [['only' => ['*.js', 'license']], false],
             'except' => [['except' => ['README.md']], false],
+            'single exclusion' => [['except' => 'README.md'], false],
             'linked selection' => [['files' => ['punycode.js', 'license']], true],
         ];
     }
@@ -108,6 +110,28 @@ class PunycodeAssetTest extends TestCase
         $this->assertSame($mtime, filemtime($path));
     }
 
+    public function testExcludedScriptReportsMissingAsset(): void
+    {
+        $bundle = new PunycodeAsset(['publishOptions' => ['only' => ['*.css']]]);
+        $this->expectException(InvalidConfigException::class);
+        $this->expectExceptionMessage('punycode.js');
+        $bundle->publish($this->manager);
+    }
+
+    public function testLinkedScriptUsesConfiguredFileMode(): void
+    {
+        if (DIRECTORY_SEPARATOR !== '/') {
+            $this->markTestSkipped('Requires Unix file permissions.');
+        }
+        chmod($this->source . '/punycode.js', 0644);
+        $this->manager->linkAssets = true;
+        $this->manager->fileMode = 0600;
+        $bundle = new PunycodeAsset();
+        $bundle->publish($this->manager);
+        $this->assertSame(0600, fileperms($bundle->basePath . '/' . $bundle->js[0]) & 0777);
+        $this->assertSame(0644, fileperms($this->source . '/punycode.js') & 0777);
+    }
+
     public function testForcedPublicationWrapsUpdatedScript(): void
     {
         $first = new PunycodeAsset();
@@ -128,6 +152,8 @@ class PunycodeAssetTest extends TestCase
         [$path] = $this->manager->publish($this->source);
         $bundle = new PunycodeAsset();
         $bundle->publish($this->manager);
+        $bundle->publish($this->manager);
+        $this->assertSame(['punycode.browser.js'], $bundle->js);
         $this->assertSame('/assets/v2/punycode', $bundle->baseUrl);
         $this->assertSame('module.exports = {};', file_get_contents($path . '/punycode.js'));
         $this->assertStringContainsString('window.punycode', file_get_contents($path . '/' . $bundle->js[0]));

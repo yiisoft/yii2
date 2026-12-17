@@ -10,6 +10,7 @@ namespace yii\validators;
 
 use Yii;
 use yii\base\Exception;
+use yii\base\InvalidConfigException;
 use yii\web\AssetBundle;
 
 /**
@@ -43,10 +44,11 @@ class PunycodeAsset extends AssetBundle
                 $options['files'] = ['punycode.js'];
             } elseif (!isset($options['files'])) {
                 // Reserve the generated file and keep linkAssets from linking the entire directory.
+                $options['except'] = (array) ($options['except'] ?? []);
                 $options['except'][] = '/' . self::BROWSER_SCRIPT;
             }
             list($path, $url) = $am->publish($this->sourcePath, $options);
-            $this->publishBrowserScript($path, $options['forceCopy'] ?? $am->forceCopy);
+            $this->publishBrowserScript($path, $options['forceCopy'] ?? $am->forceCopy, $am->fileMode);
             $this->basePath = $path;
             $this->baseUrl = $url;
             $this->js = [self::BROWSER_SCRIPT];
@@ -55,10 +57,13 @@ class PunycodeAsset extends AssetBundle
         parent::publish($am);
     }
 
-    private function publishBrowserScript(string $path, bool $force): void
+    private function publishBrowserScript(string $path, bool $force, ?int $fileMode): void
     {
         $source = $path . '/punycode.js';
         $target = $path . '/' . self::BROWSER_SCRIPT;
+        if (!is_file($source)) {
+            throw new InvalidConfigException("Missing published asset: $source. Check the PunycodeAsset publishOptions.");
+        }
         if (!$force && is_file($target) && filemtime($target) >= max(filemtime($source), filemtime(__FILE__))) {
             return;
         }
@@ -76,7 +81,7 @@ class PunycodeAsset extends AssetBundle
         $tmp = $target . '.' . bin2hex(random_bytes(8));
         try {
             if (file_put_contents($tmp, $script) !== strlen($script)
-                || !chmod($tmp, fileperms($source) & 0777)
+                || !chmod($tmp, $fileMode ?? (fileperms($source) & 0777))
                 || !rename($tmp, $target)
             ) {
                 throw new Exception("Failed to publish Punycode asset: $target");
