@@ -444,6 +444,10 @@ EOD;
         $options = $this->activeField->getClientOptions();
         $this->assertSame('', $options['error']);
 
+        $this->activeField->errorOptions = ['class' => ['foo', 'bar baz']];
+        $options = $this->activeField->getClientOptions();
+        $this->assertSame('.foo.bar.baz', $options['error']);
+
         $this->activeField->errorOptions = ['class' => 'foo bar'];
         $options = $this->activeField->getClientOptions();
         $this->assertSame('.foo.bar', $options['error']);

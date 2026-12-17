@@ -175,9 +175,16 @@ HTML,
     public function testGetClientOptionsErrorSummary(): void
     {
         ob_start();
-        $form = ActiveForm::begin(['action' => '/something', 'enableClientScript' => false]);
+        $form = ActiveForm::begin([
+            'action' => '/something',
+            'enableClientScript' => false,
+            'errorSummaryCssClass' => false,
+        ]);
         ActiveForm::end();
         ob_end_clean();
+
+        $options = $this->invokeMethod($form, 'getClientOptions');
+        $this->assertSame('', $options['errorSummary']);
 
         $form->errorSummaryCssClass = '';
         $options = $this->invokeMethod($form, 'getClientOptions');
