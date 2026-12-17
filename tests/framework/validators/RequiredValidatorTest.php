@@ -10,6 +10,7 @@ declare(strict_types=1);
 
 namespace yiiunit\framework\validators;
 
+use Yii;
 use yii\validators\RequiredValidator;
 use yii\validators\Validator;
 use yiiunit\data\validators\models\FakedValidationModel;
@@ -161,6 +162,31 @@ class RequiredValidatorTest extends TestCase
         $this->assertArrayHasKey('message', $options);
         $this->assertArrayHasKey('requiredValue', $options);
         $this->assertSame('yes', $options['requiredValue']);
+    }
+
+    public function testRequiredValueContainingValuePlaceholder(): void
+    {
+        $model = new ModelForReqValidator();
+        $validator = new RequiredValidator([
+            'requiredValue' => 'x{value}y',
+            'message' => '{attribute} must be {requiredValue}, got {value}.',
+        ]);
+
+        $options = $validator->getClientOptions($model, 'attr');
+        $this->assertSame('<b>Attr</b> must be {requiredValue}, got {value}.', $options['messageTemplate']);
+    }
+
+    public function testKoreanRequiredValueMessage(): void
+    {
+        Yii::$app->language = 'ko';
+        $model = new ModelForReqValidator();
+        $model->attr = 'bad';
+        $validator = new RequiredValidator(['requiredValue' => 'x{value}y']);
+        $validator->validateAttribute($model, 'attr');
+
+        $expected = '<b>Attr</b>는 "x{value}y"이어야 합니다.';
+        $this->assertSame($expected, $model->getFirstError('attr'));
+        $this->assertSame($expected, $validator->getClientOptions($model, 'attr')['message']);
     }
 
     public function testGetClientOptionsWithStrict(): void

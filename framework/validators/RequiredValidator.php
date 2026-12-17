@@ -116,9 +116,12 @@ class RequiredValidator extends Validator
             $options['strict'] = 1;
         }
 
-        $options['message'] = $this->formatMessage($options['message'], [
-            'attribute' => $model->getAttributeLabel($attribute),
-        ]);
+        $params = ['attribute' => $model->getAttributeLabel($attribute)];
+        $options['message'] = $this->formatMessage($options['message'], $params);
+        if (is_string($this->requiredValue) && strpos($this->requiredValue, '{value}') !== false) {
+            // Let the client replace both placeholders in one pass so the required value stays literal.
+            $options['messageTemplate'] = $this->formatMessage($this->message, $params);
+        }
 
         return $options;
     }
