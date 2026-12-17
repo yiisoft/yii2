@@ -48,6 +48,39 @@ class PunycodeAssetTest extends TestCase
         }
     }
 
+    public function testSelectedFilesSurviveRuntimeCleanup(): void
+    {
+        $dir = sys_get_temp_dir() . '/yii-punycode-' . bin2hex(random_bytes(8));
+        $this->mockWebApplication(['runtimePath' => $dir . '/runtime', 'aliases' => ['@bower' => $dir . '/bower']]);
+        $source = $dir . '/bower/punycode';
+        FileHelper::createDirectory($source);
+        FileHelper::createDirectory($dir . '/assets');
+        try {
+            file_put_contents($source . '/punycode.js', 'module.exports = {};');
+            file_put_contents($source . '/LICENSE-MIT.txt', 'original');
+            file_put_contents($source . '/README.md', 'excluded');
+
+            $manager = new AssetManager(['basePath' => $dir . '/assets', 'baseUrl' => '/assets', 'linkAssets' => true]);
+            $config = ['publishOptions' => ['files' => ['punycode.js', 'LICENSE-MIT.txt']]];
+            $bundle = new PunycodeAsset($config);
+            $bundle->publish($manager);
+            $this->assertTrue($manager->linkAssets);
+            $this->assertFileDoesNotExist($bundle->basePath . '/README.md');
+
+            file_put_contents($source . '/LICENSE-MIT.txt', 'updated');
+            $updated = new PunycodeAsset($config);
+            $updated->publish($manager);
+            $this->assertNotSame($bundle->baseUrl, $updated->baseUrl);
+            FileHelper::removeDirectory($dir . '/runtime');
+            $this->assertStringContainsString('window.punycode', file_get_contents($bundle->basePath . '/punycode.js'));
+            $this->assertSame('original', file_get_contents($bundle->basePath . '/LICENSE-MIT.txt'));
+            $this->assertSame('updated', file_get_contents($updated->basePath . '/LICENSE-MIT.txt'));
+            $this->assertSame('module.exports = {};', file_get_contents($source . '/punycode.js'));
+        } finally {
+            FileHelper::removeDirectory($dir);
+        }
+    }
+
     public function testCustomScriptIsPreserved(): void
     {
         $this->mockWebApplication();

@@ -35,7 +35,13 @@ class PunycodeAsset extends AssetBundle
             && $this->sourcePath === Yii::getAlias('@bower/punycode', false)
             && $this->js === ['punycode.js']
         ) {
-            list($this->basePath, $this->baseUrl) = $am->publish($this->getBrowserScriptDirectory(), $this->publishOptions);
+            // Published URLs must survive runtime cleanup, even when other bundles use symlinks.
+            $publisher = clone $am;
+            $publisher->linkAssets = false;
+            list($this->basePath, $this->baseUrl) = $publisher->publish(
+                $this->getBrowserScriptDirectory(),
+                $this->publishOptions
+            );
         }
         parent::publish($am);
     }
@@ -50,21 +56,38 @@ class PunycodeAsset extends AssetBundle
         }
         $script = ";(function (module) {\n" . $source . "\nwindow.punycode = window.punycode || module.exports;\n})({});\n";
 
-        // Stage the script separately so linkAssets never writes through a symlink into vendor.
-        $dir = Yii::getAlias('@runtime/punycode/') . hash('sha256', $script);
-        $file = $dir . '/punycode.js';
-        if (!is_file($file)) {
-            if (!@FileHelper::createDirectory($dir) && !is_dir($dir)) {
-                throw new Exception("Failed to create directory: $dir");
+        $files = $this->publishOptions['files'] ?? ['punycode.js'];
+        $key = $script;
+        if ($files !== ['punycode.js']) {
+            // Let AssetManager validate and filter the selection. Never use unchecked option values as paths.
+            $paths = FileHelper::findFiles($this->sourcePath);
+            sort($paths);
+            $key .= serialize($files);
+            foreach ($paths as $path) {
+                $key .= $path . hash_file('sha256', $path);
             }
-            $tmp = $dir . '/.punycode-' . bin2hex(random_bytes(8));
+        }
+
+        $dir = Yii::getAlias('@runtime/punycode/') . hash('sha256', $key);
+        if (!is_dir($dir)) {
+            $tmp = $dir . '.tmp-' . bin2hex(random_bytes(8));
             try {
-                if (file_put_contents($tmp, $script) !== strlen($script) || !rename($tmp, $file)) {
-                    throw new Exception("Failed to write Punycode asset: $file");
+                if (!@FileHelper::createDirectory($tmp) && !is_dir($tmp)) {
+                    throw new Exception("Failed to create directory: $tmp");
+                }
+                if ($files !== ['punycode.js']) {
+                    FileHelper::copyDirectory($this->sourcePath, $tmp, ['except' => ['/punycode.js']]);
+                }
+                if (file_put_contents($tmp . '/punycode.js', $script) !== strlen($script)) {
+                    throw new Exception("Failed to write Punycode asset in $tmp");
+                }
+                // A concurrent request may already have published the same contents.
+                if (!@rename($tmp, $dir) && !is_dir($dir)) {
+                    throw new Exception("Failed to move Punycode assets to $dir");
                 }
             } finally {
-                if (is_file($tmp)) {
-                    FileHelper::unlink($tmp);
+                if (is_dir($tmp)) {
+                    FileHelper::removeDirectory($tmp);
                 }
             }
         }
