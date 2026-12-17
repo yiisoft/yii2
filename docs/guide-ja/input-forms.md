@@ -90,16 +90,19 @@ $form = ActiveForm::begin([
 > モデルの [[yii\base\Model::formName()|formName()]] メソッドをオーバーライドして空文字列を返すようにして、配列の部分をスキップすることが出来ます。
 > この方法を使えば、[GridView](output-data-widgets.md#grid-view) で使われるフィルター・モデルで、もっと見栄えの良い URL を生成させることが出来ます。
 
-モデルの属性を指定するために、もっと洗練された方法を使うことも出来ます。
-例えば、複数のファイルをアップロードしたり、複数の項目を選択したりする場合に、属性の名前に `[]` を付けて、
-属性が配列の値を取り得ることを指定することが出来ます。
+複数のファイルをアップロードする場合は、属性名の末尾に `[]` を付けます。
 
 ```php
 // 複数のファイルのアップロードを許可する
 echo $form->field($model, 'uploadFile[]')->fileInput(['multiple'=>'multiple']);
+```
 
+`checkboxList()` や、`multiple` を有効にした `listBox()` と `dropDownList()` では、属性名に `[]` を付けないでください。
+これらのメソッドは HTML の入力要素の名前に自動で `[]` を付けます。属性名にも付けると、保存済みの選択内容が反映されません。
+
+```php
 // 複数の項目をチェックすることを許可する
-echo $form->field($model, 'items[]')->checkboxList(['a' => 'Item A', 'b' => 'Item B', 'c' => 'Item C']);
+echo $form->field($model, 'items')->checkboxList(['a' => 'Item A', 'b' => 'Item B', 'c' => 'Item C']);
 ```
 
 送信ボタンなどのフォーム要素に名前をつけるときには注意が必要です。
