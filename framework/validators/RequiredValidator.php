@@ -103,24 +103,22 @@ class RequiredValidator extends Validator
      */
     public function getClientOptions($model, $attribute)
     {
-        $options = [];
+        $label = $model->getAttributeLabel($attribute);
+        $params = ['attribute' => $label];
         if ($this->requiredValue !== null) {
-            $options['message'] = $this->formatMessage($this->message, [
-                'requiredValue' => $this->requiredValue,
-            ]);
+            $params['requiredValue'] = $this->requiredValue;
+        }
+
+        $options = ['message' => $this->formatMessage($this->message, $params)];
+        if ($this->requiredValue !== null) {
             $options['requiredValue'] = $this->requiredValue;
-        } else {
-            $options['message'] = $this->message;
         }
         if ($this->strict) {
             $options['strict'] = 1;
         }
-
-        $params = ['attribute' => $model->getAttributeLabel($attribute)];
-        $options['message'] = $this->formatMessage($options['message'], $params);
         if (is_string($this->requiredValue) && strpos($this->requiredValue, '{value}') !== false) {
             // Let the client replace both placeholders in one pass so the required value stays literal.
-            $options['messageTemplate'] = $this->formatMessage($this->message, $params);
+            $options['messageTemplate'] = $this->formatMessage($this->message, ['attribute' => $label]);
         }
 
         return $options;
