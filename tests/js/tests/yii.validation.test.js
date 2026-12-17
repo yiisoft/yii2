@@ -128,10 +128,10 @@ describe('yii.validation', function () {
             var messages = [];
             yii.validation.required('bad{requiredValue}', messages, {
                 requiredValue: 'x{value}y',
-                message: 'Expected x{value}y, got {value}.',
-                messageTemplate: 'Expected {requiredValue}, got {value}.'
+                message: 'Name {requiredValue} must be x{value}y, got {value}.',
+                messageParts: ['Name {requiredValue} must be x{value}y, got ', '.']
             });
-            assert.deepEqual(messages, ['Expected x{value}y, got bad{requiredValue}.']);
+            assert.deepEqual(messages, ['Name {requiredValue} must be x{value}y, got bad{requiredValue}.']);
         });
 
         withData({

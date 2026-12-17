@@ -109,16 +109,23 @@ class RequiredValidator extends Validator
             $params['requiredValue'] = $this->requiredValue;
         }
 
+        // Distinguish the message's {value} placeholders from literal text in the label or required value.
+        if (strpos($label, '{value}') !== false
+            || (is_string($this->requiredValue) && strpos($this->requiredValue, '{value}') !== false)
+        ) {
+            $params['value'] = bin2hex(random_bytes(16));
+        }
+
         $options = ['message' => $this->formatMessage($this->message, $params)];
+        if (isset($params['value'])) {
+            $options['messageParts'] = explode($params['value'], $options['message']);
+            $options['message'] = implode('{value}', $options['messageParts']);
+        }
         if ($this->requiredValue !== null) {
             $options['requiredValue'] = $this->requiredValue;
         }
         if ($this->strict) {
             $options['strict'] = 1;
-        }
-        if (is_string($this->requiredValue) && strpos($this->requiredValue, '{value}') !== false) {
-            // Let the client replace both placeholders in one pass so the required value stays literal.
-            $options['messageTemplate'] = $this->formatMessage($this->message, ['attribute' => $label]);
         }
 
         return $options;

@@ -10,6 +10,7 @@ declare(strict_types=1);
 
 namespace yiiunit\framework\validators;
 
+use yii\base\DynamicModel;
 use yii\validators\RequiredValidator;
 use yii\validators\Validator;
 use yiiunit\data\validators\models\FakedValidationModel;
@@ -171,16 +172,39 @@ class RequiredValidatorTest extends TestCase
         $this->assertSame('<b>Attr</b> must be "x{attribute}y".', $options['message']);
     }
 
-    public function testRequiredValueContainingValuePlaceholder(): void
+    public function testClientMessagePreservesPlaceholdersInLabelAndRequiredValue(): void
     {
-        $model = new ModelForReqValidator();
+        $model = (new DynamicModel(['attr']))->setAttributeLabel('attr', 'Name {requiredValue}');
         $validator = new RequiredValidator([
             'requiredValue' => 'x{value}y',
             'message' => '{attribute} must be {requiredValue}, got {value}.',
         ]);
 
         $options = $validator->getClientOptions($model, 'attr');
-        $this->assertSame('<b>Attr</b> must be {requiredValue}, got {value}.', $options['messageTemplate']);
+        $this->assertSame('Name {requiredValue} must be x{value}y, got {value}.', $options['message']);
+        $this->assertSame(['Name {requiredValue} must be x{value}y, got ', '.'], $options['messageParts']);
+    }
+
+    public function testClientMessagePreservesLiteralValueInLabel(): void
+    {
+        $model = (new DynamicModel(['attr']))->setAttributeLabel('attr', 'Name {value}');
+        $validator = new RequiredValidator(['message' => '{attribute} cannot be {value}.']);
+
+        $options = $validator->getClientOptions($model, 'attr');
+        $this->assertSame(['Name {value} cannot be ', '.'], $options['messageParts']);
+    }
+
+    public function testClientMessageResolvesIcuSelectBeforeInsertingSubmittedValue(): void
+    {
+        $model = (new DynamicModel(['attr']))->setAttributeLabel('attr', 'Name {value}');
+        $validator = new RequiredValidator([
+            'requiredValue' => 'x{value}y',
+            'message' => '{attribute}: {requiredValue, select, other {Wrong value}}',
+        ]);
+
+        $options = $validator->getClientOptions($model, 'attr');
+        $this->assertSame('Name {value}: Wrong value', $options['message']);
+        $this->assertSame(['Name {value}: Wrong value'], $options['messageParts']);
     }
 
     public function testGetClientOptionsWithStrict(): void

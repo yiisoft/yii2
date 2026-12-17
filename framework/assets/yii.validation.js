@@ -32,10 +32,8 @@ yii.validation = (function ($) {
             }
 
             if (!valid) {
-                if (options.messageTemplate !== undefined) {
-                    messages.push(options.messageTemplate.replace(/\{(requiredValue|value)\}/g, function (match, name) {
-                        return name === 'requiredValue' ? options.requiredValue : value;
-                    }));
+                if (options.messageParts !== undefined) {
+                    messages.push(options.messageParts.join(String(value)));
                 } else {
                     pub.addMessage(messages, options.message, value);
                 }
