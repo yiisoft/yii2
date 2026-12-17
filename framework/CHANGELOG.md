@@ -6,6 +6,7 @@ Yii Framework 2 Change Log
 
 - Bug #21138: Fix `yii\validators\PunycodeAsset` throwing `module is not defined` during client-side IDN validation (NginxL, samdark)
 - Bug #21150: Fix `yii\web\AssetManager` ignoring the `only`, `except`, `beforeCopy` and `afterCopy` publish options when `linkAssets` is enabled, which published files excluded by these options (rob006)
+- Bug #21182: Fix `yii\helpers\FileHelper` patterns without wildcards also matching paths that have an extra `0` at the end (skybleak333)
 - Enh #21150: Add the `files` publish option to `yii\web\AssetManager::publish()` to publish only the listed files and directories of an asset bundle (rob006)
 - Bug #21073: Fix `MultipartFormDataParser` boundary extraction when `Content-Type` has additional parameters (iliaal)
 - Bug #21121: Fix `yii\validators\DateValidator` rejecting non-ASCII dates on PHP 8.4.27 and 8.5.12 (eluhr)
