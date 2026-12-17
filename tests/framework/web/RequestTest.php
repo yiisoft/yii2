@@ -1411,6 +1411,64 @@ class RequestTest extends TestCase
         $this->assertSame($expectedMethod, $request->getMethod());
     }
 
+    /**
+     * @dataProvider \yiiunit\framework\web\providers\RequestProvider::methodOverrideHeader
+     */
+    public function testRequestMethodCanNotBeDowngradedByHeader(
+        string $requestMethod,
+        string $headerOverrideMethod,
+        string $expectedMethod
+    ): void {
+        $_SERVER['REQUEST_METHOD'] = $requestMethod;
+        $_SERVER['HTTP_X_HTTP_METHOD_OVERRIDE'] = $headerOverrideMethod;
+
+        $request = new Request();
+
+        $this->assertSame(
+            $expectedMethod,
+            $request->getMethod(),
+            'Header must not select a read method.',
+        );
+    }
+
+    /**
+     * @dataProvider \yiiunit\framework\web\providers\RequestProvider::rejectedMethodParamWithHeader
+     */
+    public function testRejectedMethodParamDoesNotFallThroughToHeader(
+        string $requestMethod,
+        string $paramOverrideMethod,
+        string $headerOverrideMethod,
+        string $expectedMethod
+    ): void {
+        $request = new Request();
+
+        $_SERVER['REQUEST_METHOD'] = $requestMethod;
+        $_SERVER['HTTP_X_HTTP_METHOD_OVERRIDE'] = $headerOverrideMethod;
+        $_POST[$request->methodParam] = $paramOverrideMethod;
+
+        $this->assertSame(
+            $expectedMethod,
+            $request->getMethod(),
+            'Header must be ignored when the parameter is set.',
+        );
+    }
+
+    public function testCsrfTokenIsRequiredWhenHeaderOverridesPostWithReadMethod(): void
+    {
+        $this->mockWebApplication();
+
+        $_SERVER['REQUEST_METHOD'] = 'POST';
+        $_SERVER['HTTP_X_HTTP_METHOD_OVERRIDE'] = 'GET';
+
+        $request = new Request();
+        $request->enableCsrfCookie = false;
+
+        $this->assertFalse(
+            $request->validateCsrfToken(),
+            'Missing token must be rejected.',
+        );
+    }
+
     public static function alreadyResolvedIpDataProvider(): array
     {
         return [

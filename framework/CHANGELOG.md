@@ -18,6 +18,7 @@ Yii Framework 2 Change Log
 - Bug #21121: Fix `yii\validators\DateValidator` rejecting non-ASCII dates on PHP 8.4.27 and 8.5.12 (eluhr)
 - Bug #18063 (GHSA-3g8x-5x32-5jjj): Fix session fixation in `yii\web\User::switchIdentity()` when the session is inactive on login (14338, terabytesoftw)
 - Bug (GHSA-wwp6-3v9j-rvhm): Disable unserialization of `yii\widgets\ActiveField` to prevent a code execution gadget chain on PHP 8.5 and later (loqpa, terabytesoftw)
+- Bug (GHSA-977r-mvwm-vgmc): Prevent request method downgrade via `X-HTTP-Method-Override` in `yii\web\Request::getMethod()` (AlmostMaxNick, marcovtwout, terabytesoftw)
 - Bug (CVE-2026-109548): XSS via unsanitized JSONP callback name in `JsonResponseFormatter` (@Rootingg)
 - Bug #21020: Fix duplicate `@return` annotation for `yii\db\ActiveRecord::hasOne()` (nazard)
 - Bug #20873: Fix PHPDoc annotations for the `yii\log\Target::$enabled` (mspirkov)
