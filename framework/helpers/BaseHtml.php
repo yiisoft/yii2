@@ -1351,6 +1351,9 @@ class BaseHtml
      * - errorSource (since 2.0.14): \Closure|callable, callback that will be called to obtain an error message.
      *   The signature of the callback must be: `function ($model, $attribute)` and return a string.
      *   When not set, the `$model->getFirstError()` method will be called.
+     *   Note that `$attribute` is the attribute name without prefix and suffix, e.g. `dates` for `[0]dates[1]`.
+     *   If an error is stored only under `dates[1]`, [[\yii\widgets\ActiveField]] marks the field as invalid, but a callback
+     *   that looks up errors by `$attribute` does not find that error and the message is empty.
      *
      * See [[renderTagAttributes()]] for details on how attributes are being rendered.
      *
@@ -1358,12 +1361,11 @@ class BaseHtml
      */
     public static function error($model, $attribute, $options = [])
     {
-        $attribute = static::getAttributeName($attribute);
         $errorSource = ArrayHelper::remove($options, 'errorSource');
         if ($errorSource !== null) {
-            $error = call_user_func($errorSource, $model, $attribute);
+            $error = call_user_func($errorSource, $model, static::getAttributeName($attribute));
         } else {
-            $error = $model->getFirstError($attribute);
+            $error = $model->getFirstError(static::getAttributeErrorKey($model, $attribute));
         }
         $tag = ArrayHelper::remove($options, 'tag', 'div');
         $encode = ArrayHelper::remove($options, 'encode', true);
@@ -2272,6 +2274,27 @@ class BaseHtml
         }
 
         throw new InvalidArgumentException('Attribute name must contain word characters only.');
+    }
+
+    /**
+     * Returns the key for looking up validation errors for an attribute expression.
+     * The tabular prefix is removed, and the base attribute name is used if there is no error for the indexed key.
+     * @param Model $model the model object
+     * @param string $attribute the attribute name or expression. See [[getAttributeName()]] for the format.
+     * @return string the attribute key to look up.
+     * @throws InvalidArgumentException if the attribute name contains non-word characters.
+     * @since 2.0.56
+     */
+    public static function getAttributeErrorKey($model, $attribute)
+    {
+        if (!preg_match(static::$attributeRegex, $attribute, $matches)) {
+            throw new InvalidArgumentException('Attribute name must contain word characters only.');
+        }
+
+        $name = $matches[2];
+        $key = $name . $matches[3];
+
+        return $key !== $name && $model->hasErrors($key) ? $key : $name;
     }
 
     /**
