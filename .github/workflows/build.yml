@@ -41,14 +41,13 @@ env:
   PHP_EXTENSIONS: curl, dom, imagick, intl, mbstring, mcrypt, memcached
   PHP_INI_VALUES: apc.enabled=1,apc.shm_size=32M,apc.enable_cli=1, date.timezone='UTC'
   PHPUNIT_EXCLUDE_GROUP: cubrid,db,wincache
-  XDEBUG_MODE: coverage
 
 jobs:
   phpunit:
     name: PHP ${{ matrix.php }}
 
     env:
-      COVERAGE_DRIVER: ${{ matrix.php == 8.6 && 'none' || matrix.php < 8.1 && 'xdebug' || 'pcov' }}
+      COVERAGE_DRIVER: ${{ matrix.php == 8.6 && 'none' || 'pcov' }}
 
     runs-on: ubuntu-22.04
 
@@ -66,7 +65,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        php: [7.4, 8.0, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6]
+        php: [8.3, 8.4, 8.5, 8.6]
 
     steps:
       - name: Checkout.
@@ -82,7 +81,7 @@ jobs:
         with:
           composer-root-version: 2.0.x-dev
           coverage-driver: ${{ env.COVERAGE_DRIVER }}
-          extensions: ${{ matrix.php < 8.0 && 'apc' || 'apcu' }}, ${{ env.PHP_EXTENSIONS }}
+          extensions: apcu, ${{ env.PHP_EXTENSIONS }}
           ignore-platform-reqs-php-version: "[8.6]"
           ini-values: ${{ env.PHP_INI_VALUES }}, session.save_path="${{ runner.temp }}"
           php-version: ${{ matrix.php }}
@@ -105,7 +104,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        php: [7.4, 8.0, 8.1, 8.2, 8.3, 8.4, 8.5]
+        php: [8.3, 8.4, 8.5]
 
     steps:
       - name: Checkout.

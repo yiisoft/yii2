@@ -54,6 +54,7 @@ for both A and B.
 Upgrade from Yii 2.0.55
 -----------------------
 
+* Raised minimum supported PHP version to `8.3`. PHP `7.4`, `8.0`, `8.1` and `8.2` are no longer supported.
 * `yii\widgets\PjaxAsset` now publishes only `jquery.pjax.js` by default. Asset bundles that share the
   `@bower/yii2-pjax` source directory also share the published directory. The first bundle to publish
   determines which files are available. If another bundle needs additional files, configure every bundle
