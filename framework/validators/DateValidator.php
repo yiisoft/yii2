@@ -360,9 +360,10 @@ class DateValidator extends Validator
             $format = substr($format, 4);
             $timestamp = $this->parseDateValuePHP($value, $format);
             if ($timestamp === false && extension_loaded('intl')) {
-                // Only retry localized names (#17085) if ICU preserves the required PHP fields.
+                // Retry localized text (#17085) and composite formats (c, r) only when
+                // FormatConverter preserves all required PHP fields and their numbering.
                 $tokens = preg_replace('/\\\\./s', '', $format);
-                if (strpbrk($tokens, 'DlFMaAr') === false || strpbrk($tokens, 'NSwztLBuIvZU') !== false) {
+                if (strpbrk($tokens, 'DlFMaAcr') === false || strpbrk($tokens, 'NSwztLBuIvZU') !== false) {
                     return false;
                 }
 
