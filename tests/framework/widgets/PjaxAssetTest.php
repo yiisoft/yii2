@@ -27,6 +27,8 @@ class PjaxAssetTest extends TestCase
         'yii2-pjax/jquery.pjax.js',
         'yii2-pjax/README.md',
         'yii2-pjax/script/server',
+        'pjax-copy/jquery.pjax.js',
+        'pjax-copy/README.md',
         'pjax-fork/my.pjax.js',
         'pjax-fork/pjax.css',
     ];
@@ -122,6 +124,42 @@ class PjaxAssetTest extends TestCase
         return [
             'copy' => [false],
             'symlink' => [true],
+        ];
+    }
+
+    /**
+     * @dataProvider onlyScriptProvider
+     */
+    public function testKeepsDefaultFilesWhileScriptIsTheOnlyAsset(array $config): void
+    {
+        $bundle = $this->createManager(['bundles' => [PjaxAsset::class => $config]])->getBundle(PjaxAsset::class);
+
+        self::assertSame(
+            ['jquery.pjax.js'],
+            $this->listFiles($bundle->basePath),
+            'Only the script must be published.',
+        );
+    }
+
+    public static function onlyScriptProvider(): array
+    {
+        return [
+            'script with options' => [
+                ['js' => [['jquery.pjax.js', 'defer' => true]]],
+            ],
+            'empty filters' => [
+                [
+                    'publishOptions' => [
+                        'files' => ['jquery.pjax.js'],
+                        'only' => [],
+                        'except' => [],
+                        'filter' => null,
+                    ],
+                ],
+            ],
+            'another source with the same script' => [
+                ['sourcePath' => '@bower/pjax-copy'],
+            ],
         ];
     }
 

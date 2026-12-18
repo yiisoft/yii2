@@ -8,7 +8,6 @@
 
 namespace yii\widgets;
 
-use Yii;
 use yii\web\AssetBundle;
 
 /**
@@ -33,10 +32,10 @@ class PjaxAsset extends AssetBundle
     /**
      * {@inheritdoc}
      *
-     * The default "files" publish option publishes only `jquery.pjax.js` from the `@bower/yii2-pjax` package.
-     * A "files" option that lists only `jquery.pjax.js` is ignored when [[sourcePath]] points to another directory,
-     * or when [[publishOptions]] also contain "only", "except" or "filter": the directory is then published with
-     * the remaining options.
+     * The default "files" publish option publishes only `jquery.pjax.js`, which is all a bundle needs when that
+     * script is its only asset. A "files" option that lists only `jquery.pjax.js` is ignored when the bundle
+     * registers any other JS or CSS file, or when [[publishOptions]] also contain a non-empty "only", "except" or
+     * "filter": the directory is then published with the remaining options.
      */
     public function publish($am)
     {
@@ -46,12 +45,23 @@ class PjaxAsset extends AssetBundle
             $this->sourcePath !== null
             && !isset($this->basePath, $this->baseUrl)
             && ($options['files'] ?? null) === ['jquery.pjax.js']
-            && (
-                $this->sourcePath !== Yii::getAlias('@bower/yii2-pjax', false)
-                || array_intersect(['only', 'except', 'filter'], array_keys($options)) !== []
-            )
         ) {
-            unset($options['files']);
+            $filters = array_intersect_key($options, ['only' => true, 'except' => true, 'filter' => true]);
+            $onlyDefaultScript = $this->css === [] && $this->js !== [];
+
+            foreach ($this->js as $js) {
+                if ((is_array($js) ? reset($js) : $js) !== 'jquery.pjax.js') {
+                    $onlyDefaultScript = false;
+                }
+            }
+
+            if ($onlyDefaultScript && array_filter($filters) === []) {
+                // empty filters select nothing, and "files" cannot be combined with them
+                $options = array_diff_key($options, $filters);
+            } else {
+                unset($options['files']);
+            }
+
             [$this->basePath, $this->baseUrl] = $am->publish($this->sourcePath, $options);
         }
 
