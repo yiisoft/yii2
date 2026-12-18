@@ -31,8 +31,8 @@ class QueryExpressionBuilder implements ExpressionBuilderInterface
     {
         // https://github.com/yiisoft/yii2/issues/19771
         if ($expression instanceof ActiveQuery && $expression->sql !== null) {
-            $sql = new Expression($expression->sql, $expression->params ?? []);
-            return '(' . $this->queryBuilder->buildExpression($sql, $params) . ')';
+            $params = array_merge($params, $expression->params ?? []);
+            return '(' . $expression->sql . ')';
         }
 
         list($sql, $params) = $this->queryBuilder->build($expression, $params);

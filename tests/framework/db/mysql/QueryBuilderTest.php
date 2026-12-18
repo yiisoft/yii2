@@ -194,12 +194,12 @@ class QueryBuilderTest extends \yiiunit\framework\db\QueryBuilderTest
 
     public function testGroupByPreservesGeneratedJsonParameter(): void
     {
-        $query = (new Query())->select([new JsonExpression([2])])
-            ->groupBy([new Expression('price / :qp0', [':qp0' => 10])]);
+        $query = (new Query())->params([':qp1' => 10])->select([new JsonExpression([2])])
+            ->groupBy([new Expression('price / :qp1')]);
 
         list($sql, $params) = $this->getQueryBuilder()->build($query);
-        $this->assertSame('SELECT :qp0 GROUP BY price / :qp01', $sql);
-        $this->assertSame([':qp0' => '[2]', ':qp01' => 10], $params);
+        $this->assertSame('SELECT :qp2 GROUP BY price / :qp1', $sql);
+        $this->assertSame([':qp1' => 10, ':qp2' => '[2]'], $params);
     }
 
     public function testCustomJsonParameterPrefixSkipsOccupiedNames(): void
@@ -214,7 +214,7 @@ class QueryBuilderTest extends \yiiunit\framework\db\QueryBuilderTest
 
     public function testJsonExpressionSkipsOccupiedParameters(): void
     {
-        $query = (new Query())->groupBy([new Expression('price / :qp1', [':qp1' => 10])])
+        $query = (new Query())->params([':qp1' => 10])->groupBy([new Expression('price / :qp1')])
             ->having(['>', 'COUNT(*)', 1])->orderBy([new JsonExpression([2])]);
 
         list($sql, $params) = $this->getQueryBuilder()->build($query);

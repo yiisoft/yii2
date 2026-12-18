@@ -31,7 +31,6 @@ Yii Framework 2 Change Log
 - Bug #21020: Fix duplicate `@return` annotation for `yii\db\ActiveRecord::hasOne()` (nazard)
 - Bug #19653: Fix `yii\log\Target::setLevels()` to reject invalid level bits and values such as `null` while accepting `Logger::LEVEL_PROFILE_BEGIN` and `Logger::LEVEL_PROFILE_END` (KalimeroMK, terabytesoftw)
 - Enh #7616: Add `yii\web\ErrorHandler::EVENT_AFTER_RENDER` and `yii\web\ErrorHandlerRenderEvent` to post-process rendered HTML error output (terabytesoftw)
-- Bug #19854: Deduplicate parameter names in `ExpressionBuilder` (chriscpty)
 - Enh #20884: Add `application/x-rar` as an alias of `application/x-rar-compressed` in MIME aliases (WarLikeLaux)
 - Bug #21194: Preserve literal `{value}` and `{attribute}` in `yii\validators\RequiredValidator::$requiredValue` during client validation (samdark)
 - Bug #20838: Publish only `jquery.pjax.js` from `yii\widgets\PjaxAsset` by default, unless the bundle registers other local files or sets a filter (samdark, terabytesoftw)

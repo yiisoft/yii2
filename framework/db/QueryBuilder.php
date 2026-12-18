@@ -236,13 +236,29 @@ class QueryBuilder extends \yii\base\BaseObject
             $this->buildFrom($query->from, $params),
             $this->buildJoin($query->join, $params),
             $this->buildWhere($query->where, $params),
-            $this->buildGroupBy($this->prepareColumnExpressions($query->groupBy, $params)),
-            $this->buildHaving($query->having, $params),
         ];
+        $groupBy = $this->prepareColumnExpressions($query->groupBy, $params);
+        $clauses[] = $this->buildGroupBy($groupBy);
+        $clauses[] = $this->buildHaving($query->having, $params);
 
         $sql = implode($this->separator, array_filter($clauses));
         $orderBy = $this->prepareColumnExpressions($query->orderBy, $params);
         $sql = $this->buildOrderByAndLimit($sql, $orderBy, $query->limit, $query->offset);
+
+        if (!empty($orderBy)) {
+            foreach ($orderBy as $expression) {
+                if ($expression instanceof ExpressionInterface) {
+                    $this->buildExpression($expression, $params);
+                }
+            }
+        }
+        if (!empty($groupBy)) {
+            foreach ($groupBy as $expression) {
+                if ($expression instanceof ExpressionInterface) {
+                    $this->buildExpression($expression, $params);
+                }
+            }
+        }
 
         $union = $this->buildUnion($query->union, $params);
         if ($union !== '') {
@@ -258,8 +274,8 @@ class QueryBuilder extends \yii\base\BaseObject
     }
 
     /**
-     * Resolves GROUP BY and ORDER BY expressions against the query's parameters so that
-     * renamed placeholders are retained when the driver formats the clause.
+     * Resolves subqueries and bound values before the driver formats the clause.
+     * Expressions and conditions keep their original binding order after HAVING.
      * @param array|null $columns
      * @param array $params query parameters
      * @return array|null the columns with their expressions resolved
@@ -268,7 +284,8 @@ class QueryBuilder extends \yii\base\BaseObject
     protected function prepareColumnExpressions($columns, &$params)
     {
         foreach ($columns ?? [] as $key => $column) {
-            if ($column instanceof ExpressionInterface) {
+            if ($column instanceof Query || $column instanceof PdoValue
+                || $column instanceof JsonExpression || $column instanceof ArrayExpression) {
                 $columns[$key] = new Expression($this->buildExpression($column, $params));
             }
         }
