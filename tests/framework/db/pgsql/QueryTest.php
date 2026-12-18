@@ -59,4 +59,13 @@ class QueryTest extends \yiiunit\framework\db\QueryTest
 
         $this->assertEquals([0, 1], $query->column($this->getConnection()));
     }
+
+    public function testGroupByRenamedSelectedExpression(): void
+    {
+        $bucket = new Expression('id / :size', [':size' => 3]);
+        $query = (new Query())->select([new Expression('COUNT(*) + :size', [':size' => 1]), 'bucket' => $bucket])
+            ->from('item')->groupBy([$bucket])->orderBy([$bucket]);
+
+        $this->assertEquals([3, 4], $query->column($this->getConnection()));
+    }
 }

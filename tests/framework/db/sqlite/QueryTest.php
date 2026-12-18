@@ -43,4 +43,13 @@ class QueryTest extends \yiiunit\framework\db\QueryTest
 
         $this->assertEquals([1, 2, 3, 4, 5, 6], $query->column($this->getConnection()));
     }
+
+    public function testUnionOrderByRenamedSelectedExpression(): void
+    {
+        $offset = new Expression('id + :n', [':n' => 1]);
+        $query = (new Query())->select([new Expression('id * :n', [':n' => 2]), 'shifted' => $offset])->from('item')
+            ->union((new Query())->select(['id', new Expression('0')])->from('item')->orderBy([$offset]));
+
+        $this->assertEquals([0, 0, 0, 0, 0, 2, 3, 4, 5, 6], array_column($query->all($this->getConnection()), 'shifted'));
+    }
 }

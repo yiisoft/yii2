@@ -487,6 +487,7 @@ class QueryBuilder extends \yii\db\QueryBuilder
         $query = $query->prepare($this);
 
         $params = empty($params) ? $query->params : array_merge($params, $query->params);
+        $query = $this->prepareSelectExpressions($query, $params);
 
         $clauses = [
             $this->buildSelect($query->select, $params, $query->distinct, $query->selectOption),

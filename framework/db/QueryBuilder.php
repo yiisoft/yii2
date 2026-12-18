@@ -230,6 +230,9 @@ class QueryBuilder extends \yii\base\BaseObject
         $query = $query->prepare($this);
 
         $params = empty($params) ? $query->params : array_merge($params, $query->params);
+        if ($this instanceof pgsql\QueryBuilder) {
+            $query = $this->prepareSelectExpressions($query, $params);
+        }
 
         $clauses = [
             $this->buildSelect($query->select, $params, $query->distinct, $query->selectOption),
@@ -258,6 +261,60 @@ class QueryBuilder extends \yii\base\BaseObject
     }
 
     /**
+     * PostgreSQL and SQLite can require GROUP BY and ORDER BY to match a selected expression
+     * exactly. Reuse its SQL after resolving parameter name collisions in the SELECT list.
+     * @param Query $query
+     * @param array $params
+     * @return Query
+     * @since 2.0.56
+     */
+    protected function prepareSelectExpressions($query, &$params)
+    {
+        // SQLite places the compound query's ORDER BY on the last UNION member.
+        $last = $this instanceof sqlite\QueryBuilder && $query->union ? array_key_last($query->union) : null;
+        $member = $last === null ? null : $query->union[$last]['query'];
+        $unionOrder = $member instanceof Query ? $member->orderBy : null;
+        if (empty($query->select) || (!$query->groupBy && !$query->orderBy && !$unionOrder)) {
+            return $query;
+        }
+
+        $select = $query->select;
+        $resolved = null;
+        $replace = function ($column) use ($select, &$resolved, &$params) {
+            if (!$column instanceof Expression || !$column->params) {
+                return $column;
+            }
+            foreach ($select as $key => $item) {
+                if ($item instanceof Expression
+                    && $item->expression === $column->expression
+                    && $item->params === $column->params
+                ) {
+                    $resolved ??= $this->prepareColumnExpressions($select, $params);
+                    return $resolved[$key];
+                }
+            }
+            return $column;
+        };
+
+        $groupBy = array_map($replace, $query->groupBy ?? []);
+        $orderBy = array_map($replace, $query->orderBy ?? []);
+        $unionOrderBy = array_map($replace, $unionOrder ?? []);
+        if ($resolved === null) {
+            return $query;
+        }
+
+        $query = clone $query;
+        $query->select = $resolved;
+        $query->groupBy = $groupBy;
+        $query->orderBy = $orderBy;
+        if ($unionOrderBy) {
+            $query->union[$last]['query'] = clone $member;
+            $query->union[$last]['query']->orderBy = $unionOrderBy;
+        }
+        return $query;
+    }
+
+    /**
      * Resolves GROUP BY and ORDER BY expressions against the query's parameters so that
      * renamed placeholders are retained when the driver formats the clause.
      * @param array|null $columns
@@ -267,18 +324,8 @@ class QueryBuilder extends \yii\base\BaseObject
      */
     protected function prepareColumnExpressions($columns, &$params)
     {
-        // PostgreSQL and SQLite can require the same placeholders as in the SELECT list.
-        $reuseParams = $this instanceof pgsql\QueryBuilder || $this instanceof sqlite\QueryBuilder;
         foreach ($columns ?? [] as $key => $column) {
             if ($column instanceof ExpressionInterface) {
-                if ($reuseParams && $column instanceof Expression && $column->params) {
-                    $column = clone $column;
-                    foreach ($column->params as $name => $value) {
-                        if (array_key_exists($name, $params) && $params[$name] === $value) {
-                            unset($column->params[$name]);
-                        }
-                    }
-                }
                 $columns[$key] = new Expression($this->buildExpression($column, $params));
             }
         }
