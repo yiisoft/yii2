@@ -506,7 +506,8 @@ class AssetManager extends Component
      * - files: array, list of files and sub-directories (relative to the published directory) to be published
      *   instead of the whole directory, e.g. `['css', 'js', 'img/logo.png']`. This is an alternative to the "only"
      *   option and cannot be combined with "only" and "except". The paths must match the names in the file system
-     *   exactly, including the case. This option is available since version 2.0.56.
+     *   exactly, including the case. Use `/` as the directory separator. On Unix, a backslash is a literal
+     *   filename character. This option is available since version 2.0.56.
      *
      * See [[linkAssets]] for how these options are applied when the assets are symlinked.
      *
@@ -822,10 +823,10 @@ class AssetManager extends Component
 
         $files = [];
         foreach ($options['files'] as $file) {
-            $parts = is_string($file) ? preg_split('~[/\\\\]~', rtrim($file, '/\\')) : [];
+            $path = is_string($file) ? str_replace(DIRECTORY_SEPARATOR, '/', $file) : '';
+            $parts = explode('/', rtrim($path, '/'));
             if (
-                empty($parts)
-                || array_intersect($parts, ['', '.', '..']) !== []
+                array_intersect($parts, ['', '.', '..']) !== []
                 || strpos($parts[0], ':') !== false
                 || !file_exists($src . DIRECTORY_SEPARATOR . implode(DIRECTORY_SEPARATOR, $parts))
             ) {

@@ -375,8 +375,11 @@ class BaseFileHelper
      */
     public static function copyDirectory($src, $dst, $options = [])
     {
-        $src = static::normalizePath($src);
-        $dst = static::normalizePath($dst);
+        // Recursive calls already use native paths. Preserve literal backslashes in Unix filenames.
+        if (!isset($options['basePath'])) {
+            $src = static::normalizePath($src);
+            $dst = static::normalizePath($dst);
+        }
 
         if ($src === $dst || strpos($dst, $src . DIRECTORY_SEPARATOR) === 0) {
             throw new InvalidArgumentException('Trying to copy a directory to itself or a subdirectory.');

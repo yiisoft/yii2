@@ -84,6 +84,23 @@ class AssetManagerPublishOptionsTest extends TestCase
         $this->assertFileDoesNotExist($path . '/js\\app.js');
     }
 
+    public function testPublishFilesSelectsLiteralBackslashesOnUnix(): void
+    {
+        if (DIRECTORY_SEPARATOR !== '/') {
+            $this->markTestSkipped('Backslashes are directory separators on Windows.');
+        }
+
+        file_put_contents($this->sourcePath . '/js\\app.js', 'other');
+        mkdir($this->sourcePath . '/css/theme\\dark');
+        file_put_contents($this->sourcePath . '/css/theme\\dark/style.css', 'nested');
+
+        list($path) = $this->createManager()->publish($this->sourcePath, ['files' => ['js\\app.js', 'css']]);
+
+        $this->assertFileExists($path . '/js\\app.js');
+        $this->assertFileDoesNotExist($path . '/js/app.js');
+        $this->assertFileExists($path . '/css/theme\\dark/style.css');
+    }
+
     private function createManager(array $config = []): AssetManager
     {
         return new AssetManager(array_merge([
