@@ -26,6 +26,7 @@ use yii\rbac\PhpManager;
 use yii\web\Cookie;
 use yii\web\CookieCollection;
 use yii\web\ForbiddenHttpException;
+use yiiunit\framework\web\stubs\TokenObjectIdentity;
 use yiiunit\TestCase;
 
 /**
@@ -476,6 +477,7 @@ class UserTest extends TestCase
         $this->assertFalse($user->can('doSomething'));
 
         $this->expectException('\yii\base\InvalidValueException');
+        // @phpstan-ignore argument.type (We intentionally pass an invalid value here to test its processing)
         $user->setIdentity(new \stdClass());
     }
 
@@ -575,7 +577,68 @@ class UserTest extends TestCase
         $this->assertNotSame($id, Yii::$app->session->id);
     }
 
-    public function testLoginByAccessTokenRejectsNonString(): void
+    /**
+     * @see https://github.com/yiisoft/yii2/issues/18063
+     */
+    public function testLoginRegeneratesSessionIdWhenSessionIsNotActive(): void
+    {
+        $appConfig = [
+            'components' => [
+                'user' => [
+                    'identityClass' => UserIdentity::class,
+                ],
+            ],
+        ];
+
+        $this->mockWebApplication($appConfig);
+
+        $session = Yii::$app->session;
+        $fixedId = 'fixedsessionid0123456789abcdef';
+
+        // simulate a request carrying a pre-set session ID, where nothing has opened the session before login
+        $session->close();
+        $session->setId($fixedId);
+
+        self::assertFalse(
+            $session->getIsActive(),
+            'Session must be inactive before login.',
+        );
+
+        Yii::$app->user->login(UserIdentity::findIdentity('user1'));
+
+        self::assertTrue(
+            $session->getIsActive(),
+            'Session must be active after login.',
+        );
+        self::assertNotSame(
+            $fixedId,
+            $session->getId(),
+            'Pre-login session ID must not survive authentication.',
+        );
+        self::assertSame(
+            'user1',
+            $session->get('__id'),
+            'Identity must be stored in the new session.',
+        );
+
+        $newId = $session->getId();
+
+        // the pre-login session ID must not give access to the authenticated session
+        $session->close();
+        $session->setId($fixedId);
+        $session->open();
+
+        self::assertNull(
+            $session->get('__id'),
+            'Pre-login session ID must not be authenticated.',
+        );
+
+        $session->destroy();
+        $session->close();
+        $session->setId($newId);
+    }
+
+    public function testLoginByAccessTokenRejectsUnsupportedTypes(): void
     {
         $appConfig = [
             'components' => [
@@ -586,11 +649,47 @@ class UserTest extends TestCase
         ];
         $this->mockWebApplication($appConfig);
 
-        // Hardening: non-string tokens are rejected without authenticating.
-        $this->assertNull(Yii::$app->user->loginByAccessToken(['token1']));
-        $this->assertTrue(Yii::$app->user->isGuest);
-        $this->assertNull(Yii::$app->user->loginByAccessToken(0));
-        $this->assertTrue(Yii::$app->user->isGuest);
+        // Unsupported token types are rejected before identity lookup.
+        // @phpstan-ignore argument.type (We intentionally pass a non-string token here to test that it is rejected)
+        self::assertNull(Yii::$app->user->loginByAccessToken(['token1']), 'Array token must yield no identity.');
+        self::assertTrue(Yii::$app->user->isGuest, 'User must remain a guest after an array token.');
+        // @phpstan-ignore argument.type (We intentionally pass a non-string token here to test that it is rejected)
+        self::assertNull(Yii::$app->user->loginByAccessToken(0), 'Integer token must yield no identity.');
+        self::assertTrue(Yii::$app->user->isGuest, 'User must remain a guest after an integer token.');
+    }
+
+    public function testLoginByAccessTokenAcceptsTokenObject(): void
+    {
+        $this->mockWebApplication(
+            [
+                'components' => [
+                    'user' => [
+                        'identityClass' => TokenObjectIdentity::class,
+                    ],
+                ],
+            ]
+        );
+
+        $token = new \stdClass();
+
+        $token->userId = 'user1';
+
+        $identity = Yii::$app->user->loginByAccessToken($token);
+
+        self::assertInstanceOf(
+            TokenObjectIdentity::class,
+            $identity,
+            'Token object must reach the identity class.',
+        );
+        self::assertSame(
+            'user1',
+            $identity->getId(),
+            'Identity must be the one the token names.',
+        );
+        self::assertFalse(
+            Yii::$app->user->isGuest,
+            'User must be logged in.',
+        );
     }
 }
 

@@ -37,6 +37,14 @@ final class TestController extends Controller
         return 'test2';
     }
 
+    public function actionA(): void
+    {
+    }
+
+    public function action9(): void
+    {
+    }
+
     public function actionTest3(): void
     {
     }

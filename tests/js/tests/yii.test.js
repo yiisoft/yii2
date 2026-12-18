@@ -103,7 +103,11 @@ describe('yii', function () {
         yiiGetCurrentUrlStub = sinon.stub(yii, 'getCurrentUrl', function () {
             return 'http://foo.bar/';
         });
-        setImmediate(done);
+
+        // Wait for the ready callback in yii.js to initialize the module.
+        $(function () {
+            done();
+        });
     });
 
     after(function () {

@@ -11,7 +11,9 @@ namespace yiiunit\framework\filters;
 use yiiunit\TestCase;
 use ReflectionMethod;
 use Yii;
+use yii\base\Action;
 use yii\filters\HttpCache;
+use yii\web\Controller;
 
 /**
  * @group filters
@@ -31,16 +33,16 @@ class HttpCacheTest extends TestCase
     public function testDisabled(): void
     {
         $httpCache = new HttpCache();
-        $this->assertTrue($httpCache->beforeAction(null));
+        $this->assertTrue($httpCache->beforeAction($this->createAction()));
         $httpCache->enabled = false;
-        $this->assertTrue($httpCache->beforeAction(null));
+        $this->assertTrue($httpCache->beforeAction($this->createAction()));
     }
 
     public function testEmptyPragma(): void
     {
         $httpCache = new HttpCache();
         $httpCache->etagSeed = fn ($action, $params) => '';
-        $httpCache->beforeAction(null);
+        $httpCache->beforeAction($this->createAction());
         $response = Yii::$app->getResponse();
         $this->assertFalse($response->getHeaders()->offsetExists('Pragma'));
         $this->assertNotSame($response->getHeaders()->get('Pragma'), '');
@@ -86,12 +88,12 @@ class HttpCacheTest extends TestCase
         $httpCache->weakEtag = false;
 
         $httpCache->etagSeed = fn ($action, $params) => null;
-        $httpCache->beforeAction(null);
+        $httpCache->beforeAction($this->createAction());
         $response = Yii::$app->getResponse();
         $this->assertFalse($response->getHeaders()->offsetExists('ETag'));
 
         $httpCache->etagSeed = fn ($action, $params) => '';
-        $httpCache->beforeAction(null);
+        $httpCache->beforeAction($this->createAction());
         $response = Yii::$app->getResponse();
 
         $this->assertTrue($response->getHeaders()->offsetExists('ETag'));
@@ -102,7 +104,7 @@ class HttpCacheTest extends TestCase
 
 
         $httpCache->weakEtag = true;
-        $httpCache->beforeAction(null);
+        $httpCache->beforeAction($this->createAction());
         $response = Yii::$app->getResponse();
 
         $this->assertTrue($response->getHeaders()->offsetExists('ETag'));
@@ -110,5 +112,10 @@ class HttpCacheTest extends TestCase
         $etag = $response->getHeaders()->get('ETag');
         $this->assertStringStartsWith('W/"', $etag);
         $this->assertStringEndsWith('"', $etag);
+    }
+
+    private function createAction(): Action
+    {
+        return new Action('test', new Controller('test', Yii::$app));
     }
 }

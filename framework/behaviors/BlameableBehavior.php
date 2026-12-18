@@ -121,7 +121,7 @@ class BlameableBehavior extends AttributeBehavior
 
     /**
      * Get default value
-     * @param \yii\base\Event $event
+     * @param \yii\base\Event|null $event
      * @return array|mixed
      * @since 2.0.14
      */

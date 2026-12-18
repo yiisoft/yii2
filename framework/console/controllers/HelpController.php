@@ -39,7 +39,7 @@ use yii\console\Application as ConsoleApplication;
  * @author Qiang Xue <qiang.xue@gmail.com>
  * @since 2.0
  *
- * @template T of ConsoleApplication = ConsoleApplication
+ * @template T of Module = ConsoleApplication
  * @extends Controller<T>
  */
 class HelpController extends Controller

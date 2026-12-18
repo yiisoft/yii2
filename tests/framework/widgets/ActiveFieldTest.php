@@ -10,6 +10,7 @@ declare(strict_types=1);
 
 namespace yiiunit\framework\widgets;
 
+use BadMethodCallException;
 use Exception;
 use PHPUnit\Framework\Attributes\DataProviderExternal;
 use PHPUnit\Framework\Attributes\Depends;
@@ -77,6 +78,28 @@ class ActiveFieldTest extends TestCase
 
         $this->activeField->model = $this->helperModel;
         $this->activeField->attribute = $this->attributeName;
+    }
+
+    /**
+     * @see https://github.com/yiisoft/yii2/security/advisories/GHSA-wwp6-3v9j-rvhm
+     */
+    public function testThrowBadMethodCallExceptionWhenUnserializing(): void
+    {
+        $this->expectException(BadMethodCallException::class);
+        $this->expectExceptionMessage('Cannot unserialize yii\\widgets\\ActiveField');
+
+        unserialize(sprintf('O:%d:"%s":0:{}', strlen(ActiveField::class), ActiveField::class));
+    }
+
+    /**
+     * @see https://github.com/yiisoft/yii2/security/advisories/GHSA-wwp6-3v9j-rvhm
+     */
+    public function testThrowBadMethodCallExceptionWhenUnserializingSubclass(): void
+    {
+        $this->expectException(BadMethodCallException::class);
+        $this->expectExceptionMessage('Cannot unserialize yii\\widgets\\ActiveField');
+
+        unserialize(sprintf('O:%d:"%s":0:{}', strlen(ActiveFieldExtend::class), ActiveFieldExtend::class));
     }
 
     public function testRenderNoContent(): void
@@ -574,6 +597,62 @@ class ActiveFieldTest extends TestCase
             HTML,
             $this->activeField->begin(),
             'Rendered HTML does not match expected output',
+        );
+    }
+
+    #[DataProviderExternal(ActiveFieldProvider::class, 'arrayAttributeErrors')]
+    public function testArrayAttributeErrors(string $prefix, string $expectedId): void
+    {
+        $this->helperForm->errorCssClass = 'has-error';
+        $this->helperModel->{$this->attributeName} = [5 => ['data' => [3 => 'Field value']]];
+
+        $attribute = $this->attributeName . '[5][data][3]';
+
+        $this->activeField->attribute = $prefix . $attribute;
+        $this->helperModel->addError($attribute, 'Invalid field value');
+
+        $html = $this->activeField->textInput()->render();
+
+        self::assertStringContainsString(
+            "field-{$expectedId} has-error",
+            $html,
+            'Container must carry the error class of the element.',
+        );
+        self::assertStringContainsString(
+            'aria-invalid="true"',
+            $html,
+            'Input must be marked invalid.',
+        );
+        self::assertStringContainsString(
+            '<div class="field-error">Invalid field value</div>',
+            $html,
+            'Error of the element must be rendered.',
+        );
+    }
+
+    #[DataProviderExternal(ActiveFieldProvider::class, 'arrayAttributeBaseErrors')]
+    public function testArrayAttributeBaseErrors(string $attribute, string $expectedId): void
+    {
+        $this->helperForm->errorCssClass = 'has-error';
+        $this->activeField->attribute = $attribute;
+        $this->helperModel->addError($this->attributeName, 'Invalid base value');
+
+        $html = $this->activeField->textInput()->render();
+
+        self::assertStringContainsString(
+            "field-{$expectedId} has-error",
+            $html,
+            'Container must carry the error class of the base attribute.',
+        );
+        self::assertStringContainsString(
+            'aria-invalid="true"',
+            $html,
+            'Input must be marked invalid.',
+        );
+        self::assertStringContainsString(
+            '<div class="field-error">Invalid base value</div>',
+            $html,
+            'Error of the base attribute must be rendered.',
         );
     }
 

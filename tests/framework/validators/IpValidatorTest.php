@@ -454,4 +454,23 @@ class IpValidatorTest extends TestCase
             'Two negations must cancel each other out.',
         );
     }
+
+    public function testValidateValueRejectsTrailingNewline(): void
+    {
+        $validator = new IpValidator();
+        $subnetValidator = new IpValidator(['subnet' => null]);
+
+        self::assertFalse(
+            $validator->validate("192.168.10.11\n"),
+            'IPv4 address followed by a newline must be invalid.',
+        );
+        self::assertFalse(
+            $validator->validate("2008:fa::1\n"),
+            'IPv6 address followed by a newline must be invalid.',
+        );
+        self::assertFalse(
+            $subnetValidator->validate("192.168.10.0/24\n"),
+            'Subnet followed by a newline must be invalid.',
+        );
+    }
 }

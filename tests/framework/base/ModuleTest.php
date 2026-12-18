@@ -21,6 +21,7 @@ use yii\base\InvalidArgumentException;
 use yii\base\InvalidConfigException;
 use yii\base\InvalidRouteException;
 use yii\base\Module;
+use yiiunit\framework\base\stub\module\ModuleTest2Controller;
 use yiiunit\framework\base\stub\module\ModuleTestController;
 use yiiunit\framework\base\stub\module\TestModule;
 use yiiunit\framework\base\stub\module\VeryComplexNameTestController;
@@ -334,6 +335,15 @@ class ModuleTest extends TestCase
         self::assertNull(
             $module->createControllerByID('very---complex---name---test'),
             'Multiple consecutive hyphens must invalidate the route.',
+        );
+        self::assertInstanceOf(
+            ModuleTest2Controller::class,
+            $module->createControllerByID('module-test2'),
+            'Digit after a letter in the last segment must map to the class.',
+        );
+        self::assertNull(
+            $module->createControllerByID('module-test-2'),
+            'Segment starting with a digit must invalidate the route.',
         );
     }
 

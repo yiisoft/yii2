@@ -21,6 +21,27 @@ namespace yiiunit\framework\validators\providers;
 final class FileValidatorProvider
 {
     /**
+     * Provides files whose extension does or does not match their MIME type, with the allowed extensions.
+     *
+     * @return array test data with filename, allowed extensions and whether validation is expected to fail.
+     *
+     * @phpstan-return array<array-key, array{string, string[]|string|null, bool}>
+     */
+    public static function checkExtensionByMimeType(): array
+    {
+        return [
+            ['jpgLabelledTxt.txt', null, true],
+            ['odtLabelledJpg.jpg', null, true],
+            ['test.txt', null, false],
+            ['test.jpg', null, false],
+            ['jpgLabelledTxt.txt', ['txt', 'odt'], true],
+            ['odtLabelledJpg.jpg', 'jpg, gif, odt', true],
+            ['test.txt', 'txt, odt', false],
+            ['test.jpg', ['jpg', 'gif', 'odt'], false],
+        ];
+    }
+
+    /**
      * Provides invalid MIME type test cases for file validation.
      *
      * This provider supplies test cases with filenames, MIME type masks, and allowed extensions that are expected to

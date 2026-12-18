@@ -139,4 +139,46 @@ class UrlValidatorTest extends TestCase
         $val->validateAttribute($obj, 'attr_url');
         $this->assertTrue($obj->hasErrors('attr_url'));
     }
+
+    public function testValidateValueRejectsTrailingNewline(): void
+    {
+        $validator = new UrlValidator();
+
+        self::assertFalse(
+            $validator->validate("http://example.com\n"),
+            'Host followed by a newline must be invalid.',
+        );
+        self::assertFalse(
+            $validator->validate("http://example.com/path\n"),
+            'Path followed by a newline must be invalid.',
+        );
+        self::assertFalse(
+            $validator->validate("http://example.com/?query\n"),
+            'Query followed by a newline must be invalid.',
+        );
+        self::assertFalse(
+            $validator->validate("http://example.com/#fragment\n"),
+            'Fragment followed by a newline must be invalid.',
+        );
+        self::assertFalse(
+            $validator->validate("http://example.com/path\nmore"),
+            'Newline inside the path must be invalid.',
+        );
+        self::assertTrue(
+            $validator->validate('http://example.com/path'),
+            'Path without a newline must be valid.',
+        );
+        self::assertTrue(
+            $validator->validate('http://example.com/?query'),
+            'Query without a newline must be valid.',
+        );
+        self::assertTrue(
+            $validator->validate('http://example.com/#fragment'),
+            'Fragment without a newline must be valid.',
+        );
+        self::assertTrue(
+            $validator->validate("http://example.com/a\u{2028}b"),
+            'Unicode line separator is not a newline and must be valid.',
+        );
+    }
 }

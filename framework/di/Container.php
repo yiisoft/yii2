@@ -147,7 +147,7 @@ class Container extends Component
      * In this case, the constructor parameters and object configurations will be used
      * only if the class is instantiated the first time.
      *
-     * @template T of object
+     * @template T of object = object
      *
      * @param string|class-string<T>|Instance $class the class Instance, name, or an alias name (e.g. `foo`) that was previously
      * registered via [[set()]] or [[setSingleton()]].
@@ -378,7 +378,7 @@ class Container extends Component
      * This method will resolve dependencies of the specified class, instantiate them, and inject
      * them into the new instance of the specified class.
      *
-     * @template T of object
+     * @template T of object = object
      *
      * @param class-string<T> $class the class name
      * @param array $params constructor parameters

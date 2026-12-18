@@ -234,6 +234,42 @@ class DateValidatorTest extends TestCase
         $this->assertFalse($model->hasErrors('attr_date'));
     }
 
+    public function testIntlFallbackPreservesRequiredPhpDateFields(): void
+    {
+        $validator = new DateValidator(['format' => 'php:Y-m-d H:i:s.u', 'strictDateFormat' => true]);
+        $this->assertFalse($validator->validate('2025-03-11 12:15:22.'));
+
+        $validator->format = 'php:d M Y H:i:s.u';
+        $this->assertFalse($validator->validate('11 Mar 2025 12:15:22.'));
+
+        $validator->format = 'php:Y-m-dS';
+        $this->assertFalse($validator->validate('2025-03-11'));
+    }
+
+    /**
+     * Values produced by Formatter for `php:` formats use intl and may contain localized
+     * month names that the PHP parser can't read, so intl is used as a fallback.
+     * @see https://github.com/yiisoft/yii2/issues/17085
+     */
+    public function testIntlPhpFormatWithLocalizedMonth(): void
+    {
+        $val = new DateValidator(['format' => 'php:d M Y', 'locale' => 'de-DE']);
+        $this->assertTrue($val->validate('01 Feb. 2019'));
+
+        $val = new DateValidator(['format' => 'php:d M Y', 'locale' => 'fr-FR']);
+        $this->assertTrue($val->validate('01 févr. 2019'));
+
+        // the fallback enforces an exact round-trip, so normalized or invalid input is still rejected
+        $val = new DateValidator(['format' => 'php:d M Y', 'locale' => 'de-DE']);
+        $this->assertFalse($val->validate('01 Februar 2019'));
+        $this->assertFalse($val->validate('32 Feb. 2019'));
+
+        // the PHP parser remains the primary path and still rejects invalid values
+        $val = new DateValidator(['format' => 'php:d M Y']);
+        $this->assertTrue($val->validate('02 Feb 2019'));
+        $this->assertFalse($val->validate('32 Feb 2019'));
+    }
+
     /**
      * @dataProvider \yiiunit\framework\validators\providers\DateValidatorProvider::timestampFormats
      * @param string|null $format

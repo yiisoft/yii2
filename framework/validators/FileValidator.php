@@ -36,10 +36,12 @@ class FileValidator extends Validator
      */
     public $extensions;
     /**
-     * @var bool whether to check file type (extension) with mime-type. If extension produced by
+     * @var bool|null whether to check file type (extension) with mime-type. If extension produced by
      * file mime-type check differs from uploaded file extension, the file will be considered as invalid.
+     * When null, the check runs only if [[extensions]] is non-empty at validation time.
+     * @see mimeTypeMismatch for the customized message for mismatches.
      */
-    public $checkExtensionByMimeType = true;
+    public $checkExtensionByMimeType = null;
     /**
      * @var array|string|null a list of file MIME types that are allowed to be uploaded.
      * This can be either an array or a string consisting of file MIME types
@@ -148,6 +150,16 @@ class FileValidator extends Validator
      */
     public $wrongExtension;
     /**
+     * @var string the error message used when the uploaded file's extension name
+     * does not match its actual MIME type. For backwards compatibility, this message is only used if [[extensions]] is empty.
+     * You may use the following tokens in the message:
+     *
+     * - {attribute}: the attribute name
+     * - {file}: the uploaded file name
+     * @since 2.0.56
+     */
+    public $mimeTypeMismatch;
+    /**
      * @var string the error message used when the file has an mime type
      * that is not allowed by [[mimeTypes]] property.
      * You may use the following tokens in the message:
@@ -182,6 +194,9 @@ class FileValidator extends Validator
         }
         if ($this->wrongExtension === null) {
             $this->wrongExtension = Yii::t('yii', 'Only files with these extensions are allowed: {extensions}.');
+        }
+        if ($this->mimeTypeMismatch === null) {
+            $this->mimeTypeMismatch = Yii::t('yii', '{file} appears to be corrupted. Please check if the file extension is correct.');
         }
         if ($this->tooBig === null) {
             $this->tooBig = Yii::t('yii', 'The file "{file}" is too big. Its size cannot exceed {formattedLimit}.');
@@ -283,8 +298,11 @@ class FileValidator extends Validator
                             'formattedLimit' => Yii::$app->formatter->asShortSize($this->minSize),
                         ],
                     ];
-                } elseif (!empty($this->extensions) && !$this->validateExtension($value)) {
-                    return [$this->wrongExtension, ['file' => $value->name, 'extensions' => implode(', ', $this->extensions)]];
+                } elseif ((!empty($this->extensions) || $this->checkExtensionByMimeType) && !$this->validateExtension($value)) {
+                    if (!empty($this->extensions)) {
+                        return [$this->wrongExtension, ['file' => $value->name, 'extensions' => implode(', ', (array) $this->extensions)]];
+                    }
+                    return [$this->mimeTypeMismatch, ['file' => $value->name]];
                 } elseif (!empty($this->mimeTypes) && !$this->validateMimeType($value)) {
                     return [$this->wrongMimeType, ['file' => $value->name, 'mimeTypes' => implode(', ', $this->mimeTypes)]];
                 }
@@ -366,7 +384,7 @@ class FileValidator extends Validator
     {
         $extension = mb_strtolower($file->extension, 'UTF-8');
 
-        if ($this->checkExtensionByMimeType) {
+        if ($this->checkExtensionByMimeType ?? !empty($this->extensions)) {
             $mimeType = FileHelper::getMimeType($file->tempName, null, false);
             if ($mimeType === null) {
                 return false;

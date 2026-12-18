@@ -8,8 +8,12 @@
 
 namespace yiiunit\framework\grid;
 
-use yiiunit\TestCase;
+use Yii;
+use yii\data\ArrayDataProvider;
 use yii\grid\ActionColumn;
+use yii\grid\GridView;
+use yii\web\Controller;
+use yiiunit\TestCase;
 
 /**
  * @author Vitaly S. <fornit1917@gmail.com>
@@ -34,6 +38,101 @@ class ActionColumnTest extends TestCase
 
         $column = new ActionColumn(['template' => '{view} {view-items}']);
         $this->assertEquals(['view'], array_keys($column->buttons));
+
+        $column = new ActionColumn(['template' => 'view}']);
+        $this->assertEmpty($column->buttons);
+    }
+
+    public function testDefaultButtonWithCustomName(): void
+    {
+        $column = new ActionColumn(['template' => '{approve}']);
+
+        $this->invokeMethod($column, 'initDefaultButton', ['approve', 'check']);
+
+        $column->urlCreator = static fn (): string => '/test';
+
+        $result = $column->renderDataCell([], 1, 0);
+
+        self::assertStringContainsString(
+            'title="Approve"',
+            $result,
+            'Title must be derived from the button name.',
+        );
+        self::assertStringContainsString(
+            'aria-label="Approve"',
+            $result,
+            'ARIA label must be derived from the button name.',
+        );
+    }
+
+    public function testCreateUrlWithoutUrlCreator(): void
+    {
+        $this->mockWebApplication(
+            [
+                'components' => [
+                    'urlManager' => [
+                        'enablePrettyUrl' => true,
+                        'showScriptName' => false,
+                    ],
+                ],
+            ],
+        );
+
+        Yii::$app->controller = new Controller('site', Yii::$app);
+
+        $column = new ActionColumn(
+            [
+                'grid' => new GridView(
+                    [
+                        'dataProvider' => new ArrayDataProvider(['allModels' => [['id' => 1]]]),
+                    ],
+                ),
+            ],
+        );
+
+        self::assertSame(
+            '/site/view?id=5',
+            $column->createUrl('view', ['id' => 1], 5, 0),
+            'Scalar key must become the id parameter of the current controller route.',
+        );
+        self::assertSame(
+            '/site/update?pk1=1&pk2=2',
+            $column->createUrl('update', ['id' => 1], ['pk1' => 1, 'pk2' => 2], 0),
+            'Composite key must become the route parameters.',
+        );
+    }
+
+    public function testCreateUrlWithController(): void
+    {
+        $this->mockWebApplication(
+            [
+                'components' => [
+                    'urlManager' => [
+                        'enablePrettyUrl' => true,
+                        'showScriptName' => false,
+                    ],
+                ],
+            ],
+        );
+
+        Yii::$app->controller = new Controller('site', Yii::$app);
+
+        $column = new ActionColumn(
+            [
+                'controller' => 'admin/post',
+                'grid' => new GridView(
+                    [
+                        'dataProvider' => new ArrayDataProvider(['allModels' => [['id' => 1]]]),
+                    ],
+                ),
+            ],
+        );
+
+        self::assertSame(
+            '/admin/post/view?id=1',
+            $column->createUrl('view', ['id' => 1], 1, 0),
+            'Configured controller must prefix the route.',
+        );
     }
 
     public function testRenderDataCell(): void
@@ -87,6 +186,7 @@ class ActionColumnTest extends TestCase
         ];
         $columnContents = $column->renderDataCell(['id' => 1], 1, 0);
         $this->assertStringNotContainsString('update_button', $columnContents);
+        $this->assertSame('<td></td>', $columnContents);
 
         //test invisible button (condition is callback)
         $column->visibleButtons = [
