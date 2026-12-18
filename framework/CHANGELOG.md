@@ -1,6 +1,12 @@
 Yii Framework 2 Change Log
 ==========================
 
+2.0.57 under development
+------------------------
+
+- Bug #21212: Fix `yii\validators\DateValidator` rejecting localized day periods and dates formatted with `php:c` or `php:r` when intl is available (samdark)
+
+
 2.0.56 under development
 ------------------------
 
