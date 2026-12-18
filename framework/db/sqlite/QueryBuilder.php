@@ -13,6 +13,7 @@ use yii\base\NotSupportedException;
 use yii\db\ColumnSchemaBuilder;
 use yii\db\Connection;
 use yii\db\Expression;
+use yii\db\ExpressionBuilder;
 use yii\db\ExpressionInterface;
 use yii\db\Query;
 use yii\helpers\StringHelper;
@@ -484,25 +485,35 @@ class QueryBuilder extends \yii\db\QueryBuilder
      */
     public function build($query, $params = [])
     {
+        return $this->buildQuery($query, $params);
+    }
+
+    private function buildQuery($query, $params, &$bindings = null)
+    {
         $query = $query->prepare($this);
 
         $params = empty($params) ? $query->params : array_merge($params, $query->params);
-        $query = $this->prepareSelectExpressions($query, $params);
 
+        if ($query->union || $query->groupBy || $query->orderBy) {
+            $bindings ??= [];
+        }
+        $select = $bindings === null ? $query->select : $this->prepareColumnExpressions($query->select, $params, $bindings);
         $clauses = [
-            $this->buildSelect($query->select, $params, $query->distinct, $query->selectOption),
+            $this->buildSelect($select, $params, $query->distinct, $query->selectOption),
             $this->buildFrom($query->from, $params),
             $this->buildJoin($query->join, $params),
             $this->buildWhere($query->where, $params),
-            $this->buildGroupBy($this->prepareColumnExpressions($query->groupBy, $params)),
+            $this->buildGroupBy($this->prepareColumnExpressions($query->groupBy, $params, $bindings)),
             $this->buildHaving($query->having, $params),
         ];
 
         $sql = implode($this->separator, array_filter($clauses));
-        $orderBy = $this->prepareColumnExpressions($query->orderBy, $params);
+        $orderBy = $this->prepareColumnExpressions($query->orderBy, $params, $bindings);
         $sql = $this->buildOrderByAndLimit($sql, $orderBy, $query->limit, $query->offset);
 
-        $union = $this->buildUnion($query->union, $params);
+        $union = $bindings && $query->union
+            ? $this->buildCompoundQuery($query->union, $params, $bindings)
+            : $this->buildUnion($query->union, $params);
         if ($union !== '') {
             $sql = "$sql{$this->separator}$union";
         }
@@ -520,6 +531,12 @@ class QueryBuilder extends \yii\db\QueryBuilder
      */
     public function buildUnion($unions, &$params)
     {
+        return $this->buildCompoundQuery($unions, $params, []);
+    }
+
+    // SQLite matches the final ORDER BY against the result columns of every UNION member.
+    private function buildCompoundQuery($unions, &$params, $bindings)
+    {
         if (empty($unions)) {
             return '';
         }
@@ -529,7 +546,14 @@ class QueryBuilder extends \yii\db\QueryBuilder
         foreach ($unions as $i => $union) {
             $query = $union['query'];
             if ($query instanceof Query) {
-                list($unions[$i]['query'], $params) = $this->build($query, $params);
+                if ($this->hasConflictingParams($query, $params)) {
+                    $local = [];
+                    list($sql, $values) = $this->buildQuery($query, [], $local);
+                    $builder = new ExpressionBuilder($this);
+                    $unions[$i]['query'] = $builder->buildColumn(new Expression($sql, $values), $params, $bindings, $local);
+                } else {
+                    list($unions[$i]['query'], $params) = $this->buildQuery($query, $params, $bindings);
+                }
             }
 
             $result .= ' UNION ' . ($union['all'] ? 'ALL ' : '') . ' ' . $unions[$i]['query'];

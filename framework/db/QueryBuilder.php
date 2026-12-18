@@ -230,21 +230,21 @@ class QueryBuilder extends \yii\base\BaseObject
         $query = $query->prepare($this);
 
         $params = empty($params) ? $query->params : array_merge($params, $query->params);
-        if ($this instanceof pgsql\QueryBuilder) {
-            $query = $this->prepareSelectExpressions($query, $params);
-        }
 
+        // PostgreSQL compares placeholders when matching GROUP BY and ORDER BY to SELECT.
+        $bindings = $this instanceof pgsql\QueryBuilder && ($query->groupBy || $query->orderBy) ? [] : null;
+        $select = $bindings === null ? $query->select : $this->prepareColumnExpressions($query->select, $params, $bindings);
         $clauses = [
-            $this->buildSelect($query->select, $params, $query->distinct, $query->selectOption),
+            $this->buildSelect($select, $params, $query->distinct, $query->selectOption),
             $this->buildFrom($query->from, $params),
             $this->buildJoin($query->join, $params),
             $this->buildWhere($query->where, $params),
-            $this->buildGroupBy($this->prepareColumnExpressions($query->groupBy, $params)),
+            $this->buildGroupBy($this->prepareColumnExpressions($query->groupBy, $params, $bindings)),
             $this->buildHaving($query->having, $params),
         ];
 
         $sql = implode($this->separator, array_filter($clauses));
-        $orderBy = $this->prepareColumnExpressions($query->orderBy, $params);
+        $orderBy = $this->prepareColumnExpressions($query->orderBy, $params, $bindings);
         $sql = $this->buildOrderByAndLimit($sql, $orderBy, $query->limit, $query->offset);
 
         $union = $this->buildUnion($query->union, $params);
@@ -261,72 +261,24 @@ class QueryBuilder extends \yii\base\BaseObject
     }
 
     /**
-     * PostgreSQL and SQLite can require GROUP BY and ORDER BY to match a selected expression
-     * exactly. Reuse its SQL after resolving parameter name collisions in the SELECT list.
-     * @param Query $query
-     * @param array $params
-     * @return Query
-     * @since 2.0.56
-     */
-    protected function prepareSelectExpressions($query, &$params)
-    {
-        // SQLite places the compound query's ORDER BY on the last UNION member.
-        $last = $this instanceof sqlite\QueryBuilder && $query->union ? array_key_last($query->union) : null;
-        $member = $last === null ? null : $query->union[$last]['query'];
-        $unionOrder = $member instanceof Query ? $member->orderBy : null;
-        if (empty($query->select) || (!$query->groupBy && !$query->orderBy && !$unionOrder)) {
-            return $query;
-        }
-
-        $select = $query->select;
-        $resolved = null;
-        $replace = function ($column) use ($select, &$resolved, &$params) {
-            if (!$column instanceof Expression || !$column->params) {
-                return $column;
-            }
-            foreach ($select as $key => $item) {
-                if ($item instanceof Expression
-                    && $item->expression === $column->expression
-                    && $item->params === $column->params
-                ) {
-                    $resolved ??= $this->prepareColumnExpressions($select, $params);
-                    return $resolved[$key];
-                }
-            }
-            return $column;
-        };
-
-        $groupBy = array_map($replace, $query->groupBy ?? []);
-        $orderBy = array_map($replace, $query->orderBy ?? []);
-        $unionOrderBy = array_map($replace, $unionOrder ?? []);
-        if ($resolved === null) {
-            return $query;
-        }
-
-        $query = clone $query;
-        $query->select = $resolved;
-        $query->groupBy = $groupBy;
-        $query->orderBy = $orderBy;
-        if ($unionOrderBy) {
-            $query->union[$last]['query'] = clone $member;
-            $query->union[$last]['query']->orderBy = $unionOrderBy;
-        }
-        return $query;
-    }
-
-    /**
-     * Resolves GROUP BY and ORDER BY expressions against the query's parameters so that
+     * Resolves SELECT, GROUP BY and ORDER BY expressions against the query's parameters so that
      * renamed placeholders are retained when the driver formats the clause.
      * @param array|null $columns
      * @param array $params query parameters
+     * @param array|null $bindings Shared column bindings for PostgreSQL and SQLite.
      * @return array|null the columns with their expressions resolved
      * @since 2.0.56
      */
-    protected function prepareColumnExpressions($columns, &$params)
+    protected function prepareColumnExpressions($columns, &$params, &$bindings = null)
     {
         foreach ($columns ?? [] as $key => $column) {
             if ($column instanceof ExpressionInterface) {
-                $columns[$key] = new Expression($this->buildExpression($column, $params));
+                $builder = $bindings !== null && $column instanceof Expression ? $this->getExpressionBuilder($column) : null;
+                if ($builder !== null && get_class($builder) === ExpressionBuilder::class) {
+                    $columns[$key] = new Expression($builder->buildColumn($column, $params, $bindings));
+                } else {
+                    $columns[$key] = new Expression($this->buildExpression($column, $params));
+                }
             }
         }
 
@@ -1541,6 +1493,24 @@ class QueryBuilder extends \yii\base\BaseObject
     }
 
     /**
+     * Build a UNION member separately if merging its explicit parameters would overwrite outer values.
+     * @since 2.0.56
+     */
+    protected function hasConflictingParams($query, $params)
+    {
+        foreach ($query->params as $key => $value) {
+            if (is_string($key)) {
+                $name = ltrim($key, ':');
+                $existing = array_key_exists($name, $params) ? $name : ':' . $name;
+                if (array_key_exists($existing, $params) && $params[$existing] !== $value) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    /**
      * @param array $unions
      * @param array $params the binding parameters to be populated
      * @return string the UNION clause built from [[Query::$union]].
@@ -1556,7 +1526,12 @@ class QueryBuilder extends \yii\base\BaseObject
         foreach ($unions as $i => $union) {
             $query = $union['query'];
             if ($query instanceof Query) {
-                list($unions[$i]['query'], $params) = $this->build($query, $params);
+                if ($this->hasConflictingParams($query, $params)) {
+                    list($sql, $values) = $this->build($query);
+                    $unions[$i]['query'] = $this->buildExpression(new Expression($sql, $values), $params);
+                } else {
+                    list($unions[$i]['query'], $params) = $this->build($query, $params);
+                }
             }
 
             $result .= 'UNION ' . ($union['all'] ? 'ALL ' : '') . '( ' . $unions[$i]['query'] . ' ) ';
