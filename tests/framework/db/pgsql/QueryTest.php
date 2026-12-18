@@ -9,6 +9,7 @@
 namespace yiiunit\framework\db\pgsql;
 
 use yii\db\Expression;
+use yii\db\PdoValue;
 use yii\db\Query;
 
 /**
@@ -60,11 +61,11 @@ class QueryTest extends \yiiunit\framework\db\QueryTest
         $this->assertEquals([0, 1], $query->column($this->getConnection()));
     }
 
-    public function testGroupByRenamedSelectedExpression(): void
+    public function testGroupByAndHavingUseRenamedSelectedExpression(): void
     {
         $bucket = new Expression('id / :size', [':size' => 3]);
         $query = (new Query())->select([new Expression('COUNT(*) + :size', [':size' => 1]), 'bucket' => $bucket])
-            ->from('item')->groupBy([$bucket])->orderBy([$bucket]);
+            ->from('item')->groupBy([$bucket])->having(['>=', $bucket, 0])->orderBy([$bucket]);
 
         $this->assertEquals([3, 4], $query->column($this->getConnection()));
     }
@@ -107,5 +108,80 @@ class QueryTest extends \yiiunit\framework\db\QueryTest
         $query = (new Query())->select($selected)->distinct()->from('item')->orderBy([$order]);
 
         $this->assertEquals([6, 5, 4, 3, 2], $query->column($this->getConnection()));
+    }
+
+    public function testDistinctWithEquivalentTypedParameters(): void
+    {
+        $select = new Expression('id + :n', [':n' => new PdoValue(1, \PDO::PARAM_INT)]);
+        $order = new Expression('id + :n DESC', ['n' => new PdoValue(1, \PDO::PARAM_INT)]);
+        $query = (new Query())->select($select)->distinct()->from('item')->orderBy([$order]);
+
+        $this->assertEquals([6, 5, 4, 3, 2], $query->column($this->getConnection()));
+    }
+
+    public function testOrderByDistinctIntegerBoundAsText(): void
+    {
+        $select = new Expression('id + :n', [':n' => 1]);
+        $order = new Expression('id + :n DESC', [':n' => new PdoValue(1, \PDO::PARAM_STR)]);
+        $query = (new Query())->select($select)->from('item')->distinct()->orderBy([$order]);
+
+        $this->assertEquals([6, 5, 4, 3, 2], $query->column($this->getConnection()));
+    }
+
+    public function testUnionKeepsInheritedParameter(): void
+    {
+        $outer = (new Query())->select(new Expression(':n::int, :qp1::int'))->params([':n' => 1, ':qp1' => 99]);
+        $member = (new Query())->select(new Expression(':n::int, :qp1::int'))->from('item')
+            ->params(['n' => 2])->where(['id' => 5]);
+        $rows = $outer->union($member)->createCommand($this->getConnection())->queryAll(\PDO::FETCH_NUM);
+
+        $this->assertEqualsCanonicalizing([[1, 99], [2, 99]], $rows);
+    }
+
+    public function testUnionWithNestedComments(): void
+    {
+        $outer = (new Query())->select(new Expression(":n::int, ''", [':n' => 1]));
+        $member = (new Query())->select(new Expression("/* outer /* inner */ ' :n */ :n::int, ''"))->params([':n' => 2]);
+
+        list($sql, $params) = $this->getConnection()->getQueryBuilder()->build($outer->union($member));
+
+        $this->assertStringContainsString("/* outer /* inner */ ' :n */ :n1::int, ''", $sql);
+        $this->assertSame([':n' => 1, ':n1' => 2], $params);
+    }
+
+    public function testEquivalentBindingFormats(): void
+    {
+        $select = new Expression('id + :n', [':n' => new PdoValue(1, \PDO::PARAM_INT)]);
+        $group = new Expression('id + :n', [':n' => [1, \PDO::PARAM_INT]]);
+        $order = new Expression('id + :n DESC', ['n' => 1]);
+        $query = (new Query())->select($select)->from('item')->groupBy([$group])->orderBy([$order]);
+
+        $this->assertEquals([6, 5, 4, 3, 2], $query->column($this->getConnection()));
+    }
+
+    public function testStandardConformingBackslashes(): void
+    {
+        $query = (new Query())->select([
+            'first' => new Expression(':n::int', [':n' => 1]),
+            'second' => new Expression("length('\\') + :n + length('tail')", [':n' => 2]),
+        ]);
+
+        $this->assertEquals(['first' => 1, 'second' => 7], $query->one($this->getConnection()));
+    }
+
+    public function testCustomBuilderRetainsBindings(): void
+    {
+        $db = $this->getConnection();
+        $builder = new class($db->getQueryBuilder()) extends \yii\db\ExpressionBuilder {
+            public function build(\yii\db\ExpressionInterface $expression, array &$params = [])
+            {
+                return parent::build($expression, $params) . ' + 1';
+            }
+        };
+        $db->getQueryBuilder()->setExpressionBuilders([Expression::class => get_class($builder)]);
+        $item = new Expression('id + :n', [':n' => 1]);
+        $query = (new Query())->select(['next' => $item])->from('item')->distinct()->orderBy([$item]);
+
+        $this->assertEquals([3, 4, 5, 6, 7], array_column($query->all($db), 'next'));
     }
 }

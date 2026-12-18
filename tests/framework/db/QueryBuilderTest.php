@@ -1355,6 +1355,16 @@ abstract class QueryBuilderTest extends DatabaseTestCase
         }
     }
 
+    public function testUnusedQueryParameterAfterExpressionRename(): void
+    {
+        $query = (new Query())->select(new Expression('id + :n', [':n' => 1]))->from('item')->params([':n' => 2]);
+
+        list($sql, $params) = $this->getQueryBuilder()->build($query);
+        $this->assertCount(1, $params);
+        $this->assertSame([1], array_values($params));
+        $this->assertStringContainsString('id + ' . key($params), $sql);
+    }
+
     public function testGroupAndOrderExpressionsShareQueryParameters(): void
     {
         $query = (new Query())->select(new Expression(':n', [':n' => 1]))

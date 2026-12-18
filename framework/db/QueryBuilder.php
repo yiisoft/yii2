@@ -30,6 +30,7 @@ use yii\helpers\StringHelper;
  * ```
  * @property-write string[] $expressionBuilders Array of builders that should be merged with the pre-defined
  * ones in [[expressionBuilders]] property.
+ * @property-read ExpressionParameters $expressionParameters
  *
  * @author Qiang Xue <qiang.xue@gmail.com>
  * @since 2.0
@@ -106,6 +107,10 @@ class QueryBuilder extends \yii\base\BaseObject
      * @since 2.0.14
      */
     protected $expressionBuilders = [];
+    /**
+     * @var ExpressionParameters|null Placeholder names shared within a statement.
+     */
+    private $_expressionParameters;
 
 
     /**
@@ -229,27 +234,45 @@ class QueryBuilder extends \yii\base\BaseObject
     {
         $query = $query->prepare($this);
 
-        $params = empty($params) ? $query->params : array_merge($params, $query->params);
+        if ($this->_expressionParameters !== null) {
+            return $this->buildQuery($query, $params);
+        }
 
-        // PostgreSQL compares placeholders when matching GROUP BY and ORDER BY to SELECT.
-        $bindings = $this instanceof pgsql\QueryBuilder && ($query->groupBy || $query->orderBy) ? [] : null;
-        $select = $bindings === null ? $query->select : $this->prepareColumnExpressions($query->select, $params, $bindings);
+        $this->_expressionParameters = new ExpressionParameters($this);
+        try {
+            list($sql, $values) = $this->buildQuery($query, $params);
+            $this->_expressionParameters->removeUnused($sql, $values, $params);
+            return [$sql, $values];
+        } finally {
+            $this->_expressionParameters = null;
+        }
+    }
+
+    private function buildQuery($query, $params)
+    {
+        $params = empty($params) ? ($query->params ?? []) : array_merge($params, $query->params ?? []);
+        $this->_expressionParameters->shareColumns($query);
+        $select = $this->buildSelect($query->select, $params, $query->distinct, $query->selectOption);
+        $this->_expressionParameters->rememberSelect($select, $params);
         $clauses = [
-            $this->buildSelect($select, $params, $query->distinct, $query->selectOption),
+            $select,
             $this->buildFrom($query->from, $params),
             $this->buildJoin($query->join, $params),
             $this->buildWhere($query->where, $params),
-            $this->buildGroupBy($this->prepareColumnExpressions($query->groupBy, $params, $bindings)),
+            $this->buildGroupBy($this->prepareColumnExpressions($query->groupBy, $params)),
             $this->buildHaving($query->having, $params),
         ];
 
         $sql = implode($this->separator, array_filter($clauses));
-        $orderBy = $this->prepareColumnExpressions($query->orderBy, $params, $bindings);
+        $orderBy = $this->prepareColumnExpressions($query->orderBy, $params);
         $sql = $this->buildOrderByAndLimit($sql, $orderBy, $query->limit, $query->offset);
 
         $union = $this->buildUnion($query->union, $params);
         if ($union !== '') {
-            $sql = "($sql){$this->separator}$union";
+            if (!$this instanceof sqlite\QueryBuilder) {
+                $sql = "($sql)";
+            }
+            $sql .= $this->separator . $union;
         }
 
         $with = $this->buildWithQueries($query->withQueries, $params);
@@ -261,28 +284,32 @@ class QueryBuilder extends \yii\base\BaseObject
     }
 
     /**
-     * Resolves SELECT, GROUP BY and ORDER BY expressions against the query's parameters so that
+     * Resolves GROUP BY and ORDER BY expressions against the query's parameters so that
      * renamed placeholders are retained when the driver formats the clause.
      * @param array|null $columns
      * @param array $params query parameters
-     * @param array|null $bindings Shared column bindings for PostgreSQL and SQLite.
      * @return array|null the columns with their expressions resolved
      * @since 2.0.56
      */
-    protected function prepareColumnExpressions($columns, &$params, &$bindings = null)
+    protected function prepareColumnExpressions($columns, &$params)
     {
         foreach ($columns ?? [] as $key => $column) {
             if ($column instanceof ExpressionInterface) {
-                $builder = $bindings !== null && $column instanceof Expression ? $this->getExpressionBuilder($column) : null;
-                if ($builder !== null && get_class($builder) === ExpressionBuilder::class) {
-                    $columns[$key] = new Expression($builder->buildColumn($column, $params, $bindings));
-                } else {
-                    $columns[$key] = new Expression($this->buildExpression($column, $params));
-                }
+                $columns[$key] = new PreparedExpression($this->getExpressionParameters()->buildReference($column, $params));
             }
         }
 
         return $columns;
+    }
+
+    /**
+     * @return ExpressionParameters
+     * @internal
+     * @since 2.0.56
+     */
+    public function getExpressionParameters()
+    {
+        return $this->_expressionParameters ?? new ExpressionParameters($this);
     }
 
     /**
@@ -1389,7 +1416,9 @@ class QueryBuilder extends \yii\base\BaseObject
             return '';
         }
         foreach ($columns as $i => $column) {
-            if ($column instanceof ExpressionInterface) {
+            if ($column instanceof PreparedExpression) {
+                $columns[$i] = $column->expression;
+            } elseif ($column instanceof ExpressionInterface) {
                 $columns[$i] = $this->buildExpression($column);
             } elseif (strpos($column, '(') === false) {
                 $columns[$i] = $this->db->quoteColumnName($column);
@@ -1444,7 +1473,9 @@ class QueryBuilder extends \yii\base\BaseObject
         }
         $orders = [];
         foreach ($columns as $name => $direction) {
-            if ($direction instanceof ExpressionInterface) {
+            if ($direction instanceof PreparedExpression) {
+                $orders[] = $direction->expression;
+            } elseif ($direction instanceof ExpressionInterface) {
                 $orders[] = $this->buildExpression($direction);
             } else {
                 $orders[] = $this->db->quoteColumnName($name) . ($direction === SORT_DESC ? ' DESC' : '');
@@ -1493,21 +1524,38 @@ class QueryBuilder extends \yii\base\BaseObject
     }
 
     /**
-     * Build a UNION member separately if merging its explicit parameters would overwrite outer values.
+     * Builds a UNION member without letting its explicit parameters overwrite outer bindings.
+     * @param Query $query
+     * @param array $params
+     * @return string
      * @since 2.0.56
      */
-    protected function hasConflictingParams($query, $params)
+    protected function buildUnionMember($query, &$params)
     {
-        foreach ($query->params as $key => $value) {
+        $inherited = $params;
+        foreach ($query->params ?? [] as $key => $value) {
             if (is_string($key)) {
-                $name = ltrim($key, ':');
-                $existing = array_key_exists($name, $params) ? $name : ':' . $name;
-                if (array_key_exists($existing, $params) && $params[$existing] !== $value) {
-                    return true;
-                }
+                $bare = ltrim($key, ':');
+                unset($inherited[$bare], $inherited[':' . $bare]);
             }
         }
-        return false;
+        if ($inherited === $params) {
+            list($sql, $params) = $this->build($query, $params);
+            return $sql;
+        }
+
+        // Keep inherited names occupied while allocating generated parameters.
+        $outer = $this->_expressionParameters;
+        $member = new ExpressionParameters($this, $outer);
+        $this->_expressionParameters = $member;
+        try {
+            list($sql, $values) = $this->build($query, $inherited);
+        } finally {
+            $this->_expressionParameters = $outer;
+        }
+
+        $member->removeUnused($sql, $values, $inherited);
+        return $this->getExpressionParameters()->bind($sql, array_diff_key($values, $inherited), $params, $member);
     }
 
     /**
@@ -1526,12 +1574,7 @@ class QueryBuilder extends \yii\base\BaseObject
         foreach ($unions as $i => $union) {
             $query = $union['query'];
             if ($query instanceof Query) {
-                if ($this->hasConflictingParams($query, $params)) {
-                    list($sql, $values) = $this->build($query);
-                    $unions[$i]['query'] = $this->buildExpression(new Expression($sql, $values), $params);
-                } else {
-                    list($unions[$i]['query'], $params) = $this->build($query, $params);
-                }
+                $unions[$i]['query'] = $this->buildUnionMember($query, $params);
             }
 
             $result .= 'UNION ' . ($union['all'] ? 'ALL ' : '') . '( ' . $unions[$i]['query'] . ' ) ';
