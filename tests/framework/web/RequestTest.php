@@ -724,6 +724,16 @@ class RequestTest extends TestCase
                 '/srv/web/index.php',
                 '/shop/index.php',
             ],
+            'alias contains a directory named like the script' => [
+                ['CONTEXT_PREFIX' => '/alias/index.php/foo', 'SCRIPT_NAME' => '/alias/index.php/foo/index.php'],
+                '/srv/web/index.php',
+                '/alias/index.php/foo/index.php',
+            ],
+            'path info after an alias containing the script name' => [
+                ['CONTEXT_PREFIX' => '/alias/index.php/foo', 'SCRIPT_NAME' => '/alias/index.php/foo/index.php/x/index.php'],
+                '/srv/web/index.php',
+                '/alias/index.php/foo/index.php',
+            ],
             'SCRIPT_NAME under a URL alias with path info' => [
                 ['SCRIPT_NAME' => '/shop/index.php/orders/index.php'],
                 '/srv/web/index.php',
