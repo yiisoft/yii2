@@ -396,7 +396,7 @@ class PageCacheTest extends TestCase
                 'variations' => $testCase,
             ]);
             Yii::$app->params['dynamic'] = $dynamic = Yii::$app->security->generateRandomString();
-            $this->assertNotSame($expected, $filter->beforeAction($action), $expected);
+            $this->assertNotSame($expected, $filter->beforeAction($action), $testCase['name']);
             ob_start();
             Yii::$app->response->send();
             ob_end_clean();

@@ -574,7 +574,8 @@ class BaseHtml
      * Generates an input type of the given type.
      * @param string $type the type attribute.
      * @param string|null $name the name attribute. If it is null, the name attribute will not be generated.
-     * @param string|null $value the value attribute. If it is null, the value attribute will not be generated.
+     * @param string|array|null $value the value attribute. If it is null, the value attribute will not be generated.
+     * If it is an array, an empty value will be rendered.
      * @param array $options the tag options in terms of name-value pairs. These will be rendered as
      * the attributes of the resulting tag. The values will be HTML-encoded using [[encode()]].
      * If a value is null, the corresponding attribute will not be rendered.
@@ -2033,9 +2034,8 @@ class BaseHtml
             self::validateAttributeName($name);
 
             if (is_bool($value)) {
-                if ($value) {
-                    $html .= " $name";
-                }
+                // `false` is skipped above, so only `true` gets here
+                $html .= " $name";
             } elseif (is_array($value)) {
                 if (in_array($name, static::$dataAttributes)) {
                     foreach ($value as $n => $v) {
@@ -2048,9 +2048,8 @@ class BaseHtml
                         if (is_array($v)) {
                             $html .= " $name-$n='" . Json::htmlEncode($v) . "'";
                         } elseif (is_bool($v)) {
-                            if ($v) {
-                                $html .= " $name-$n";
-                            }
+                            // `false` is skipped above, so only `true` gets here
+                            $html .= " $name-$n";
                         } elseif ($v !== null) {
                             $html .= " $name-$n=\"" . static::encode($v) . '"';
                         }
