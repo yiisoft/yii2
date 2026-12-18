@@ -18,49 +18,55 @@ final class ExpressionParameters
 {
     /** @var QueryBuilder */
     private $queryBuilder;
-    /** @var bool Whether the current expression refers to a compound result column. */
+    /** @var bool Whether names can be reused in this database driver. */
+    private $supportsReuse;
+    /** @var Query|null Query whose SELECT list is being built. */
+    private $selecting;
+    /** @var bool Whether a clause refers to a selected or grouped expression. */
     private $resolving = false;
     /** @var array|null Bindings of selected columns in a SQLite compound query. */
     private $selected;
-    /** @var array<string, bool> Shared names, true when used in GROUP BY or ORDER BY. */
-    private $shared = [];
     /** @var array<string, string> Assigned placeholders mapped to their original names. */
     private $aliases = [];
 
     public function __construct(QueryBuilder $queryBuilder, ?self $outer = null)
     {
         $this->queryBuilder = $queryBuilder;
+        $this->supportsReuse = $queryBuilder instanceof sqlite\QueryBuilder || $queryBuilder instanceof pgsql\QueryBuilder;
         $this->selected = $outer->selected ?? null;
     }
 
-    public function shareColumns(Query $query): void
+    public function buildSelect(Query $query, &$params): string
     {
-        if (!$this->queryBuilder instanceof pgsql\QueryBuilder && !$this->queryBuilder instanceof sqlite\QueryBuilder) {
-            return;
-        }
-
-        // PostgreSQL compares grouped and ordered expressions by parameter identity.
-        // SQLite can match ORDER BY against the select list of any UNION member.
         if ($query->union && $this->queryBuilder instanceof sqlite\QueryBuilder) {
             $this->selected = $this->selected ?? [];
         }
-        foreach (['select', 'groupBy', 'orderBy'] as $clause) {
-            foreach ($query->$clause ?? [] as $column) {
-                if (!$column instanceof Expression) {
-                    continue;
-                }
-                foreach ($column->params ?: ($query->params ?? []) as $key => $value) {
-                    $name = ':' . ltrim((string) $key, ':');
-                    $this->shared[$name] = $clause !== 'select' || !empty($this->shared[$name]);
-                }
-            }
+        $previous = $this->selecting;
+        $this->selecting = $query;
+        try {
+            $sql = $this->queryBuilder->buildSelect($query->select, $params, $query->distinct, $query->selectOption);
+        } finally {
+            $this->selecting = $previous;
+        }
+        $this->rememberSelect($sql, $params);
+        return $sql;
+    }
+
+    public function buildHaving($condition, &$params): string
+    {
+        $previous = $this->resolving;
+        $this->resolving = $this->queryBuilder instanceof pgsql\QueryBuilder;
+        try {
+            return $this->queryBuilder->buildHaving($condition, $params);
+        } finally {
+            $this->resolving = $previous;
         }
     }
 
     /**
      * Record parameters used by SELECT, including those provided by Query::params().
      */
-    public function rememberSelect(string $sql, array $params): void
+    private function rememberSelect(string $sql, array $params): void
     {
         if ($this->selected === null || !$params) {
             return;
@@ -78,7 +84,8 @@ final class ExpressionParameters
     public function buildReference(ExpressionInterface $column, &$params): string
     {
         $previous = $this->resolving;
-        $this->resolving = $this->selected && $column instanceof Expression;
+        // Conditions and arrays can build their own nested parameterized expressions.
+        $this->resolving = !$column instanceof Query;
         try {
             return $this->queryBuilder->buildExpression($column, $params);
         } finally {
@@ -112,7 +119,7 @@ final class ExpressionParameters
         foreach ($values as $key => $value) {
             $placeholder = ':' . ltrim((string) $key, ':');
             $name = $member->aliases[$placeholder] ?? $placeholder;
-            if ($this->resolving) {
+            if ($this->resolving && $this->selected) {
                 $value = $this->selectedValue($name, $value);
             }
             $bare = substr($name, 1);
@@ -148,7 +155,6 @@ final class ExpressionParameters
         $params = array_merge($params, $newParams);
         $this->aliases += $aliases;
         if ($member !== null) {
-            $this->shared += $member->shared;
             $this->selected = $member->selected;
         }
         return $sql;
@@ -156,11 +162,11 @@ final class ExpressionParameters
 
     private function findBinding(string $name, string $key, $value, array $params, ?self $member): ?string
     {
-        if (!isset($this->shared[$name]) && !isset($member->shared[$name])) {
+        if (!$this->supportsReuse || (!$this->resolving && $this->selecting === null && $member === null)) {
             return null;
         }
         $reference = $this->queryBuilder instanceof pgsql\QueryBuilder
-            && (!empty($this->shared[$name]) || !empty($member->shared[$name]));
+            && ($this->resolving || ($this->selecting && ($this->selecting->groupBy || $this->selecting->orderBy)));
         if (array_key_exists($key, $params) && $this->sameValue($params[$key], $value, $reference)) {
             return $name;
         }
@@ -200,20 +206,7 @@ final class ExpressionParameters
 
     private function binding($value, bool $reference): array
     {
-        // Match the binding formats accepted by Command::bindValues().
-        if ($value instanceof PdoValue) {
-            $type = $value->getType();
-            $value = $value->getValue();
-        } elseif (is_array($value)) {
-            list($value, $type) = $value;
-        } else {
-            if ($value instanceof \BackedEnum) {
-                $value = $value->value;
-            } elseif ($value instanceof \UnitEnum) {
-                $value = $value->name;
-            }
-            $type = $this->queryBuilder->db->getSchema()->getPdoType($value);
-        }
+        list($value, $type) = Command::prepareBinding($value, $this->queryBuilder->db->getSchema());
 
         // PDO_PGSQL sends integers and strings as text. Grouping and ordering
         // must reference the same placeholder when those texts are identical.

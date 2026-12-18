@@ -8,6 +8,8 @@
 
 namespace yiiunit\framework\db\pgsql;
 
+use yii\db\conditions\AndCondition;
+use yii\db\conditions\SimpleCondition;
 use yii\db\Expression;
 use yii\db\PdoValue;
 use yii\db\Query;
@@ -53,6 +55,19 @@ class QueryTest extends \yiiunit\framework\db\QueryTest
         $this->assertCount(2, $query->column($this->getConnection()));
     }
 
+    public function testGroupByConditionWithBoundOperand(): void
+    {
+        $minimum = new Expression(':minimum', [':minimum' => 3]);
+        $condition = new AndCondition([
+            new SimpleCondition('id', '>', $minimum),
+            new SimpleCondition(new Expression('id + 1'), '>', $minimum),
+        ]);
+        $query = (new Query())->select([new Expression('COUNT(*)'), $condition])->from('item')
+            ->groupBy([$condition])->having($condition);
+
+        $this->assertEquals([2], $query->column($this->getConnection()));
+    }
+
     public function testOrderByDistinctExpression(): void
     {
         $bucket = new Expression('id / :size', ['size' => 3]);
@@ -86,6 +101,15 @@ class QueryTest extends \yiiunit\framework\db\QueryTest
             ->orderBy([new Expression('id * :n DESC', [':n' => 2])]);
 
         $this->assertEquals([7, 6, 5, 4, 3], $query->column($this->getConnection()));
+    }
+
+    public function testDistinctOrderByWithConflictingSubqueryParameter(): void
+    {
+        $offset = new Expression('id + :n', [':n' => 1]);
+        $items = (new Query())->select('id')->from('item')->where('id = :n', [':n' => 5]);
+        $query = (new Query())->select($offset)->distinct()->from(['items' => $items])->orderBy([$offset]);
+
+        $this->assertEquals([6], $query->column($this->getConnection()));
     }
 
     public function testUnionMemberWithExplicitParameter(): void

@@ -224,7 +224,7 @@ class QueryBuilder extends \yii\base\BaseObject
      * Generates a SELECT SQL statement from a [[Query]] object.
      *
      * @param Query $query the [[Query]] object from which the SQL statement will be generated.
-     * @param array $params the parameters to be bound to the generated SQL statement. These parameters will
+     * @param array|null $params the parameters to be bound to the generated SQL statement. These parameters will
      * be included in the result with the additional parameters generated during the query building process.
      * @return array the generated SQL statement (the first array element) and the corresponding
      * parameters to be bound to the SQL statement (the second array element). The parameters returned
@@ -233,34 +233,51 @@ class QueryBuilder extends \yii\base\BaseObject
     public function build($query, $params = [])
     {
         $query = $query->prepare($this);
+        $params = $params ?? [];
 
-        if ($this->_expressionParameters !== null) {
-            return $this->buildQuery($query, $params);
+        $outer = $this->_expressionParameters;
+        $inherited = $params;
+        if ($outer !== null) {
+            // A subquery may bind the same name with a different value. Keep all
+            // other outer names reserved when allocating its placeholders.
+            foreach ($query->params ?? [] as $key => $value) {
+                if (is_string($key)) {
+                    $bare = ltrim($key, ':');
+                    unset($inherited[$bare], $inherited[':' . $bare]);
+                }
+            }
+            if ($inherited === $params) {
+                return $this->buildQuery($query, $params);
+            }
         }
 
-        $this->_expressionParameters = new ExpressionParameters($this);
+        $bindings = new ExpressionParameters($this, $outer);
+        $this->_expressionParameters = $bindings;
         try {
-            list($sql, $values) = $this->buildQuery($query, $params);
-            $this->_expressionParameters->removeUnused($sql, $values, $params);
-            return [$sql, $values];
+            list($sql, $values) = $this->buildQuery($query, $inherited);
+            $bindings->removeUnused($sql, $values, $inherited);
         } finally {
-            $this->_expressionParameters = null;
+            $this->_expressionParameters = $outer;
         }
+
+        if ($outer !== null) {
+            $sql = $outer->bind($sql, array_diff_key($values, $inherited), $params, $bindings);
+            return [$sql, $params];
+        }
+
+        return [$sql, $values];
     }
 
     private function buildQuery($query, $params)
     {
         $params = empty($params) ? ($query->params ?? []) : array_merge($params, $query->params ?? []);
-        $this->_expressionParameters->shareColumns($query);
-        $select = $this->buildSelect($query->select, $params, $query->distinct, $query->selectOption);
-        $this->_expressionParameters->rememberSelect($select, $params);
         $clauses = [
-            $select,
+            $this->_expressionParameters->buildSelect($query, $params),
             $this->buildFrom($query->from, $params),
             $this->buildJoin($query->join, $params),
             $this->buildWhere($query->where, $params),
             $this->buildGroupBy($this->prepareColumnExpressions($query->groupBy, $params)),
-            $this->buildHaving($query->having, $params),
+            $this->_expressionParameters->buildHaving($query->having, $params),
         ];
 
         $sql = implode($this->separator, array_filter($clauses));
@@ -1524,41 +1541,6 @@ class QueryBuilder extends \yii\base\BaseObject
     }
 
     /**
-     * Builds a UNION member without letting its explicit parameters overwrite outer bindings.
-     * @param Query $query
-     * @param array $params
-     * @return string
-     * @since 2.0.56
-     */
-    protected function buildUnionMember($query, &$params)
-    {
-        $inherited = $params;
-        foreach ($query->params ?? [] as $key => $value) {
-            if (is_string($key)) {
-                $bare = ltrim($key, ':');
-                unset($inherited[$bare], $inherited[':' . $bare]);
-            }
-        }
-        if ($inherited === $params) {
-            list($sql, $params) = $this->build($query, $params);
-            return $sql;
-        }
-
-        // Keep inherited names occupied while allocating generated parameters.
-        $outer = $this->_expressionParameters;
-        $member = new ExpressionParameters($this, $outer);
-        $this->_expressionParameters = $member;
-        try {
-            list($sql, $values) = $this->build($query, $inherited);
-        } finally {
-            $this->_expressionParameters = $outer;
-        }
-
-        $member->removeUnused($sql, $values, $inherited);
-        return $this->getExpressionParameters()->bind($sql, array_diff_key($values, $inherited), $params, $member);
-    }
-
-    /**
      * @param array $unions
      * @param array $params the binding parameters to be populated
      * @return string the UNION clause built from [[Query::$union]].
@@ -1574,7 +1556,7 @@ class QueryBuilder extends \yii\base\BaseObject
         foreach ($unions as $i => $union) {
             $query = $union['query'];
             if ($query instanceof Query) {
-                $unions[$i]['query'] = $this->buildUnionMember($query, $params);
+                list($unions[$i]['query'], $params) = $this->build($query, $params);
             }
 
             $result .= 'UNION ' . ($union['all'] ? 'ALL ' : '') . '( ' . $unions[$i]['query'] . ' ) ';

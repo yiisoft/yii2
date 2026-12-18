@@ -372,27 +372,36 @@ class Command extends Component
 
         $schema = $this->db->getSchema();
         foreach ($values as $name => $value) {
-            if (is_array($value)) { // TODO: Drop in Yii 2.1
-                $this->pendingParams[$name] = $value;
-                $this->params[$name] = $value[0];
-            } elseif ($value instanceof PdoValue) {
-                $this->pendingParams[$name] = [$value->getValue(), $value->getType()];
-                $this->params[$name] = $value->getValue();
-            } else {
-                if (version_compare(PHP_VERSION, '8.1.0') >= 0) {
-                    if ($value instanceof \BackedEnum) {
-                        $value = $value->value;
-                    } elseif ($value instanceof \UnitEnum) {
-                        $value = $value->name;
-                    }
-                }
-                $type = $schema->getPdoType($value);
-                $this->pendingParams[$name] = [$value, $type];
-                $this->params[$name] = $value;
-            }
+            $this->pendingParams[$name] = self::prepareBinding($value, $schema);
+            $this->params[$name] = $this->pendingParams[$name][0];
         }
 
         return $this;
+    }
+
+    /**
+     * Resolves a parameter the same way for placeholder comparison and PDO binding.
+     * @param mixed $value
+     * @return array{0: mixed, 1: int} the value and its PDO type
+     * @internal
+     * @since 2.0.56
+     */
+    public static function prepareBinding($value, Schema $schema): array
+    {
+        if (is_array($value)) { // TODO: Drop in Yii 2.1
+            return $value;
+        }
+        if ($value instanceof PdoValue) {
+            return [$value->getValue(), $value->getType()];
+        }
+        if (version_compare(PHP_VERSION, '8.1.0') >= 0) {
+            if ($value instanceof \BackedEnum) {
+                $value = $value->value;
+            } elseif ($value instanceof \UnitEnum) {
+                $value = $value->name;
+            }
+        }
+        return [$value, $schema->getPdoType($value)];
     }
 
     /**

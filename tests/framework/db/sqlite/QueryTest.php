@@ -8,6 +8,7 @@
 
 namespace yiiunit\framework\db\sqlite;
 
+use yii\db\conditions\SimpleCondition;
 use yii\db\Expression;
 use yii\db\ExpressionInterface;
 use yii\db\PdoValue;
@@ -44,6 +45,15 @@ class QueryTest extends \yiiunit\framework\db\QueryTest
             ->union((new Query())->select('id')->from('item')->orderBy([$offset]));
 
         $this->assertEquals([1, 2, 3, 4, 5, 6], $query->column($this->getConnection()));
+    }
+
+    public function testUnionOrderByConditionWithBoundOperand(): void
+    {
+        $condition = new SimpleCondition('id', '>', new Expression(':minimum', [':minimum' => 3]));
+        $query = (new Query())->select([$condition])->from('item')
+            ->union((new Query())->select(new Expression('2'))->orderBy([$condition]));
+
+        $this->assertEquals([0, 1, 2], $query->column($this->getConnection()));
     }
 
     public function testUnionOrderByIntegerBoundAsText(): void
@@ -117,7 +127,9 @@ class QueryTest extends \yiiunit\framework\db\QueryTest
         $member->params = null;
         $query = (new Query())->select('id')->from('item')->union($member);
 
-        $this->assertCount(5, $query->column($this->getConnection()));
+        $db = $this->getConnection();
+        list($sql, $params) = $db->getQueryBuilder()->build($query, null);
+        $this->assertCount(5, $db->createCommand($sql, $params)->queryColumn());
     }
 
     public function testUnionUsesPublicBuilderMethods(): void
