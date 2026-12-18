@@ -74,6 +74,16 @@ class QueryBuilderTest extends \yiiunit\framework\db\QueryBuilderTest
         return array_merge(
             parent::conditionProvider(),
             [
+                // PostgreSQL quotes identifiers with double quotes and uses brackets for arrays.
+                'duplicate expression parameter matching part of a quoted identifier' => [
+                    [
+                        'and',
+                        new Expression('"metadata:status" = ANY(ARRAY[:status])', [':status' => 'active']),
+                        new Expression('"metadata:status" = ANY(ARRAY[:status])', [':status' => 'pending']),
+                    ],
+                    '("metadata:status" = ANY(ARRAY[:status])) AND ("metadata:status" = ANY(ARRAY[:status1]))',
+                    [':status' => 'active', ':status1' => 'pending'],
+                ],
                 [
                     [
                         'in',
