@@ -34,7 +34,7 @@ Yii Framework 2 Change Log
 - Bug #19854: Deduplicate parameter names in `ExpressionBuilder` (chriscpty)
 - Enh #20884: Add `application/x-rar` as an alias of `application/x-rar-compressed` in MIME aliases (WarLikeLaux)
 - Bug #21194: Preserve literal `{value}` and `{attribute}` in `yii\validators\RequiredValidator::$requiredValue` during client validation (samdark)
-- Bug #20838: Publish only `jquery.pjax.js` from `yii\widgets\PjaxAsset` by default (samdark)
+- Bug #20838: Publish only `jquery.pjax.js` from `yii\widgets\PjaxAsset` by default, unless the bundle registers other local files or sets a filter (samdark, terabytesoftw)
 - Enh #20890, #21155: Reject message categories containing `..` segments, absolute paths or stream-wrapper schemes in `yii\i18n\PhpMessageSource` before calling `getMessageFilePath()`, including overrides. Categories listed in `fileMap` are exempt (terabytesoftw)
 - Bug #20894: Render an empty value instead of throwing when an array is passed as an input value in `yii\helpers\BaseHtml::input()` (WarLikeLaux)
 - Bug #20893: Fix relational query populating a record with key `0` for models with a `null` foreign key in `yii\db\ActiveRelationTrait` (WarLikeLaux)
