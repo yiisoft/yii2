@@ -65,7 +65,18 @@ class BaseFileHelper
      */
     public static function normalizePath($path, $ds = DIRECTORY_SEPARATOR)
     {
-        $path = rtrim(strtr($path, '/\\', $ds . $ds), $ds);
+        return self::normalizePathSegments(strtr($path, '/\\', $ds . $ds), $ds);
+    }
+
+    /**
+     * Cleans path segments without reinterpreting characters in native filenames.
+     * @param string $path path with a single separator convention
+     * @param string $ds directory separator
+     * @return string normalized path
+     */
+    private static function normalizePathSegments($path, $ds)
+    {
+        $path = rtrim($path, $ds);
         if (strpos($ds . $path, "{$ds}.") === false && strpos($path, "{$ds}{$ds}") === false) {
             return $path;
         }
@@ -375,11 +386,9 @@ class BaseFileHelper
      */
     public static function copyDirectory($src, $dst, $options = [])
     {
-        // Recursive calls already use native paths. Preserve literal backslashes in Unix filenames.
-        if (!isset($options['basePath'])) {
-            $src = static::normalizePath($src);
-            $dst = static::normalizePath($dst);
-        }
+        // A backslash in a Unix path is part of the filename.
+        $src = DIRECTORY_SEPARATOR === '/' ? self::normalizePathSegments($src, '/') : static::normalizePath($src);
+        $dst = DIRECTORY_SEPARATOR === '/' ? self::normalizePathSegments($dst, '/') : static::normalizePath($dst);
 
         if ($src === $dst || strpos($dst, $src . DIRECTORY_SEPARATOR) === 0) {
             throw new InvalidArgumentException('Trying to copy a directory to itself or a subdirectory.');
@@ -675,8 +684,6 @@ class BaseFileHelper
             return true;
         }
 
-        $path = str_replace('\\', '/', $path);
-
         if (
             !empty($options['except'])
             && ($except = self::lastExcludeMatchingFromList($options['basePath'], $path, $options['except'])) !== null
@@ -777,6 +784,7 @@ class BaseFileHelper
      */
     private static function matchPathname($path, $basePath, $pattern, $firstWildcard, $flags)
     {
+        $path = str_replace(DIRECTORY_SEPARATOR, '/', $path);
         // match with FNM_PATHNAME; the pattern has base implicitly in front of it.
         if (strncmp($pattern, '/', 1) === 0) {
             $pattern = StringHelper::byteSubstr($pattern, 1, StringHelper::byteLength($pattern));

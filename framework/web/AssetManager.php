@@ -785,7 +785,7 @@ class AssetManager extends Component
      */
     private function createPublishFilesFilter($src, $files)
     {
-        $prefix = FileHelper::normalizePath($src) . DIRECTORY_SEPARATOR;
+        $prefix = $src . DIRECTORY_SEPARATOR;
 
         return function ($path) use ($prefix, $files) {
             // copyDirectory() already uses native separators. A backslash can be part of a Unix filename.

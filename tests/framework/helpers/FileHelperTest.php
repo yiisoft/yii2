@@ -164,6 +164,30 @@ class FileHelperTest extends TestCase
         $this->assertFileMode(0700, $dirName);
     }
 
+    public function testCopyDirectoryPreservesNativePathsAndExclusions(): void
+    {
+        if (DIRECTORY_SEPARATOR !== '/') {
+            $this->markTestSkipped('Backslashes are directory separators on Windows.');
+        }
+
+        $src = $this->testFilePath . '/src\\one';
+        $dst = $this->testFilePath . '/dst\\one';
+        $this->createDir($src . '/a\\b/private');
+        file_put_contents($src . '/a\\b/public.txt', 'public');
+        file_put_contents($src . '/a\\b/private/config.txt', 'private');
+
+        FileHelper::copyDirectory($src, $dst, ['only' => ['*.txt'], 'except' => ['private/']]);
+
+        $this->assertFileExists($dst . '/a\\b/public.txt');
+        $this->assertDirectoryDoesNotExist($dst . '/a\\b/private');
+    }
+
+    public function testCopyDirectoryNormalizesPathsWithExplicitBasePath(): void
+    {
+        $this->expectException(\yii\base\InvalidArgumentException::class);
+        FileHelper::copyDirectory($this->testFilePath . '/.', $this->testFilePath, ['basePath' => $this->testFilePath]);
+    }
+
     /**
      * @depends testCreateDirectory
      */
