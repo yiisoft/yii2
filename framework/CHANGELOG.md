@@ -1,6 +1,12 @@
 Yii Framework 2 Change Log
 ==========================
 
+2.0.57 under development
+------------------------
+
+- Bug #21208: Fix `yii\helpers\FileHelper::copyDirectory()` misinterpreting literal backslashes in Unix filenames when copying and filtering files (samdark)
+
+
 2.0.56 under development
 ------------------------
 

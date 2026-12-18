@@ -65,7 +65,18 @@ class BaseFileHelper
      */
     public static function normalizePath($path, $ds = DIRECTORY_SEPARATOR)
     {
-        $path = rtrim(strtr($path, '/\\', $ds . $ds), $ds);
+        return self::normalizePathSegments(strtr($path, '/\\', $ds . $ds), $ds);
+    }
+
+    /**
+     * Cleans path segments without reinterpreting characters in native filenames.
+     * @param string $path path with a single separator convention
+     * @param string $ds directory separator
+     * @return string normalized path
+     */
+    private static function normalizePathSegments($path, $ds)
+    {
+        $path = rtrim($path, $ds);
         if (strpos($ds . $path, "{$ds}.") === false && strpos($path, "{$ds}{$ds}") === false) {
             return $path;
         }
@@ -375,8 +386,9 @@ class BaseFileHelper
      */
     public static function copyDirectory($src, $dst, $options = [])
     {
-        $src = static::normalizePath($src);
-        $dst = static::normalizePath($dst);
+        // A backslash in a Unix path is part of the filename.
+        $src = DIRECTORY_SEPARATOR === '/' ? self::normalizePathSegments($src, '/') : static::normalizePath($src);
+        $dst = DIRECTORY_SEPARATOR === '/' ? self::normalizePathSegments($dst, '/') : static::normalizePath($dst);
 
         if ($src === $dst || strpos($dst, $src . DIRECTORY_SEPARATOR) === 0) {
             throw new InvalidArgumentException('Trying to copy a directory to itself or a subdirectory.');
@@ -672,8 +684,6 @@ class BaseFileHelper
             return true;
         }
 
-        $path = str_replace('\\', '/', $path);
-
         if (
             !empty($options['except'])
             && ($except = self::lastExcludeMatchingFromList($options['basePath'], $path, $options['except'])) !== null
@@ -832,6 +842,8 @@ class BaseFileHelper
      */
     private static function lastExcludeMatchingFromList($basePath, $path, $excludes)
     {
+        // Patterns match both separators, but directory checks need the native path.
+        $matchPath = str_replace('\\', '/', $path);
         foreach (array_reverse($excludes) as $exclude) {
             if (is_string($exclude)) {
                 $exclude = self::parseExcludePattern($exclude, false);
@@ -844,13 +856,13 @@ class BaseFileHelper
             }
 
             if ($exclude['flags'] & self::PATTERN_NODIR) {
-                if (self::matchBasename(basename($path), $exclude['pattern'], $exclude['firstWildcard'], $exclude['flags'])) {
+                if (self::matchBasename(basename($matchPath), $exclude['pattern'], $exclude['firstWildcard'], $exclude['flags'])) {
                     return $exclude;
                 }
                 continue;
             }
 
-            if (self::matchPathname($path, $basePath, $exclude['pattern'], $exclude['firstWildcard'], $exclude['flags'])) {
+            if (self::matchPathname($matchPath, $basePath, $exclude['pattern'], $exclude['firstWildcard'], $exclude['flags'])) {
                 return $exclude;
             }
         }

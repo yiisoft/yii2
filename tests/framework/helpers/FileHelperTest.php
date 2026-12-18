@@ -164,6 +164,48 @@ class FileHelperTest extends TestCase
         $this->assertFileMode(0700, $dirName);
     }
 
+    public function testCopyDirectoryPreservesNativePathsAndExclusions(): void
+    {
+        if (DIRECTORY_SEPARATOR !== '/') {
+            $this->markTestSkipped('Backslashes are directory separators on Windows.');
+        }
+
+        $src = $this->testFilePath . '/src\\one';
+        $dst = $this->testFilePath . '/dst\\one';
+        $this->createDir($src . '/a\\b/private');
+        file_put_contents($src . '/a\\b/public.txt', 'public');
+        file_put_contents($src . '/a\\b/private/config.txt', 'private');
+
+        FileHelper::copyDirectory($src, $dst, ['only' => ['*.txt'], 'except' => ['private/']]);
+
+        $this->assertFileExists($dst . '/a\\b/public.txt');
+        $this->assertDirectoryDoesNotExist($dst . '/a\\b/private');
+    }
+
+    public function testCopyDirectoryMatchesBothSeparatorsInPatternsOnUnix(): void
+    {
+        if (DIRECTORY_SEPARATOR !== '/') {
+            $this->markTestSkipped('Backslashes are directory separators on Windows.');
+        }
+
+        $src = $this->testFilePath . '/src';
+        $dst = $this->testFilePath . '/dst';
+        $this->createDir($src);
+        file_put_contents($src . '/js\\app.js', 'app');
+
+        FileHelper::copyDirectory($src, $dst, ['only' => ['js/app.js']]);
+        $this->assertFileExists($dst . '/js\\app.js');
+
+        FileHelper::copyDirectory($src, $dst . '-except', ['except' => ['js/app.js']]);
+        $this->assertFileDoesNotExist($dst . '-except/js\\app.js');
+    }
+
+    public function testCopyDirectoryNormalizesPathsWithExplicitBasePath(): void
+    {
+        $this->expectException(\yii\base\InvalidArgumentException::class);
+        FileHelper::copyDirectory($this->testFilePath . '/.', $this->testFilePath, ['basePath' => $this->testFilePath]);
+    }
+
     /**
      * @depends testCreateDirectory
      */
