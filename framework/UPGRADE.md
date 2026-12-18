@@ -60,8 +60,10 @@ Upgrade from Yii 2.0.55
   canonical ID, for example `step-2` → `step2` (for `actionStep2()` or `Step2Controller`) and `test-_1` → `test_1`
   (for `actionTest_1()`).
 
-* If you use `yii\i18n\GettextPoFile`, compare contexts, message IDs and translations in older
-  `.po` files with their intended text. Earlier versions of Yii wrote literal backslashes without
+* If you use `yii\i18n\GettextPoFile`, back up your `.po` files and correct any unescaped
+  backslashes before running `yii message/extract`. Otherwise, extraction can overwrite existing
+  translations with empty strings. Compare contexts, message IDs and translations with their
+  intended text. Earlier versions of Yii wrote literal backslashes without
   escaping them. Escape each intended literal backslash as `\\`. For example, change
   `msgctxt "app\tools"` to `msgctxt "app\\tools"` to keep `\t` from becoming a tab.
   If `msgid "x\\y"` meant two literal backslashes, change it to `msgid "x\\\\y"`. If it meant
