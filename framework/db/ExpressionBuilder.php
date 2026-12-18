@@ -59,6 +59,7 @@ class ExpressionBuilder implements ExpressionBuilderInterface
                 . "('(?:''|\\\\'|[^'])*'"                                    // single-quoted string
                 . '|"(?:""|\\\\"|[^"])*"'                                    // double-quoted string / identifier
                 . '|`(?:``|[^`])*`'                                          // backtick identifier
+                . '|\[\[[\w. -]+\]\]'                                       // Yii column placeholder
                 // PostgreSQL brackets delimit array constructors and subscripts, not identifiers.
                 . ($this->queryBuilder instanceof pgsql\QueryBuilder ? '' : '|\[(?:\]\]|[^\]])*\]')
                 . '|(?<dollar>\$(?:[A-Za-z_][A-Za-z0-9_]*)?\$).*?\k<dollar>' // PostgreSQL dollar-quoted string
