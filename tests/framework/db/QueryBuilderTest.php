@@ -1343,6 +1343,17 @@ abstract class QueryBuilderTest extends DatabaseTestCase
         ];
     }
 
+    public function testGroupAndOrderExpressionsShareQueryParameters(): void
+    {
+        $query = (new Query())->select(new Expression(':n', [':n' => 1]))
+            ->groupBy([new Expression(':n', [':n' => 2])])
+            ->orderBy([new Expression(':n', [':n' => 3])]);
+
+        list($sql, $params) = $this->getQueryBuilder()->build($query);
+        $this->assertSame('SELECT :n GROUP BY :n1 ORDER BY :n2', $sql);
+        $this->assertSame([':n' => 1, ':n1' => 2, ':n2' => 3], $params);
+    }
+
     public static function filterConditionProvider(): array
     {
         return [
