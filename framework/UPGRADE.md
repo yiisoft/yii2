@@ -123,6 +123,11 @@ Upgrade from Yii 2.0.55
   warning in a class that uses the trait without `__get()`, and a failing getter or relation throws its original
   exception, so check the names returned by `fields()` and `extraFields()`. Typed properties that are not initialized
   yet are still exported as `null`.
+* `yii\validators\StringValidator` no longer treats an array as an empty value. Previously, assigning an array to a
+  string attribute while `skipOnEmpty` was enabled skipped validation, and the array could reach the database as the
+  literal string `"Array"`. Such a value is now reported as invalid (`{attribute} must be a string.`). If you relied on
+  the old behavior, pass a custom `isEmpty` callback to the validator.
+
 
 Upgrade from Yii 2.0.53
 -----------------------
