@@ -35,6 +35,20 @@ class QueryExpressionBuilder implements ExpressionBuilderInterface
             return '(' . $this->queryBuilder->buildExpression($sql, $params) . ')';
         }
 
+        // Build separately only when merging the subquery's explicit bindings would overwrite an outer value.
+        if ($expression instanceof Query && $params !== []) {
+            foreach (array_keys($expression->params ?? []) as $key) {
+                if (!is_string($key)) {
+                    continue;
+                }
+                $name = ltrim($key, ':');
+                if (array_key_exists($name, $params) || array_key_exists(':' . $name, $params)) {
+                    list($sql, $bindings) = $this->queryBuilder->build($expression);
+                    return '(' . $this->queryBuilder->buildExpression(new Expression($sql, $bindings), $params) . ')';
+                }
+            }
+        }
+
         list($sql, $params) = $this->queryBuilder->build($expression, $params);
 
         return "($sql)";

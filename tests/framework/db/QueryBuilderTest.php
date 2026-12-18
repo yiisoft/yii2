@@ -1978,6 +1978,17 @@ abstract class QueryBuilderTest extends DatabaseTestCase
         $this->assertEmpty($params);
     }
 
+    public function testSubQueryParametersDoNotReplaceOuterBindings(): void
+    {
+        $inner = (new Query())->select(new Expression(':n'))->params([':n' => 2]);
+        $query = (new Query())->select(new Expression(':n', ['n' => 1]))
+            ->groupBy([$inner])->orderBy([$inner]);
+
+        list($sql, $params) = $this->getQueryBuilder()->build($query);
+        $this->assertSame('SELECT :n GROUP BY (SELECT :n1) ORDER BY (SELECT :n2)', $sql);
+        $this->assertSame(['n' => 1, ':n1' => 2, ':n2' => 2], $params);
+    }
+
     public function testOrderBy(): void
     {
         // simple string
