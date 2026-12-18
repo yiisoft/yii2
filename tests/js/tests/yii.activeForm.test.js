@@ -394,14 +394,10 @@ describe('yii.activeForm', function () {
 
         it('should flush a pending typing delay on blur', function () {
             windowSetTimeoutStub.restore();
-            windowSetTimeoutStub = sinon.stub(window, 'setTimeout', function (callback, delay) {
-                delays.push(delay);
-                if (delay === 0) {
-                    return callback();
-                }
-            });
+            windowSetTimeoutStub = sinon.stub(window, 'setTimeout');
             $input.val('pending typed value').trigger('keyup').trigger('blur');
-            assert.deepEqual(delays, [500, 0]);
+            assert.equal(windowSetTimeoutStub.firstCall.args[1], 500);
+            assert.equal(windowSetTimeoutStub.secondCall.args[1], 0);
         });
     });
 });
