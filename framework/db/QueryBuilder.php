@@ -247,15 +247,10 @@ class QueryBuilder extends \yii\base\BaseObject
         }
 
         $conflict = $inherited !== $params;
-        $bindings = new ExpressionParameters($this, $outer);
-        if ($outer !== null && !$conflict) {
-            $bindings->aliases = &$outer->aliases;
-            $bindings->replacements = &$outer->replacements;
-        }
-        $this->_expressionParameters = $bindings;
+        $bindings = $this->_expressionParameters = new ExpressionParameters($this, $outer, $conflict);
         try {
             $values = $inherited ? array_merge($inherited, $queryParams) : $queryParams;
-            $sql = $this->buildQuery($query, $values);
+            $sql = $this->buildQuery($query, $values, $bindings);
             if ($outer === null || $conflict) {
                 $sql = $bindings->finish($sql, $values, $inherited);
             }
@@ -269,14 +264,13 @@ class QueryBuilder extends \yii\base\BaseObject
         return [$sql, $values];
     }
 
-    private function buildQuery($query, &$params): string
+    private function buildQuery($query, &$params, ExpressionParameters $bindings): string
     {
-        $bindings = $this->_expressionParameters;
         $pgsql = $this instanceof pgsql\QueryBuilder;
         $compound = $bindings->compound || ($query->union && $this instanceof sqlite\QueryBuilder);
         $bindings->clause = $pgsql || $compound ? 'SELECT' : null;
         $select = $this->buildSelect($query->select, $params, $query->distinct, $query->selectOption);
-        if ($compound || ($pgsql && preg_match('/^SELECT\s+DISTINCT\b/i', $select))) {
+        if ($compound || ($pgsql && $query->orderBy && preg_match('/^SELECT\s+DISTINCT\b/i', $select))) {
             $bindings->column($select, $params);
         }
         $bindings->clause = null;
@@ -288,9 +282,13 @@ class QueryBuilder extends \yii\base\BaseObject
         ];
         $bindings->clause = $pgsql ? 'GROUP BY' : null;
         $clauses[] = $this->buildGroupBy($this->prepareColumnExpressions($query->groupBy, $params));
-        $bindings->clause = $pgsql && $query->groupBy ? 'HAVING' : null;
-        $bindings->column($select, $params);
-        $clauses[] = $bindings->column($this->buildHaving($query->having, $params), $params);
+        $having = $this->buildHaving($query->having, $params);
+        if ($pgsql && $query->groupBy) {
+            $bindings->clause = 'HAVING';
+            $bindings->column($select, $params);
+            $bindings->column($having, $params);
+        }
+        $clauses[] = $having;
 
         $sql = implode($this->separator, array_filter($clauses));
         $bindings->clause = $pgsql || ($bindings->compound && !$query->union) ? 'ORDER BY' : null;
@@ -322,9 +320,12 @@ class QueryBuilder extends \yii\base\BaseObject
      */
     protected function prepareColumnExpressions($columns, &$params)
     {
+        if (!$columns) {
+            return $columns;
+        }
         $bindings = $this->_expressionParameters;
         $prepared = [];
-        foreach ($columns ?? [] as $key => $column) {
+        foreach ($columns as $key => $column) {
             if ($column instanceof ExpressionInterface) {
                 $sql = $this->buildExpression($column, $params);
                 if (!$column instanceof Query && $bindings !== null) {
@@ -339,7 +340,7 @@ class QueryBuilder extends \yii\base\BaseObject
             $prepared[$key] = $column;
         }
 
-        return $prepared ?: $columns;
+        return $prepared;
     }
 
     /**

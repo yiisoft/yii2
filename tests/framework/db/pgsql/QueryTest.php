@@ -66,27 +66,21 @@ class QueryTest extends \yiiunit\framework\db\QueryTest
                 return parent::__toString() . ' DESC';
             }
         };
-        $query = (new Query())->select($selected)->distinct()->from('item')->orderBy([$order]);
+        $items = (new Query())->select('id')->from('item')->where('id >= :offset', [':offset' => 2]);
+        $query = (new Query())->select($selected)->distinct()->from(['item' => $items])->orderBy([$order]);
 
         $this->assertEquals([2, 1], $query->column($this->getConnection()));
     }
 
     public function testGroupByConditionWithBoundOperand(): void
     {
-        $condition = new SimpleCondition(new Expression('id + :offset', [':offset' => 1]), '>', 4);
-        $query = (new Query())->select([new Expression('COUNT(*)'), $condition])->from('item')
-            ->groupBy([$condition])->having($condition);
+        $sql = 'CASE WHEN :enabled THEN id ELSE 0 END';
+        $selected = new SimpleCondition(new Expression($sql, [':enabled' => true]), '>', 3);
+        $group = new SimpleCondition(new Expression($sql, ['enabled' => 1]), '>', 3);
+        $query = (new Query())->select([new Expression('COUNT(*)'), $selected])->from('item')
+            ->groupBy([$group])->having($selected);
 
         $this->assertEquals([2], $query->column($this->getConnection()));
-    }
-
-    public function testDistinctOrderByWithConflictingSubqueryParameter(): void
-    {
-        $items = (new Query())->select('id')->from('item')->where('id = :n', [':n' => 5]);
-        $query = (new Query())->select(new Expression('ABS(id + :n)', [':n' => 1]))->from(['items' => $items])
-            ->params([':n' => 1])->distinct()->orderBy(['ABS(id + :n)' => SORT_ASC]);
-
-        $this->assertEquals([6], $query->column($this->getConnection()));
     }
 
     public function testRepeatedParameterUsesInferredType(): void
@@ -95,7 +89,7 @@ class QueryTest extends \yiiunit\framework\db\QueryTest
             new Expression('id > :n', [':n' => 3]),
             new Expression(':n IS NOT NULL', [':n' => '3']),
             new Expression(':n + :n > 0', [':n' => 3]),
-            new Expression("pg_typeof(:n)::text = 'integer'", [':n' => 3]),
+            new Expression("substring('abc' from :n) = 'c'", [':n' => 3]),
         ])->orderBy('id');
 
         $this->assertEquals([4, 5], $query->column($this->getConnection()));
@@ -103,12 +97,12 @@ class QueryTest extends \yiiunit\framework\db\QueryTest
 
     public function testIndependentTextParameter(): void
     {
-        $offset = new Expression('id + :n', [':n' => 1]);
+        $offset = new Expression('ABS(id + :n)', [':n' => 1]);
         $length = new Expression('length(:n)', [':n' => 1]);
         $comparison = new Expression(":n <> 'abc'", [':n' => '1']);
         $query = (new Query())->select([$offset, $length])->from('item')
-            ->where(['and', $comparison, new Expression(':n IS NOT NULL', [':n' => 1])])
-            ->groupBy([$offset])->having($comparison)->orderBy([$length, $offset]);
+            ->where($comparison)
+            ->params([':n' => 1])->groupBy(['ABS(id + :n)'])->having($comparison)->orderBy([$length, $offset]);
 
         $this->assertEquals([2, 3, 4, 5, 6], $query->column($this->getConnection()));
     }

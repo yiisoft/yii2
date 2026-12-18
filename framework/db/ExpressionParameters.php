@@ -21,7 +21,7 @@ final class ExpressionParameters
     /** @var array<string, string> Assigned placeholders mapped to their original names. */
     public $aliases = [];
     /** @var array<string, string> PostgreSQL placeholders that must denote the same parameter. */
-    public $replacements = [];
+    private $replacements = [];
     /** @var array<string, bool> Anonymous operands allocated by QueryBuilder::bindParam(). */
     public $generated = [];
     /** @var string|null The clause currently being built. */
@@ -31,10 +31,17 @@ final class ExpressionParameters
     /** @var array Rendered SELECT and GROUP BY expressions with their bindings in SQL order. */
     private $columns = [];
 
-    public function __construct(QueryBuilder $queryBuilder, ?self $outer = null)
+    public function __construct(QueryBuilder $queryBuilder, ?self $outer = null, bool $conflict = false)
     {
         $this->queryBuilder = $queryBuilder;
-        if ($outer !== null && $outer->clause === 'UNION' && $queryBuilder instanceof sqlite\QueryBuilder) {
+        if ($outer === null) {
+            return;
+        }
+        if (!$conflict) {
+            $this->aliases = &$outer->aliases;
+            $this->replacements = &$outer->replacements;
+        }
+        if ($outer->clause === 'UNION' && $queryBuilder instanceof sqlite\QueryBuilder) {
             $this->compound = true;
             $this->columns = &$outer->columns;
         }
@@ -76,7 +83,7 @@ final class ExpressionParameters
             }
             // Commas in function arguments belong to a single column.
             $offset = 0;
-            foreach (preg_split('~([[(](?:[^()[\]]++|(?1))*+[])])(*SKIP)(*F)|,~', $key) as $part) {
+            foreach (preg_split('~([\[(](?:[^()\[\]]++|(?1))*+[\])])(*SKIP)(*F)|,~', $key) as $part) {
                 $size = substr_count($part, "\0");
                 if (!$size) {
                     continue;
@@ -100,7 +107,15 @@ final class ExpressionParameters
                 $from = $this->canonical($names[$i]);
                 $to = $this->canonical($name);
                 if ($from !== $to) {
-                    $this->replacements[max($from, $to)] = min($from, $to);
+                    $target = min($from, $to);
+                    $source = max($from, $to);
+                    $this->replacements[$source] = $target;
+                    // PostgreSQL accepts 0 and 1 as booleans, but not 't'/'f' as integers.
+                    $key = array_key_exists($target, $params) ? $target : substr($target, 1);
+                    if ($this->binding($params[$key] ?? null, false)[1] === \PDO::PARAM_BOOL
+                        && $this->binding($params[$source], false)[1] !== \PDO::PARAM_BOOL) {
+                        $params[$key] = $params[$source];
+                    }
                 }
             }
             return $sql;
@@ -136,6 +151,7 @@ final class ExpressionParameters
                 continue;
             }
             $target = $key;
+            // Match id with item.id, keeping different explicit qualifiers distinct.
             if ((strpos($key, '].') === false) !== (strpos($column, '].') === false)) {
                 list($target, $column) = preg_replace('/\[[a-z_][\w$]*\]\.(?=\[)/', '', [$key, $column]);
             }
@@ -179,7 +195,9 @@ final class ExpressionParameters
     public function bind(string $sql, array $values, array &$params, ?array $member = null): string
     {
         $renames = $aliases = $newParams = $next = [];
-        $reuse = $this->queryBuilder instanceof sqlite\QueryBuilder && ($this->clause === 'SELECT' || $member !== null);
+        $pgsql = $this->queryBuilder instanceof pgsql\QueryBuilder;
+        $reuse = $this->queryBuilder instanceof sqlite\QueryBuilder
+            && ($this->clause === 'SELECT' || ($member !== null && ($this->compound || $this->clause === 'UNION')));
         foreach ($values as $key => $value) {
             $placeholder = ':' . ltrim((string) $key, ':');
             $name = $member[$placeholder] ?? $placeholder;
@@ -190,11 +208,10 @@ final class ExpressionParameters
                 continue;
             }
 
-            if (!isset($inferred) && $this->queryBuilder instanceof pgsql\QueryBuilder) {
+            if (!isset($inferred) && $pgsql) {
                 $inferred = $this->inferredParameters($sql);
             }
-            $infer = isset($inferred[$placeholder]);
-            $target = $reuse || $infer ? $this->findBinding($name, $existing, $value, $params, $infer) : null;
+            $target = $reuse || isset($inferred[$placeholder]) ? $this->findBinding($name, $existing, $value, $params, $pgsql) : null;
             if ($target === null) {
                 // A SQLite placeholder can end in a parenthesized suffix.
                 $prefix = strpos($bare, '(') === false ? $bare : 'qp';
@@ -244,15 +261,18 @@ final class ExpressionParameters
             '~(?<!:):\w+\s+(?:IS\s+(?:NOT\s+)?(?:DISTINCT\s+FROM\s+)?NULL|ISNULL|NOTNULL)\b'
             . '|(?<!:)(?::\w+|NULL)\s*(?:[-+*/%#&^|]|<<|>>)\s*(?::\w+|NULL)'
             . '|(?:^|[(,])\s*[-+\x7e]\s*:\w+|^\s*:\w+\s*$'
-            . '|\b(?:THEN|THEN\s+NULL\s+ELSE|FROM)\s+:\w+\s*(?:END|ELSE\s+NULL|\))~i',
+            . '|\bTHEN\s+(?:NULL\s+ELSE\s+)?:\w+\s*(?:END|ELSE\s+NULL)'
+            . '|\bSUBSTRING\s*\([^()]*\bFROM\s*\K:\w+\s*\)~i',
             $code,
             $contexts
         );
         // Examine direct arguments only. In concat(length(:n)), length() supplies the type.
         preg_match_all(
             '~(?=\b(?:pg_(?:typeof|column_size|column_compression)|concat(?:_ws)?|format|row|to_jsonb?|to_hex'
-            . '|count|any_value|sum|avg|min|max|stddev(?:_pop|_samp)?|var(?:iance|_pop|_samp)|bit_(?:or|and|xor)|jsonb?_(?:(?:object_)?agg(?:_strict)?|build_array|build_object)'
-            . '|(?:least|greatest|coalesce|nullif)(?!\s*\([^)]*\x27)|json_array|array_(?:agg|fill)|num_(?:non)?nulls|lag|lead|(?:first|last|nth)_value)\s*(\((?:[^()]++|(?1))*+\)))~i',
+            . '|count|any_value|sum|avg|min|max|stddev(?:_pop|_samp)?|var(?:iance|_pop|_samp)|bit_(?:or|and|xor)'
+            . '|json_array|jsonb?_(?:(?:object_)?agg(?:_strict)?|build_array|build_object)|array_(?:agg|fill)'
+            . '|(?:least|greatest|coalesce|nullif)(?!\s*\([^)]*\x27)|num_(?:non)?nulls|lag|lead|(?:first|last|nth)_value)'
+            . '\s*(\((?:[^()]++|(?1))*+\)))~i',
             $code,
             $calls
         );
@@ -309,11 +329,14 @@ final class ExpressionParameters
     {
         list($value, $type) = Command::prepareBinding($value, $this->queryBuilder->db->getSchema());
 
-        // Allow a numeric parameter to refer to the same selected column when
-        // it is supplied as text. Independent bindings retain their PDO types.
-        if ($reference
-            && ($type === \PDO::PARAM_INT || $type === \PDO::PARAM_STR)
-            && (is_int($value) || is_float($value) || is_string($value))) {
+        if ($value === null || $type === \PDO::PARAM_NULL) {
+            return [null, \PDO::PARAM_NULL];
+        }
+        // Compare equivalent scalar representations only for dependent expressions.
+        if ($reference && is_scalar($value) && in_array($type, [\PDO::PARAM_INT, \PDO::PARAM_BOOL, \PDO::PARAM_STR], true)) {
+            if ($type !== \PDO::PARAM_STR && (is_bool($value) || (is_numeric($value) && (int) $value == $value))) {
+                $value = (int) $value;
+            }
             return [(string) $value, \PDO::PARAM_STR];
         }
         return [$value, $type];
@@ -335,7 +358,8 @@ final class ExpressionParameters
             . '|\[\[[\w. -]+\]\]'                                       // Yii column placeholder
             // PostgreSQL brackets delimit array constructors and subscripts, not identifiers.
             . ($pgsql ? '' : '|\[(?:\]\]|[^\]])*\]')
-            . '|(?<![A-Za-z0-9_$\x80-\xff])(?<dollar>\$(?:[A-Za-z_\x80-\xff][A-Za-z0-9_\x80-\xff]*)?\$).*?\k<dollar>' // PostgreSQL dollar-quoted string
+            // A PostgreSQL dollar-quoted string cannot start inside an identifier.
+            . '|(?<![A-Za-z0-9_$\x80-\xff])(?<dollar>\$(?:[A-Za-z_\x80-\xff][A-Za-z0-9_\x80-\xff]*)?\$).*?\k<dollar>'
             . ($this->queryBuilder instanceof mysql\QueryBuilder ? '|(?:#|--(?=\s|$))[^\r\n]*' : '|--[^\r\n]*')
             // PostgreSQL allows nested block comments.
             . ($pgsql
