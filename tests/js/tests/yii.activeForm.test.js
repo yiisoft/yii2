@@ -392,6 +392,17 @@ describe('yii.activeForm', function () {
             assert.deepEqual([0], delays);
         });
 
+        it('should leave pending validation alone while submitting', function () {
+            var data = $activeForm.data('yiiActiveForm');
+            var attribute = $activeForm.yiiActiveForm('find', inputId);
+            attribute.status = 2;
+            data.submitting = true;
+            $input.trigger('blur');
+            data.submitting = false;
+            attribute.status = 1;
+            assert.deepEqual(delays, []);
+        });
+
         it('should flush a pending typing delay on blur', function () {
             windowSetTimeoutStub.restore();
             windowSetTimeoutStub = sinon.stub(window, 'setTimeout');
