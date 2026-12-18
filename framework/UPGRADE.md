@@ -91,6 +91,9 @@ Upgrade from Yii 2.0.55
 * **Model and REST serialization.** Check property names in `fields()` and `extraFields()`.
   `ArrayableTrait::toArray()` again reports missing properties and propagates exceptions from
   getters and relations instead of returning `null` for those fields.
+* **Log target levels.** Pass `0` or an array of level names to `yii\log\Target::setLevels()` for all levels.
+  Integer bitmaps with bits of no `yii\log\Logger::LEVEL_*` constant, such as `-1` or `0xFF`, and values that are
+  not an array, an integer or a string of digits now throw `InvalidConfigException`.
 
 
 Upgrade from Yii 2.0.53
