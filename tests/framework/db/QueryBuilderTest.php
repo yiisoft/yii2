@@ -1437,6 +1437,18 @@ abstract class QueryBuilderTest extends DatabaseTestCase
         $this->assertEquals($expectedParams, $params);
     }
 
+    public function testRawSqlSubQueryPreservesOuterParameter(): void
+    {
+        $subQuery = Customer::findBySql('SELECT id FROM customer WHERE status = :status', [':status' => 2]);
+        $query = (new Query())->from('customer')->where('status = :status', [':status' => 1])
+            ->andWhere(['id' => $subQuery]);
+
+        list($sql, $params) = $this->getQueryBuilder()->build($query);
+        $this->assertStringContainsString('WHERE (status = :status) AND', $sql);
+        $this->assertStringContainsString('IN (SELECT id FROM customer WHERE status = :status1)', $sql);
+        $this->assertSame([':status' => 1, ':status1' => 2], $params);
+    }
+
     public function testBuildWhereWithRawSqlSubQuery(): void
     {
         $subQuery = Customer::findBySql('SELECT id FROM customer WHERE status = 2');
