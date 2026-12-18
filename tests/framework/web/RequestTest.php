@@ -688,6 +688,15 @@ class RequestTest extends TestCase
                 '/srv/web/index.php/foo/index.php',
                 '/shop/index.php/foo/index.php',
             ],
+            'Apache alias keeps the URL casing of a directory named like the script' => [
+                [
+                    'CONTEXT_PREFIX' => '/shop',
+                    'CONTEXT_DOCUMENT_ROOT' => 'C:/web',
+                    'SCRIPT_NAME' => '/shop/INDEX.PHP/foo/index.php',
+                ],
+                'C:/web/index.php/foo/index.php',
+                '/shop/INDEX.PHP/foo/index.php',
+            ],
             'Apache alias strips path info appended after a directory named like the script' => [
                 [
                     'CONTEXT_PREFIX' => '/shop',

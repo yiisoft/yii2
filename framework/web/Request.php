@@ -2093,8 +2093,9 @@ class Request extends \yii\base\Request
             if (strpos($scriptFile . '/', $root . '/') === 0) {
                 $candidate = rtrim($_SERVER['CONTEXT_PREFIX'], '/') . substr($scriptFile, strlen($root));
 
-                if (strpos($scriptUrl . '/', $candidate . '/') === 0) {
-                    return $candidate;
+                // the file system may be case-insensitive, so the casing of the URL is kept
+                if (stripos($scriptUrl . '/', $candidate . '/') === 0) {
+                    return substr($scriptUrl, 0, strlen($candidate));
                 }
             }
         }
