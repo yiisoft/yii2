@@ -273,7 +273,7 @@ class QueryBuilder extends \yii\base\BaseObject
         if ($compound || ($pgsql && $query->orderBy && preg_match('/^SELECT\s+DISTINCT\b/i', $select))) {
             $bindings->column($select, $params);
         }
-        $bindings->clause = null;
+        $bindings->clause = $pgsql ? 'WHERE' : null;
         $clauses = [
             $select,
             $this->buildFrom($query->from, $params),
@@ -285,8 +285,8 @@ class QueryBuilder extends \yii\base\BaseObject
         $having = $this->buildHaving($query->having, $params);
         if ($pgsql && $query->groupBy) {
             $bindings->clause = 'HAVING';
-            $bindings->column($select, $params);
-            $bindings->column($having, $params);
+            $clauses[0] = $bindings->column($select, $params);
+            $having = $bindings->column($having, $params);
         }
         $clauses[] = $having;
 

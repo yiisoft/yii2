@@ -20,8 +20,8 @@ final class ExpressionParameters
     private $queryBuilder;
     /** @var array<string, string> Assigned placeholders mapped to their original names. */
     public $aliases = [];
-    /** @var array<string, string> PostgreSQL placeholders that must denote the same parameter. */
-    private $replacements = [];
+    /** @var array<string, string|null> Context that first determined a PostgreSQL parameter's type. */
+    private $operands = [];
     /** @var array<string, bool> Anonymous operands allocated by QueryBuilder::bindParam(). */
     public $generated = [];
     /** @var string|null The clause currently being built. */
@@ -39,7 +39,6 @@ final class ExpressionParameters
         }
         if (!$conflict) {
             $this->aliases = &$outer->aliases;
-            $this->replacements = &$outer->replacements;
         }
         if ($outer->clause === 'UNION' && $queryBuilder instanceof sqlite\QueryBuilder) {
             $this->compound = true;
@@ -100,27 +99,7 @@ final class ExpressionParameters
         }
 
         $resolved = $this->resolve($this->normalize($key), $values, $params);
-        if (!$this->compound) {
-            // A group key can appear inside several projections (e.g. ABS(id + :n)).
-            // Link their bindings before rewriting the finished PostgreSQL statement.
-            foreach ($resolved as $i => $name) {
-                $from = $this->canonical($names[$i]);
-                $to = $this->canonical($name);
-                if ($from !== $to) {
-                    $target = min($from, $to);
-                    $source = max($from, $to);
-                    $this->replacements[$source] = $target;
-                    // PostgreSQL accepts 0 and 1 as booleans, but not 't'/'f' as integers.
-                    $key = array_key_exists($target, $params) ? $target : substr($target, 1);
-                    if ($this->binding($params[$key] ?? null, false)[1] === \PDO::PARAM_BOOL
-                        && $this->binding($params[$source], false)[1] !== \PDO::PARAM_BOOL) {
-                        $params[$key] = $params[$source];
-                    }
-                }
-            }
-            return $sql;
-        }
-        // Only the compound ORDER BY may use a different arm's bindings.
+        // A replaced name may still occur elsewhere in the statement.
         $this->aliases += array_combine($names, $names);
         $i = 0;
         return $this->scan($sql, static function ($token) use ($resolved, &$i) {
@@ -181,37 +160,47 @@ final class ExpressionParameters
         return $resolved;
     }
 
-    private function canonical(string $name): string
-    {
-        while (isset($this->replacements[$name])) {
-            $name = $this->replacements[$name];
-        }
-        return $name;
-    }
-
     /**
      * @param array|null $member Original placeholder names when importing another query's bindings.
      */
     public function bind(string $sql, array $values, array &$params, ?array $member = null): string
     {
         $renames = $aliases = $newParams = $next = [];
-        $pgsql = $this->queryBuilder instanceof pgsql\QueryBuilder;
+        // A raw subquery owns its parameters.
+        $pgsql = $this->queryBuilder instanceof pgsql\QueryBuilder && !preg_match('/^\s*SELECT\b/i', $sql);
         $reuse = $this->queryBuilder instanceof sqlite\QueryBuilder
             && ($this->clause === 'SELECT' || ($member !== null && ($this->compound || $this->clause === 'UNION')));
+        $operands = $pgsql ? $this->operandTypes($sql) : [];
         foreach ($values as $key => $value) {
             $placeholder = ':' . ltrim((string) $key, ':');
             $name = $member[$placeholder] ?? $placeholder;
             $bare = substr($name, 1);
             $existing = array_key_exists($name, $params) ? $name : $bare;
+            $type = $operands[$placeholder] ?? null;
             if ($name === $placeholder && !array_key_exists($existing, $params)) {
+                if ($pgsql) {
+                    $this->operands[$name] = $type;
+                }
                 $newParams[$key] = $value;
                 continue;
             }
 
-            if (!isset($inferred) && $pgsql) {
-                $inferred = $this->inferredParameters($sql);
+            $target = $reuse || $pgsql ? $this->findBinding($name, $existing, $value, $params, $pgsql) : null;
+            if ($pgsql && $target !== null) {
+                $key = $target === $name ? $existing : $target;
+                $first = $this->operands[$target] ?? null;
+                // A text function needs its own parameter when another use may infer an integer.
+                $scalar = $type === 'text' ? $this->binding($value, false)[0] : null;
+                if (($type === 'predicate' && $first === 'predicate')
+                    || ($type === 'comparison' && !$this->sameValue($params[$key], $value))
+                    || ($type === 'text' && $first !== 'text'
+                        && ($scalar === null || (is_numeric($scalar) && (string) (int) $scalar === (string) $scalar)))) {
+                    $target = null;
+                } elseif ($this->binding($params[$key], false)[1] === \PDO::PARAM_BOOL) {
+                    // PostgreSQL accepts 0 and 1 as booleans, but not 't'/'f' as integers.
+                    $params[$key] = $value;
+                }
             }
-            $target = $reuse || isset($inferred[$placeholder]) ? $this->findBinding($name, $existing, $value, $params, $pgsql) : null;
             if ($target === null) {
                 // A SQLite placeholder can end in a parenthesized suffix.
                 $prefix = strpos($bare, '(') === false ? $bare : 'qp';
@@ -228,6 +217,9 @@ final class ExpressionParameters
                 $newParams[$target] = $value;
                 $aliases[$target] = $name;
             }
+            if ($pgsql && !array_key_exists($target, $this->operands)) {
+                $this->operands[$target] = $type;
+            }
             if ($target !== $placeholder) {
                 $renames[$placeholder] = $target;
             }
@@ -243,10 +235,10 @@ final class ExpressionParameters
     }
 
     /**
-     * A null test, an operation on two unknowns or a polymorphic function can
-     * depend on the type PostgreSQL inferred at a previous use of the parameter.
+     * PostgreSQL needs the original parameter's inferred type unless two
+     * expressions independently constrain it to incompatible types.
      */
-    private function inferredParameters(string $sql): array
+    private function operandTypes(string $sql): array
     {
         $code = $this->scan($sql, static function ($token) {
             if ($token[0] === ':') {
@@ -257,30 +249,21 @@ final class ExpressionParameters
         do {
             $code = preg_replace('/(?<![\w$])\(\s*(:\w+)\s*\)/', '$1', $code, -1, $count);
         } while ($count);
-        preg_match_all(
-            '~(?<!:):\w+\s+(?:IS\s+(?:NOT\s+)?(?:DISTINCT\s+FROM\s+)?NULL|ISNULL|NOTNULL)\b'
-            . '|(?<!:)(?::\w+|NULL)\s*(?:[-+*/%#&^|]|<<|>>)\s*(?::\w+|NULL)'
-            . '|(?:^|[(,])\s*[-+\x7e]\s*:\w+|^\s*:\w+\s*$'
-            . '|\bTHEN\s+(?:NULL\s+ELSE\s+)?:\w+\s*(?:END|ELSE\s+NULL)'
-            . '|\bSUBSTRING\s*\([^()]*\bFROM\s*\K:\w+\s*\)~i',
-            $code,
-            $contexts
-        );
-        // Examine direct arguments only. In concat(length(:n)), length() supplies the type.
-        preg_match_all(
-            '~(?=\b(?:pg_(?:typeof|column_size|column_compression)|concat(?:_ws)?|format|row|to_jsonb?|to_hex'
-            . '|count|any_value|sum|avg|min|max|stddev(?:_pop|_samp)?|var(?:iance|_pop|_samp)|bit_(?:or|and|xor)'
-            . '|json_array|jsonb?_(?:(?:object_)?agg(?:_strict)?|build_array|build_object)|array_(?:agg|fill)'
-            . '|(?:least|greatest|coalesce|nullif)(?!\s*\([^)]*\x27)|num_(?:non)?nulls|lag|lead|(?:first|last|nth)_value)'
-            . '\s*(\((?:[^()]++|(?1))*+\)))~i',
-            $code,
-            $calls
-        );
-        foreach ($calls[1] as $args) {
-            $contexts[0][] = preg_replace('~(\((?:[^()]++|(?1))*+\))~', ' ', substr($args, 1, -1));
+        // A function used as a complete predicate may declare its own argument type.
+        if ($this->clause === 'WHERE' && preg_match('/^\s*\w+\(\s*(:\w+)\s*\)\s*$/', $code, $match)) {
+            return [$match[1] => 'predicate'];
         }
-        preg_match_all('/(?<!:):\w+/', implode(' ', $contexts[0]), $names);
-        return array_flip($names[0]);
+        preg_match_all(
+            '~\b(?:length|char(?:acter)?_length|[lrb]?trim|left|right|repeat|string_agg)\s*\(\s*\K:\w+(?=\s*[,)]|\s+FROM\b)'
+            . '|(?<!:):\w+(?=\s+I?LIKE\b)~i',
+            $code,
+            $text
+        );
+        preg_match_all('/(?<!:)(:\w+)\s+IS\s+(?:NOT\s+)?NULL/i', $code, $nulls);
+        preg_match_all('~(?<!:):\w+(?=\s*[=<>!]+\s*\x27)|\x27\s*[=<>!]+\s*\K:\w+~', $code, $comparisons);
+        // A null test has no type of its own, even when another operand needs text.
+        $types = array_fill_keys($text[0], 'text') + array_fill_keys($comparisons[0], 'comparison');
+        return array_diff_key($types, array_flip($nulls[1]));
     }
 
     private function findBinding(string $name, string $key, $value, array $params, bool $infer): ?string
@@ -302,12 +285,11 @@ final class ExpressionParameters
      */
     public function finish(string $sql, array &$params, array $inherited): string
     {
-        if (!$this->aliases && !$this->replacements) {
+        if (!$this->aliases) {
             return $sql;
         }
-        $unused = $this->aliases + array_flip($this->aliases) + $this->replacements;
-        $sql = $this->scan($sql, function ($token) use (&$unused) {
-            $token = $this->canonical($token);
+        $unused = $this->aliases + array_flip($this->aliases);
+        $this->scan($sql, static function ($token) use (&$unused) {
             unset($unused[$token]);
             return $token;
         });

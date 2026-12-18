@@ -95,6 +95,20 @@ class QueryTest extends \yiiunit\framework\db\QueryTest
         $this->assertEquals([4, 5], $query->column($this->getConnection()));
     }
 
+    public function testEarlierExpressionSuppliesPostgresParameterTypes(): void
+    {
+        $params = [':n' => 2, ':ids' => '{1,2}', ':enabled' => 1, ':duration' => '10 days'];
+        $query = (new Query())
+            ->select(new Expression(':n::int, :ids::int[], :enabled::bool, :duration::interval', $params))
+            ->where(new Expression(
+                ":n < '10' AND DATE '2000-01-01' + :n = DATE '2000-01-03' AND array_length(:ids, 1) = 2"
+                . " AND :enabled = 'yes' AND :duration > '2 days'",
+                $params
+            ));
+
+        $this->assertEquals(2, $query->scalar($this->getConnection()));
+    }
+
     public function testIndependentTextParameter(): void
     {
         $offset = new Expression('ABS(id + :n)', [':n' => 1]);
