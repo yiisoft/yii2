@@ -60,7 +60,8 @@ class QueryTest extends \yiiunit\framework\db\QueryTest
 
     public function testUnionOrderByRenamedIntermediateExpression(): void
     {
-        $offset = new Expression('id + :n', [':n' => 1]);
+        $offset = new Expression(':n + id next_id', [':n' => 1]);
+        $order = new Expression(':n + id', [':n' => '1']);
         $member = new class extends Query {
             public $calls = 0;
 
@@ -72,7 +73,7 @@ class QueryTest extends \yiiunit\framework\db\QueryTest
         };
         $query = (new Query())->select(new Expression('id + :n', [':n' => 0]))->from('item')
             ->union((new Query())->select($offset)->from('item'))
-            ->union($member->select(new Expression('id + :n'))->from('item')->orderBy([$offset]));
+            ->union($member->select(new Expression('id + :n'))->from('item')->orderBy([$order]));
 
         $this->assertEquals([1, 2, 3, 4, 5, 6, 11, 12, 13, 14, 15], $query->column($this->getConnection()));
         $this->assertSame(1, $member->calls);

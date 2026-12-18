@@ -95,12 +95,18 @@ final class ExpressionParameters
                 if (!$size) {
                     continue;
                 }
-                $part = preg_replace("/(?:\\s+AS|(?<=[:)]))\\s+(?:\\w+|'[0-9a-f]+')\\s*$/i", '', $part);
-                $part = $this->normalize($part);
-                while ($part[0] === '(' && substr($part, -1) === ')') {
-                    $part = substr($part, 1, -1);
+                // Keep both readings when a trailing identifier may be an implicit alias.
+                $columns = [$part];
+                if ($this->clause === 'SELECT') {
+                    $columns[] = preg_replace('/\s+(?:AS\s+)?(?:[\w$\x80-\xff]+|\x27[0-9a-f]+\x27)\s*$/i', '', $part);
                 }
-                $this->columns[] = [$part, array_slice($names, $offset, $size), array_slice($values, $offset, $size), $this->clause];
+                foreach (array_unique($columns) as $column) {
+                    $column = $this->normalize($column);
+                    while ($column[0] === '(' && substr($column, -1) === ')') {
+                        $column = substr($column, 1, -1);
+                    }
+                    $this->columns[] = [$column, array_slice($names, $offset, $size), array_slice($values, $offset, $size), $this->clause];
+                }
                 $offset += $size;
             }
             return $sql;
