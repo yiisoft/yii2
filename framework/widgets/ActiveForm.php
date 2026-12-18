@@ -256,6 +256,7 @@ class ActiveForm extends Widget
     public static function getErrorClassSelector($class)
     {
         $classes = preg_split('/\s+/', (string) $class, -1, PREG_SPLIT_NO_EMPTY);
+        $classes = preg_replace('/[^a-zA-Z0-9_\x80-\xFF-]/', '\\\\$0', $classes);
 
         return $classes === [] ? '' : '.' . implode('.', $classes);
     }

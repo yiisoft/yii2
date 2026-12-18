@@ -526,6 +526,10 @@ EOD;
         $this->activeField->errorOptions = ['class' => 'foo bar'];
         $options = $this->activeField->getClientOptions();
         $this->assertSame('.foo.bar', $options['error']);
+
+        $this->activeField->errorOptions = ['class' => ['help-block', 'md:text-red']];
+        $options = $this->activeField->getClientOptions();
+        $this->assertSame('.help-block.md\:text-red', $options['error']);
     }
 
     public function testGetClientOptionsValidatorWhenClientSet(): void
