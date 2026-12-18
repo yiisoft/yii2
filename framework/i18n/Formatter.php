@@ -1932,7 +1932,7 @@ class Formatter extends Component
             $value = 0;
         }
 
-        if (is_string($value) && !preg_match('/^[+-]?(\d+\.?\d*|\.\d+)$/D', $value)) {
+        if (is_string($value) && !preg_match('/^[+-]?(\d+(?:\.\d*)?|\.\d+)$/D', $value)) {
             // The string fallbacks only understand plain decimal notation, e.g. not "1e3" or " 5".
             return false;
         }
