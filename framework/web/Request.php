@@ -13,6 +13,7 @@ use yii\base\InvalidConfigException;
 use yii\validators\IpValidator;
 
 use function basename;
+use function rtrim;
 use function str_replace;
 use function stripos;
 use function strlen;
@@ -2067,6 +2068,10 @@ class Request extends \yii\base\Request
      * Returns the longest leading path of the candidate that the script file path ends with, dropping any trailing path
      * info so the result stays consistent with the actual entry script location.
      *
+     * When the server reports an alias through `CONTEXT_PREFIX` and `CONTEXT_DOCUMENT_ROOT`, as Apache does, and the
+     * candidate starts with the URL they give for the script file, returns that URL: it is exact even when a directory
+     * is named like the entry script.
+     *
      * When the script file path ends with none of them (an alias, or a case-insensitive file system where the URL case
      * differs from the file case), returns the candidate up to its first segment equal to the entry script name,
      * ignoring case, so the appended path info is dropped as well.
@@ -2079,6 +2084,22 @@ class Request extends \yii\base\Request
     private function fixScriptUrlPath($scriptUrl, $scriptFile)
     {
         $scriptFile = str_replace('\\', '/', $scriptFile);
+
+        // Apache reports how an alias maps a URL prefix to a directory or a file. Both values come from the server
+        // configuration, so together with the script file path they give the exact entry script URL.
+        if (isset($_SERVER['CONTEXT_PREFIX'], $_SERVER['CONTEXT_DOCUMENT_ROOT'])) {
+            $root = rtrim(str_replace('\\', '/', $_SERVER['CONTEXT_DOCUMENT_ROOT']), '/');
+
+            // the file system may be case-insensitive, so both comparisons ignore case and the casing of the URL is
+            // kept
+            if (stripos($scriptFile . '/', $root . '/') === 0) {
+                $candidate = rtrim($_SERVER['CONTEXT_PREFIX'], '/') . substr($scriptFile, strlen($root));
+
+                if (stripos($scriptUrl . '/', $candidate . '/') === 0) {
+                    return substr($scriptUrl, 0, strlen($candidate));
+                }
+            }
+        }
 
         // Walk the leading path segments of the candidate from longest to shortest and return the first one the script
         // file path ends with; any trailing path info is dropped.
