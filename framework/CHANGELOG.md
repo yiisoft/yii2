@@ -1,6 +1,15 @@
 Yii Framework 2 Change Log
 ==========================
 
+2.0.57 under development
+------------------------
+
+- Bug #21206: Fix invalid error selectors in `yii\widgets\ActiveField` and `yii\widgets\ActiveForm` for CSS classes containing punctuation or starting with digits (samdark)
+- Bug #21211: Prevent `yii\db\QueryBuilder` from overwriting existing parameters when generating placeholder names (samdark)
+- Bug #21212: Fix `yii\validators\DateValidator` rejecting localized day periods and dates formatted with `php:c` or `php:r` when intl is available (samdark)
+- Bug #21214: Prevent explicit subquery parameters from replacing outer query parameters with the same name in `yii\db\QueryExpressionBuilder` (samdark)
+
+
 2.0.56 under development
 ------------------------
 
