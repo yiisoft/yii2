@@ -46,6 +46,7 @@ Yii Framework 2 Change Log
 - Enh #20988, #21040: Add generics to `yii\db\Connection` and `yii\db\Schema` so `getSchema()` and `getQueryBuilder()` infer driver-specific types (terabytesoftw, mspirkov)
 - Enh #20990: Show created migration file path on migrate create CLI command (flaviovs)
 - Bug #20217: Apply `ActiveForm::$validationDelay` only while the user is typing, so validation on blur, change and manual trigger is no longer delayed (veksa)
+- Bug #21213: Prevent a field losing focus from aborting AJAX validation during `yii\widgets\ActiveForm` submission (samdark)
 - Bug #19865: Ignore validators with a `when` condition while `AttributeTypecastBehavior` detects `attributeTypes` automatically (veksa)
 - Bug #21074: Fix Gettext PO file escaping of backslashes and parsing of escaped quotes (iliaal)
 - Bug #21072: Use the full 64-bit keyspace for PostgreSQL advisory lock keys in `PgsqlMutex` (iliaal)
