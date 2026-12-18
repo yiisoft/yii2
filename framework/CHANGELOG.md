@@ -1,6 +1,12 @@
 Yii Framework 2 Change Log
 ==========================
 
+2.0.57 under development
+------------------------
+
+- Bug #21211: Prevent `yii\db\QueryBuilder` from overwriting existing parameters when generating placeholder names (samdark)
+
+
 2.0.56 under development
 ------------------------
 
