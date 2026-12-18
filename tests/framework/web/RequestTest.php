@@ -733,6 +733,11 @@ class RequestTest extends TestCase
                 '/srv/real/web/index.php',
                 '/app/index.php',
             ],
+            'DOCUMENT_ROOT layout cased differently keeps a directory named like the script' => [
+                ['DOCUMENT_ROOT' => 'C:/web', 'SCRIPT_NAME' => '/APP/index.php/foo/index.php'],
+                'C:/web/app/index.php/foo/index.php',
+                '/APP/index.php/foo/index.php',
+            ],
             'ORIG_SCRIPT_NAME behind an alias strips appended path info' => [
                 ['ORIG_SCRIPT_NAME' => '/app' . $payload],
                 '/srv/real/web/index.php',

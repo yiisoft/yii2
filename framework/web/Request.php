@@ -15,6 +15,7 @@ use yii\validators\IpValidator;
 use function basename;
 use function rtrim;
 use function str_replace;
+use function strcasecmp;
 use function stripos;
 use function strlen;
 use function strpos;
@@ -2102,7 +2103,7 @@ class Request extends \yii\base\Request
         }
 
         // Walk the leading path segments of the candidate from longest to shortest and return the first one the script
-        // file path ends with; any trailing path info is dropped.
+        // file path ends with, ignoring case as the file system may; any trailing path info is dropped.
         for ($end = strlen($scriptUrl); $end > 0; $end--) {
             if ($end < strlen($scriptUrl) && $scriptUrl[$end] !== '/') {
                 continue;
@@ -2110,7 +2111,7 @@ class Request extends \yii\base\Request
 
             $candidate = substr($scriptUrl, 0, $end);
 
-            if (substr($scriptFile, -strlen($candidate)) === $candidate) {
+            if (strcasecmp(substr($scriptFile, -strlen($candidate)), $candidate) === 0) {
                 return $candidate;
             }
         }
