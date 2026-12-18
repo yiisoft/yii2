@@ -202,6 +202,16 @@ class QueryBuilderTest extends \yiiunit\framework\db\QueryBuilderTest
         $this->assertSame([':qp0' => '[2]', ':qp01' => 10], $params);
     }
 
+    public function testCustomJsonParameterPrefixSkipsOccupiedNames(): void
+    {
+        $builder = new class($this->getQueryBuilder()) extends \yii\db\mysql\JsonExpressionBuilder {
+            public const PARAM_PREFIX = ':json';
+        };
+        $params = [':json2' => 10, 'json3' => null];
+        $this->assertSame(':json4', $builder->build(new JsonExpression([2]), $params));
+        $this->assertSame([':json2' => 10, 'json3' => null, ':json4' => '[2]'], $params);
+    }
+
     public function testJsonExpressionSkipsOccupiedParameters(): void
     {
         $query = (new Query())->groupBy([new Expression('price / :qp1', [':qp1' => 10])])

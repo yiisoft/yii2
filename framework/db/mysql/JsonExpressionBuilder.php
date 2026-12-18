@@ -43,7 +43,10 @@ class JsonExpressionBuilder implements ExpressionBuilderInterface
             return $this->queryBuilder->bindParam(Json::encode($value), $params);
         }
 
-        $placeholder = static::PARAM_PREFIX . count($params);
+        $index = count($params);
+        do {
+            $placeholder = static::PARAM_PREFIX . $index++;
+        } while (array_key_exists($placeholder, $params) || array_key_exists(ltrim($placeholder, ':'), $params));
         $params[$placeholder] = Json::encode($value);
 
         return $placeholder;
