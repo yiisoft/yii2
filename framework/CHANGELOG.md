@@ -13,6 +13,7 @@ Yii Framework 2 Change Log
 - Bug #21138: Fix `yii\validators\PunycodeAsset` throwing `module is not defined` during client-side IDN validation (NginxL, samdark)
 - Bug #21150: Fix `yii\web\AssetManager` ignoring the `only`, `except`, `beforeCopy` and `afterCopy` publish options when `linkAssets` is enabled, which published files excluded by these options (rob006)
 - Bug #21182: Fix `yii\helpers\FileHelper` patterns without wildcards also matching paths that have an extra `0` at the end (skybleak333)
+- Bug #21208: Fix `yii\helpers\FileHelper::copyDirectory()` misinterpreting literal backslashes in Unix filenames when copying and filtering files (samdark)
 - Enh #21150: Add the `files` publish option to `yii\web\AssetManager::publish()` to publish only the listed files and directories of an asset bundle (rob006)
 - Bug #21145: Fix Latin letters in Cyrillic words of the Serbian (`sr`) framework messages (bardrop)
 - Bug: GHSA-rmxv-69x5-63hp, Fix XSS via `javascript:` URLs in `yii\i18n\Formatter::asUrl()` (Ottorium)
