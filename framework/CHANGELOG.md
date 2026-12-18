@@ -7,6 +7,7 @@ Yii Framework 2 Change Log
 - Bug: GHSA-g7vq-gg3g-5pf9, Fix access filter bypass via route aliases with a hyphen before a digit or underscore in `yii\base\Controller::createAction()` and `yii\base\Module::createControllerByID()` (Ottorium)
 - Bug #21048: Fix `yii\validators\FileValidator` ignoring `checkExtensionByMimeType` when set to `true` without an extension list (chriscpty, samdark)
 - Bug #20071: Fix `yii\data\Sort::getAttributeOrders()` ignoring `defaultOrder` when the sort parameter is an empty string and multi-sort is disabled (plux96)
+- Bug #21077: Fix `yii\db\ActiveQuery::all()` and `one()` querying the database when a relation is accessed on a new record, or when `emulateExecution()` is set on a `via()` relation (mdalikadar)
 - Bug #19886: Fix `yii\db\ActiveRelationTrait::populateInverseRelation()` failing with an indirect modification error when the primary model is an `ActiveRecordInterface` object and the related model is an array (hemreduru)
 - Bug #21165: Fix `yii\validators\EmailValidator`, `UrlValidator`, `IpValidator` and `NumberValidator` accepting a value with a trailing newline: their patterns get the `D` modifier, so `$` matches only at the end of the string (lav45)
 - Bug #21164: Fix PHPDoc of `yii\data\Pagination::setPageSize()` and the `pageSize` property to allow `null` (XOzymandiasz)
