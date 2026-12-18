@@ -360,10 +360,21 @@ class DateValidator extends Validator
             $format = substr($format, 4);
             $timestamp = $this->parseDateValuePHP($value, $format);
             if ($timestamp === false && extension_loaded('intl')) {
-                // Only retry localized names (#17085) if ICU preserves the required PHP fields.
+                // Retry localized text (#17085) and composite formats (c, r) only when
+                // FormatConverter preserves all required PHP fields and their numbering.
                 $tokens = preg_replace('/\\\\./s', '', $format);
-                if (strpbrk($tokens, 'DlFM') === false || strpbrk($tokens, 'NSwztLBuIvZU') !== false) {
+                if (strpbrk($tokens, 'DlFMaAcr') === false || strpbrk($tokens, 'NSwztLBuIvZU') !== false) {
                     return false;
+                }
+
+                // Let PHP handle the hour and missing date fields when only the day period is localized.
+                if (strpbrk($tokens, 'aA') !== false && strpbrk($tokens, 'DlFMcr') === false) {
+                    $period = $this->getIntlDateFormatter('a');
+                    $period->setTimeZone('UTC');
+                    $markers = strpos($tokens, 'A') !== false ? ['AM', 'PM'] : ['am', 'pm'];
+                    $value = strtr($value, [$period->format(0) => $markers[0], $period->format(12 * 3600) => $markers[1]]);
+
+                    return $this->parseDateValuePHP($value, $format);
                 }
 
                 return $this->parseDateValueIntl($value, FormatConverter::convertDatePhpToIcu($format), true);
