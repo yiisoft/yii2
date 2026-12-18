@@ -1321,7 +1321,7 @@ abstract class QueryBuilderTest extends DatabaseTestCase
                 '(a = :a) AND (a = :a1 AND b = `:a`)',
                 [':a' => 1, ':a1' => 2],
             ],
-            'duplicate expression parameter matching part of a bracket-quoted identifier' => [
+            'duplicate expression parameter matching part of a quoted identifier' => [
                 [
                     'and',
                     new Expression('[metadata:status] = :status', [':status' => 'active']),
