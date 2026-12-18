@@ -1,0 +1,297 @@
+<?php
+
+/**
+ * @link https://www.yiiframework.com/
+ * @copyright Copyright (c) 2008 Yii Software LLC
+ * @license https://www.yiiframework.com/license/
+ */
+
+declare(strict_types=1);
+
+namespace yiiunit\framework\widgets;
+
+use yii\helpers\FileHelper;
+use yii\web\AssetManager;
+use yii\widgets\PjaxAsset;
+use yiiunit\data\widgets\PjaxForkAsset;
+use yiiunit\TestCase;
+
+/**
+ * Unit tests for {@see PjaxAsset} publishing the `@bower/yii2-pjax` package or another source directory.
+ *
+ * @group widgets
+ */
+class PjaxAssetTest extends TestCase
+{
+    private const SOURCE_FILES = [
+        'yii2-pjax/jquery.pjax.js',
+        'yii2-pjax/README.md',
+        'yii2-pjax/script/server',
+        'pjax-fork/my.pjax.js',
+        'pjax-fork/pjax.css',
+    ];
+
+    /**
+     * @var string
+     */
+    private $dir;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->dir = sys_get_temp_dir() . '/yii-pjax-' . bin2hex(random_bytes(8));
+
+        $this->mockWebApplication(
+            [
+                'runtimePath' => "{$this->dir}/runtime",
+                'aliases' => ['@bower' => "{$this->dir}/bower"],
+            ],
+        );
+
+        foreach (self::SOURCE_FILES as $file) {
+            $path = "{$this->dir}/bower/{$file}";
+
+            FileHelper::createDirectory(dirname($path));
+
+            file_put_contents($path, $file);
+        }
+
+        FileHelper::createDirectory($this->dir . '/assets');
+    }
+
+    protected function tearDown(): void
+    {
+        FileHelper::removeDirectory($this->dir);
+
+        parent::tearDown();
+    }
+
+    private function createManager(array $config = []): AssetManager
+    {
+        return new AssetManager(
+            array_merge(
+                [
+                    'basePath' => $this->dir . '/assets',
+                    'baseUrl' => '/assets',
+                ],
+                $config,
+            ),
+        );
+    }
+
+    /**
+     * @return string[] relative paths of all files in a published directory, sorted
+     */
+    private function listFiles(string $dir): array
+    {
+        $files = [];
+
+        foreach (FileHelper::findFiles($dir) as $file) {
+            $files[] = str_replace('\\', '/', substr($file, strlen($dir) + 1));
+        }
+
+        sort($files);
+
+        return $files;
+    }
+
+    /**
+     * @dataProvider linkAssetsProvider
+     */
+    public function testPublishesOnlyItsScript(bool $linkAssets): void
+    {
+        $bundle = new PjaxAsset();
+
+        $bundle->publish($this->createManager(['linkAssets' => $linkAssets]));
+
+        self::assertSame(
+            ['jquery.pjax.js'],
+            $this->listFiles($bundle->basePath),
+            'Only the script must be published.',
+        );
+        self::assertSame(
+            'yii2-pjax/jquery.pjax.js',
+            file_get_contents($bundle->basePath . '/jquery.pjax.js'),
+            'Published script must come from the default package.'
+        );
+    }
+
+    public static function linkAssetsProvider(): array
+    {
+        return [
+            'copy' => [false],
+            'symlink' => [true],
+        ];
+    }
+
+    /**
+     * @dataProvider otherSourceProvider
+     */
+    public function testPublishesWholeDirectoryOfOtherSource(string $name, array $config): void
+    {
+        $bundle = $this->createManager(['bundles' => [$name => $config]])->getBundle($name);
+
+        self::assertSame(
+            ['my.pjax.js', 'pjax.css'],
+            $this->listFiles($bundle->basePath),
+            'Every file of the replacement source must be published.'
+        );
+    }
+
+    public static function otherSourceProvider(): array
+    {
+        return [
+            'configured source' => [
+                PjaxAsset::class,
+                [
+                    'sourcePath' => '@bower/pjax-fork',
+                    'js' => ['my.pjax.js'],
+                ],
+            ],
+            'subclass' => [PjaxForkAsset::class, []],
+        ];
+    }
+
+    /**
+     * @dataProvider filterOptionsProvider
+     */
+    public function testFilterOptionsReplaceDefaultFiles(array $options, array $expected): void
+    {
+        $bundle = new PjaxAsset();
+
+        $bundle->publishOptions = array_merge($bundle->publishOptions, $options);
+
+        $bundle->publish($this->createManager());
+
+        self::assertSame(
+            $expected,
+            $this->listFiles($bundle->basePath),
+            'Published files must follow the filter.',
+        );
+    }
+
+    public static function filterOptionsProvider(): array
+    {
+        return [
+            'only' => [
+                ['only' => ['*.md']],
+                ['README.md'],
+            ],
+            'except' => [
+                ['except' => ['/script/']],
+                ['README.md', 'jquery.pjax.js'],
+            ],
+            'filter' => [
+                [
+                    'filter' => static function ($path) {
+                        return basename($path) !== 'README.md';
+                    },
+                ],
+                ['jquery.pjax.js', 'script/server'],
+            ],
+        ];
+    }
+
+    /**
+     * @dataProvider configuredPublishOptionsProvider
+     */
+    public function testKeepsConfiguredPublishOptions(array $config, array $expected): void
+    {
+        $bundle = $this->createManager(['bundles' => [PjaxAsset::class => $config]])->getBundle(PjaxAsset::class);
+
+        self::assertSame(
+            $expected,
+            $this->listFiles($bundle->basePath),
+            'Configured options must select the files.',
+        );
+    }
+
+    public static function configuredPublishOptionsProvider(): array
+    {
+        return [
+            'whole directory' => [
+                ['publishOptions' => []],
+                [
+                    'README.md',
+                    'jquery.pjax.js',
+                    'script/server',
+                ],
+            ],
+            'filter' => [
+                [
+                    'publishOptions' => ['only' => ['*.md']]],
+                    ['README.md'],
+                ],
+            'file list' => [
+                [
+                    'publishOptions' => [
+                        'files' => [
+                            'jquery.pjax.js',
+                            'README.md',
+                        ],
+                    ],
+                ],
+                ['README.md', 'jquery.pjax.js'],
+            ],
+            'file list of another source' => [
+                [
+                    'sourcePath' => '@bower/pjax-fork',
+                    'js' => ['my.pjax.js'],
+                    'publishOptions' => ['files' => ['my.pjax.js']],
+                ],
+                ['my.pjax.js'],
+            ],
+        ];
+    }
+
+    /**
+     * @dataProvider withoutSourcePathProvider
+     */
+    public function testSkipsPublishingWithoutSourcePath(array $config): void
+    {
+        $bundle = new PjaxAsset($config);
+
+        $expected = [
+            $bundle->basePath,
+            $bundle->baseUrl,
+            $bundle->js,
+        ];
+
+        $bundle->publish($this->createManager());
+
+        self::assertSame(
+            $expected,
+            [
+                $bundle->basePath,
+                $bundle->baseUrl,
+                $bundle->js,
+            ],
+            'Bundle must stay unchanged.',
+        );
+        self::assertSame(
+            [],
+            FileHelper::findDirectories("{$this->dir}/assets"),
+            'Nothing must be published.',
+        );
+    }
+
+    public static function withoutSourcePathProvider(): array
+    {
+        return [
+            'CDN' => [
+                [
+                    'sourcePath' => null,
+                    'js' => ['https://example.com/jquery.pjax.js'],
+                ],
+            ],
+            'pre-published' => [
+                [
+                    'sourcePath' => null,
+                    'basePath' => '@webroot/pjax',
+                    'baseUrl' => '@web/pjax',
+                ],
+            ],
+        ];
+    }
+}

@@ -8,6 +8,7 @@
 
 namespace yii\widgets;
 
+use Yii;
 use yii\web\AssetBundle;
 
 /**
@@ -28,4 +29,32 @@ class PjaxAsset extends AssetBundle
     public $depends = [
         'yii\web\YiiAsset',
     ];
+
+    /**
+     * {@inheritdoc}
+     *
+     * The default "files" publish option publishes only `jquery.pjax.js` from the `@bower/yii2-pjax` package.
+     * A "files" option that lists only `jquery.pjax.js` is ignored when [[sourcePath]] points to another directory,
+     * or when [[publishOptions]] also contain "only", "except" or "filter": the directory is then published with
+     * the remaining options.
+     */
+    public function publish($am)
+    {
+        $options = $this->publishOptions;
+
+        if (
+            $this->sourcePath !== null
+            && !isset($this->basePath, $this->baseUrl)
+            && ($options['files'] ?? null) === ['jquery.pjax.js']
+            && (
+                $this->sourcePath !== Yii::getAlias('@bower/yii2-pjax', false)
+                || array_intersect(['only', 'except', 'filter'], array_keys($options)) !== []
+            )
+        ) {
+            unset($options['files']);
+            [$this->basePath, $this->baseUrl] = $am->publish($this->sourcePath, $options);
+        }
+
+        parent::publish($am);
+    }
 }
