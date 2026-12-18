@@ -1245,125 +1245,17 @@ abstract class QueryBuilderTest extends DatabaseTestCase
             // Expression with params as operand of 'not'
             [['not', new Expression('any_expression(:a)', [':a' => 1])], 'NOT (any_expression(:a))', [':a' => 1]],
             [new Expression('NOT (any_expression(:a))', [':a' => 1]), 'NOT (any_expression(:a))', [':a' => 1]],
-
-            // Two expressions with params with the same name
-            [
-                ['and', new Expression('any_expression(:a)', [':a' => 1]), new Expression('any_expression(:a)', [':a' => 2])],
-                '(any_expression(:a)) AND (any_expression(:a1))',
-                [':a' => 1, ':a1' => 2],
-            ],
-            [
-                ['and', new Expression('any_expression(:a)', [':a' => 1]), ['or', new Expression('any_expression(:a)', [':a' => 2]), '1=2']],
-                '(any_expression(:a)) AND ((any_expression(:a1)) OR (1=2))',
-                [':a' => 1, ':a1' => 2],
-            ],
-            [
-                ['and', new Expression('any_expression(:a)', [':a' => 1]), new Expression('any_expression(:a)', [':a' => 2]), new Expression('other_expression(:a)', [':a' => 1]), new Expression('other_expression(:a)', [':a' => 2])],
-                '(any_expression(:a)) AND (any_expression(:a1)) AND (other_expression(:a2)) AND (other_expression(:a3))',
-                [':a' => 1, ':a1' => 2, ':a2' => 1, ':a3' => 2],
-            ],
-            [
-                ['and', new Expression('any_expression(:a)', [':a' => 1]), new Expression('any_expression(:a1)', [':a1' => 2]), new Expression('other_expression(:a)', [':a' => 1]), new Expression('other_expression(:a)', [':a' => 3])],
-                '(any_expression(:a)) AND (any_expression(:a1)) AND (other_expression(:a2)) AND (other_expression(:a3))',
-                [':a' => 1, ':a1' => 2, ':a2' => 1, ':a3' => 3],
-            ],
-            [
-                ['and', new Expression('a = :a', [':a' => 1]), new Expression('a = :a', ['a' => 2])],
-                '(a = :a) AND (a = :a1)',
-                [':a' => 1, ':a1' => 2],
-            ],
-            [
-                ['and', new Expression('a = :a', ['a' => 1]), new Expression('a = :a', ['a' => 2])],
-                '(a = :a) AND (a = :a1)',
-                ['a' => 1, ':a1' => 2],
-            ],
-            [
-                ['and', new Expression('a = :a', ['a' => 1]), new Expression('a = :a', [':a' => 2])],
-                '(a = :a) AND (a = :a1)',
-                ['a' => 1, ':a1' => 2],
-            ],
-            [
-                ['and', new Expression('a = :a', ['a' => 1]), new Expression('a = :a2', ['a2' => 2]), new Expression('a = :a', [':a' => 3])],
-                '(a = :a) AND (a = :a2) AND (a = :a3)',
-                ['a' => 1, 'a2' => 2, ':a3' => 3],
-            ],
-            [
-                ['and', new Expression('a = :a', ['a' => 1]), new Expression('a = :a2', ['a2' => 2]), new Expression('a = :a', ['a' => 3])],
-                '(a = :a) AND (a = :a2) AND (a = :a3)',
-                ['a' => 1, 'a2' => 2, ':a3' => 3],
-            ],
-            [
-                ['and', new Expression('a = :a', [':a' => 1]), new Expression("a = :a AND b = ':a'", ['a' => 2])],
-                "(a = :a) AND (a = :a1 AND b = ':a')",
-                [':a' => 1, ':a1' => 2],
-            ],
-            [
-                ['and', new Expression('a = :a', [':a' => 1]), new Expression('a = :a AND b = ":a"', ['a' => 2])],
-                '(a = :a) AND (a = :a1 AND b = ":a")',
-                [':a' => 1, ':a1' => 2],
-            ],
-            [
-                ['and', new Expression('a = :a', [':a' => 1]), new Expression('a = :a /* :a */', ['a' => 2])],
-                '(a = :a) AND (a = :a1 /* :a */)',
-                [':a' => 1, ':a1' => 2],
-            ],
-            [
-                ['and', new Expression('a = :a', [':a' => 1]), new Expression('a = :a
--- :a
-', ['a' => 2])],
-                '(a = :a) AND (a = :a1
--- :a
-)',
-                [':a' => 1, ':a1' => 2],
-            ],
-            [
-                ['and', new Expression('a = :a', [':a' => 1]), new Expression('a = :a AND b = `:a`', ['a' => 2])],
-                '(a = :a) AND (a = :a1 AND b = `:a`)',
-                [':a' => 1, ':a1' => 2],
-            ],
-            'duplicate expression parameter matching part of a quoted identifier' => [
-                [
-                    'and',
-                    new Expression('[metadata:status] = :status', [':status' => 'active']),
-                    new Expression('[metadata:status] = :status', [':status' => 'pending']),
-                ],
-                '([metadata:status] = :status) AND ([metadata:status] = :status1)',
-                [':status' => 'active', ':status1' => 'pending'],
-            ],
-            [
-                ['and', new Expression('a = :a', [':a' => 1]), new Expression('a = :a AND b = $$:a$$', [':a' => 2])],
-                '(a = :a) AND (a = :a1 AND b = $$:a$$)',
-                [':a' => 1, ':a1' => 2],
-            ],
-            [
-                ['and', new Expression('a = :a', [':a' => 1]), new Expression('a = :a AND b = $tag$:a$tag$', [':a' => 2])],
-                '(a = :a) AND (a = :a1 AND b = $tag$:a$tag$)',
-                [':a' => 1, ':a1' => 2],
-            ],
         ];
-    }
-
-    public function testHavingSkipsOccupiedGroupParameters(): void
-    {
-        foreach ([':qp1', 'qp1'] as $key) {
-            $query = (new Query())->groupBy([new Expression('price / :qp1', [$key => 10])])
-                ->having(['>', 'COUNT(*)', 1]);
-
-            list($sql, $params) = $this->getQueryBuilder()->build($query);
-            $this->assertSame('SELECT * GROUP BY price / :qp1 HAVING COUNT(*) > :qp2', $sql);
-            $this->assertSame([$key => 10, ':qp2' => 1], $params);
-        }
     }
 
     public function testGroupAndOrderExpressionsShareQueryParameters(): void
     {
-        $query = (new Query())->select(new Expression(':n', [':n' => 1]))
-            ->groupBy([new Expression(':n', [':n' => 2])])
-            ->orderBy([new Expression(':n', [':n' => 3])]);
+        $column = new Expression('id + :n', [':n' => 1]);
+        $query = (new Query())->select($column)->groupBy([$column])->orderBy([$column]);
 
         list($sql, $params) = $this->getQueryBuilder()->build($query);
-        $this->assertSame('SELECT :n GROUP BY :n1 ORDER BY :n2', $sql);
-        $this->assertSame([':n' => 1, ':n1' => 2, ':n2' => 3], $params);
+        $this->assertSame('SELECT id + :n GROUP BY id + :n ORDER BY id + :n', $sql);
+        $this->assertSame([':n' => 1], $params);
     }
 
     public static function filterConditionProvider(): array

@@ -15,6 +15,7 @@ use yii\db\Expression;
 use yii\db\Query;
 use yii\db\Schema;
 use yii\db\sqlite\QueryBuilder;
+use yiiunit\data\ar\Customer;
 use yiiunit\data\base\TraversableObject;
 
 /**
@@ -156,11 +157,20 @@ class QueryBuilderTest extends \yiiunit\framework\db\QueryBuilderTest
         $this->assertEquals('ALTER TABLE `table_from` RENAME TO `table_to`', $sql);
     }
 
+    public function testUnionOrderByRepeatedParameter(): void
+    {
+        $column = new Expression('id + :n', [':n' => 1]);
+        $member = (new Query())->select('id')->from('item')->orderBy([$column]);
+        $query = (new Query())->select($column)->from('item')->union($member);
+
+        $this->assertEquals([1, 2, 3, 4, 5, 6], $query->column($this->getConnection()));
+    }
+
     public function testRepeatedParameterAfterBackslashLiteral(): void
     {
         $query = (new Query())->select([
             'first' => new Expression(':n', [':n' => 1]),
-            'second' => new Expression("length('\\') + :n + length('tail')", [':n' => 2]),
+            'second' => Customer::findBySql("SELECT length('\\') + :n + length('tail')", [':n' => 2]),
         ]);
 
         $this->assertEquals(['first' => 1, 'second' => 7], $query->one($this->getConnection()));

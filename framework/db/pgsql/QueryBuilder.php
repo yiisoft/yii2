@@ -388,7 +388,8 @@ class QueryBuilder extends \yii\db\QueryBuilder
                 // NULLs and numeric values must be type hinted in order to be used in SET assigments
                 // NVM, let's cast them all
                 if (isset($columnSchemas[$name])) {
-                    $phName = $this->bindParam($value, $params);
+                    $phName = self::PARAM_PREFIX . count($params);
+                    $params[$phName] = $value;
                     $insertColumns[$name] = new Expression("CAST($phName AS {$columnSchemas[$name]->dbType})");
                 }
             }

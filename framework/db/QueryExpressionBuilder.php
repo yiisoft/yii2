@@ -31,12 +31,55 @@ class QueryExpressionBuilder implements ExpressionBuilderInterface
     {
         // https://github.com/yiisoft/yii2/issues/19771
         if ($expression instanceof ActiveQuery && $expression->sql !== null) {
-            $sql = new Expression($expression->sql, $expression->params ?? []);
-            return '(' . $this->queryBuilder->buildExpression($sql, $params) . ')';
+            return '(' . $this->buildRawQuery($expression, $params) . ')';
         }
 
         list($sql, $params) = $this->queryBuilder->build($expression, $params);
 
         return "($sql)";
+    }
+
+    /**
+     * Keeps findBySql() parameters local to the subquery when the outer query uses the same names.
+     */
+    private function buildRawQuery(ActiveQuery $query, array &$params): string
+    {
+        $sql = $query->sql;
+        $inner = $query->params ?? [];
+        foreach ($inner as $key => $value) {
+            $name = ltrim((string) $key, ':');
+            if (!array_key_exists($name, $params) && !array_key_exists(':' . $name, $params)) {
+                continue;
+            }
+            $suffix = count($params);
+            do {
+                $candidate = $name . $suffix++;
+                $placeholder = ':' . $candidate;
+            } while (
+                array_key_exists($placeholder, $params) || array_key_exists($candidate, $params)
+                || array_key_exists($placeholder, $inner) || array_key_exists($candidate, $inner)
+            );
+            $inner[$placeholder] = $value;
+            unset($inner[$key]);
+
+            // SQLite only escapes quotes by doubling them. A backslash is a literal character.
+            $sqlite = $this->queryBuilder instanceof sqlite\QueryBuilder;
+            $pattern = '~'
+                . ($sqlite ? "('(?:''|[^'])*'" : "('(?:''|\\\\'|[^'])*'")
+                . ($sqlite ? '|"(?:""|[^"])*"' : '|"(?:""|\\\\"|[^"])*"')
+                . '|`(?:``|[^`])*`'                                          // backtick identifier
+                . '|\[\[[\w. -]+\]\]'                                       // Yii column placeholder
+                // PostgreSQL brackets delimit array constructors and subscripts, not identifiers.
+                . ($this->queryBuilder instanceof pgsql\QueryBuilder ? '' : '|\[(?:\]\]|[^\]])*\]')
+                . '|(?<dollar>\$(?:[A-Za-z_][A-Za-z0-9_]*)?\$).*?\k<dollar>' // PostgreSQL dollar-quoted string
+                . '|--[^\r\n]*'                                              // line comment
+                . '|/\*.*?\*/'                                               // block comment
+                . ')(*SKIP)(*F)'
+                . '|(?<!:)' . preg_quote(':' . $name, '~') . '(?![A-Za-z0-9_])'
+                . '~s';
+            $sql = preg_replace($pattern, $placeholder, $sql);
+        }
+        $params = array_merge($params, $inner);
+        return $sql;
     }
 }
