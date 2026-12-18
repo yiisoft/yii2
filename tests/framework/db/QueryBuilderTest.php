@@ -1257,12 +1257,12 @@ abstract class QueryBuilderTest extends DatabaseTestCase
                 '(any_expression(:a)) AND ((any_expression(:a1)) OR (1=2))',
                 [':a' => 1, ':a1' => 2],
             ],
-            [
+            'repeated bindings' => [
                 ['and', new Expression('any_expression(:a)', [':a' => 1]), new Expression('any_expression(:a)', [':a' => 2]), new Expression('other_expression(:a)', [':a' => 1]), new Expression('other_expression(:a)', [':a' => 2])],
                 '(any_expression(:a)) AND (any_expression(:a1)) AND (other_expression(:a2)) AND (other_expression(:a3))',
                 [':a' => 1, ':a1' => 2, ':a2' => 1, ':a3' => 2],
             ],
-            [
+            'repeated binding with reserved suffix' => [
                 ['and', new Expression('any_expression(:a)', [':a' => 1]), new Expression('any_expression(:a1)', [':a1' => 2]), new Expression('other_expression(:a)', [':a' => 1]), new Expression('other_expression(:a)', [':a' => 3])],
                 '(any_expression(:a)) AND (any_expression(:a1)) AND (other_expression(:a2)) AND (other_expression(:a3))',
                 [':a' => 1, ':a1' => 2, ':a2' => 1, ':a3' => 3],

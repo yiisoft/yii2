@@ -252,7 +252,7 @@ class QueryBuilder extends \yii\base\BaseObject
             $values = $inherited ? array_merge($inherited, $queryParams) : $queryParams;
             $sql = $this->buildQuery($query, $values, $bindings);
             if ($outer === null || $conflict) {
-                $sql = $bindings->finish($sql, $values, $inherited);
+                $bindings->removeUnused($sql, $values, $inherited);
             }
         } finally {
             $this->_expressionParameters = $outer;
@@ -273,7 +273,7 @@ class QueryBuilder extends \yii\base\BaseObject
         if ($compound || ($pgsql && $query->orderBy && preg_match('/^SELECT\s+DISTINCT\b/i', $select))) {
             $bindings->column($select, $params);
         }
-        $bindings->clause = $pgsql ? 'WHERE' : null;
+        $bindings->clause = null;
         $clauses = [
             $select,
             $this->buildFrom($query->from, $params),
@@ -291,7 +291,7 @@ class QueryBuilder extends \yii\base\BaseObject
         $clauses[] = $having;
 
         $sql = implode($this->separator, array_filter($clauses));
-        $bindings->clause = $pgsql || ($bindings->compound && !$query->union) ? 'ORDER BY' : null;
+        $bindings->clause = $pgsql || ($this instanceof sqlite\QueryBuilder && !$query->union) ? 'ORDER BY' : null;
         $orderBy = $this->prepareColumnExpressions($query->orderBy, $params);
         $sql = $this->buildOrderByAndLimit($sql, $orderBy, $query->limit, $query->offset);
 

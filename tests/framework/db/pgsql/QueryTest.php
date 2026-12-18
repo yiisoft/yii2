@@ -103,10 +103,21 @@ class QueryTest extends \yiiunit\framework\db\QueryTest
             ->where(new Expression(
                 ":n < '10' AND DATE '2000-01-01' + :n = DATE '2000-01-03' AND array_length(:ids, 1) = 2"
                 . " AND :enabled = 'yes' AND :duration > '2 days'",
-                $params
+                [':enabled' => '1'] + $params
             ));
 
         $this->assertEquals(2, $query->scalar($this->getConnection()));
+    }
+
+    public function testPredicatesShareRangeTypeFromSelect(): void
+    {
+        $params = [':range' => '[1,2]'];
+        $query = (new Query())->select(new Expression('lower(:range::numrange)'))->where(['and',
+            new Expression('lower_inc(:range)', $params),
+            new Expression('upper_inc(:range)', $params),
+        ]);
+
+        $this->assertEquals(1, $query->scalar($this->getConnection()));
     }
 
     public function testGroupByControlsEquivalentBindingsWithEmulatedPrepares(): void

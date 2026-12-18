@@ -81,8 +81,14 @@ class QueryBuilderTest extends \yiiunit\framework\db\QueryBuilderTest
 
     public static function conditionProvider(): array
     {
+        // PostgreSQL infers a single type for repeated uses of the same binding.
+        $conditions = parent::conditionProvider();
+        $conditions['repeated bindings'][1] = '(any_expression(:a)) AND (any_expression(:a1)) AND (other_expression(:a)) AND (other_expression(:a1))';
+        $conditions['repeated bindings'][2] = [':a' => 1, ':a1' => 2];
+        $conditions['repeated binding with reserved suffix'][1] = '(any_expression(:a)) AND (any_expression(:a1)) AND (other_expression(:a)) AND (other_expression(:a2))';
+        $conditions['repeated binding with reserved suffix'][2] = [':a' => 1, ':a1' => 2, ':a2' => 3];
         return array_merge(
-            parent::conditionProvider(),
+            $conditions,
             [
                 // PostgreSQL quotes identifiers with double quotes and uses brackets for arrays.
                 'duplicate expression parameter matching part of a quoted identifier' => [

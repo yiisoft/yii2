@@ -20,7 +20,9 @@ final class ExpressionParameters
     private $queryBuilder;
     /** @var array<string, string> Assigned placeholders mapped to their original names. */
     public $aliases = [];
-    /** @var array<string, string|null> Context that first determined a PostgreSQL parameter's type. */
+    /** @var array<string, string> Expression that first determined a PostgreSQL parameter's type. */
+    private $origins = [];
+    /** @var array<string, array<string, string>> PostgreSQL operands by expression and placeholder. */
     private $operands = [];
     /** @var array<string, bool> GROUP BY bindings take precedence over HAVING and ORDER BY. */
     private $group = [];
@@ -54,6 +56,10 @@ final class ExpressionParameters
      */
     public function column(string $sql, array &$params): string
     {
+        // Named PostgreSQL parameters already match unless a collision changed a name.
+        if (!$this->aliases && !$this->generated && $this->queryBuilder instanceof pgsql\QueryBuilder) {
+            return $sql;
+        }
         $record = $this->clause === 'SELECT' || $this->clause === 'GROUP BY';
         if (!$this->clause || (!$record && !$this->columns) || strpos($sql, ':') === false) {
             return $sql;
@@ -101,6 +107,9 @@ final class ExpressionParameters
         }
 
         $resolved = $this->resolve($this->normalize($key), $values, $params);
+        if (!$resolved) {
+            return $sql;
+        }
         // A replaced name may still occur elsewhere in the statement.
         $this->aliases += array_combine($names, $names);
         $i = 0;
@@ -169,26 +178,22 @@ final class ExpressionParameters
     {
         $renames = $aliases = $newParams = $next = [];
         // A raw subquery owns its parameters.
-        $pgsql = $this->queryBuilder instanceof pgsql\QueryBuilder && !preg_match('/^\s*SELECT\b/i', $sql);
+        $expression = $member === null && !preg_match('/^\s*SELECT\b/i', $sql);
+        $pgsql = $expression && $this->queryBuilder instanceof pgsql\QueryBuilder;
         $reuse = $this->queryBuilder instanceof sqlite\QueryBuilder
-            && ($this->clause === 'SELECT' || ($member !== null && ($this->compound || $this->clause === 'UNION')));
-        $db = $this->queryBuilder->db;
-        $emulated = $pgsql && ($db->getIsActive()
-            ? $db->pdo->getAttribute(\PDO::ATTR_EMULATE_PREPARES)
-            : ($db->emulatePrepare ?? $db->attributes[\PDO::ATTR_EMULATE_PREPARES] ?? false));
-        $operands = $pgsql && !$emulated ? $this->operandTypes($sql) : [];
+            && ($this->clause === 'SELECT' || ($expression && $this->clause === 'ORDER BY')
+                || ($member !== null && ($this->compound || $this->clause === 'UNION')));
         foreach ($values as $key => $value) {
             $placeholder = ':' . ltrim((string) $key, ':');
             $name = $member[$placeholder] ?? $placeholder;
             $bare = substr($name, 1);
             $existing = array_key_exists($name, $params) ? $name : $bare;
-            $type = $operands[$placeholder] ?? null;
             if ($this->clause === 'GROUP BY') {
                 $this->group[$name] = true;
             }
             if ($name === $placeholder && !array_key_exists($existing, $params)) {
                 if ($pgsql) {
-                    $this->operands[$name] = $type;
+                    $this->origins[$name] = $sql;
                 }
                 $newParams[$key] = $value;
                 continue;
@@ -197,13 +202,8 @@ final class ExpressionParameters
             $target = $reuse || $pgsql ? $this->findBinding($name, $existing, $value, $params, $pgsql) : null;
             if ($pgsql && $target !== null) {
                 $key = $target === $name ? $existing : $target;
-                $first = $this->operands[$target] ?? null;
-                // A text function needs its own parameter when another use may infer an integer.
-                $scalar = $type === 'text' ? $this->binding($value, false)[0] : null;
-                if (($type === 'predicate' && $first === 'predicate')
-                    || ($type === 'comparison' && !$this->sameValue($params[$key], $value))
-                    || ($type === 'text' && $first !== 'text'
-                        && ($scalar === null || (is_numeric($scalar) && (string) (int) $scalar === (string) $scalar)))) {
+                $origin = $this->origins[$target] ?? '';
+                if ($origin !== $sql && $this->requiresSeparateBinding($name, $origin, $sql, $params[$key], $value)) {
                     $target = null;
                 } elseif (!isset($this->group[$name]) || $this->clause === 'GROUP BY') {
                     // In 2.0.55 the last declaration supplied the PDO type, with GROUP BY bound last.
@@ -226,8 +226,8 @@ final class ExpressionParameters
                 $newParams[$target] = $value;
                 $aliases[$target] = $name;
             }
-            if ($pgsql && !array_key_exists($target, $this->operands)) {
-                $this->operands[$target] = $type;
+            if ($pgsql) {
+                $this->origins[$target] ??= $sql;
             }
             if ($target !== $placeholder) {
                 $renames[$placeholder] = $target;
@@ -247,21 +247,39 @@ final class ExpressionParameters
      * PostgreSQL needs the original parameter's inferred type unless two
      * expressions independently constrain it to incompatible types.
      */
+    private function requiresSeparateBinding(string $name, string $origin, string $sql, $original, $value): bool
+    {
+        $db = $this->queryBuilder->db;
+        if ($db->getIsActive() ? $db->pdo->getAttribute(\PDO::ATTR_EMULATE_PREPARES)
+            : ($db->emulatePrepare ?? $db->attributes[\PDO::ATTR_EMULATE_PREPARES] ?? false)) {
+            return false;
+        }
+        $this->operands[$sql] ??= $this->operandTypes($sql);
+        $type = $this->operands[$sql][$name] ?? null;
+        if ($type !== 'text' && $type !== 'comparison') {
+            return false;
+        }
+        $this->operands[$origin] ??= $this->operandTypes($origin);
+        $first = $this->operands[$origin][$name] ?? null;
+        if ($type === 'text' && $first !== 'text') {
+            $scalar = $this->binding($value, false)[0];
+            return $scalar === null || (is_numeric($scalar) && (string) (int) $scalar === (string) $scalar);
+        }
+        return $type === 'comparison' && $first === 'arithmetic' && !$this->sameValue($original, $value);
+    }
+
     private function operandTypes(string $sql): array
     {
         $code = $this->scan($sql, static function ($token) {
             if ($token[0] === ':') {
                 return $token;
             }
-            return $token[0] === "'" && !is_numeric(trim($token, "'")) ? "'" : ' ';
+            // Quoted numbers, including intervals and currency, can rely on the inferred type.
+            return $token[0] === "'" && !preg_match('/[0-9]/', $token) ? "'" : ' ';
         });
         do {
             $code = preg_replace('/(?<![\w$])\(\s*(:\w+)\s*\)/', '$1', $code, -1, $count);
         } while ($count);
-        // A function used as a complete predicate may declare its own argument type.
-        if ($this->clause === 'WHERE' && preg_match('/^\s*\w+\(\s*(:\w+)\s*\)\s*$/', $code, $match)) {
-            return [$match[1] => 'predicate'];
-        }
         preg_match_all(
             '~\b(?:length|char(?:acter)?_length|[lrb]?trim|left|right|repeat|string_agg)\s*\(\s*\K:\w+(?=\s*[,)]|\s+FROM\b)'
             . '|(?<!:):\w+(?=\s+I?LIKE\b)~i',
@@ -270,9 +288,10 @@ final class ExpressionParameters
         );
         preg_match_all('/(?<!:)(:\w+)\s+IS\s+(?:NOT\s+)?NULL/i', $code, $nulls);
         preg_match_all('~(?<!:):\w+(?=\s*[=<>!]+\s*\x27)|\x27\s*[=<>!]+\s*\K:\w+~', $code, $comparisons);
+        preg_match_all('~[-+*/%]\s*\K:\w+|(?<!:):\w+(?=\s*[-+*/%])~', $code, $arithmetic);
         // A null test has no type of its own, even when another operand needs text.
         $types = array_fill_keys($text[0], 'text') + array_fill_keys($comparisons[0], 'comparison');
-        return array_diff_key($types, array_flip($nulls[1]));
+        return array_fill_keys($arithmetic[0], 'arithmetic') + array_diff_key($types, array_flip($nulls[1]));
     }
 
     private function findBinding(string $name, string $key, $value, array $params, bool $infer): ?string
@@ -292,10 +311,10 @@ final class ExpressionParameters
      * A replaced binding can still be used elsewhere in the statement. Only discard it
      * once the statement is complete, leaving placeholders owned by the caller alone.
      */
-    public function finish(string $sql, array &$params, array $inherited): string
+    public function removeUnused(string $sql, array &$params, array $inherited): void
     {
         if (!$this->aliases) {
-            return $sql;
+            return;
         }
         $unused = $this->aliases + array_flip($this->aliases);
         $this->scan($sql, static function ($token) use (&$unused) {
@@ -308,7 +327,6 @@ final class ExpressionParameters
                 unset($params[$name], $params[$bare]);
             }
         }
-        return $sql;
     }
 
     private function sameValue($a, $b, bool $reference = false): bool
