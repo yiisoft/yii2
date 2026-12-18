@@ -157,6 +157,9 @@ class PjaxAssetTest extends TestCase
                     ],
                 ],
             ],
+            'CDN only' => [
+                ['js' => ['https://cdn.example.com/jquery.pjax.js']],
+            ],
             'CDN script' => [
                 ['js' => ['jquery.pjax.js', 'https://cdn.example.com/app.js']],
             ],

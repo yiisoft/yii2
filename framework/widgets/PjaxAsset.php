@@ -8,6 +8,7 @@
 
 namespace yii\widgets;
 
+use Yii;
 use yii\helpers\Url;
 use yii\web\AssetBundle;
 
@@ -35,8 +36,9 @@ class PjaxAsset extends AssetBundle
      *
      * The default "files" publish option publishes only `jquery.pjax.js`, which is all a bundle needs when that
      * script is its only local asset. A "files" option that lists only `jquery.pjax.js` is ignored when the bundle
-     * registers any other local JS or CSS file, or when [[publishOptions]] also contain a non-empty "only", "except"
-     * or "filter": the directory is then published with the remaining options.
+     * registers any other local JS or CSS file, when it registers no local file and [[sourcePath]] is not the default
+     * package, or when [[publishOptions]] also contain a non-empty "only", "except" or "filter": the directory is then
+     * published with the remaining options.
      */
     public function publish($am)
     {
@@ -59,7 +61,11 @@ class PjaxAsset extends AssetBundle
                 }
             }
 
-            if ($localFiles === ['jquery.pjax.js' => true] && array_filter($filters) === []) {
+            // without local files, only the default package is known to need nothing but its script
+            $useDefaultFiles = $localFiles === ['jquery.pjax.js' => true]
+                || ($localFiles === [] && $this->sourcePath === Yii::getAlias('@bower/yii2-pjax', false));
+
+            if ($useDefaultFiles && array_filter($filters) === []) {
                 // empty filters select nothing, and "files" cannot be combined with them
                 $options = array_diff_key($options, $filters);
             } else {
