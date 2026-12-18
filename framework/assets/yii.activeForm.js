@@ -528,7 +528,7 @@
         }
         if (attribute.validateOnBlur) {
             $input.on('blur.yiiActiveForm', function () {
-                if (attribute.status == 0 || attribute.status == 1) {
+                if (attribute.status === 0 || attribute.status === 1 || (attribute.status === 2 && attribute.validateOnType)) {
                     validateAttribute($form, attribute, true);
                 }
             });
