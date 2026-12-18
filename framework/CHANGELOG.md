@@ -1,6 +1,12 @@
 Yii Framework 2 Change Log
 ==========================
 
+2.0.57 under development
+------------------------
+
+- Bug #21206: Fix invalid error selectors in `yii\widgets\ActiveField` and `yii\widgets\ActiveForm` for CSS classes containing punctuation or starting with digits (samdark)
+
+
 2.0.56 under development
 ------------------------
 

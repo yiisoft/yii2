@@ -872,8 +872,7 @@ class ActiveField extends Component
             if (is_array($class)) {
                 $class = implode(' ', array_filter($class));
             }
-            $errorClasses = preg_split('/\s+/', (string) $class, -1, PREG_SPLIT_NO_EMPTY);
-            $options['error'] = $errorClasses === [] ? '' : '.' . implode('.', $errorClasses);
+            $options['error'] = ActiveForm::getErrorClassSelector($class);
         } else {
             $options['error'] = isset($this->errorOptions['tag']) ? $this->errorOptions['tag'] : 'span';
         }

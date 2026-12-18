@@ -247,15 +247,37 @@ class ActiveForm extends Widget
     }
 
     /**
+     * Builds the class selector for a field error or form error summary.
+     * @param string $class space-separated CSS classes
+     * @return string the selector, or an empty string when no classes are set
+     * @internal
+     * @since 2.0.56
+     */
+    public static function getErrorClassSelector($class)
+    {
+        $classes = preg_split('/\s+/', (string) $class, -1, PREG_SPLIT_NO_EMPTY);
+        $selector = '';
+        foreach ($classes as $name) {
+            // jQuery's selector engine can misread CSS hexadecimal escapes for leading digits.
+            if (preg_match('/^-?[0-9]|^-$/', $name)) {
+                $selector .= '[class~="' . addcslashes($name, '"\\\\') . '"]';
+            } else {
+                $selector .= '.' . preg_replace('/[^a-zA-Z0-9_\x80-\xFF-]/', '\\\\$0', $name);
+            }
+        }
+
+        return $selector;
+    }
+
+    /**
      * Returns the options for the form JS widget.
      * @return array the options.
      */
     protected function getClientOptions()
     {
-        $errorSummaryClasses = preg_split('/\s+/', (string) $this->errorSummaryCssClass, -1, PREG_SPLIT_NO_EMPTY);
         $options = [
             'encodeErrorSummary' => $this->encodeErrorSummary,
-            'errorSummary' => $errorSummaryClasses === [] ? '' : '.' . implode('.', $errorSummaryClasses),
+            'errorSummary' => self::getErrorClassSelector($this->errorSummaryCssClass),
             'validateOnSubmit' => $this->validateOnSubmit,
             'errorCssClass' => $this->errorCssClass,
             'successCssClass' => $this->successCssClass,
