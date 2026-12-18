@@ -1,6 +1,12 @@
 Yii Framework 2 Change Log
 ==========================
 
+2.0.57 under development
+------------------------
+
+- no changes in this release.
+
+
 2.0.56 December 18, 2026
 ------------------------
 

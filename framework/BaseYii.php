@@ -97,7 +97,7 @@ class BaseYii
      */
     public static function getVersion()
     {
-        return '2.0.56';
+        return '2.0.57-dev';
     }
 
     /**
