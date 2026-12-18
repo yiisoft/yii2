@@ -80,6 +80,7 @@ final class TargetProvider
             'level name' => ['error', "Incorrect 'error' value"],
             'negative numeric string' => ['-1', "Incorrect '-1' value"],
             'float' => [3.0, 'Incorrect 3.0 value'],
+            'object' => [(object) ['password' => 'secret'], 'Incorrect stdClass value'],
         ];
     }
 }

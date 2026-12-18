@@ -257,7 +257,9 @@ abstract class Target extends Component
                 $levels = (int) $levels;
             }
             if (!is_int($levels)) {
-                throw new InvalidConfigException('Incorrect ' . VarDumper::export($levels) . ' value');
+                // the content of an object is not exported: it may hold sensitive data
+                $value = is_object($levels) ? get_class($levels) : VarDumper::export($levels);
+                throw new InvalidConfigException('Incorrect ' . $value . ' value');
             }
             // the bitmap must combine whole level values: the bits that LEVEL_PROFILE_BEGIN and LEVEL_PROFILE_END
             // add to LEVEL_PROFILE are not levels on their own
