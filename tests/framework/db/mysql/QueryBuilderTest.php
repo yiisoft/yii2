@@ -192,6 +192,16 @@ class QueryBuilderTest extends \yiiunit\framework\db\QueryBuilderTest
         return $result;
     }
 
+    public function testJsonExpressionSkipsOccupiedParameters(): void
+    {
+        $query = (new Query())->groupBy([new Expression('price / :qp1', [':qp1' => 10])])
+            ->having(['>', 'COUNT(*)', 1])->orderBy([new JsonExpression([2])]);
+
+        list($sql, $params) = $this->getQueryBuilder()->build($query);
+        $this->assertStringContainsString('HAVING COUNT(*) > :qp2 ORDER BY :qp3', $sql);
+        $this->assertSame([':qp1' => 10, ':qp2' => 1, ':qp3' => '[2]'], $params);
+    }
+
     public function testResetSequence(): void
     {
         $qb = $this->getQueryBuilder();

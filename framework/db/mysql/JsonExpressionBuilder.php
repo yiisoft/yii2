@@ -39,6 +39,10 @@ class JsonExpressionBuilder implements ExpressionBuilderInterface
             return "($sql)";
         }
 
+        if (static::PARAM_PREFIX === QueryBuilder::PARAM_PREFIX) {
+            return $this->queryBuilder->bindParam(Json::encode($value), $params);
+        }
+
         $placeholder = static::PARAM_PREFIX . count($params);
         $params[$placeholder] = Json::encode($value);
 
