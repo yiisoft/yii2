@@ -55,9 +55,11 @@ class ExpressionBuilder implements ExpressionBuilderInterface
                 || array_key_exists($newKeyWithoutColon, $newParams)
             );
             $newParams[$newKey] = $newParams[$duplicateKey];
+            // SQLite only escapes quotes by doubling them. A backslash is a literal character.
+            $sqlite = $this->queryBuilder instanceof sqlite\QueryBuilder;
             $pattern = '~'
-                . "('(?:''|\\\\'|[^'])*'"                                    // single-quoted string
-                . '|"(?:""|\\\\"|[^"])*"'                                    // double-quoted string / identifier
+                . ($sqlite ? "('(?:''|[^'])*'" : "('(?:''|\\\\'|[^'])*'")
+                . ($sqlite ? '|"(?:""|[^"])*"' : '|"(?:""|\\\\"|[^"])*"')
                 . '|`(?:``|[^`])*`'                                          // backtick identifier
                 // PostgreSQL brackets delimit array constructors and subscripts, not identifiers.
                 . ($this->queryBuilder instanceof pgsql\QueryBuilder ? '' : '|\[(?:\]\]|[^\]])*\]')

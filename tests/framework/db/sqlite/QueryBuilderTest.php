@@ -27,6 +27,16 @@ class QueryBuilderTest extends \yiiunit\framework\db\QueryBuilderTest
 
     protected $likeEscapeCharSql = " ESCAPE '\\'";
 
+    public function testSubqueryParameterAfterBackslashLiteral(): void
+    {
+        $inner = (new Query())->select(new Expression("length('\\') + :n + length('tail')"))->params([':n' => 2]);
+        $query = (new Query())->select([new Expression(':n', [':n' => 1]), $inner]);
+
+        list($sql, $params) = $this->getQueryBuilder()->build($query);
+        $this->assertSame("SELECT :n, (SELECT length('\\') + :n1 + length('tail'))", $sql);
+        $this->assertSame([':n' => 1, ':n1' => 2], $params);
+    }
+
     public function columnTypes()
     {
         return array_merge(parent::columnTypes(), [
