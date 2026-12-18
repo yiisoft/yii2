@@ -31,10 +31,10 @@ class QueryExpressionBuilder implements ExpressionBuilderInterface
     {
         // https://github.com/yiisoft/yii2/issues/19771
         if ($expression instanceof ActiveQuery && $expression->sql !== null) {
-            return '(' . $this->buildRawQuery($expression, $params) . ')';
+            list($sql, $params) = $this->buildRawQuery($expression, $params);
+        } else {
+            list($sql, $params) = $this->queryBuilder->build($expression, $params);
         }
-
-        list($sql, $params) = $this->queryBuilder->build($expression, $params);
 
         return "($sql)";
     }
@@ -42,7 +42,7 @@ class QueryExpressionBuilder implements ExpressionBuilderInterface
     /**
      * Gives findBySql() parameters their own bindings even when the outer expression is built later.
      */
-    private function buildRawQuery(ActiveQuery $query, array &$params): string
+    private function buildRawQuery(ActiveQuery $query, array $params): array
     {
         $bindings = [];
         $index = 0;
@@ -58,24 +58,31 @@ class QueryExpressionBuilder implements ExpressionBuilderInterface
             $params[$placeholder] = $value;
         }
         if (!$bindings) {
-            return $query->sql;
+            return [$query->sql, $params];
         }
 
-        // SQLite only escapes quotes by doubling them. A backslash is a literal character.
-        $sqlite = $this->queryBuilder instanceof sqlite\QueryBuilder;
-        $pattern = '~'
-            . ($sqlite ? "('(?:''|[^'])*'" : "('(?:''|\\\\'|[^'])*'")
-            . ($sqlite ? '|"(?:""|[^"])*"' : '|"(?:""|\\\\"|[^"])*"')
-            . '|`(?:``|[^`])*`'                                          // backtick identifier
+        // Only MySQL strings and PostgreSQL escape strings treat backslashes as escapes.
+        $mysql = $this->queryBuilder instanceof mysql\QueryBuilder;
+        $pgsql = $this->queryBuilder instanceof pgsql\QueryBuilder;
+        $escapedString = "'(?:''|\\\\.|[^'\\\\]++)*+'";
+        $pattern = '~('
+            . ($pgsql ? '\b[eE]' . $escapedString . '|' : '')
+            . ($mysql ? $escapedString : "'[^']*'")
+            . ($mysql ? '|"(?:""|\\\\.|[^"\\\\]++)*+"' : '|"[^"]*"')
+            . '|`(?:``|[^`]++)*+`'                                      // backtick identifier
             . '|\[\[[\w. -]+\]\]'                                       // Yii column placeholder
             // PostgreSQL brackets delimit array constructors and subscripts, not identifiers.
-            . ($this->queryBuilder instanceof pgsql\QueryBuilder ? '' : '|\[(?:\]\]|[^\]])*\]')
+            . ($pgsql ? '' : '|\[(?:\]\]|[^\]]++)*+\]')
             . '|(?<dollar>\$(?:[A-Za-z_][A-Za-z0-9_]*)?\$).*?\k<dollar>' // PostgreSQL dollar-quoted string
             . '|--[^\r\n]*'                                              // line comment
             . '|/\*.*?\*/'                                               // block comment
             . ')(*SKIP)(*F)'
             . '|(?<!:):[a-zA-Z0-9_\x80-\xff]+~s';
 
-        return preg_replace_callback($pattern, static fn ($match) => $bindings[$match[0]] ?? $match[0], $query->sql);
+        $sql = preg_replace_callback($pattern, static fn ($match) => $bindings[$match[0]] ?? $match[0], $query->sql);
+        if ($sql === null) {
+            throw new Exception('Failed to bind raw subquery parameters. PCRE error ' . preg_last_error() . '.');
+        }
+        return [$sql, $params];
     }
 }

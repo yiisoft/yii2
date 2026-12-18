@@ -1379,6 +1379,17 @@ abstract class QueryBuilderTest extends DatabaseTestCase
         $this->assertSame([':status' => 1, ':qp_sub0' => 2, ':qp_sub1' => 2], $params);
     }
 
+    public function testRawSqlSubQueryWithLongString(): void
+    {
+        $text = str_repeat('x', 100000);
+        $subQuery = Customer::findBySql("SELECT length('$text') + :n", [':n' => 2]);
+        $params = [];
+        $sql = $this->getQueryBuilder()->buildExpression($subQuery, $params);
+
+        $this->assertSame("(SELECT length('$text') + :qp_sub0)", $sql);
+        $this->assertSame([':qp_sub0' => 2], $params);
+    }
+
     public function testRawSqlSubQueryBeforeOuterExpression(): void
     {
         $subQuery = Customer::findBySql('SELECT :n', [':n' => 2]);

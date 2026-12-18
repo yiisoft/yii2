@@ -26,6 +26,16 @@ class QueryBuilderTest extends \yiiunit\framework\db\QueryBuilderTest
 {
     public $driverName = 'pgsql';
 
+    public function testRawSqlSubQueryWithBackslashes(): void
+    {
+        $subQuery = \yiiunit\data\ar\Customer::findBySql("SELECT length('C:\\') + :n + length(E'it\\'s :n')", [':n' => 2]);
+        $params = [];
+        $sql = $this->getQueryBuilder()->buildExpression($subQuery, $params);
+
+        $this->assertSame("(SELECT length('C:\\') + :qp_sub0 + length(E'it\\'s :n'))", $sql);
+        $this->assertSame([':qp_sub0' => 2], $params);
+    }
+
     public function testRawSqlSubQueryWithArrayParameter(): void
     {
         $subQuery = \yiiunit\data\ar\Customer::findBySql('SELECT id FROM customer WHERE id = ANY(ARRAY[:id])', [':id' => 2]);
