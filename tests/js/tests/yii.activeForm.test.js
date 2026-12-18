@@ -456,7 +456,7 @@ describe('yii.activeForm', function () {
         }
 
         function formState() {
-            return {method: $form.attr('method'), params: $form.find('input[name="redirect"]').length};
+            return {method: $form.prop('method'), params: $form.find('input[name="redirect"]').length};
         }
 
         function submitThroughYii(buttonData) {
@@ -504,8 +504,8 @@ describe('yii.activeForm', function () {
                 applied: {method: 'post', params: 1}
             },
             'data-method': {
-                data: {'data-method': 'put'},
-                applied: {method: 'put', params: 0}
+                data: {'data-method': 'get'},
+                applied: {method: 'get', params: 0}
             }
         };
 
@@ -545,8 +545,8 @@ describe('yii.activeForm', function () {
         });
 
         it('should keep the changes made by yii.js when the validation request of the change fails', function () {
-            var applied = {method: 'put', params: 1};
-            submitThroughYii({'data-method': 'put', 'data-params': '{"redirect":"index"}'});
+            var applied = {method: 'get', params: 1};
+            submitThroughYii({'data-method': 'get', 'data-params': '{"redirect":"index"}'});
 
             requests[0].fail();
 
@@ -571,13 +571,13 @@ describe('yii.activeForm', function () {
         });
 
         it('should restore the form once the submission fails validation', function () {
-            submitThroughYii({'data-method': 'put', 'data-params': '{"redirect":"index"}'});
+            submitThroughYii({'data-method': 'get', 'data-params': '{"redirect":"index"}'});
 
             requests[0].respond({});
 
             assert.deepEqual(
                 formState(),
-                {method: 'put', params: 1},
+                {method: 'get', params: 1},
                 'The response to the change validation must not undo the form changes made by yii.js.'
             );
 

@@ -44,7 +44,7 @@ Yii Framework 2 Change Log
 - Bug #20978: Avoid `filemtime()` warnings when `yii\web\View` registers CSS or JavaScript files directly with `appendTimestamp` enabled and the URL already contains a query string or fragment (terabytesoftw)
 - Enh #20988, #21040: Add generics to `yii\db\Connection` and `yii\db\Schema` so `getSchema()` and `getQueryBuilder()` infer driver-specific types (terabytesoftw, mspirkov)
 - Enh #20990: Show created migration file path on migrate create CLI command (flaviovs)
-- Bug #20217: Apply `ActiveForm::$validationDelay` only while the user is typing, so validation on blur, change and manual trigger is no longer delayed (veksa)
+- Bug #20217: Apply `ActiveForm::$validationDelay` only while typing and keep the clicked button’s `data-method` and `data-params` when an earlier validation finishes during submission (veksa, terabytesoftw)
 - Bug #21213: Prevent a field losing focus from aborting AJAX validation during `yii\widgets\ActiveForm` submission (samdark)
 - Bug #19865: Ignore validators with a `when` condition while `AttributeTypecastBehavior` detects `attributeTypes` automatically (veksa)
 - Bug #21074: Fix Gettext PO file escaping of backslashes and parsing of escaped quotes (iliaal)
@@ -77,7 +77,6 @@ Yii Framework 2 Change Log
 - Bug #21124, #21135, #21136, #21158: Correct PHPDoc types for parameters, return values, properties and local variables across the framework (mspirkov)
 - Enh #21135, #21136, #21142: Add `@throws` and `@phpstan-impure` annotations to document exceptions and side effects (mspirkov)
 - Enh #21147, #21209: Improve return type inference with PHPDoc templates in `yii\web\HeaderCollection::get()`, `Yii::createObject()`, `yii\di\Container::get()`, `yii\di\Container::build()` and `yii\di\Instance::ensure()` (mspirkov)
-- Bug #20217: Keep `data-method` and `data-params` of the clicked button when an earlier `ActiveForm` validation ends during submit (terabytesoftw)
 
 
 2.0.55 May 09, 2026
