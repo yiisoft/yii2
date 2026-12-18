@@ -54,6 +54,12 @@ for both A and B.
 Upgrade from Yii 2.0.55
 -----------------------
 
+* The default value of `yii\validators\FileValidator::$checkExtensionByMimeType` changed from `true` to `null`.
+  During initialization, `null` enables the MIME type check only when `extensions` is non-empty.
+  If you explicitly set `checkExtensionByMimeType` to `true` without specifying `extensions`, the validator
+  now rejects files whose extension does not match their MIME type. Remove the explicit setting to keep
+  the previous behavior.
+
 * `yii\widgets\PjaxAsset` now publishes only `jquery.pjax.js` by default. Asset bundles that share the
   `@bower/yii2-pjax` source directory also share the published directory. The first bundle to publish
   determines which files are available. If another bundle needs additional files, configure every bundle
