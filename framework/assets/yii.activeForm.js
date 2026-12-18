@@ -415,8 +415,10 @@
                             }
                         },
                         error: function () {
-                            data.submitting = false;
-                            submitFinalize($form);
+                            if (submitting) {
+                                data.submitting = false;
+                                submitFinalize($form);
+                            }
                         }
                     });
                 } else {
@@ -781,6 +783,7 @@
                     }
                 }
             }
+            submitFinalize($form);
         } else {
             $.each(data.attributes, function () {
                 if (!this.cancelled && (this.status === 2 || this.status === 3)) {
@@ -788,7 +791,6 @@
                 }
             });
         }
-        submitFinalize($form);
     };
 
     /**
