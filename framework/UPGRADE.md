@@ -69,6 +69,11 @@ Upgrade from Yii 2.0.55
   If `msgid "x\\y"` meant two literal backslashes, change it to `msgid "x\\\\y"`. If it meant
   one, leave it unchanged. Preserve intentional escapes such as `\n` for a newline.
 
+  Deploy the corrected files with Yii 2.0.56. During rolling deployments, keep separate catalogs
+  for the old and new releases. Prevent jobs running `yii message/extract` with older versions of
+  Yii from writing to the corrected files. They can miss escaped contexts and overwrite translations
+  with empty strings.
+
 * The default value of `yii\validators\FileValidator::$checkExtensionByMimeType` changed from `true` to `null`.
   With `null`, the MIME type check runs only when `extensions` is non-empty at validation time.
   If you explicitly set `checkExtensionByMimeType` to `true` without specifying `extensions`, the validator
