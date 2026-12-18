@@ -36,35 +36,35 @@ class PjaxAssetTest extends TestCase
     /**
      * @var string
      */
-    private $dir;
+    private $_dir;
 
     protected function setUp(): void
     {
         parent::setUp();
 
-        $this->dir = sys_get_temp_dir() . '/yii-pjax-' . bin2hex(random_bytes(8));
+        $this->_dir = sys_get_temp_dir() . '/yii-pjax-' . bin2hex(random_bytes(8));
 
         $this->mockWebApplication(
             [
-                'runtimePath' => "{$this->dir}/runtime",
-                'aliases' => ['@bower' => "{$this->dir}/bower"],
+                'runtimePath' => "{$this->_dir}/runtime",
+                'aliases' => ['@bower' => "{$this->_dir}/bower"],
             ],
         );
 
         foreach (self::SOURCE_FILES as $file) {
-            $path = "{$this->dir}/bower/{$file}";
+            $path = "{$this->_dir}/bower/{$file}";
 
             FileHelper::createDirectory(dirname($path));
 
             file_put_contents($path, $file);
         }
 
-        FileHelper::createDirectory($this->dir . '/assets');
+        FileHelper::createDirectory($this->_dir . '/assets');
     }
 
     protected function tearDown(): void
     {
-        FileHelper::removeDirectory($this->dir);
+        FileHelper::removeDirectory($this->_dir);
 
         parent::tearDown();
     }
@@ -74,7 +74,7 @@ class PjaxAssetTest extends TestCase
         return new AssetManager(
             array_merge(
                 [
-                    'basePath' => $this->dir . '/assets',
+                    'basePath' => $this->_dir . '/assets',
                     'baseUrl' => '/assets',
                 ],
                 $config,
@@ -156,6 +156,12 @@ class PjaxAssetTest extends TestCase
                         'filter' => null,
                     ],
                 ],
+            ],
+            'CDN script' => [
+                ['js' => ['jquery.pjax.js', 'https://cdn.example.com/app.js']],
+            ],
+            'CDN stylesheet' => [
+                ['css' => ['https://cdn.example.com/site.css']],
             ],
             'another source with the same script' => [
                 ['sourcePath' => '@bower/pjax-copy'],
@@ -309,7 +315,7 @@ class PjaxAssetTest extends TestCase
         );
         $this->assertSame(
             [],
-            FileHelper::findDirectories("{$this->dir}/assets"),
+            FileHelper::findDirectories("{$this->_dir}/assets"),
             'Nothing must be published.',
         );
     }

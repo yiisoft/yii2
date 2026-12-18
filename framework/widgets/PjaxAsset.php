@@ -8,6 +8,7 @@
 
 namespace yii\widgets;
 
+use yii\helpers\Url;
 use yii\web\AssetBundle;
 
 /**
@@ -33,9 +34,9 @@ class PjaxAsset extends AssetBundle
      * {@inheritdoc}
      *
      * The default "files" publish option publishes only `jquery.pjax.js`, which is all a bundle needs when that
-     * script is its only asset. A "files" option that lists only `jquery.pjax.js` is ignored when the bundle
-     * registers any other JS or CSS file, or when [[publishOptions]] also contain a non-empty "only", "except" or
-     * "filter": the directory is then published with the remaining options.
+     * script is its only local asset. A "files" option that lists only `jquery.pjax.js` is ignored when the bundle
+     * registers any other local JS or CSS file, or when [[publishOptions]] also contain a non-empty "only", "except"
+     * or "filter": the directory is then published with the remaining options.
      */
     public function publish($am)
     {
@@ -47,15 +48,18 @@ class PjaxAsset extends AssetBundle
             && ($options['files'] ?? null) === ['jquery.pjax.js']
         ) {
             $filters = array_intersect_key($options, ['only' => true, 'except' => true, 'filter' => true]);
-            $onlyDefaultScript = $this->css === [] && $this->js !== [];
+            $localFiles = [];
 
-            foreach ($this->js as $js) {
-                if ((is_array($js) ? reset($js) : $js) !== 'jquery.pjax.js') {
-                    $onlyDefaultScript = false;
+            foreach (array_merge($this->js, $this->css) as $asset) {
+                $file = is_array($asset) ? reset($asset) : $asset;
+
+                // remote files are not published
+                if (Url::isRelative($file)) {
+                    $localFiles[$file] = true;
                 }
             }
 
-            if ($onlyDefaultScript && array_filter($filters) === []) {
+            if ($localFiles === ['jquery.pjax.js' => true] && array_filter($filters) === []) {
                 // empty filters select nothing, and "files" cannot be combined with them
                 $options = array_diff_key($options, $filters);
             } else {
