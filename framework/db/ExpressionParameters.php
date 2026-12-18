@@ -22,6 +22,8 @@ final class ExpressionParameters
     public $aliases = [];
     /** @var array<string, string|null> Context that first determined a PostgreSQL parameter's type. */
     private $operands = [];
+    /** @var array<string, bool> GROUP BY bindings take precedence over HAVING and ORDER BY. */
+    private $group = [];
     /** @var array<string, bool> Anonymous operands allocated by QueryBuilder::bindParam(). */
     public $generated = [];
     /** @var string|null The clause currently being built. */
@@ -170,13 +172,20 @@ final class ExpressionParameters
         $pgsql = $this->queryBuilder instanceof pgsql\QueryBuilder && !preg_match('/^\s*SELECT\b/i', $sql);
         $reuse = $this->queryBuilder instanceof sqlite\QueryBuilder
             && ($this->clause === 'SELECT' || ($member !== null && ($this->compound || $this->clause === 'UNION')));
-        $operands = $pgsql ? $this->operandTypes($sql) : [];
+        $db = $this->queryBuilder->db;
+        $emulated = $pgsql && ($db->getIsActive()
+            ? $db->pdo->getAttribute(\PDO::ATTR_EMULATE_PREPARES)
+            : ($db->emulatePrepare ?? $db->attributes[\PDO::ATTR_EMULATE_PREPARES] ?? false));
+        $operands = $pgsql && !$emulated ? $this->operandTypes($sql) : [];
         foreach ($values as $key => $value) {
             $placeholder = ':' . ltrim((string) $key, ':');
             $name = $member[$placeholder] ?? $placeholder;
             $bare = substr($name, 1);
             $existing = array_key_exists($name, $params) ? $name : $bare;
             $type = $operands[$placeholder] ?? null;
+            if ($this->clause === 'GROUP BY') {
+                $this->group[$name] = true;
+            }
             if ($name === $placeholder && !array_key_exists($existing, $params)) {
                 if ($pgsql) {
                     $this->operands[$name] = $type;
@@ -196,8 +205,8 @@ final class ExpressionParameters
                     || ($type === 'text' && $first !== 'text'
                         && ($scalar === null || (is_numeric($scalar) && (string) (int) $scalar === (string) $scalar)))) {
                     $target = null;
-                } elseif ($this->binding($params[$key], false)[1] === \PDO::PARAM_BOOL) {
-                    // PostgreSQL accepts 0 and 1 as booleans, but not 't'/'f' as integers.
+                } elseif (!isset($this->group[$name]) || $this->clause === 'GROUP BY') {
+                    // In 2.0.55 the last declaration supplied the PDO type, with GROUP BY bound last.
                     $params[$key] = $value;
                 }
             }

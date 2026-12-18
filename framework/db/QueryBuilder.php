@@ -282,9 +282,9 @@ class QueryBuilder extends \yii\base\BaseObject
         ];
         $bindings->clause = $pgsql ? 'GROUP BY' : null;
         $clauses[] = $this->buildGroupBy($this->prepareColumnExpressions($query->groupBy, $params));
+        $bindings->clause = $pgsql ? 'HAVING' : null;
         $having = $this->buildHaving($query->having, $params);
         if ($pgsql && $query->groupBy) {
-            $bindings->clause = 'HAVING';
             $clauses[0] = $bindings->column($select, $params);
             $having = $bindings->column($having, $params);
         }

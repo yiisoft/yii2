@@ -109,6 +109,19 @@ class QueryTest extends \yiiunit\framework\db\QueryTest
         $this->assertEquals(2, $query->scalar($this->getConnection()));
     }
 
+    public function testGroupByControlsEquivalentBindingsWithEmulatedPrepares(): void
+    {
+        $db = clone $this->getConnection();
+        $db->emulatePrepare = true;
+        $sql = 'CASE WHEN :enabled THEN id ELSE 0 END';
+        $column = new Expression($sql, [':enabled' => 1]);
+        $query = (new Query())->select($column)->from('item')
+            ->groupBy([new Expression($sql, [':enabled' => '1'])])
+            ->having(['>', $column, 0])->orderBy([$column]);
+
+        $this->assertEquals([1, 2, 3, 4, 5], $query->column($db));
+    }
+
     public function testIndependentTextParameter(): void
     {
         $offset = new Expression('ABS(id + :n)', [':n' => 1]);
