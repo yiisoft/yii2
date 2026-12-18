@@ -2076,9 +2076,13 @@ class Request extends \yii\base\Request
     {
         $scriptFile = str_replace('\\', '/', $scriptFile);
 
+        // Skip Apache's alias prefix before looking for the first complete script segment.
+        $prefix = rtrim($_SERVER['CONTEXT_PREFIX'] ?? '', '/');
+        $offset = strpos($scriptUrl, $prefix . '/') === 0 ? strlen($prefix) : 0;
+
         // Walk the leading path segments of the candidate from longest to shortest and return the first one the script
         // file path ends with; any trailing path info is dropped.
-        for ($end = strlen($scriptUrl); $end > 0; $end--) {
+        for ($end = strlen($scriptUrl); $end > $offset; $end--) {
             if ($end < strlen($scriptUrl) && $scriptUrl[$end] !== '/') {
                 continue;
             }
@@ -2090,9 +2094,6 @@ class Request extends \yii\base\Request
             }
         }
 
-        // Skip Apache's alias prefix before looking for the first complete script segment.
-        $prefix = rtrim($_SERVER['CONTEXT_PREFIX'] ?? '', '/');
-        $offset = strpos($scriptUrl, $prefix . '/') === 0 ? strlen($prefix) : 0;
         $segment = '/' . basename($scriptFile);
         $position = strpos($scriptUrl, $segment . '/', $offset);
 
