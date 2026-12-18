@@ -816,7 +816,7 @@ class Component extends BaseObject
     }
 
     /**
-     * Determines whether the given event handler is a forwarding-call reference to `self`, `static`, or `parent`.
+     * Checks whether the given event handler is a forwarding-call reference to `self`, `static`, or `parent`.
      *
      * @param mixed $handler the event handler supplied through the `on <event>` syntax.
      *
