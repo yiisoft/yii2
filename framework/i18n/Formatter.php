@@ -600,6 +600,11 @@ class Formatter extends Component
             $url = Url::ensureScheme($url, $scheme);
         }
 
+        // browsers skip leading control characters and spaces and drop tabs and newlines, so strip them first
+        if (stripos(preg_replace('/[\x00-\x20]/', '', $url), 'javascript:') === 0) {
+            $url = 'http://' . $url;
+        }
+
         return Html::a(Html::encode($value), $url, $options);
     }
 

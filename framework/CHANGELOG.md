@@ -14,6 +14,7 @@ Yii Framework 2 Change Log
 - Bug #21182: Fix `yii\helpers\FileHelper` patterns without wildcards also matching paths that have an extra `0` at the end (skybleak333)
 - Enh #21150: Add the `files` publish option to `yii\web\AssetManager::publish()` to publish only the listed files and directories of an asset bundle (rob006)
 - Bug #21145: Fix Latin letters in Cyrillic words of the Serbian (`sr`) framework messages (bardrop)
+- Bug: GHSA-rmxv-69x5-63hp, Fix XSS via `javascript:` URLs in `yii\i18n\Formatter::asUrl()` (Ottorium)
 - Bug #21073: Fix `MultipartFormDataParser` boundary extraction when `Content-Type` has additional parameters (iliaal)
 - Bug #21188: Fix Korean translations of the required value and image width validation messages (wonjangcloud9, samdark)
 - Bug #21121: Fix `yii\validators\DateValidator` rejecting non-ASCII dates on PHP 8.4.27 and 8.5.12 (eluhr)

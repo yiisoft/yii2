@@ -314,6 +314,25 @@ class FormatterTest extends TestCase
 
         // null display
         $this->assertSame($this->formatter->nullDisplay, $this->formatter->asUrl(null));
+
+        // javascript: URLs must never end up in the href
+        foreach (
+            [
+                "javascript://\u{2028}alert(1)",
+                'javascript://%0Aalert(1)',
+                'javascript:alert(1)//://',
+                'JavaScript:alert(1)',
+                " \x01java\tscript:alert(1)//://",
+            ] as $value
+        ) {
+            foreach ([null, false, '', 'http', 'https'] as $scheme) {
+                $this->assertMatchesRegularExpression(
+                    '~^<a href="(?:https?:)?//~',
+                    $this->formatter->asUrl($value, ['scheme' => $scheme]),
+                    json_encode([$value, $scheme])
+                );
+            }
+        }
     }
 
     public function testAsImage(): void
