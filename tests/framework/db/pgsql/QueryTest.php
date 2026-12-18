@@ -90,6 +90,7 @@ class QueryTest extends \yiiunit\framework\db\QueryTest
             new Expression(':n IS NOT NULL', [':n' => '3']),
             new Expression(':n + :n > 0', [':n' => 3]),
             new Expression("substring('abc' from :n) = 'c'", [':n' => 3]),
+            ['exists', (new Query())->select('id')->from('item')->where(":n + :n < '10'", [':n' => 3])],
         ])->orderBy('id');
 
         $this->assertEquals([4, 5], $query->column($this->getConnection()));

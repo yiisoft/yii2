@@ -183,9 +183,9 @@ final class ExpressionParameters
     public function bind(string $sql, array $values, array &$params, ?array $member = null): string
     {
         $renames = $aliases = $newParams = $next = [];
-        // A raw subquery owns its parameters.
+        // Raw SQL owns its bindings. A nested Query can depend on the outer parameter's inferred type.
         $expression = $member === null && !preg_match('/^\s*SELECT\b/i', $sql);
-        $pgsql = $expression && $this->queryBuilder instanceof pgsql\QueryBuilder;
+        $pgsql = ($expression || $member !== null) && $this->queryBuilder instanceof pgsql\QueryBuilder;
         $reuse = $this->queryBuilder instanceof sqlite\QueryBuilder
             && ($this->clause === 'SELECT' || ($expression && $this->clause === 'ORDER BY')
                 || ($member !== null && ($this->compound || $this->clause === 'UNION')));
@@ -209,7 +209,8 @@ final class ExpressionParameters
             if ($pgsql && $target !== null) {
                 $key = $target === $name ? $existing : $target;
                 $origin = $this->origins[$target] ?? '';
-                if ($origin !== $sql && $this->requiresSeparateBinding($name, $origin, $sql, $params[$key], $value)) {
+                if (($member !== null && $target !== $name)
+                    || ($origin !== $sql && $this->requiresSeparateBinding($name, $origin, $sql, $params[$key], $value))) {
                     $target = null;
                 } elseif (!isset($this->group[$name]) || $this->clause === 'GROUP BY') {
                     // In 2.0.55 the last declaration supplied the PDO type, with GROUP BY bound last.
