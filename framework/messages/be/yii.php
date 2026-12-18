@@ -123,6 +123,7 @@ return [
     '{delta, plural, =1{a second} other{# seconds}} ago' => '{delta, plural, =1{секунду} one{# секунду} few{# секунды} many{# секунд} other{# секунды}} таму',
     '{delta, plural, =1{a year} other{# years}} ago' => '{delta, plural, =1{год} one{# год} few{# гады} many{# год} other{# гады}} таму',
     '{delta, plural, =1{an hour} other{# hours}} ago' => '{delta, plural, =1{гадзіна} one{# гадзіна} few{# гадзіны} many{# гадзін} other{# гадзіны}} таму',
+    '{file} appears to be corrupted. Please check if the file extension is correct.' => '',
     '{nFormatted} B' => '{nFormatted} Б',
     '{nFormatted} GB' => '{nFormatted} ГБ',
     '{nFormatted} GiB' => '{nFormatted} ГіБ',

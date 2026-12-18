@@ -123,6 +123,7 @@ return [
     '{delta, plural, =1{a second} other{# seconds}} ago' => '{delta} วินาทีที่ผ่านมา',
     '{delta, plural, =1{a year} other{# years}} ago' => '{delta} ปีที่ผ่านมา',
     '{delta, plural, =1{an hour} other{# hours}} ago' => '{delta} ชั่วโมงที่ผ่านมา',
+    '{file} appears to be corrupted. Please check if the file extension is correct.' => '',
     '{nFormatted} B' => '',
     '{nFormatted} GB' => '',
     '{nFormatted} GiB' => '',

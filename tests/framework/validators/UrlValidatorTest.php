@@ -151,7 +151,7 @@ class UrlValidatorTest extends TestCase
         $obj->attr_url = 'http://google.de';
 
         $this->assertSame(
-            'yii.validation.url(value, messages, {"pattern":/^(http|https):\\/\\/(([A-Z0-9][A-Z0-9_-]*)(\\.[A-Z0-9][A-Z0-9_-]*)+)(?::\\d{1,5})?(?:$|[?\\/#])/i,"message":"attr_url is not a valid URL.","enableIDN":false,"skipOnEmpty":1});',
+            'yii.validation.url(value, messages, {"pattern":/^(http|https):\\/\\/(([A-Z0-9][A-Z0-9_-]*)(\\.[A-Z0-9][A-Z0-9_-]*)+)(?::\\d{1,5})?(?:$|[?\\/#][^\\n]*$)/i,"message":"attr_url is not a valid URL.","enableIDN":false,"skipOnEmpty":1});',
             $val->clientValidateAttribute($obj, 'attr_url', new ViewStub()),
             'Client script must pin the whole option set.',
         );
@@ -159,7 +159,7 @@ class UrlValidatorTest extends TestCase
         $val->enableIDN = true;
 
         $this->assertSame(
-            'yii.validation.url(value, messages, {"pattern":/^(http|https):\\/\\/(([A-Z0-9][A-Z0-9_-]*)(\\.[A-Z0-9][A-Z0-9_-]*)+)(?::\\d{1,5})?(?:$|[?\\/#])/i,"message":"attr_url is not a valid URL.","enableIDN":true,"skipOnEmpty":1});',
+            'yii.validation.url(value, messages, {"pattern":/^(http|https):\\/\\/(([A-Z0-9][A-Z0-9_-]*)(\\.[A-Z0-9][A-Z0-9_-]*)+)(?::\\d{1,5})?(?:$|[?\\/#][^\\n]*$)/i,"message":"attr_url is not a valid URL.","enableIDN":true,"skipOnEmpty":1});',
             $val->clientValidateAttribute($obj, 'attr_url', new ViewStub()),
             'The IDN flag must reach the client options.',
         );
@@ -177,7 +177,7 @@ class UrlValidatorTest extends TestCase
 
         $expected = [
             'pattern' => new JsExpression(
-                '/^(http|https):\\/\\/(([A-Z0-9][A-Z0-9_-]*)(\\.[A-Z0-9][A-Z0-9_-]*)+)(?::\\d{1,5})?(?:$|[?\\/#])/i'
+                '/^(http|https):\\/\\/(([A-Z0-9][A-Z0-9_-]*)(\\.[A-Z0-9][A-Z0-9_-]*)+)(?::\\d{1,5})?(?:$|[?\\/#][^\\n]*$)/i'
             ),
             'message' => 'attr_url is not a valid URL.',
             'enableIDN' => false,
@@ -200,5 +200,30 @@ class UrlValidatorTest extends TestCase
             $options['pattern'],
             'A pattern without the schemes token must be passed through.',
         );
+    }
+
+    public function testValidateValueRejectsTrailingNewline(): void
+    {
+        $validator = new UrlValidator();
+
+        $this->assertFalse($validator->validate("http://example.com\n"));
+        $this->assertFalse($validator->validate("http://example.com/path\n"));
+        $this->assertFalse($validator->validate("http://example.com/?query\n"));
+        $this->assertFalse($validator->validate("http://example.com/#fragment\n"));
+        $this->assertFalse($validator->validate("http://example.com/path\nmore"));
+        $this->assertTrue($validator->validate('http://example.com/path'));
+        $this->assertTrue($validator->validate('http://example.com/?query'));
+        $this->assertTrue($validator->validate('http://example.com/#fragment'));
+        $this->assertTrue($validator->validate("http://example.com/a\u{2028}b"));
+    }
+
+    public function testGetClientOptionsKeepsCustomModifiersAndDropsDollarEndOnly(): void
+    {
+        $validator = new UrlValidator(['pattern' => '/^{schemes}:\/\/.+$/sD']);
+        $model = new FakedValidationModel();
+
+        $options = $validator->getClientOptions($model, 'attr_url');
+
+        $this->assertEquals(new JsExpression('/^(http|https):\/\/.+$/s'), $options['pattern']);
     }
 }

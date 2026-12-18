@@ -111,8 +111,11 @@ class RequestTest extends TestCase
         $request->enableCsrfValidation = false;
         $this->assertTrue($request->validateCsrfToken($token));
         $this->assertTrue($request->validateCsrfToken($token . 'a'));
+        // @phpstan-ignore argument.type (We intentionally pass a non-string token here to test its processing)
         $this->assertTrue($request->validateCsrfToken([]));
+        // @phpstan-ignore argument.type (We intentionally pass a non-string token here to test its processing)
         $this->assertTrue($request->validateCsrfToken([$token]));
+        // @phpstan-ignore argument.type (We intentionally pass a non-string token here to test its processing)
         $this->assertTrue($request->validateCsrfToken(0));
         $this->assertTrue($request->validateCsrfToken(null));
 
@@ -124,8 +127,11 @@ class RequestTest extends TestCase
             $_POST[$request->methodParam] = $method;
             $this->assertTrue($request->validateCsrfToken($token));
             $this->assertTrue($request->validateCsrfToken($token . 'a'));
+            // @phpstan-ignore argument.type (We intentionally pass a non-string token here to test its processing)
             $this->assertTrue($request->validateCsrfToken([]));
+            // @phpstan-ignore argument.type (We intentionally pass a non-string token here to test its processing)
             $this->assertTrue($request->validateCsrfToken([$token]));
+            // @phpstan-ignore argument.type (We intentionally pass a non-string token here to test its processing)
             $this->assertTrue($request->validateCsrfToken(0));
             $this->assertTrue($request->validateCsrfToken(null));
         }
@@ -135,8 +141,11 @@ class RequestTest extends TestCase
             $_POST[$request->methodParam] = $method;
             $this->assertTrue($request->validateCsrfToken($token));
             $this->assertFalse($request->validateCsrfToken($token . 'a'));
+            // @phpstan-ignore argument.type (We intentionally pass a non-string token here to test its processing)
             $this->assertFalse($request->validateCsrfToken([]));
+            // @phpstan-ignore argument.type (We intentionally pass a non-string token here to test its processing)
             $this->assertFalse($request->validateCsrfToken([$token]));
+            // @phpstan-ignore argument.type (We intentionally pass a non-string token here to test its processing)
             $this->assertFalse($request->validateCsrfToken(0));
             $this->assertFalse($request->validateCsrfToken(null));
         }
@@ -231,8 +240,11 @@ class RequestTest extends TestCase
             $_SERVER['REQUEST_METHOD'] = $method;
             $this->assertTrue($request->validateCsrfToken($token));
             $this->assertTrue($request->validateCsrfToken($token . 'a'));
+            // @phpstan-ignore argument.type (We intentionally pass a non-string token here to test its processing)
             $this->assertTrue($request->validateCsrfToken([]));
+            // @phpstan-ignore argument.type (We intentionally pass a non-string token here to test its processing)
             $this->assertTrue($request->validateCsrfToken([$token]));
+            // @phpstan-ignore argument.type (We intentionally pass a non-string token here to test its processing)
             $this->assertTrue($request->validateCsrfToken(0));
             $this->assertTrue($request->validateCsrfToken(null));
             $this->assertTrue($request->validateCsrfToken());
@@ -243,8 +255,11 @@ class RequestTest extends TestCase
             $_SERVER['REQUEST_METHOD'] = $method;
             $this->assertTrue($request->validateCsrfToken($token));
             $this->assertFalse($request->validateCsrfToken($token . 'a'));
+            // @phpstan-ignore argument.type (We intentionally pass a non-string token here to test its processing)
             $this->assertFalse($request->validateCsrfToken([]));
+            // @phpstan-ignore argument.type (We intentionally pass a non-string token here to test its processing)
             $this->assertFalse($request->validateCsrfToken([$token]));
+            // @phpstan-ignore argument.type (We intentionally pass a non-string token here to test its processing)
             $this->assertFalse($request->validateCsrfToken(0));
             $this->assertFalse($request->validateCsrfToken(null));
             $this->assertFalse($request->validateCsrfToken());
@@ -274,6 +289,89 @@ class RequestTest extends TestCase
             $_SERVER['REQUEST_METHOD'] = $method;
             $this->assertTrue($request->validateCsrfToken());
         }
+    }
+
+    public function testCsrfHeaderValidationRequiresHeaderWhenMethodIsOverriddenByMethodParam(): void
+    {
+        $this->mockWebApplication();
+
+        $_SERVER['REQUEST_METHOD'] = 'POST';
+        $methods = [
+            'PUT',
+            'PATCH',
+            'DELETE',
+            'put',
+            'CUSTOM',
+        ];
+
+        foreach ($methods as $method) {
+            $_POST = ['_method' => $method];
+
+            $request = new Request();
+
+            $request->validateCsrfHeaderOnly = true;
+            $request->enableCsrfValidation = true;
+
+            $this->assertSame(
+                strtoupper($method),
+                $request->getMethod(),
+                'Method must be overridden.',
+            );
+            $this->assertFalse(
+                $request->validateCsrfToken(),
+                "Missing header must be rejected for '{$method}'.",
+            );
+
+            $request->headers->add(Request::CSRF_HEADER, '');
+
+            $this->assertTrue(
+                $request->validateCsrfToken(),
+                "Present header must be accepted for '{$method}'.",
+            );
+        }
+
+        $_POST = ['custom_method' => 'DELETE'];
+
+        $request = new Request();
+
+        $request->methodParam = 'custom_method';
+        $request->validateCsrfHeaderOnly = true;
+        $request->enableCsrfValidation = true;
+
+        $this->assertFalse(
+            $request->validateCsrfToken(),
+            'Custom method parameter must not skip the header.',
+        );
+
+        $_POST = [];
+    }
+
+    public function testCsrfHeaderValidationHonorsCustomUnsafeMethodsWhenMethodIsOverriddenByMethodParam(): void
+    {
+        $this->mockWebApplication();
+
+        $_SERVER['REQUEST_METHOD'] = 'POST';
+        $_POST = ['_method' => 'PUT'];
+
+        $request = new Request();
+
+        $request->csrfHeaderUnsafeMethods = ['GET', 'HEAD'];
+        $request->validateCsrfHeaderOnly = true;
+        $request->enableCsrfValidation = true;
+
+        $this->assertTrue(
+            $request->validateCsrfToken(),
+            "Header must not be required when 'POST' is not listed.",
+        );
+
+        $request->csrfHeaderUnsafeMethods = ['PUT'];
+
+        $this->assertFalse(
+            $request->validateCsrfToken(),
+            'Overridden method must still be matched.',
+        );
+
+        $_POST = [];
     }
 
     public function testCustomHeaderCsrfHeaderValidation(): void
@@ -569,6 +667,128 @@ class RequestTest extends TestCase
         $this->expectException(InvalidConfigException::class);
 
         $request->getScriptUrl();
+    }
+
+    public static function getScriptUrlPathInfoProvider(): array
+    {
+        $payload = '/index.php/"><script>alert(\'xss\')</script></index.php';
+
+        return [
+            'DOCUMENT_ROOT derivation when request variables are absent' => [
+                ['DOCUMENT_ROOT' => '/var/www/html'],
+                '/var/www/html/index.php',
+                '/index.php',
+            ],
+            'ORIG_SCRIPT_NAME in a directory named like the script is preserved' => [
+                ['ORIG_SCRIPT_NAME' => '/index.phpx/index.php'],
+                '/var/www/html/index.phpx/index.php',
+                '/index.phpx/index.php',
+            ],
+            'ORIG_SCRIPT_NAME strips appended path info' => [
+                ['ORIG_SCRIPT_NAME' => $payload],
+                '/var/www/html/index.php',
+                '/index.php',
+            ],
+            'PHP_SELF in a directory named like the script is preserved' => [
+                ['PHP_SELF' => '/index.phpx/index.php'],
+                '/var/www/html/index.phpx/index.php',
+                '/index.phpx/index.php',
+            ],
+            'PHP_SELF strips appended path info' => [
+                ['PHP_SELF' => $payload],
+                '/var/www/html/index.php',
+                '/index.php',
+            ],
+            'SCRIPT_NAME at web root is preserved' => [
+                ['SCRIPT_NAME' => '/index.php'],
+                '/var/www/html/index.php',
+                '/index.php',
+            ],
+            'SCRIPT_NAME in a directory whose name contains the script name is preserved' => [
+                ['SCRIPT_NAME' => '/myindex.php/index.php'],
+                '/var/www/html/myindex.php/index.php',
+                '/myindex.php/index.php',
+            ],
+            'SCRIPT_NAME in a directory whose name starts with the script name is preserved' => [
+                ['SCRIPT_NAME' => '/index.phpx/index.php'],
+                '/var/www/html/index.phpx/index.php',
+                '/index.phpx/index.php',
+            ],
+            'SCRIPT_NAME in a nested subdirectory is preserved' => [
+                ['SCRIPT_NAME' => '/a/b/c/index.php'],
+                '/var/www/html/a/b/c/index.php',
+                '/a/b/c/index.php',
+            ],
+            'SCRIPT_NAME in a subdirectory is preserved' => [
+                ['SCRIPT_NAME' => '/myapp/index.php'],
+                '/var/www/html/myapp/index.php',
+                '/myapp/index.php',
+            ],
+            'SCRIPT_NAME nested under a directory named exactly like the script is preserved' => [
+                ['SCRIPT_NAME' => '/index.php/index.php'],
+                '/var/www/html/index.php/index.php',
+                '/index.php/index.php',
+            ],
+            'SCRIPT_NAME nested under a directory named like the script is preserved' => [
+                ['SCRIPT_NAME' => '/index.php/foo/index.php'],
+                '/var/www/html/index.php/foo/index.php',
+                '/index.php/foo/index.php',
+            ],
+            'SCRIPT_NAME path info appended after a root script is stripped' => [
+                ['SCRIPT_NAME' => '/index.php/foo/index.php'],
+                '/var/www/html/index.php',
+                '/index.php',
+            ],
+            'SCRIPT_NAME path info matching the script name is stripped' => [
+                ['SCRIPT_NAME' => '/index.php/index.php'],
+                '/var/www/html/index.php',
+                '/index.php',
+            ],
+            'SCRIPT_NAME strips appended path info' => [
+                ['SCRIPT_NAME' => $payload],
+                '/var/www/html/index.php',
+                '/index.php',
+            ],
+            'SCRIPT_NAME strips appended path info but keeps the subdirectory' => [
+                ['SCRIPT_NAME' => '/myapp' . $payload],
+                '/var/www/html/myapp/index.php',
+                '/myapp/index.php',
+            ],
+            'SCRIPT_NAME strips deep path info but keeps the subdirectory' => [
+                ['SCRIPT_NAME' => '/a/b/index.php/x/index.php'],
+                '/var/www/html/a/b/index.php',
+                '/a/b/index.php',
+            ],
+        ];
+    }
+
+    /**
+     * @dataProvider getScriptUrlPathInfoProvider
+     *
+     * @param array $server
+     * @param string $scriptFile
+     * @param string $expected
+     */
+    public function testGetScriptUrlResolvesEntryScriptUrl($server, $scriptFile, $expected): void
+    {
+        $_SERVER = $server;
+
+        $request = new Request();
+
+        $request->setScriptFile($scriptFile);
+
+        $scriptUrl = $request->getScriptUrl();
+
+        $this->assertSame(
+            $expected,
+            $scriptUrl,
+            'Resolved script URL mismatch.',
+        );
+        $this->assertStringNotContainsString(
+            '<script',
+            $scriptUrl,
+            'No markup may leak into the script URL.',
+        );
     }
 
     public function testGetServerName(): void
@@ -1272,6 +1492,64 @@ class RequestTest extends TestCase
         $_POST[$request->methodParam] = $requestOverrideMethod;
 
         $this->assertSame($expectedMethod, $request->getMethod());
+    }
+
+    /**
+     * @dataProvider \yiiunit\framework\web\providers\RequestProvider::methodOverrideHeader
+     */
+    public function testRequestMethodCanNotBeDowngradedByHeader(
+        string $requestMethod,
+        string $headerOverrideMethod,
+        string $expectedMethod
+    ): void {
+        $_SERVER['REQUEST_METHOD'] = $requestMethod;
+        $_SERVER['HTTP_X_HTTP_METHOD_OVERRIDE'] = $headerOverrideMethod;
+
+        $request = new Request();
+
+        $this->assertSame(
+            $expectedMethod,
+            $request->getMethod(),
+            'Header must not select a read method.',
+        );
+    }
+
+    /**
+     * @dataProvider \yiiunit\framework\web\providers\RequestProvider::rejectedMethodParamWithHeader
+     */
+    public function testRejectedMethodParamDoesNotFallThroughToHeader(
+        string $requestMethod,
+        string $paramOverrideMethod,
+        string $headerOverrideMethod,
+        string $expectedMethod
+    ): void {
+        $request = new Request();
+
+        $_SERVER['REQUEST_METHOD'] = $requestMethod;
+        $_SERVER['HTTP_X_HTTP_METHOD_OVERRIDE'] = $headerOverrideMethod;
+        $_POST[$request->methodParam] = $paramOverrideMethod;
+
+        $this->assertSame(
+            $expectedMethod,
+            $request->getMethod(),
+            'Header must be ignored when the parameter is set.',
+        );
+    }
+
+    public function testCsrfTokenIsRequiredWhenHeaderOverridesPostWithReadMethod(): void
+    {
+        $this->mockWebApplication();
+
+        $_SERVER['REQUEST_METHOD'] = 'POST';
+        $_SERVER['HTTP_X_HTTP_METHOD_OVERRIDE'] = 'GET';
+
+        $request = new Request();
+        $request->enableCsrfCookie = false;
+
+        $this->assertFalse(
+            $request->validateCsrfToken(),
+            'Missing token must be rejected.',
+        );
     }
 
     public static function alreadyResolvedIpDataProvider(): array

@@ -19,6 +19,9 @@ use yii\web\AssetBundle;
 class PjaxAsset extends AssetBundle
 {
     public $sourcePath = '@bower/yii2-pjax';
+    public $publishOptions = [
+        'files' => ['jquery.pjax.js'],
+    ];
     public $js = [
         'jquery.pjax.js',
     ];

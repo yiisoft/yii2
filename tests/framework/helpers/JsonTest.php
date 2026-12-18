@@ -213,6 +213,7 @@ class JsonTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Invalid JSON data.');
 
+        // @phpstan-ignore argument.type (We intentionally pass an invalid value here to test its processing)
         Json::decode([]);
     }
 

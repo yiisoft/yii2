@@ -12,6 +12,12 @@ use Yii;
 use yii\base\InvalidConfigException;
 use yii\validators\IpValidator;
 
+use function basename;
+use function str_replace;
+use function strlen;
+use function strpos;
+use function substr;
+
 /**
  * The web Request class represents an HTTP request.
  *
@@ -138,6 +144,8 @@ class Request extends \yii\base\Request
     /**
      * @var array "unsafe" methods not triggered a CORS-preflight request
      * This property is used only when both [[enableCsrfValidation]] and [[validateCsrfHeaderOnly]] are true.
+     * A request whose method is overridden via [[methodParam]] is also matched against the method actually used to
+     * send it, because the override does not make the browser send a CORS-preflight request.
      * @see https://fetch.spec.whatwg.org/#http-cors-protocol
      */
     public $csrfHeaderUnsafeMethods = ['GET', 'HEAD', 'POST'];
@@ -435,17 +443,20 @@ class Request extends \yii\base\Request
      */
     public function getMethod()
     {
-        if (
-            isset($_POST[$this->methodParam])
-            // Never allow to downgrade request from WRITE methods (POST, PATCH, DELETE, etc)
-            // to read methods (GET, HEAD, OPTIONS) for security reasons.
-            && !in_array(strtoupper($_POST[$this->methodParam]), ['GET', 'HEAD', 'OPTIONS'], true)
-        ) {
-            return strtoupper($_POST[$this->methodParam]);
+        $method = null;
+
+        // The method parameter takes precedence over the header; a rejected override never falls through to the
+        // other source.
+        if (isset($_POST[$this->methodParam])) {
+            $method = strtoupper($_POST[$this->methodParam]);
+        } elseif ($this->headers->has('X-Http-Method-Override')) {
+            $method = strtoupper($this->headers->get('X-Http-Method-Override'));
         }
 
-        if ($this->headers->has('X-Http-Method-Override')) {
-            return strtoupper($this->headers->get('X-Http-Method-Override'));
+        // Never allow to downgrade request from WRITE methods (POST, PATCH, DELETE, etc)
+        // to read methods (GET, HEAD, OPTIONS) for security reasons.
+        if ($method !== null && !in_array($method, ['GET', 'HEAD', 'OPTIONS'], true)) {
+            return $method;
         }
 
         if (isset($_SERVER['REQUEST_METHOD'])) {
@@ -883,12 +894,13 @@ class Request extends \yii\base\Request
         if ($this->_scriptUrl === null) {
             $scriptFile = $this->getScriptFile();
             $scriptName = basename($scriptFile);
+
             if (isset($_SERVER['SCRIPT_NAME']) && basename($_SERVER['SCRIPT_NAME']) === $scriptName) {
-                $this->_scriptUrl = $_SERVER['SCRIPT_NAME'];
+                $this->_scriptUrl = $this->fixScriptUrlPath($_SERVER['SCRIPT_NAME'], $scriptFile);
             } elseif (isset($_SERVER['PHP_SELF']) && basename($_SERVER['PHP_SELF']) === $scriptName) {
-                $this->_scriptUrl = $_SERVER['PHP_SELF'];
+                $this->_scriptUrl = $this->fixScriptUrlPath($_SERVER['PHP_SELF'], $scriptFile);
             } elseif (isset($_SERVER['ORIG_SCRIPT_NAME']) && basename($_SERVER['ORIG_SCRIPT_NAME']) === $scriptName) {
-                $this->_scriptUrl = $_SERVER['ORIG_SCRIPT_NAME'];
+                $this->_scriptUrl = $this->fixScriptUrlPath($_SERVER['ORIG_SCRIPT_NAME'], $scriptFile);
             } elseif (isset($_SERVER['PHP_SELF']) && ($pos = strpos($_SERVER['PHP_SELF'], '/' . $scriptName)) !== false) {
                 $this->_scriptUrl = substr($_SERVER['SCRIPT_NAME'], 0, $pos) . '/' . $scriptName;
             } elseif (!empty($_SERVER['DOCUMENT_ROOT']) && strpos($scriptFile, $_SERVER['DOCUMENT_ROOT']) === 0) {
@@ -1899,9 +1911,16 @@ class Request extends \yii\base\Request
         $method = $this->getMethod();
 
         if ($this->validateCsrfHeaderOnly) {
-            return in_array($method, $this->csrfHeaderUnsafeMethods, true)
-                ? $this->headers->has($this->csrfHeader)
-                : true;
+            $methods = [$method];
+
+            // A method overridden via [[methodParam]] is still sent by the browser as a plain form POST, which does
+            // not trigger a CORS-preflight request, so the method actually used to send the request is checked too.
+            if (isset($_POST[$this->methodParam], $_SERVER['REQUEST_METHOD'])) {
+                $methods[] = strtoupper($_SERVER['REQUEST_METHOD']);
+            }
+
+            return array_intersect($methods, $this->csrfHeaderUnsafeMethods) === []
+                || $this->headers->has($this->csrfHeader);
         }
 
         if (!$this->enableCsrfValidation || in_array($method, $this->csrfTokenSafeMethods, true)) {
@@ -2039,5 +2058,37 @@ class Request extends \yii\base\Request
             }, []);
         }
         return $this->_secureForwardedHeaderParts;
+    }
+
+    /**
+     * Resolves the entry script URL from a candidate server value using the entry script file path.
+     *
+     * Returns the longest leading path of the candidate that the script file path ends with, dropping any trailing path
+     * info so the result stays consistent with the actual entry script location.
+     *
+     * @param string $scriptUrl candidate entry script URL.
+     * @param string $scriptFile entry script file path.
+     *
+     * @return string the relative URL of the entry script.
+     */
+    private function fixScriptUrlPath($scriptUrl, $scriptFile)
+    {
+        $scriptFile = str_replace('\\', '/', $scriptFile);
+
+        // Walk the leading path segments of the candidate from longest to shortest and return the first one the script
+        // file path ends with; any trailing path info is dropped.
+        for ($end = strlen($scriptUrl); $end > 0; $end--) {
+            if ($end < strlen($scriptUrl) && $scriptUrl[$end] !== '/') {
+                continue;
+            }
+
+            $candidate = substr($scriptUrl, 0, $end);
+
+            if (substr($scriptFile, -strlen($candidate)) === $candidate) {
+                return $candidate;
+            }
+        }
+
+        return $scriptUrl;
     }
 }

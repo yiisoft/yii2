@@ -187,6 +187,16 @@ class ActiveField extends Component
     }
 
     /**
+     * Unserialization is disabled to prevent remote code execution in case application
+     * calls unserialize() on user input containing specially crafted string.
+     * @since 2.0.56
+     */
+    public function __wakeup()
+    {
+        throw new \BadMethodCallException('Cannot unserialize ' . __CLASS__);
+    }
+
+    /**
      * Renders the whole field.
      * This method will generate the label, error tag, input tag and hint tag (if any), and
      * assemble them into HTML according to [[template]].
@@ -858,7 +868,12 @@ class ActiveField extends Component
         if (isset($this->selectors['error'])) {
             $options['error'] = $this->selectors['error'];
         } elseif (isset($this->errorOptions['class'])) {
-            $options['error'] = '.' . implode('.', preg_split('/\s+/', $this->errorOptions['class'], -1, PREG_SPLIT_NO_EMPTY));
+            $class = $this->errorOptions['class'];
+            if (is_array($class)) {
+                $class = implode(' ', array_filter($class));
+            }
+            $errorClasses = preg_split('/\s+/', (string) $class, -1, PREG_SPLIT_NO_EMPTY);
+            $options['error'] = $errorClasses === [] ? '' : '.' . implode('.', $errorClasses);
         } else {
             $options['error'] = isset($this->errorOptions['tag']) ? $this->errorOptions['tag'] : 'span';
         }
@@ -935,7 +950,7 @@ class ActiveField extends Component
             if (!isset($options['aria-required']) && $this->model->isAttributeRequired($attributeName)) {
                 $options['aria-required'] = 'true';
             }
-            if (!isset($options['aria-invalid']) && $this->model->hasErrors($attributeName)) {
+            if (!isset($options['aria-invalid']) && $this->hasAttributeErrors()) {
                 $options['aria-invalid'] = 'true';
             }
         }
@@ -961,11 +976,17 @@ class ActiveField extends Component
      */
     protected function addErrorClassIfNeeded(&$options)
     {
-        // Get proper attribute name when attribute name is tabular.
-        $attributeName = Html::getAttributeName($this->attribute);
-
-        if ($this->model->hasErrors($attributeName)) {
+        if ($this->hasAttributeErrors()) {
             Html::addCssClass($options, $this->form->errorCssClass);
         }
+    }
+
+    /**
+     * Checks whether the model has validation errors for the attribute of this field.
+     * @return bool whether there is an error for the attribute expression or its base attribute.
+     */
+    private function hasAttributeErrors()
+    {
+        return $this->model->hasErrors(Html::getAttributeErrorKey($this->model, $this->attribute));
     }
 }

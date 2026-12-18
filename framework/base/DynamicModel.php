@@ -70,7 +70,7 @@ class DynamicModel extends Model
 
     /**
      * Constructor.
-     * @param array<string, mixed>|string[] $attributes the attributes (name-value pairs, or names) being defined.
+     * @param array<string, mixed>|array<string> $attributes the attributes (name-value pairs, or names) being defined.
      * @param array<string, mixed> $config the configuration array to be applied to this object.
      */
     public function __construct(array $attributes = [], $config = [])
