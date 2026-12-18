@@ -359,10 +359,13 @@ class DateValidator extends Validator
         if (strncmp($format, 'php:', 4) === 0) {
             $format = substr($format, 4);
             $timestamp = $this->parseDateValuePHP($value, $format);
-            if ($timestamp === false && extension_loaded('intl') && $this->canUseIntlFallback($format)) {
-                // the value may have been produced by Formatter which uses intl for `php:` formats
-                // and may output localized month names that the PHP parser can't read, see #17085.
-                // Strict round-trip check is enforced to not broaden the accepted input beyond that.
+            if ($timestamp === false && extension_loaded('intl')) {
+                // Only retry localized names (#17085) if ICU preserves the required PHP fields.
+                $tokens = preg_replace('/\\\\./s', '', $format);
+                if (strpbrk($tokens, 'DlFM') === false || strpbrk($tokens, 'NSwztLBuIvZU') !== false) {
+                    return false;
+                }
+
                 return $this->parseDateValueIntl($value, FormatConverter::convertDatePhpToIcu($format), true);
             }
 
@@ -377,19 +380,6 @@ class DateValidator extends Validator
         }
 
         return $this->parseDateValuePHP($value, $format);
-    }
-
-    /**
-     * Checks whether the PHP format contains localized names and can be converted
-     * without dropping fields such as microseconds or changing day numbering.
-     * @param string $format PHP date format without the prefix
-     * @return bool whether to try the localized parser
-     */
-    private function canUseIntlFallback($format)
-    {
-        $tokens = preg_replace('/\\\\./s', '', $format);
-
-        return strpbrk($tokens, 'DlFM') !== false && strpbrk($tokens, 'NSwztLBuIvZU') === false;
     }
 
     /**
