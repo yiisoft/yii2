@@ -362,7 +362,7 @@ class DateValidator extends Validator
             if ($timestamp === false && extension_loaded('intl')) {
                 // Only retry localized names (#17085) if ICU preserves the required PHP fields.
                 $tokens = preg_replace('/\\\\./s', '', $format);
-                if (strpbrk($tokens, 'DlFM') === false || strpbrk($tokens, 'NSwztLBuIvZU') !== false) {
+                if (strpbrk($tokens, 'DlFMaAr') === false || strpbrk($tokens, 'NSwztLBuIvZU') !== false) {
                     return false;
                 }
 

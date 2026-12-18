@@ -233,6 +233,15 @@ class DateValidatorTest extends TestCase
         $this->assertFalse($model->hasErrors('attr_date'));
     }
 
+    public function testIntlLocalizedDayPeriodAndRfc2822(): void
+    {
+        $formatter = new \yii\i18n\Formatter(['locale' => 'zh-CN', 'timeZone' => 'UTC']);
+        foreach (['php:Y-m-d h:i a', 'php:Y-m-d h:i A', 'php:r'] as $format) {
+            $validator = new DateValidator(['format' => $format, 'locale' => 'zh-CN']);
+            $this->assertTrue($validator->validate($formatter->asDatetime(1741698900, $format)), $format);
+        }
+    }
+
     public function testIntlFallbackPreservesRequiredPhpDateFields(): void
     {
         $validator = new DateValidator(['format' => 'php:Y-m-d H:i:s.u', 'strictDateFormat' => true]);
