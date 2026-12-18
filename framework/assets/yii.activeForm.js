@@ -528,10 +528,11 @@
         }
         if (attribute.validateOnBlur) {
             $input.on('blur.yiiActiveForm', function () {
-                if ($form.data('yiiActiveForm').submitting) {
+                var data = $form.data('yiiActiveForm');
+                if (!data || data.submitting) {
                     return;
                 }
-                if (attribute.status === 0 || attribute.status === 1 || (attribute.status === 2 && attribute.validateOnType)) {
+                if ($.inArray(attribute.status, [0, 1]) !== -1 || (attribute.status === 2 && attribute.validateOnType)) {
                     validateAttribute($form, attribute, true);
                 }
             });

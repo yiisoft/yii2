@@ -195,6 +195,16 @@ describe('yii.activeForm', function () {
         })
     });
 
+    it('should ignore blur after the form is destroyed', function () {
+        var $form = $('<form><input id="field"></form>');
+        $form.yiiActiveForm([{id: 'field', input: '#field', status: 3}]);
+        $form.yiiActiveForm('destroy');
+
+        assert.doesNotThrow(function () {
+            $form.find('input').triggerHandler('blur');
+        });
+    });
+
     describe('resetForm method', function () {
         var windowSetTimeoutStub;
 
