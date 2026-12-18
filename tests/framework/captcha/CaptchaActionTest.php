@@ -34,7 +34,7 @@ class CaptchaActionTest extends TestCase
 
     private function createAction(array $config = []): CaptchaAction
     {
-        $controller = Yii::$app->createController('test')[0];
+        $controller = new \yii\web\Controller('test', Yii::$app);
         $action = new CaptchaAction('captcha', $controller, $config);
         return $action;
     }
