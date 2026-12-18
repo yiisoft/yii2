@@ -1,6 +1,12 @@
 Yii Framework 2 Change Log
 ==========================
 
+2.0.57 under development
+------------------------
+
+- Bug #21214: Prevent explicit subquery parameters from replacing outer query parameters with the same name in `yii\db\QueryExpressionBuilder` (samdark)
+
+
 2.0.56 under development
 ------------------------
 
