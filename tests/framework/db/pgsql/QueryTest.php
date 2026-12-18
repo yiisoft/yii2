@@ -50,16 +50,22 @@ class QueryTest extends \yiiunit\framework\db\QueryTest
     {
         $bucket = new Expression('id / :size', [':size' => new PdoValue(3, \PDO::PARAM_INT)]);
         $group = new Expression('id / :size', ['size' => [3, \PDO::PARAM_INT]]);
-        $query = (new Query())->select([new Expression('COUNT(*) + :size', [':size' => 1]), 'bucket' => $bucket])
-            ->from('item')->groupBy([$group])->having(['>=', $bucket, 0])->orderBy([$bucket]);
+        $wrapped = new Expression('ABS(id / :size)', ['size' => 3]);
+        $query = (new Query())->select([new Expression('COUNT(*) + :size', [':size' => 1]), $bucket, $wrapped])
+            ->from('item')->groupBy([$group])->having(['>=', $bucket, 0])->orderBy([$wrapped]);
 
         $this->assertEquals([3, 4], $query->column($this->getConnection()));
     }
 
     public function testOrderByDistinctExpressionWithReorderedBindings(): void
     {
-        $selected = new Expression('id / :size + :offset', [':size' => 3, ':offset' => 1]);
-        $order = new Expression('id/:size + :offset DESC', ['offset' => 1, 'size' => new PdoValue(3, \PDO::PARAM_STR)]);
+        $selected = new Expression('[[item.id]] / :size + :offset', [':size' => 3, ':offset' => 1]);
+        $order = new class('id/:size + :offset', ['offset' => 1, 'size' => new PdoValue(3, \PDO::PARAM_STR)]) extends Expression {
+            public function __toString()
+            {
+                return parent::__toString() . ' DESC';
+            }
+        };
         $query = (new Query())->select($selected)->distinct()->from('item')->orderBy([$order]);
 
         $this->assertEquals([2, 1], $query->column($this->getConnection()));
@@ -76,23 +82,46 @@ class QueryTest extends \yiiunit\framework\db\QueryTest
 
     public function testDistinctOrderByWithConflictingSubqueryParameter(): void
     {
-        $offset = new Expression('id + :n', [':n' => 1]);
         $items = (new Query())->select('id')->from('item')->where('id = :n', [':n' => 5]);
-        $query = (new Query())->select($offset)->params([':n' => 1])->distinct()->from(['items' => $items])->orderBy([$offset]);
+        $query = (new Query())->select(new Expression('ABS(id + :n)', [':n' => 1]))->from(['items' => $items])
+            ->params([':n' => 1])->distinct()->orderBy(['ABS(id + :n)' => SORT_ASC]);
 
         $this->assertEquals([6], $query->column($this->getConnection()));
+    }
+
+    public function testRepeatedParameterUsesInferredType(): void
+    {
+        $query = (new Query())->select('id')->from('item')->where(['and',
+            new Expression('id > :n', [':n' => 3]),
+            new Expression(':n IS NOT NULL', [':n' => '3']),
+            new Expression(':n + :n > 0', [':n' => 3]),
+            new Expression("pg_typeof(:n)::text = 'integer'", [':n' => 3]),
+        ])->orderBy('id');
+
+        $this->assertEquals([4, 5], $query->column($this->getConnection()));
     }
 
     public function testIndependentTextParameter(): void
     {
         $offset = new Expression('id + :n', [':n' => 1]);
-        $length = new Expression('length(:n)', [':n' => '1']);
+        $length = new Expression('length(:n)', [':n' => 1]);
         $comparison = new Expression(":n <> 'abc'", [':n' => '1']);
         $query = (new Query())->select([$offset, $length])->from('item')
             ->where(['and', $comparison, new Expression(':n IS NOT NULL', [':n' => 1])])
             ->groupBy([$offset])->having($comparison)->orderBy([$length, $offset]);
 
         $this->assertEquals([2, 3, 4, 5, 6], $query->column($this->getConnection()));
+    }
+
+    public function testOrderByKeepsIndependentParameters(): void
+    {
+        $db = $this->getConnection();
+        $items = (new Query())->select(['id', 'valid' => new Expression("INTERVAL '1 day'")])->from('item');
+        $query = (new Query())->select(new Expression('id + :a'))->from(['i' => $items])
+            ->orderBy([new Expression('valid + :b'), new Expression('id + :c')]);
+        list($sql, $params) = $db->getQueryBuilder()->build($query, [':a' => 1, ':b' => '1', ':c' => 1]);
+
+        $this->assertEquals([2, 3, 4, 5, 6], $db->createCommand($sql, $params)->queryColumn());
     }
 
     public function testUnionKeepsInheritedParameter(): void
@@ -109,8 +138,13 @@ class QueryTest extends \yiiunit\framework\db\QueryTest
     {
         $db = $this->getConnection();
         // PDO's own placeholder parser differs before PHP 8.4. Check the SQL Yii passes to it.
-        foreach (['off' => "length('it\\'s')", 'on' => "length('\\')"] as $mode => $literal) {
+        $literals = ['on' => "length('\\')"];
+        if (version_compare($db->getServerVersion(), '19', '<')) {
+            $literals = ['off' => "length('it\\'s')"] + $literals;
+        }
+        foreach ($literals as $mode => $literal) {
             $db->createCommand("SET standard_conforming_strings = $mode")->execute();
+            $literal .= ' + length($é$:n$é$)';
             $query = (new Query())->select([
                 new Expression(':n::int', [':n' => 1]),
                 new Expression("$literal + :n + length('tail')", [':n' => 2]),
@@ -120,19 +154,5 @@ class QueryTest extends \yiiunit\framework\db\QueryTest
             $this->assertSame("SELECT :n::int, $literal + :n1 + length('tail')", $sql);
             $this->assertSame([':n' => 1, ':n1' => 2], $params);
         }
-    }
-
-    public function testOrderByCustomExpression(): void
-    {
-        $selected = new Expression('id + :n', [':n' => 1]);
-        $order = new class('id + :n', [':n' => 1]) extends Expression {
-            public function __toString()
-            {
-                return parent::__toString() . ' DESC';
-            }
-        };
-        $query = (new Query())->select($selected)->distinct()->from('item')->orderBy([$order]);
-
-        $this->assertEquals([6, 5, 4, 3, 2], $query->column($this->getConnection()));
     }
 }

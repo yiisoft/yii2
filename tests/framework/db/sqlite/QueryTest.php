@@ -101,23 +101,15 @@ class QueryTest extends \yiiunit\framework\db\QueryTest
         $this->assertEqualsCanonicalizing([[1, 99, 98], [1, 2, 98]], $rows);
     }
 
-    public function testDollarInIdentifier(): void
+    public function testDollarInIdentifierAndNonAsciiParameterNames(): void
     {
         $items = (new Query())->select(['a$tag$' => 'id'])->from('item');
-        $query = (new Query())->select([new Expression('a$tag$'), new Expression(':n', [':n' => 7])])
-            ->from(['items' => $items])->where(':n = a$tag$', [':n' => 5]);
-
-        $this->assertEquals([[5, 7]], $query->createCommand($this->getConnection())->queryAll(\PDO::FETCH_NUM));
-    }
-
-    public function testNonAsciiParameterNames(): void
-    {
         $query = (new Query())->select([
-            'first' => new Expression(':n + :имя', [':n' => 1, ':имя' => 2]),
-            'second' => new Expression(':n + :né + :имя', [':n' => 3, ':né' => 4, ':имя' => 5]),
-        ]);
+            new Expression('a$tag$'),
+            new Expression(':n + :né + :имя', [':n' => 3, ':né' => 4, ':имя' => 5]),
+        ])->from(['items' => $items])->where(':n + :имя = a$tag$', [':n' => 3, ':имя' => 2]);
 
-        $this->assertEquals(['first' => 3, 'second' => 12], $query->one($this->getConnection()));
+        $this->assertEquals([[5, 12]], $query->createCommand($this->getConnection())->queryAll(\PDO::FETCH_NUM));
     }
 
     public function testManyDuplicateParameters(): void
