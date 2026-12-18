@@ -29,7 +29,7 @@ Yii Framework 2 Change Log
 - Bug (CVE-2026-109548): XSS via unsanitized JSONP callback name in `JsonResponseFormatter` (@Rootingg)
 - Bug #17085: Fix `yii\validators\DateValidator` failing to parse values produced by `yii\i18n\Formatter` for `php:` formats when intl outputs localized month names (KalimeroMK)
 - Bug #21020: Fix duplicate `@return` annotation for `yii\db\ActiveRecord::hasOne()` (nazard)
-- Bug #19653: Fix `yii\log\Target::setLevels()` accepting bitmap values containing bits of invalid log levels (KalimeroMK)
+- Bug #19653: Fix `yii\log\Target::setLevels()` to reject invalid level bits and values such as `null` while accepting `Logger::LEVEL_PROFILE_BEGIN` and `Logger::LEVEL_PROFILE_END` (KalimeroMK, terabytesoftw)
 - Enh #7616: Add `yii\web\ErrorHandler::EVENT_AFTER_RENDER` and `yii\web\ErrorHandlerRenderEvent` to post-process rendered HTML error output (terabytesoftw)
 - Bug #19854: Deduplicate parameter names in `ExpressionBuilder` (chriscpty)
 - Enh #20884: Add `application/x-rar` as an alias of `application/x-rar-compressed` in MIME aliases (WarLikeLaux)
