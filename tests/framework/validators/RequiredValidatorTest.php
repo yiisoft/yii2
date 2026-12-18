@@ -10,9 +10,11 @@ declare(strict_types=1);
 
 namespace yiiunit\framework\validators;
 
+use Yii;
 use yii\validators\RequiredValidator;
 use yii\validators\Validator;
 use yiiunit\data\validators\models\FakedValidationModel;
+use yiiunit\framework\validators\stubs\ModelForReqValidator;
 use yiiunit\TestCase;
 
 /**
@@ -156,5 +158,22 @@ class RequiredValidatorTest extends TestCase
         $errors = $m->getErrors('attr_val');
         $this->assertStringContainsString('blank', $errors[0]);
         $this->assertStringNotContainsString('{requiredValue}', $errors[0]);
+    }
+
+    public function testKoreanRequiredValueMessage(): void
+    {
+        Yii::$app->language = 'ko';
+
+        $model = new ModelForReqValidator();
+        $model->attr = 'bad';
+        $validator = new RequiredValidator(['requiredValue' => 'yes']);
+
+        $validator->validateAttribute($model, 'attr');
+
+        self::assertSame(
+            '<b>Attr</b>는 "yes"이어야 합니다.',
+            $model->getFirstError('attr'),
+            'Translated message must contain the required value.',
+        );
     }
 }

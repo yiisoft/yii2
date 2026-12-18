@@ -27,7 +27,9 @@ use function array_map;
 use function count;
 
 /**
- * Unit tests for {@see yii\log\Target}.
+ * Unit tests for {@see Target} message filtering, level configuration and collection.
+ *
+ * {@see TargetProvider} for test case data providers.
  *
  * @phpstan-import-type LogMessage from Logger
  */
@@ -189,6 +191,64 @@ final class TargetTest extends TestCase
         );
 
         $target->setLevels(128);
+    }
+
+    public function testThrowInvalidConfigExceptionForBitmapWithInvalidBits(): void
+    {
+        $target = new TargetStub();
+
+        $this->expectException(InvalidConfigException::class);
+        $this->expectExceptionMessage('Incorrect 17 value');
+
+        $target->setLevels(Logger::LEVEL_ERROR | 0x10);
+    }
+
+    #[DataProviderExternal(TargetProvider::class, 'levelConstantBitmaps')]
+    public function testSetupLevelsThroughBitmapOfLevelConstants(int $levels): void
+    {
+        $target = new TargetStub();
+
+        $target->setLevels($levels);
+
+        self::assertSame(
+            $levels,
+            $target->getLevels(),
+            'Bitmap must be stored unchanged.',
+        );
+    }
+
+    #[DataProviderExternal(TargetProvider::class, 'numericStringLevels')]
+    public function testSetupLevelsThroughNumericString(string $levels, int $expected): void
+    {
+        $target = new TargetStub(['levels' => $levels]);
+
+        self::assertSame(
+            $expected,
+            $target->getLevels(),
+            'Numeric string must be stored as an integer bitmap.',
+        );
+    }
+
+    #[DataProviderExternal(TargetProvider::class, 'bitmapsWithUnknownBits')]
+    public function testThrowInvalidConfigExceptionForBitmapWithUnknownBits(int|string $levels, string $message): void
+    {
+        $target = new TargetStub();
+
+        $this->expectException(InvalidConfigException::class);
+        $this->expectExceptionMessage($message);
+
+        $target->setLevels($levels);
+    }
+
+    #[DataProviderExternal(TargetProvider::class, 'nonIntegerLevels')]
+    public function testThrowInvalidConfigExceptionForNonIntegerLevels(mixed $levels, string $message): void
+    {
+        $target = new TargetStub();
+
+        $this->expectException(InvalidConfigException::class);
+        $this->expectExceptionMessage($message);
+
+        $target->setLevels($levels);
     }
 
     public function testGetEnabled(): void

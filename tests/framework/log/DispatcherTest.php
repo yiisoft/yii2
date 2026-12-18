@@ -380,6 +380,7 @@ final class DispatcherTest extends TestCase
                 'collectOverride' => function (): void {
                     $this->targetThrowFirstCount++;
                     require_once __DIR__ . '/mocks/typed_error.php';
+                    // @phpstan-ignore argument.type (We intentionally pass an invalid value here to trigger a `TypeError`)
                     typed_error_test_mock([]);
                 },
             ],

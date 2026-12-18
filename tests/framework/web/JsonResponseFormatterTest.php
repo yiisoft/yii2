@@ -252,4 +252,57 @@ class JsonResponseFormatterTest extends BaseFormatter
         $this->assertFalse(Json::$keepObjectType);
         Json::$keepObjectType = $default;
     }
+
+    public static function validJsonpCallbackProvider(): array
+    {
+        return [
+            ['callback', 'callback({"test":1});'],
+            ['$callback', '$callback({"test":1});'],
+            ['_callback', '_callback({"test":1});'],
+            ['foo.bar', 'foo.bar({"test":1});'],
+            ['jQuery123_456', 'jQuery123_456({"test":1});'],
+            ['ns.module.fn', 'ns.module.fn({"test":1});'],
+        ];
+    }
+
+    /**
+     * @dataProvider validJsonpCallbackProvider
+     */
+    public function testFormatJsonpValidCallback($callback, $expected): void
+    {
+        $formatter = $this->getFormatterInstance(['useJsonp' => true]);
+        $this->response->data = ['callback' => $callback, 'data' => ['test' => 1]];
+        $formatter->format($this->response);
+        $this->assertEquals($expected, $this->response->content);
+    }
+
+    public static function invalidJsonpCallbackProvider(): array
+    {
+        return [
+            'xss injection' => ['alert(document.cookie)//'],
+            'whitespace' => ['foo bar'],
+            'leading digit' => ['1callback'],
+            'parenthesis' => ['callback()'],
+            'semicolon' => ['callback;alert(1)'],
+            'empty string' => [''],
+            'trailing dot' => ['foo.'],
+            'leading dot' => ['.foo'],
+            'double dot' => ['foo..bar'],
+            'bracket access' => ['window[\'x\']'],
+            'comment' => ['foo/*'],
+            'trailing newline' => ["callback\n"],
+            'not a string' => [['array']],
+        ];
+    }
+
+    /**
+     * @dataProvider invalidJsonpCallbackProvider
+     */
+    public function testFormatJsonpInvalidCallbackIsRejected($callback): void
+    {
+        $formatter = $this->getFormatterInstance(['useJsonp' => true]);
+        $this->response->data = ['callback' => $callback, 'data' => ['test' => 1]];
+        $formatter->format($this->response);
+        $this->assertEquals('', $this->response->content);
+    }
 }

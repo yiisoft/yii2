@@ -1208,6 +1208,7 @@ class ArrayHelperTest extends TestCase
 
     public function testIsAssociative(): void
     {
+        // @phpstan-ignore argument.type (We intentionally pass an invalid value here to test its processing)
         $this->assertFalse(ArrayHelper::isAssociative('test'));
         $this->assertFalse(ArrayHelper::isAssociative([]));
         $this->assertFalse(ArrayHelper::isAssociative([1, 2, 3]));
@@ -1219,6 +1220,7 @@ class ArrayHelperTest extends TestCase
 
     public function testIsIndexed(): void
     {
+        // @phpstan-ignore argument.type (We intentionally pass an invalid value here to test its processing)
         $this->assertFalse(ArrayHelper::isIndexed('test'));
         $this->assertTrue(ArrayHelper::isIndexed([]));
         $this->assertTrue(ArrayHelper::isIndexed([1, 2, 3]));
@@ -1334,6 +1336,7 @@ class ArrayHelperTest extends TestCase
     {
         $this->expectException(\yii\base\InvalidArgumentException::class);
         $this->expectExceptionMessage('Argument $haystack must be an array or implement Traversable');
+        // @phpstan-ignore argument.type (We intentionally pass an invalid value here to test its processing)
         ArrayHelper::isIn('value', null);
     }
 
@@ -1353,6 +1356,7 @@ class ArrayHelperTest extends TestCase
     {
         $this->expectException(\yii\base\InvalidArgumentException::class);
         $this->expectExceptionMessage('Argument $needles must be an array or implement Traversable');
+        // @phpstan-ignore argument.type (We intentionally pass an invalid value here to test its processing)
         ArrayHelper::isSubset('a', new ArrayObject(['a', 'b']));
     }
 
@@ -1699,6 +1703,7 @@ class ArrayHelperTest extends TestCase
         $expected = ['string'];
         $this->expectException('yii\base\InvalidArgumentException');
         $this->expectExceptionMessage('Argument $array must be an array or implement Traversable');
+        // @phpstan-ignore argument.type (We intentionally pass an invalid value here to test its processing)
         $this->assertEquals($expected, ArrayHelper::flatten($array));
 
         // Special characters in keys
@@ -1751,6 +1756,9 @@ class Post3 extends BaseObject
     }
 }
 
+/**
+ * @implements ArrayAccess<array-key, mixed>
+ */
 class ArrayAccessibleObject implements ArrayAccess
 {
     public $name = 'bar1';
@@ -1784,6 +1792,9 @@ class ArrayAccessibleObject implements ArrayAccess
     }
 }
 
+/**
+ * @implements Iterator<array-key, mixed>
+ */
 class TraversableArrayAccessibleObject extends ArrayAccessibleObject implements Iterator
 {
     private int $position = 0;

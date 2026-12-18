@@ -15,7 +15,6 @@ use yii\base\BaseObject;
 use yii\base\InvalidCallException;
 use yii\base\InvalidConfigException;
 use yii\base\NotSupportedException;
-use yii\caching\Cache;
 use yii\caching\CacheInterface;
 use yii\caching\TagDependency;
 
@@ -1010,7 +1009,7 @@ abstract class Schema extends BaseObject
 
     /**
      * Tries to load and populate table metadata from cache.
-     * @param Cache|null $cache
+     * @param CacheInterface|null $cache
      * @param string $name
      */
     private function loadTableMetadataFromCache($cache, $name)
@@ -1032,7 +1031,7 @@ abstract class Schema extends BaseObject
 
     /**
      * Saves table metadata to cache.
-     * @param Cache|null $cache
+     * @param CacheInterface|null $cache
      * @param string $name
      */
     private function saveTableMetadataToCache($cache, $name)

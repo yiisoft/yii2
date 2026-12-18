@@ -10,6 +10,7 @@ namespace yii\console\controllers;
 
 use Yii;
 use yii\base\Action;
+use yii\base\Module;
 use yii\console\Application;
 use yii\db\Connection;
 use yii\db\Query;
@@ -75,7 +76,7 @@ use yii\helpers\Inflector;
  * @author Qiang Xue <qiang.xue@gmail.com>
  * @since 2.0
  *
- * @template T of Application = Application
+ * @template T of Module = Application
  * @extends BaseMigrateController<T>
  */
 class MigrateController extends BaseMigrateController

@@ -20,6 +20,7 @@ use yii\db\Expression;
 use yii\db\JsonExpression;
 use yii\db\Query;
 use yii\db\Schema;
+use yii\db\mysql\JsonExpressionBuilder;
 use yii\db\mysql\QueryBuilder;
 use yiiunit\base\db\BaseQueryBuilder;
 use yiiunit\framework\db\mysql\providers\QueryBuilderProvider;
@@ -436,6 +437,69 @@ final class QueryBuilderTest extends BaseQueryBuilder
         $result = parent::uniquesProvider();
         $result['drop'][0] = 'DROP INDEX [[CN_unique]] ON {{T_constraints_1}}';
         return $result;
+    }
+
+    public function testGroupByPreservesGeneratedJsonParameter(): void
+    {
+        $query = (new Query())
+            ->params([':qp1' => 10])
+            ->select([new JsonExpression([2])])
+            ->groupBy([new Expression('price / :qp1')]);
+
+        [$sql, $params] = $this->getQueryBuilder()->build($query);
+
+        self::assertSame(
+            'SELECT :qp2 GROUP BY price / :qp1',
+            $sql,
+            'JSON placeholder must skip the name used by GROUP BY.',
+        );
+        self::assertSame(
+            [':qp1' => 10, ':qp2' => '[2]'],
+            $params,
+            'Existing parameter must not be overwritten by the JSON value.',
+        );
+    }
+
+    public function testCustomJsonParameterPrefixSkipsOccupiedNames(): void
+    {
+        $builder = new class($this->getQueryBuilder()) extends JsonExpressionBuilder {
+            public const PARAM_PREFIX = ':json';
+        };
+
+        $params = [':json2' => 10, 'json3' => null];
+
+        self::assertSame(
+            ':json4',
+            $builder->build(new JsonExpression([2]), $params),
+            'Placeholder must skip names occupied with or without the colon.',
+        );
+        self::assertSame(
+            [':json2' => 10, 'json3' => null, ':json4' => '[2]'],
+            $params,
+            'Occupied parameters must be preserved.',
+        );
+    }
+
+    public function testJsonExpressionSkipsOccupiedParameters(): void
+    {
+        $query = (new Query())
+            ->params([':qp1' => 10])
+            ->groupBy([new Expression('price / :qp1')])
+            ->having(['>', 'COUNT(*)', 1])
+            ->orderBy([new JsonExpression([2])]);
+
+        [$sql, $params] = $this->getQueryBuilder()->build($query);
+
+        self::assertStringContainsString(
+            'HAVING COUNT(*) > :qp2 ORDER BY :qp3',
+            $sql,
+            'Each generated placeholder must use a free name.',
+        );
+        self::assertSame(
+            [':qp1' => 10, ':qp2' => 1, ':qp3' => '[2]'],
+            $params,
+            'Every value must be bound under its own placeholder.',
+        );
     }
 
     #[DataProviderExternal(QueryBuilderProvider::class, 'resetSequence')]

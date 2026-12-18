@@ -17,14 +17,22 @@ use yii\base\InvalidCallException;
 use yii\base\InvalidConfigException;
 use yii\base\UnknownMethodException;
 use yii\base\UnknownPropertyException;
+use yii\behaviors\AttributeTypecastBehavior;
 use yiiunit\data\base\ComponentWithBehaviors;
+use yiiunit\data\base\ForwardingHandlerSentinel;
 use yiiunit\data\base\NewBehavior;
 use yiiunit\data\base\NewBehavior2;
 use yiiunit\data\base\NewComponent;
+use yiiunit\data\base\StringHandlerBehavior;
 use yiiunit\framework\base\provider\ComponentProvider;
 use yiiunit\TestCase;
 
 use function get_class;
+
+function globalEventHandler($event): void
+{
+    $event->sender->eventHandled = true;
+}
 
 /**
  * Unit tests for the {@see Component} class.
@@ -68,7 +76,7 @@ final class ComponentTest extends TestCase
 
         $component->on(
             'test',
-            'fake',
+            static fn () => null,
         );
 
         self::assertTrue(
@@ -78,7 +86,7 @@ final class ComponentTest extends TestCase
 
         $component->on(
             '*',
-            'fakeWildcard',
+            static fn () => null,
         );
 
         self::assertTrue(
@@ -348,7 +356,7 @@ final class ComponentTest extends TestCase
 
         $this->component->on(
             'click',
-            'foo',
+            static fn () => null,
         );
 
         self::assertTrue(
@@ -373,6 +381,10 @@ final class ComponentTest extends TestCase
 
     public function testOff(): void
     {
+        $handler1 = static fn () => null;
+        $handler2 = static fn () => null;
+        $handler3 = static fn () => null;
+
         self::assertFalse(
             $this->component->hasEventHandlers('click'),
             "Should have no handlers for 'click' initially.",
@@ -380,7 +392,7 @@ final class ComponentTest extends TestCase
 
         $this->component->on(
             'click',
-            'foo',
+            $handler1,
         );
 
         self::assertTrue(
@@ -388,7 +400,7 @@ final class ComponentTest extends TestCase
             "Should have handlers for 'click' after on.",
         );
 
-        $this->component->off('click', 'foo');
+        $this->component->off('click', $handler1);
 
         self::assertFalse(
             $this->component->hasEventHandlers('click'),
@@ -397,15 +409,15 @@ final class ComponentTest extends TestCase
 
         $this->component->on(
             'click2',
-            'foo',
+            $handler1,
         );
         $this->component->on(
             'click2',
-            'foo2',
+            $handler2,
         );
         $this->component->on(
             'click2',
-            'foo3',
+            $handler3,
         );
 
         self::assertTrue(
@@ -415,7 +427,7 @@ final class ComponentTest extends TestCase
 
         $this->component->off(
             'click2',
-            'foo3',
+            $handler3,
         );
 
         self::assertTrue(
@@ -511,7 +523,7 @@ final class ComponentTest extends TestCase
 
         $this->component->on(
             'group.*',
-            'foo',
+            static fn () => null,
         );
 
         self::assertTrue(
@@ -526,6 +538,10 @@ final class ComponentTest extends TestCase
 
     public function testOffWildcard(): void
     {
+        $handler1 = static fn () => null;
+        $handler2 = static fn () => null;
+        $handler3 = static fn () => null;
+
         self::assertFalse(
             $this->component->hasEventHandlers('group.click'),
             "Should have no handlers for 'group.click' initially.",
@@ -533,7 +549,7 @@ final class ComponentTest extends TestCase
 
         $this->component->on(
             'group.*',
-            'foo',
+            $handler1,
         );
 
         self::assertTrue(
@@ -543,7 +559,7 @@ final class ComponentTest extends TestCase
 
         $this->component->off(
             '*',
-            'foo',
+            $handler1,
         );
 
         self::assertTrue(
@@ -553,7 +569,7 @@ final class ComponentTest extends TestCase
 
         $this->component->off(
             'group.*',
-            'foo',
+            $handler1,
         );
 
         self::assertFalse(
@@ -563,15 +579,15 @@ final class ComponentTest extends TestCase
 
         $this->component->on(
             'category.*',
-            'foo',
+            $handler1,
         );
         $this->component->on(
             'category.*',
-            'foo2',
+            $handler2,
         );
         $this->component->on(
             'category.*',
-            'foo3',
+            $handler3,
         );
 
         self::assertTrue(
@@ -581,7 +597,7 @@ final class ComponentTest extends TestCase
 
         $this->component->off(
             'category.*',
-            'foo3',
+            $handler3,
         );
 
         self::assertTrue(
@@ -678,7 +694,7 @@ final class ComponentTest extends TestCase
 
         $this->component->on(
             'click',
-            'foo',
+            static fn () => null,
         );
 
         self::assertTrue(
@@ -688,7 +704,7 @@ final class ComponentTest extends TestCase
 
         $this->component->on(
             '*',
-            'foo',
+            static fn () => null,
         );
 
         self::assertTrue(
@@ -1250,6 +1266,174 @@ final class ComponentTest extends TestCase
             $behavior2,
             $this->component->getBehavior('a'),
             'Should replace the first one under the same name.',
+        );
+    }
+
+    #[DataProviderExternal(ComponentProvider::class, 'forwardingEventHandler')]
+    public function testThrowInvalidConfigExceptionForForwardingEventHandler(string $property, mixed $handler): void
+    {
+        $component = new NewComponent();
+
+        $this->expectException(InvalidConfigException::class);
+        $this->expectExceptionMessage(
+            'An event handler attached through the "on" syntax cannot reference "self", "static", or "parent".',
+        );
+
+        $component->{$property} = $handler;
+    }
+
+    public function testThrowInvalidConfigExceptionWhenWildcardForwardingHandlerTargetsAttachedBehavior(): void
+    {
+        ForwardingHandlerSentinel::$executed = false;
+
+        $component = new NewComponent();
+
+        // @phpstan-ignore property.notFound (since the property contains a space in its name)
+        $component->{'as xxx'} = [
+            '__class' => AttributeTypecastBehavior::class,
+            '__construct()' => [
+                [
+                    'attributeTypes' => [
+                        'typecastBeforeSave' => [ForwardingHandlerSentinel::class, 'boom'],
+                    ],
+                    'typecastBeforeSave' => 'payload',
+                ],
+            ],
+        ];
+
+        self::assertInstanceOf(
+            AttributeTypecastBehavior::class,
+            $component->getBehavior('xxx'),
+            'Legitimate behavior must still attach.',
+        );
+
+        try {
+            // @phpstan-ignore property.notFound (since the property contains a space in its name)
+            $component->{'on *'} = 'self::beforeSave';
+
+            self::fail('Expected exception ' . InvalidConfigException::class . " wasn't thrown");
+        } catch (InvalidConfigException $e) {
+            self::assertSame(
+                'An event handler attached through the "on" syntax cannot reference "self", "static", or "parent".',
+                $e->getMessage(),
+                'Message must name the rejected reference.',
+            );
+        }
+
+        $component->trigger('xxx');
+
+        self::assertFalse(
+            ForwardingHandlerSentinel::$executed,
+            'Attacker callable must not run.',
+        );
+    }
+
+    public function testEventHandlerWithGlobalFunctionStillAttaches(): void
+    {
+        $component = new NewComponent();
+
+        // @phpstan-ignore property.notFound (since the property contains a space in its name)
+        $component->{'on click'} = 'yiiunit\framework\base\globalEventHandler';
+
+        $component->trigger('click');
+
+        self::assertTrue(
+            $component->eventHandled,
+            'Global function handler must fire.',
+        );
+    }
+
+    public function testEventHandlerWithClosureStillAttaches(): void
+    {
+        $component = new NewComponent();
+
+        $fired = false;
+
+        // @phpstan-ignore property.notFound (since the property contains a space in its name)
+        $component->{'on click'} = static function ($event) use (&$fired): void {
+            $fired = true;
+        };
+
+        $component->trigger('click');
+
+        self::assertTrue(
+            $fired,
+            'Closure handler must fire.',
+        );
+    }
+
+    public function testEventHandlerWithStaticMethodArrayStillAttaches(): void
+    {
+        $component = new NewComponent();
+
+        // @phpstan-ignore property.notFound (since the property contains a space in its name)
+        $component->{'on click'} = [ForwardingHandlerSentinel::class, 'markHandled'];
+
+        $component->trigger('click');
+
+        self::assertTrue(
+            $component->eventHandled,
+            'Static-method array handler must fire.',
+        );
+    }
+
+    public function testEventHandlerWithStaticMethodStringStillAttaches(): void
+    {
+        $component = new NewComponent();
+
+        // @phpstan-ignore property.notFound (since the property contains a space in its name)
+        $component->{'on click'} = ForwardingHandlerSentinel::class . '::markHandled';
+
+        $component->trigger('click');
+
+        self::assertTrue(
+            $component->eventHandled,
+            'Static-method string handler must fire.',
+        );
+    }
+
+    public function testEventHandlerWithObjectMethodStillAttaches(): void
+    {
+        $component = new NewComponent();
+
+        $handlerObject = new ForwardingHandlerSentinel();
+
+        // @phpstan-ignore property.notFound (since the property contains a space in its name)
+        $component->{'on click'} = [$handlerObject, 'markHandledInstance'];
+
+        $component->trigger('click');
+
+        self::assertTrue(
+            $component->eventHandled,
+            'Object-method handler must fire.',
+        );
+    }
+
+    public function testWildcardEventHandlerWithLegitimateHandlerStillWorks(): void
+    {
+        $component = new NewComponent();
+
+        // @phpstan-ignore property.notFound (since the property contains a space in its name)
+        $component->{'on *'} = 'yiiunit\framework\base\globalEventHandler';
+
+        $component->trigger('anyEvent');
+
+        self::assertTrue(
+            $component->eventHandled,
+            'Wildcard must still match any event.',
+        );
+    }
+
+    public function testBehaviorAutoAttachedStringHandlerStillWorks(): void
+    {
+        $component = new NewComponent();
+
+        $component->attachBehavior('stringHandler', new StringHandlerBehavior());
+        $component->trigger('ping');
+
+        self::assertTrue(
+            $component->eventHandled,
+            'Behavior string handler must fire.',
         );
     }
 }

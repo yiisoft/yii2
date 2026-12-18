@@ -12,6 +12,7 @@ namespace yiiunit\framework\db\sqlite;
 
 use PHPUnit\Framework\Attributes\Group;
 use yii\db\Exception;
+use yii\db\Expression;
 use yii\db\Query;
 use yiiunit\base\db\BaseQuery;
 
@@ -122,5 +123,18 @@ final class QueryTest extends BaseQuery
         $result = $query->all($connection);
         $this->assertNotEmpty($result);
         $this->assertCount(7, $result);
+    }
+
+    public function testUnionOrderByRepeatedParameter(): void
+    {
+        $column = new Expression('id + :n', [':n' => 1]);
+        $member = (new Query())->select('id')->from('item')->orderBy([$column]);
+        $query = (new Query())->select($column)->from('item')->union($member);
+
+        self::assertEquals(
+            [1, 2, 3, 4, 5, 6],
+            $query->column($this->getConnection()),
+            'Parameter shared by the union member must be bound once.',
+        );
     }
 }

@@ -90,16 +90,19 @@ input 输入框的 name 属性会自动地根据 [[yii\base\Model::formName()|fo
 > [[yii\base\Model::formName()|formName()]] 方法来返回一个空字符串。
 > 这对于 [GridView](output-data-widgets.md#grid-view) 中使用的过滤器模型来创建更好的URL很有用。
 
-指定模型的属性可以以更复杂的方式来完成。例如，当上传时，多个文件
-或选择多个项目的属性，可能需要一个数组值，你可以通过附加 `[]` 来
-指定它的属性名称：
+要上传多个文件，请在属性名后加上 `[]`。
 
 ```php
 // 允许多个文件被上传：
 echo $form->field($model, 'uploadFile[]')->fileInput(['multiple'=>'multiple']);
+```
 
+使用 `checkboxList()` 或启用了 `multiple` 选项的 `listBox()` 和 `dropDownList()` 时，请勿在属性名后加上 `[]`。
+这些方法会自动在 HTML 表单字段名后加上 `[]`。如果在属性名后也加上 `[]`，Yii 就无法读取已保存的选中值。
+
+```php
 // 允许进行选择多个项目：
-echo $form->field($model, 'items[]')->checkboxList(['a' => 'Item A', 'b' => 'Item B', 'c' => 'Item C']);
+echo $form->field($model, 'items')->checkboxList(['a' => 'Item A', 'b' => 'Item B', 'c' => 'Item C']);
 ```
 
 命名表单元素，如提交按钮时要小心。在 [jQuery 文档](https://api.jquery.com/submit/) 

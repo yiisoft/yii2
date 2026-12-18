@@ -10,6 +10,7 @@ declare(strict_types=1);
 
 namespace yiiunit\framework\validators;
 
+use PHPUnit\Framework\Attributes\DataProviderExternal;
 use Yii;
 use yii\helpers\FileHelper;
 use yii\helpers\StringHelper;
@@ -18,6 +19,7 @@ use yii\validators\Validator;
 use yii\web\UploadedFile;
 use yiiunit\data\validators\models\FakedValidationModel;
 use yiiunit\data\validators\models\FakedValidationTypedModel;
+use yiiunit\framework\validators\providers\FileValidatorProvider;
 use yiiunit\TestCase;
 
 /**
@@ -49,7 +51,7 @@ class FileValidatorTest extends TestCase
     public function testAssureMessagesSetOnInit(): void
     {
         $val = new FileValidator();
-        foreach (['message', 'uploadRequired', 'tooMany', 'wrongExtension', 'tooBig', 'tooSmall', 'wrongMimeType'] as $attr) {
+        foreach (['message', 'uploadRequired', 'tooMany', 'wrongExtension', 'tooBig', 'tooSmall', 'wrongMimeType', 'mimeTypeMismatch'] as $attr) {
             $this->assertNotEmpty($val->$attr);
         }
     }
@@ -546,51 +548,33 @@ class FileValidatorTest extends TestCase
         $this->assertEquals($baseName, $file->getBaseName());
     }
 
-    /**
-     * @param string $fileName
-     * @param string $mask
-     * @dataProvider \yiiunit\framework\validators\providers\FileValidatorProvider::validMimeTypes
-     */
-    public function testValidateMimeTypeMaskValid($fileName, $mask): void
-    {
-        $validator = new FileValidator(['mimeTypes' => $mask]);
-        $file = $this->getRealTestFile($fileName);
-        $this->assertTrue($validator->validate($file));
-    }
-
-    /**
-     * @dataProvider \yiiunit\framework\validators\providers\FileValidatorProvider::invalidMimeTypes
-     */
-    public function testValidateMimeTypeMaskInvalid(string $fileName, string $mask): void
-    {
-        $validator = new FileValidator(['mimeTypes' => $mask]);
-        $file = $this->getRealTestFile($fileName);
-        $this->assertFalse($validator->validate($file));
-    }
-
-    /**
-     * @param string $fileName
-     * @param string|array $allowedExtensions
-     * @dataProvider \yiiunit\framework\validators\providers\FileValidatorProvider::validMimeTypes
-     */
-    public function testValidateFileByExtensionUsingMimeType($fileName, mixed $_, $allowedExtensions): void
-    {
-        $validator = new FileValidator(['extensions' => (array) $allowedExtensions]);
-        $file = $this->getRealTestFile($fileName);
-        $detectedMimeType = FileHelper::getMimeType($file->tempName, null, false);
-        $this->assertTrue($validator->validate($file), "Mime type detected was \"$detectedMimeType\". Consider adding it to MimeTypeController::\$aliases.");
-    }
-
-    /**
-     * @param mixed $_
-     * @param string|array $allowedExtensions
-     * @dataProvider \yiiunit\framework\validators\providers\FileValidatorProvider::invalidMimeTypes
-     */
-    public function testValidateFileByExtensionUsingMimeTypeInvalid(string $fileName, string $_, string $allowedExtensions): void
-    {
-        $validator = new FileValidator(['extensions' => (array) $allowedExtensions]);
-        $file = $this->getRealTestFile($fileName);
-        $this->assertFalse($validator->validate($file));
+    #[DataProviderExternal(FileValidatorProvider::class, 'checkExtensionByMimeType')]
+    public function testCheckExtensionByMimeType(
+        string $fileName,
+        array|string|null $allowedExtensions,
+        bool $expectFailure,
+    ): void {
+        $m = FakedValidationModel::createWithAttributes(
+            [
+                'attr_files' => [$this->getRealTestFile($fileName)],
+            ]
+        );
+        $validator = new FileValidator(['extensions' => $allowedExtensions, 'checkExtensionByMimeType' => true]);
+        $validator->validateAttribute($m, 'attr_files');
+        self::assertSame($expectFailure, $m->hasErrors('attr_files'), 'Unexpected validation outcome.');
+        if ($expectFailure) {
+            $expectedErrorMessage = $allowedExtensions !== null ? $validator->wrongExtension : $validator->mimeTypeMismatch;
+            $expectedErrorMessage = str_replace(
+                ['{file}', '{extensions}'],
+                [$fileName, is_array($allowedExtensions) ? implode(', ', $allowedExtensions) : $allowedExtensions],
+                $expectedErrorMessage
+            );
+            self::assertSame(
+                $expectedErrorMessage,
+                current($m->getErrors('attr_files')),
+                'Error message must name the mismatch.',
+            );
+        }
     }
 
     protected function createModelForAttributeTest()

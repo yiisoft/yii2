@@ -288,4 +288,19 @@ class EmailValidatorTest extends TestCase
 
         $this->assertNotNull($validator->message);
     }
+
+    public function testValidateValueRejectsTrailingNewline(): void
+    {
+        $validator = new EmailValidator();
+        $validator->allowName = true;
+
+        self::assertFalse(
+            $validator->validate("sam@rmcreative.ru\n"),
+            'Plain address followed by a newline must be invalid.',
+        );
+        self::assertFalse(
+            $validator->validate("Carsten Brandt <mail@cebe.cc>\n"),
+            'Named address followed by a newline must be invalid.',
+        );
+    }
 }

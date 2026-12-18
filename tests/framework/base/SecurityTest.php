@@ -1183,6 +1183,7 @@ TEXT;
     public function testGenerateRandomStringInvalidType(): void
     {
         $this->expectException(InvalidArgumentException::class);
+        // @phpstan-ignore argument.type (We intentionally pass an invalid value here to test its processing)
         $this->security->generateRandomString('abc');
     }
 
@@ -1309,6 +1310,7 @@ TEXT;
     {
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Expected expected value to be a string, integer given');
+        // @phpstan-ignore argument.type (We intentionally pass an invalid value here to test its processing)
         $this->security->compareString(123, 'test');
     }
 
@@ -1316,6 +1318,7 @@ TEXT;
     {
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Expected actual value to be a string, integer given');
+        // @phpstan-ignore argument.type (We intentionally pass an invalid value here to test its processing)
         $this->security->compareString('test', 123);
     }
 

@@ -270,7 +270,11 @@ class Sort extends BaseObject
                 $request = Yii::$app->getRequest();
                 $params = $request instanceof Request ? $request->getQueryParams() : [];
             }
-            if (isset($params[$this->sortParam])) {
+            // an empty value means "sorting switched off" only in multi-sort mode, otherwise default order applies
+            if (
+                isset($params[$this->sortParam])
+                && ($params[$this->sortParam] !== '' || $this->enableMultiSort)
+            ) {
                 foreach ($this->parseSortParam($params[$this->sortParam]) as $attribute) {
                     $descending = false;
                     if (strncmp($attribute, '-', 1) === 0) {

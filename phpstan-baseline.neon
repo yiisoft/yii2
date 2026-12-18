@@ -13,6 +13,12 @@ parameters:
 			path: build/controllers/ReleaseController.php
 
 		-
+			message: '#^Parameter \#3 \$limit of function preg_split expects int, null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: build/controllers/Utf8Controller.php
+
+		-
 			message: '#^If condition is always true\.$#'
 			identifier: if.alwaysTrue
 			count: 1
@@ -23,6 +29,30 @@ parameters:
 			identifier: if.alwaysFalse
 			count: 1
 			path: framework/base/Component.php
+
+		-
+			message: '#^Parameter \#1 \$action of method yii\\base\\Controller\<T of yii\\base\\Module \= yii\\base\\Module\>\:\:afterAction\(\) expects yii\\base\\Action\<static\(yii\\base\\Controller\<T of yii\\base\\Module \= yii\\base\\Module\>\)\>, yii\\base\\Action\<covariant static\(yii\\base\\Controller\<T of yii\\base\\Module \= yii\\base\\Module\>\)\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: framework/base/Controller.php
+
+		-
+			message: '#^Parameter \#1 \$action of method yii\\base\\Controller\<T of yii\\base\\Module \= yii\\base\\Module\>\:\:beforeAction\(\) expects yii\\base\\Action\<static\(yii\\base\\Controller\<T of yii\\base\\Module \= yii\\base\\Module\>\)\>, yii\\base\\Action\<covariant static\(yii\\base\\Controller\<T of yii\\base\\Module \= yii\\base\\Module\>\)\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: framework/base/Controller.php
+
+		-
+			message: '#^Parameter \#1 \$action of method yii\\base\\Module\:\:afterAction\(\) expects yii\\base\\Action\<yii\\base\\Controller\<yii\\base\\Module\>\>, yii\\base\\Action\<covariant static\(yii\\base\\Controller\<T of yii\\base\\Module \= yii\\base\\Module\>\)\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: framework/base/Controller.php
+
+		-
+			message: '#^Parameter \#1 \$action of method yii\\base\\Module\:\:beforeAction\(\) expects yii\\base\\Action\<yii\\base\\Controller\<yii\\base\\Module\>\>, yii\\base\\Action\<covariant static\(yii\\base\\Controller\<T of yii\\base\\Module \= yii\\base\\Module\>\)\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: framework/base/Controller.php
 
 		-
 			message: '#^Property yii\\base\\ErrorHandler\:\:\$_memoryReserve is never read, only written\.$#'
@@ -55,6 +85,12 @@ parameters:
 			path: framework/base/Security.php
 
 		-
+			message: '#^Callable passed to call_user_func_array\(\) invoked with 2 parameters, 0 required\.$#'
+			identifier: arguments.count
+			count: 1
+			path: framework/base/View.php
+
+		-
 			message: '#^Call to an undefined method T of yii\\base\\Model \= yii\\base\\Model\:\:canSetOldAttribute\(\)\.$#'
 			identifier: method.notFound
 			count: 1
@@ -65,6 +101,12 @@ parameters:
 			identifier: method.notFound
 			count: 1
 			path: framework/behaviors/AttributeTypecastBehavior.php
+
+		-
+			message: '#^Parameter \#1 \$id of method yii\\base\\View\:\:beginCache\(\) expects string, array\<string\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: framework/behaviors/CacheableWidgetBehavior.php
 
 		-
 			message: '#^Argument of an invalid type static\(yii\\caching\\Dependency\) supplied for foreach, only iterables are supported\.$#'
@@ -97,9 +139,39 @@ parameters:
 			path: framework/caching/WinCache.php
 
 		-
+			message: '#^Property yii\\captcha\\Captcha\:\:\$clientScript with generic interface yii\\web\\client\\ClientScriptInterface does not specify its types\: T$#'
+			identifier: missingType.generics
+			count: 1
+			path: framework/captcha/Captcha.php
+
+		-
+			message: '#^Parameter \#3 \$pad_string of function str_pad expects string, int given\.$#'
+			identifier: argument.type
+			count: 2
+			path: framework/captcha/CaptchaAction.php
+
+		-
+			message: '#^Parameter \#5 \$y of function imagettftext expects int, float given\.$#'
+			identifier: argument.type
+			count: 1
+			path: framework/captcha/CaptchaAction.php
+
+		-
+			message: '#^Property yii\\captcha\\CaptchaValidator\:\:\$clientScript with generic interface yii\\validators\\client\\ClientValidatorScriptInterface does not specify its types\: T$#'
+			identifier: missingType.generics
+			count: 1
+			path: framework/captcha/CaptchaValidator.php
+
+		-
 			message: '#^PHPDoc tag @param references unknown parameter\: \$args$#'
 			identifier: parameter.notFound
 			count: 2
+			path: framework/console/Controller.php
+
+		-
+			message: '#^Parameter \#1 \$action of method yii\\console\\Controller\<T of yii\\base\\Module \= yii\\base\\Module\>\:\:getActionMethodReflection\(\) expects yii\\base\\Action\<static\(yii\\console\\Controller\<T of yii\\base\\Module \= yii\\base\\Module\>\)\>, yii\\base\\Action\<yii\\console\\Controller\> given\.$#'
+			identifier: argument.type
+			count: 1
 			path: framework/console/Controller.php
 
 		-
@@ -109,8 +181,26 @@ parameters:
 			path: framework/console/ErrorHandler.php
 
 		-
+			message: '#^Parameter \#1 \$message of method yii\\console\\ErrorHandler\:\:formatMessage\(\) expects string, int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: framework/console/ErrorHandler.php
+
+		-
+			message: '#^Parameter \#1 \$string of static method yii\\helpers\\BaseConsole\:\:ansiFormat\(\) expects string, array given\.$#'
+			identifier: argument.type
+			count: 1
+			path: framework/console/Markdown.php
+
+		-
 			message: '#^Access to an undefined property yii\\base\\BaseObject&yii\\db\\MigrationInterface\:\:\$compact\.$#'
 			identifier: property.notFound
+			count: 1
+			path: framework/console/controllers/BaseMigrateController.php
+
+		-
+			message: '#^Parameter \#1 \$time of method yii\\console\\controllers\\BaseMigrateController\<T of yii\\base\\Module \= yii\\console\\Application\>\:\:migrateToTime\(\) expects int, string given\.$#'
+			identifier: argument.type
 			count: 1
 			path: framework/console/controllers/BaseMigrateController.php
 
@@ -121,10 +211,82 @@ parameters:
 			path: framework/console/controllers/BaseMigrateController.php
 
 		-
+			message: '#^Parameter \#1 \$action of method yii\\console\\Controller\<yii\\base\\Module\>\:\:getActionArgsHelp\(\) expects yii\\base\\Action\<yii\\console\\Controller\>, yii\\base\\Action\<covariant yii\\base\\Controller\<yii\\console\\Application\>&yii\\console\\Controller\>\|yii\\base\\Action\<covariant yii\\base\\Controller\<yii\\web\\Application\<yii\\web\\IdentityInterface\>\>&yii\\console\\Controller\> given\.$#'
+			identifier: argument.type
+			count: 2
+			path: framework/console/controllers/HelpController.php
+
+		-
+			message: '#^Parameter \#1 \$action of method yii\\console\\Controller\<yii\\base\\Module\>\:\:getActionArgsHelp\(\) expects yii\\base\\Action\<yii\\console\\Controller\>, yii\\base\\Action\<covariant yii\\console\\Controller\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: framework/console/controllers/HelpController.php
+
+		-
+			message: '#^Parameter \#1 \$action of method yii\\console\\Controller\<yii\\base\\Module\>\:\:getActionHelp\(\) expects yii\\base\\Action\<yii\\console\\Controller\>, yii\\base\\Action\<covariant yii\\console\\Controller\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: framework/console/controllers/HelpController.php
+
+		-
+			message: '#^Parameter \#1 \$action of method yii\\console\\Controller\<yii\\base\\Module\>\:\:getActionHelpSummary\(\) expects yii\\base\\Action\<yii\\console\\Controller\>, yii\\base\\Action\<covariant yii\\console\\Controller\>\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: framework/console/controllers/HelpController.php
+
+		-
+			message: '#^Parameter \#1 \$action of method yii\\console\\Controller\<yii\\base\\Module\>\:\:getActionOptionsHelp\(\) expects yii\\base\\Action\<yii\\base\\Controller\<yii\\console\\Application\>&yii\\console\\Controller\>\|yii\\base\\Action\<yii\\base\\Controller\<yii\\web\\Application\<yii\\web\\IdentityInterface\>\>&yii\\console\\Controller\>, yii\\base\\Action\<covariant yii\\base\\Controller\<yii\\console\\Application\>&yii\\console\\Controller\>\|yii\\base\\Action\<covariant yii\\base\\Controller\<yii\\web\\Application\<yii\\web\\IdentityInterface\>\>&yii\\console\\Controller\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: framework/console/controllers/HelpController.php
+
+		-
+			message: '#^Parameter \#1 \$action of method yii\\console\\Controller\<yii\\base\\Module\>\:\:getActionOptionsHelp\(\) expects yii\\base\\Action\<yii\\console\\Controller\>, yii\\base\\Action\<covariant yii\\console\\Controller\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: framework/console/controllers/HelpController.php
+
+		-
+			message: '#^Parameter \#1 \$action of method yii\\console\\Controller\<yii\\console\\Application\>\:\:getActionHelpSummary\(\) expects yii\\base\\Action\<yii\\console\\Controller\<yii\\console\\Application\>\>, yii\\base\\Action\<covariant yii\\console\\Controller\<yii\\console\\Application\>\>\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: framework/console/controllers/HelpController.php
+
+		-
+			message: '#^Parameter \#1 \$controller of method yii\\console\\controllers\\HelpController\<T of yii\\base\\Module \= yii\\console\\Application\>\:\:getActions\(\) expects yii\\console\\Controller, yii\\base\\Controller\<yii\\console\\Application\>\|yii\\base\\Controller\<yii\\web\\Application\<yii\\web\\IdentityInterface\>\> given\.$#'
+			identifier: argument.type
+			count: 3
+			path: framework/console/controllers/HelpController.php
+
+		-
+			message: '#^Parameter \#1 \$controller of method yii\\console\\controllers\\HelpController\<T of yii\\base\\Module \= yii\\console\\Application\>\:\:getCommandHelp\(\) expects yii\\console\\Controller, yii\\base\\Controller\<yii\\console\\Application\>\|yii\\base\\Controller\<yii\\web\\Application\<yii\\web\\IdentityInterface\>\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: framework/console/controllers/HelpController.php
+
+		-
+			message: '#^Parameter \#1 \$controller of method yii\\console\\controllers\\HelpController\<T of yii\\base\\Module \= yii\\console\\Application\>\:\:getSubCommandHelp\(\) expects yii\\console\\Controller, yii\\base\\Controller\<yii\\console\\Application\>\|yii\\base\\Controller\<yii\\web\\Application\<yii\\web\\IdentityInterface\>\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: framework/console/controllers/HelpController.php
+
+		-
 			message: '#^Strict comparison using \=\=\= between string and null will always evaluate to false\.$#'
 			identifier: identical.alwaysFalse
 			count: 1
 			path: framework/console/controllers/HelpController.php
+
+		-
+			message: '#^Parameter \#2 \$port of function fsockopen expects int, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: framework/console/controllers/ServeController.php
+
+		-
+			message: '#^Parameter \#1 \$string of static method yii\\helpers\\BaseConsole\:\:ansiStrwidth\(\) expects string, mixed given\.$#'
+			identifier: argument.type
+			count: 2
+			path: framework/console/widgets/Table.php
 
 		-
 			message: '#^Access to an undefined property yii\\db\\ActiveQueryInterface\:\:\$modelClass\.$#'
@@ -196,6 +358,36 @@ parameters:
 			message: '#^PHPDoc tag @var for variable \$viaQuery has invalid type yii\\db\\ActiveQueryTrait\.$#'
 			identifier: varTag.trait
 			count: 1
+			path: framework/db/ActiveQuery.php
+
+		-
+			message: '#^Parameter \#1 \$model of method yii\\db\\ActiveQuery\<T of array\|yii\\db\\ActiveRecord \= array\<mixed\>\|yii\\db\\ActiveRecord\>\:\:joinWithRelations\(\) expects yii\\db\\ActiveRecord, yii\\db\\ActiveRecordInterface given\.$#'
+			identifier: argument.type
+			count: 1
+			path: framework/db/ActiveQuery.php
+
+		-
+			message: '#^Parameter \#1 \$model of method yii\\db\\ActiveQuery\<T of array\|yii\\db\\ActiveRecord \= array\<mixed\>\|yii\\db\\ActiveRecord\>\:\:normalizeRelations\(\) expects yii\\db\\ActiveRecord, yii\\db\\ActiveRecordInterface given\.$#'
+			identifier: argument.type
+			count: 1
+			path: framework/db/ActiveQuery.php
+
+		-
+			message: '#^Parameter \#1 \$parent of method yii\\db\\ActiveQuery\<T of array\|yii\\db\\ActiveRecord \= array\<mixed\>\|yii\\db\\ActiveRecord\>\:\:joinWithRelation\(\) expects yii\\db\\ActiveQuery, yii\\db\\ActiveQueryInterface given\.$#'
+			identifier: argument.type
+			count: 1
+			path: framework/db/ActiveQuery.php
+
+		-
+			message: '#^Parameter \#1 \$parent of method yii\\db\\ActiveQuery\<T of array\|yii\\db\\ActiveRecord \= array\<mixed\>\|yii\\db\\ActiveRecord\>\:\:joinWithRelation\(\) expects yii\\db\\ActiveQuery, yii\\db\\ActiveQueryInterface\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: framework/db/ActiveQuery.php
+
+		-
+			message: '#^Parameter \#2 \$child of method yii\\db\\ActiveQuery\<T of array\|yii\\db\\ActiveRecord \= array\<mixed\>\|yii\\db\\ActiveRecord\>\:\:joinWithRelation\(\) expects yii\\db\\ActiveQuery, yii\\db\\ActiveQueryInterface given\.$#'
+			identifier: argument.type
+			count: 2
 			path: framework/db/ActiveQuery.php
 
 		-
@@ -307,6 +499,12 @@ parameters:
 			path: framework/db/QueryBuilder.php
 
 		-
+			message: '#^Parameter \#1 \$query of method yii\\db\\QueryBuilder\:\:build\(\) expects yii\\db\\Query, yii\\db\\ExpressionInterface given\.$#'
+			identifier: argument.type
+			count: 1
+			path: framework/db/QueryExpressionBuilder.php
+
+		-
 			message: '#^Call to an undefined method yii\\db\\ExpressionInterface\:\:getIntervalEndColumn\(\)\.$#'
 			identifier: method.notFound
 			count: 1
@@ -409,6 +607,12 @@ parameters:
 			path: framework/db/conditions/InConditionBuilder.php
 
 		-
+			message: '#^Parameter \#1 \$condition of method yii\\db\\conditions\\InConditionBuilder\:\:buildValues\(\) expects yii\\db\\conditions\\ConditionInterface, yii\\db\\ExpressionInterface given\.$#'
+			identifier: argument.type
+			count: 1
+			path: framework/db/conditions/InConditionBuilder.php
+
+		-
 			message: '#^Call to an undefined method yii\\db\\ExpressionInterface\:\:getColumn\(\)\.$#'
 			identifier: method.notFound
 			count: 1
@@ -457,10 +661,22 @@ parameters:
 			path: framework/db/conditions/SimpleConditionBuilder.php
 
 		-
+			message: '#^Parameter \#1 \$schema of method yii\\db\\mssql\\QueryBuilder\:\:castRowVersionConditions\(\) expects yii\\db\\mssql\\TableSchema, yii\\db\\TableSchema given\.$#'
+			identifier: argument.type
+			count: 2
+			path: framework/db/mssql/QueryBuilder.php
+
+		-
 			message: '#^Call to an undefined method yii\\db\\ExpressionInterface\:\:getValue\(\)\.$#'
 			identifier: method.notFound
 			count: 1
 			path: framework/db/mysql/JsonExpressionBuilder.php
+
+		-
+			message: '#^Parameter \#1 \$condition of method yii\\db\\oci\\conditions\\InConditionBuilder\:\:splitCondition\(\) expects yii\\db\\conditions\\InCondition, yii\\db\\ExpressionInterface given\.$#'
+			identifier: argument.type
+			count: 1
+			path: framework/db/oci/conditions/InConditionBuilder.php
 
 		-
 			message: '#^Call to an undefined method yii\\db\\ExpressionInterface\:\:getDimension\(\)\.$#'
@@ -475,9 +691,39 @@ parameters:
 			path: framework/db/pgsql/ArrayExpressionBuilder.php
 
 		-
+			message: '#^Parameter \#1 \$expression of method yii\\db\\pgsql\\ArrayExpressionBuilder\:\:getTypehint\(\) expects yii\\db\\ArrayExpression, yii\\db\\ExpressionInterface given\.$#'
+			identifier: argument.type
+			count: 1
+			path: framework/db/pgsql/ArrayExpressionBuilder.php
+
+		-
+			message: '#^Parameter \#1 \$expression of method yii\\db\\pgsql\\ArrayExpressionBuilder\:\:typecastValue\(\) expects yii\\db\\ArrayExpression, yii\\db\\ExpressionInterface given\.$#'
+			identifier: argument.type
+			count: 1
+			path: framework/db/pgsql/ArrayExpressionBuilder.php
+
+		-
+			message: '#^Parameter \#1 \$expression of method yii\\db\\pgsql\\ArrayExpressionBuilder\:\:unnestArrayExpression\(\) expects yii\\db\\ArrayExpression, yii\\db\\ExpressionInterface given\.$#'
+			identifier: argument.type
+			count: 1
+			path: framework/db/pgsql/ArrayExpressionBuilder.php
+
+		-
+			message: '#^Parameter \#2 \$expression of method yii\\db\\pgsql\\ArrayExpressionBuilder\:\:buildSubqueryArray\(\) expects yii\\db\\ArrayExpression, yii\\db\\ExpressionInterface given\.$#'
+			identifier: argument.type
+			count: 2
+			path: framework/db/pgsql/ArrayExpressionBuilder.php
+
+		-
 			message: '#^Call to an undefined method yii\\db\\ExpressionInterface\:\:getValue\(\)\.$#'
 			identifier: method.notFound
 			count: 1
+			path: framework/db/pgsql/JsonExpressionBuilder.php
+
+		-
+			message: '#^Parameter \#1 \$expression of method yii\\db\\pgsql\\JsonExpressionBuilder\:\:getTypecast\(\) expects yii\\db\\JsonExpression, yii\\db\\ExpressionInterface given\.$#'
+			identifier: argument.type
+			count: 2
 			path: framework/db/pgsql/JsonExpressionBuilder.php
 
 		-
@@ -511,16 +757,40 @@ parameters:
 			path: framework/filters/HttpCache.php
 
 		-
+			message: '#^Parameter \#2 \$value of method yii\\web\\HeaderCollection\:\:set\(\) expects string, int given\.$#'
+			identifier: argument.type
+			count: 3
+			path: framework/filters/RateLimiter.php
+
+		-
+			message: '#^Property yii\\grid\\CheckboxColumn\:\:\$clientScript with generic interface yii\\web\\client\\ClientScriptInterface does not specify its types\: T$#'
+			identifier: missingType.generics
+			count: 1
+			path: framework/grid/CheckboxColumn.php
+
+		-
 			message: '#^Access to an undefined property yii\\db\\ActiveQueryInterface\:\:\$modelClass\.$#'
 			identifier: property.notFound
 			count: 1
 			path: framework/grid/DataColumn.php
 
 		-
+			message: '#^Property yii\\grid\\GridView\:\:\$clientScript with generic interface yii\\web\\client\\ClientScriptInterface does not specify its types\: T$#'
+			identifier: missingType.generics
+			count: 1
+			path: framework/grid/GridView.php
+
+		-
 			message: '#^Dead catch \- Exception is never thrown in the try block\.$#'
 			identifier: catch.neverThrown
 			count: 1
 			path: framework/helpers/BaseArrayHelper.php
+
+		-
+			message: '#^Parameter \#2 \$times of function str_repeat expects int, float given\.$#'
+			identifier: argument.type
+			count: 2
+			path: framework/helpers/BaseConsole.php
 
 		-
 			message: '#^Unsafe call to private method yii\\helpers\\BaseConsole\:\:getProgressbarWidth\(\) through static\:\:\.$#'
@@ -547,6 +817,12 @@ parameters:
 			path: framework/helpers/BaseFileHelper.php
 
 		-
+			message: '#^Parameter \#1 \$callback of function set_error_handler expects \(callable\(int, string, string, int\)\: bool\)\|null, Closure\(\)\: void given\.$#'
+			identifier: argument.type
+			count: 1
+			path: framework/helpers/BaseJson.php
+
+		-
 			message: '#^Offset ''decimal_point'' on array\{decimal_point\: string, thousands_sep\: string, int_curr_symbol\: string, currency_symbol\: string, mon_decimal_point\: string, mon_thousands_sep\: string, positive_sign\: string, negative_sign\: string, \.\.\.\} in isset\(\) always exists and is not nullable\.$#'
 			identifier: isset.offset
 			count: 1
@@ -557,6 +833,18 @@ parameters:
 			identifier: notIdentical.alwaysTrue
 			count: 1
 			path: framework/helpers/BaseStringHelper.php
+
+		-
+			message: '#^Parameter \#1 \$num of function number_format expects float, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: framework/i18n/Formatter.php
+
+		-
+			message: '#^Parameter \#2 \$replace of function str_replace expects array\<string\>\|string, \(float\|int\) given\.$#'
+			identifier: argument.type
+			count: 1
+			path: framework/i18n/MessageFormatter.php
 
 		-
 			message: '#^Strict comparison using \=\=\= between MessageFormatter and null will always evaluate to false\.$#'
@@ -577,16 +865,124 @@ parameters:
 			path: framework/log/SyslogTarget.php
 
 		-
+			message: '#^Parameter \#2 \$timestamp of function date expects int\|null, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: framework/log/Target.php
+
+		-
+			message: '#^Parameter \#2 \$value of method yii\\web\\HeaderCollection\:\:set\(\) expects string, int given\.$#'
+			identifier: argument.type
+			count: 4
+			path: framework/rest/Serializer.php
+
+		-
 			message: '#^Property yii\\test\\DbFixture\:\:\$db \(array\|string\|yii\\db\\Connection\) does not accept yii\\base\\BaseObject\.$#'
 			identifier: assign.propertyType
 			count: 1
 			path: framework/test/DbFixture.php
 
 		-
+			message: '#^Property yii\\validators\\BooleanValidator\:\:\$clientScript with generic interface yii\\validators\\client\\ClientValidatorScriptInterface does not specify its types\: T$#'
+			identifier: missingType.generics
+			count: 1
+			path: framework/validators/BooleanValidator.php
+
+		-
+			message: '#^Property yii\\validators\\CompareValidator\:\:\$clientScript with generic interface yii\\validators\\client\\ClientValidatorScriptInterface does not specify its types\: T$#'
+			identifier: missingType.generics
+			count: 1
+			path: framework/validators/CompareValidator.php
+
+		-
+			message: '#^Property yii\\validators\\EmailValidator\:\:\$clientScript with generic interface yii\\validators\\client\\ClientValidatorScriptInterface does not specify its types\: T$#'
+			identifier: missingType.generics
+			count: 1
+			path: framework/validators/EmailValidator.php
+
+		-
+			message: '#^Parameter \#1 \$model of method yii\\validators\\ExistValidator\:\:checkTargetRelationExistence\(\) expects yii\\db\\ActiveRecord, yii\\base\\Model given\.$#'
+			identifier: argument.type
+			count: 1
+			path: framework/validators/ExistValidator.php
+
+		-
+			message: '#^Property yii\\validators\\FileValidator\:\:\$clientScript with generic interface yii\\validators\\client\\ClientValidatorScriptInterface does not specify its types\: T$#'
+			identifier: missingType.generics
+			count: 1
+			path: framework/validators/FileValidator.php
+
+		-
+			message: '#^Property yii\\validators\\FilterValidator\:\:\$clientScript with generic interface yii\\validators\\client\\ClientValidatorScriptInterface does not specify its types\: T$#'
+			identifier: missingType.generics
+			count: 1
+			path: framework/validators/FilterValidator.php
+
+		-
+			message: '#^Property yii\\validators\\ImageValidator\:\:\$clientScript with generic interface yii\\validators\\client\\ClientValidatorScriptInterface does not specify its types\: T$#'
+			identifier: missingType.generics
+			count: 1
+			path: framework/validators/ImageValidator.php
+
+		-
 			message: '#^Left side of && is always true\.$#'
 			identifier: booleanAnd.leftAlwaysTrue
 			count: 1
 			path: framework/validators/IpValidator.php
+
+		-
+			message: '#^Property yii\\validators\\IpValidator\:\:\$clientScript with generic interface yii\\validators\\client\\ClientValidatorScriptInterface does not specify its types\: T$#'
+			identifier: missingType.generics
+			count: 1
+			path: framework/validators/IpValidator.php
+
+		-
+			message: '#^Property yii\\validators\\NumberValidator\:\:\$clientScript with generic interface yii\\validators\\client\\ClientValidatorScriptInterface does not specify its types\: T$#'
+			identifier: missingType.generics
+			count: 1
+			path: framework/validators/NumberValidator.php
+
+		-
+			message: '#^Property yii\\validators\\RangeValidator\:\:\$clientScript with generic interface yii\\validators\\client\\ClientValidatorScriptInterface does not specify its types\: T$#'
+			identifier: missingType.generics
+			count: 1
+			path: framework/validators/RangeValidator.php
+
+		-
+			message: '#^Property yii\\validators\\RegularExpressionValidator\:\:\$clientScript with generic interface yii\\validators\\client\\ClientValidatorScriptInterface does not specify its types\: T$#'
+			identifier: missingType.generics
+			count: 1
+			path: framework/validators/RegularExpressionValidator.php
+
+		-
+			message: '#^Property yii\\validators\\RequiredValidator\:\:\$clientScript with generic interface yii\\validators\\client\\ClientValidatorScriptInterface does not specify its types\: T$#'
+			identifier: missingType.generics
+			count: 1
+			path: framework/validators/RequiredValidator.php
+
+		-
+			message: '#^Property yii\\validators\\StringValidator\:\:\$clientScript with generic interface yii\\validators\\client\\ClientValidatorScriptInterface does not specify its types\: T$#'
+			identifier: missingType.generics
+			count: 1
+			path: framework/validators/StringValidator.php
+
+		-
+			message: '#^Property yii\\validators\\TrimValidator\:\:\$clientScript with generic interface yii\\validators\\client\\ClientValidatorScriptInterface does not specify its types\: T$#'
+			identifier: missingType.generics
+			count: 1
+			path: framework/validators/TrimValidator.php
+
+		-
+			message: '#^Property yii\\validators\\UrlValidator\:\:\$clientScript with generic interface yii\\validators\\client\\ClientValidatorScriptInterface does not specify its types\: T$#'
+			identifier: missingType.generics
+			count: 1
+			path: framework/validators/UrlValidator.php
+
+		-
+			message: '#^Callable passed to call_user_func_array\(\) invoked with 2 parameters, 0 required\.$#'
+			identifier: arguments.count
+			count: 1
+			path: framework/web/ErrorHandler.php
 
 		-
 			message: '#^Instanceof between mixed and yii\\web\\HttpException will always evaluate to false\.$#'
@@ -607,14 +1003,38 @@ parameters:
 			path: framework/web/Response.php
 
 		-
+			message: '#^Parameter \#2 \$value of method yii\\web\\HeaderCollection\:\:setDefault\(\) expects string, int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: framework/web/Response.php
+
+		-
 			message: '#^Call to function is_array\(\) with array\<mixed\> will always evaluate to true\.$#'
 			identifier: function.alreadyNarrowedType
 			count: 1
 			path: framework/web/UploadedFile.php
 
 		-
+			message: '#^Property yii\\widgets\\ActiveForm\:\:\$clientScript with generic interface yii\\web\\client\\ClientScriptInterface does not specify its types\: T$#'
+			identifier: missingType.generics
+			count: 1
+			path: framework/widgets/ActiveForm.php
+
+		-
+			message: '#^Parameter \#1 \$label of method yii\\widgets\\LinkPager\:\:renderPageButton\(\) expects string, \(float\|int\) given\.$#'
+			identifier: argument.type
+			count: 1
+			path: framework/widgets/LinkPager.php
+
+		-
 			message: '#^If condition is always false\.$#'
 			identifier: if.alwaysFalse
+			count: 1
+			path: tests/base/db/BaseCommand.php
+
+		-
+			message: '#^Method yiiunit\\base\\db\\BaseCommand\:\:testBatchInsertSQL\(\) has parameter \$values with generic class ArrayObject but does not specify its types\: TKey, TValue$#'
+			identifier: missingType.generics
 			count: 1
 			path: tests/base/db/BaseCommand.php
 
@@ -631,6 +1051,12 @@ parameters:
 			path: tests/base/db/BaseConnection.php
 
 		-
+			message: '#^Parameter \#1 \$value of method yii\\db\\Connection\<yii\\db\\Schema,yii\\db\\QueryBuilder\>\:\:quoteValue\(\) expects string, int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/base/db/BaseConnection.php
+
+		-
 			message: '#^Call to static method PHPUnit\\Framework\\Assert\:\:assertSame\(\) with arguments array\{array\{id\: 4, name\: 4\}, 3, 1\}, array\{array\{id\: 4, name\: 4\}, 3, 1\} and ''Aggregation must…'' will always evaluate to true\.$#'
 			identifier: staticMethod.alreadyNarrowedType
 			count: 1
@@ -640,6 +1066,18 @@ parameters:
 			message: '#^PHPDoc tag @param for parameter \$condition with type array\|string is not subtype of native type array\.$#'
 			identifier: parameter.phpDocType
 			count: 1
+			path: tests/base/db/BaseQueryBuilder.php
+
+		-
+			message: '#^Parameter \#3 \$value of class yii\\db\\conditions\\LikeCondition constructor expects array\<string\>\|string, array\<int, string\|yii\\db\\Expression\> given\.$#'
+			identifier: argument.type
+			count: 4
+			path: tests/base/db/BaseQueryBuilder.php
+
+		-
+			message: '#^Parameter \#3 \$value of class yii\\db\\conditions\\LikeCondition constructor expects array\<string\>\|string, yii\\db\\Expression given\.$#'
+			identifier: argument.type
+			count: 4
 			path: tests/base/db/BaseQueryBuilder.php
 
 		-
@@ -653,6 +1091,42 @@ parameters:
 			identifier: property.notFound
 			count: 1
 			path: tests/framework/base/ComponentTest.php
+
+		-
+			message: '#^Parameter \#2 \$handler of method yii\\base\\Component\:\:off\(\) expects \(callable\(\)\: mixed\)\|null, array\{\$this\(yiiunit\\framework\\base\\ComponentTest\), ''handler''\} given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/framework/base/ComponentTest.php
+
+		-
+			message: '#^Parameter \#2 \$handler of method yii\\base\\Component\:\:off\(\) expects \(callable\(\)\: mixed\)\|null, array\{\$this\(yiiunit\\framework\\base\\ComponentTest\), ''handler2''\} given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/framework/base/ComponentTest.php
+
+		-
+			message: '#^Parameter \#2 \$handler of method yii\\base\\Component\:\:on\(\) expects callable\(\)\: mixed, array\{\$this\(yiiunit\\framework\\base\\ComponentTest\), ''handler''\} given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/framework/base/ComponentTest.php
+
+		-
+			message: '#^Parameter \#3 \$handler of static method yii\\base\\Event\:\:off\(\) expects \(callable\(\)\: mixed\)\|null, array\{\$this\(yiiunit\\framework\\base\\EventTest\), ''bla\-bla''\} given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/framework/base/EventTest.php
+
+		-
+			message: '#^Parameter \#3 \$handler of static method yii\\base\\Event\:\:off\(\) expects \(callable\(\)\: mixed\)\|null, array\{\$this\(yiiunit\\framework\\base\\EventTest\), ''bla\-bla\-bla''\} given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/framework/base/EventTest.php
+
+		-
+			message: '#^Parameter \#3 \$handler of static method yii\\base\\Event\:\:on\(\) expects callable\(\)\: mixed, array\{\$this\(yiiunit\\framework\\base\\EventTest\), ''bla\-bla''\} given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/framework/base/EventTest.php
 
 		-
 			message: '#^Strict comparison using \=\=\= between ''old'' and ''new'' will always evaluate to false\.$#'
@@ -685,6 +1159,12 @@ parameters:
 			path: tests/framework/captcha/CaptchaTest.php
 
 		-
+			message: '#^Method yiiunit\\framework\\captcha\\CaptchaValidatorTest\:\:getClientScript\(\) return type with generic interface yii\\validators\\client\\ClientValidatorScriptInterface does not specify its types\: T$#'
+			identifier: missingType.generics
+			count: 1
+			path: tests/framework/captcha/CaptchaValidatorTest.php
+
+		-
 			message: '#^Return type \(void\) of method yiiunit\\framework\\console\\controllers\\FixtureConsoledController\:\:stdout\(\) should be compatible with return type \(bool\|int\) of method yii\\console\\Controller\<yii\\console\\Application\>\:\:stdout\(\)$#'
 			identifier: method.childReturnType
 			count: 1
@@ -697,10 +1177,22 @@ parameters:
 			path: tests/framework/console/widgets/TableTest.php
 
 		-
+			message: '#^Parameter \#1 \$callback of function array_map expects \(callable\(yii\\db\\TableSchema\)\: mixed\)\|null, Closure\(yii\\db\\mssql\\TableSchema\)\: string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/framework/db/mssql/SchemaTest.php
+
+		-
 			message: '#^Dead catch \- Exception is never thrown in the try block\.$#'
 			identifier: catch.neverThrown
 			count: 3
 			path: tests/framework/db/mysql/connection/DeadLockTest.php
+
+		-
+			message: '#^Parameter \#1 \$callback of function array_map expects \(callable\(yii\\db\\ColumnSchema\)\: mixed\)\|null, Closure\(yii\\db\\pgsql\\ColumnSchema\)\: mixed given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/framework/db/pgsql/CommandTest.php
 
 		-
 			message: '#^Access to an undefined property PHPUnit\\Framework\\MockObject\\MockObject&yii\\web\\User\:\:\$identityCLass\.$#'
@@ -811,6 +1303,18 @@ parameters:
 			path: tests/framework/log/DispatcherTest.php
 
 		-
+			message: '#^Parameter \$levelMap of class yii\\log\\PsrLogger constructor expects array\<string, int\>, array\<string, string\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/framework/log/PsrLoggerTest.php
+
+		-
+			message: '#^Parameter \#1 \$message of method yii\\log\\SyslogTarget\:\:formatMessage\(\) expects array\{0\: array\<mixed\>\|string\|Throwable\|yii\\log\\PsrMessage, 1\: int, 2\: string, 3\: float, 4\: list\<array\{file\: string, line\: int, function\?\: string, class\?\: class\-string, type\?\: string\}\>, 5\?\: int\}, array\{stdClass, 1, ''category'', 10\.25, array\{\}\} given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/framework/log/SyslogTargetTest.php
+
+		-
 			message: '#^Empty array passed to foreach\.$#'
 			identifier: foreach.emptyArray
 			count: 1
@@ -821,6 +1325,30 @@ parameters:
 			identifier: varTag.nativeType
 			count: 2
 			path: tests/framework/log/TargetTest.php
+
+		-
+			message: '#^Parameter \#1 \$userId of method yii\\rbac\\DbManager\:\:checkAccess\(\) expects int\|string, yiiunit\\data\\rbac\\UserID given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/framework/rbac/DbManagerTestCase.php
+
+		-
+			message: '#^Parameter \#1 \$object of method yii\\rbac\\BaseManager\:\:add\(\) expects yii\\rbac\\Permission\|yii\\rbac\\Role\|yii\\rbac\\Rule, stdClass given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/framework/rbac/ManagerTestCase.php
+
+		-
+			message: '#^Parameter \#1 \$object of method yii\\rbac\\BaseManager\:\:remove\(\) expects yii\\rbac\\Permission\|yii\\rbac\\Role\|yii\\rbac\\Rule, stdClass given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/framework/rbac/ManagerTestCase.php
+
+		-
+			message: '#^Parameter \#2 \$object of method yii\\rbac\\BaseManager\:\:update\(\) expects yii\\rbac\\Permission\|yii\\rbac\\Role\|yii\\rbac\\Rule, stdClass given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/framework/rbac/ManagerTestCase.php
 
 		-
 			message: '#^Property yii\\rbac\\BaseManager\:\:\$defaultRoles \(array\<string\>\|Closure\) does not accept ''test''\.$#'
@@ -835,28 +1363,112 @@ parameters:
 			path: tests/framework/rest/SerializerTest.php
 
 		-
+			message: '#^Method yiiunit\\framework\\validators\\BooleanValidatorTest\:\:getClientScript\(\) return type with generic interface yii\\validators\\client\\ClientValidatorScriptInterface does not specify its types\: T$#'
+			identifier: missingType.generics
+			count: 1
+			path: tests/framework/validators/BooleanValidatorTest.php
+
+		-
 			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertInstanceOf\(\) with arguments ''yii\\\\validators\\\\client\\\\ClientValidatorScriptInterface'', yiiunit\\framework\\validators\\stub\\FakeClientValidatorScript and ''Materialized \\''…'' will always evaluate to true\.$#'
 			identifier: method.alreadyNarrowedType
 			count: 1
 			path: tests/framework/validators/ClientScriptDispatchTestTrait.php
 
 		-
-			message: '#^PHPDoc tag @param for parameter \$_ with type mixed is not subtype of native type string\.$#'
-			identifier: parameter.phpDocType
+			message: '#^Method yiiunit\\framework\\validators\\CompareValidatorTest\:\:getClientScript\(\) return type with generic interface yii\\validators\\client\\ClientValidatorScriptInterface does not specify its types\: T$#'
+			identifier: missingType.generics
+			count: 1
+			path: tests/framework/validators/CompareValidatorTest.php
+
+		-
+			message: '#^Parameter \#3 \$view of method yii\\validators\\CompareValidator\:\:clientValidateAttribute\(\) expects yii\\web\\View, yii\\base\\View given\.$#'
+			identifier: argument.type
+			count: 1
+			path: tests/framework/validators/CompareValidatorTest.php
+
+		-
+			message: '#^Method yiiunit\\framework\\validators\\EmailValidatorTest\:\:getClientScript\(\) return type with generic interface yii\\validators\\client\\ClientValidatorScriptInterface does not specify its types\: T$#'
+			identifier: missingType.generics
+			count: 1
+			path: tests/framework/validators/EmailValidatorTest.php
+
+		-
+			message: '#^Method yiiunit\\framework\\validators\\FileValidatorTest\:\:getClientScript\(\) return type with generic interface yii\\validators\\client\\ClientValidatorScriptInterface does not specify its types\: T$#'
+			identifier: missingType.generics
 			count: 1
 			path: tests/framework/validators/FileValidatorTest.php
 
 		-
-			message: '#^PHPDoc tag @param for parameter \$allowedExtensions with type array\|string is not subtype of native type string\.$#'
-			identifier: parameter.phpDocType
+			message: '#^Method yiiunit\\framework\\validators\\FilterValidatorTest\:\:getClientScript\(\) return type with generic interface yii\\validators\\client\\ClientValidatorScriptInterface does not specify its types\: T$#'
+			identifier: missingType.generics
 			count: 1
-			path: tests/framework/validators/FileValidatorTest.php
+			path: tests/framework/validators/FilterValidatorTest.php
+
+		-
+			message: '#^Method yiiunit\\framework\\validators\\ImageValidatorTest\:\:getClientScript\(\) return type with generic interface yii\\validators\\client\\ClientValidatorScriptInterface does not specify its types\: T$#'
+			identifier: missingType.generics
+			count: 1
+			path: tests/framework/validators/ImageValidatorTest.php
+
+		-
+			message: '#^Method yiiunit\\framework\\validators\\IpValidatorTest\:\:getClientScript\(\) return type with generic interface yii\\validators\\client\\ClientValidatorScriptInterface does not specify its types\: T$#'
+			identifier: missingType.generics
+			count: 1
+			path: tests/framework/validators/IpValidatorTest.php
 
 		-
 			message: '#^PHPDoc tag @param for parameter \$badIp with type mixed is not subtype of native type array\|bool\|int\|string\.$#'
 			identifier: parameter.phpDocType
 			count: 2
 			path: tests/framework/validators/IpValidatorTest.php
+
+		-
+			message: '#^Method yiiunit\\framework\\validators\\NumberValidatorTest\:\:getClientScript\(\) return type with generic interface yii\\validators\\client\\ClientValidatorScriptInterface does not specify its types\: T$#'
+			identifier: missingType.generics
+			count: 1
+			path: tests/framework/validators/NumberValidatorTest.php
+
+		-
+			message: '#^Method yiiunit\\framework\\validators\\RangeValidatorTest\:\:getClientScript\(\) return type with generic interface yii\\validators\\client\\ClientValidatorScriptInterface does not specify its types\: T$#'
+			identifier: missingType.generics
+			count: 1
+			path: tests/framework/validators/RangeValidatorTest.php
+
+		-
+			message: '#^Method yiiunit\\framework\\validators\\RegularExpressionValidatorTest\:\:getClientScript\(\) return type with generic interface yii\\validators\\client\\ClientValidatorScriptInterface does not specify its types\: T$#'
+			identifier: missingType.generics
+			count: 1
+			path: tests/framework/validators/RegularExpressionValidatorTest.php
+
+		-
+			message: '#^Method yiiunit\\framework\\validators\\RequiredValidatorTest\:\:getClientScript\(\) return type with generic interface yii\\validators\\client\\ClientValidatorScriptInterface does not specify its types\: T$#'
+			identifier: missingType.generics
+			count: 1
+			path: tests/framework/validators/RequiredValidatorTest.php
+
+		-
+			message: '#^Method yiiunit\\framework\\validators\\StringValidatorTest\:\:getClientScript\(\) return type with generic interface yii\\validators\\client\\ClientValidatorScriptInterface does not specify its types\: T$#'
+			identifier: missingType.generics
+			count: 1
+			path: tests/framework/validators/StringValidatorTest.php
+
+		-
+			message: '#^Method yiiunit\\framework\\validators\\TrimValidatorTest\:\:getClientScript\(\) return type with generic interface yii\\validators\\client\\ClientValidatorScriptInterface does not specify its types\: T$#'
+			identifier: missingType.generics
+			count: 1
+			path: tests/framework/validators/TrimValidatorTest.php
+
+		-
+			message: '#^Method yiiunit\\framework\\validators\\UrlValidatorTest\:\:getClientScript\(\) return type with generic interface yii\\validators\\client\\ClientValidatorScriptInterface does not specify its types\: T$#'
+			identifier: missingType.generics
+			count: 1
+			path: tests/framework/validators/UrlValidatorTest.php
+
+		-
+			message: '#^Class yiiunit\\framework\\validators\\stub\\FakeClientValidatorScript implements generic interface yii\\validators\\client\\ClientValidatorScriptInterface but does not specify its types\: T$#'
+			identifier: missingType.generics
+			count: 1
+			path: tests/framework/validators/stub/FakeClientValidatorScript.php
 
 		-
 			message: '#^PHPDoc tag @param for parameter \$appendTimestamp with type bool\|string is not subtype of native type bool\.$#'
@@ -917,3 +1529,9 @@ parameters:
 			identifier: method.alreadyNarrowedType
 			count: 1
 			path: tests/framework/widgets/ClientScriptDispatchTestTrait.php
+
+		-
+			message: '#^Class yiiunit\\framework\\widgets\\stub\\FakeClientScript implements generic interface yii\\web\\client\\ClientScriptInterface but does not specify its types\: T$#'
+			identifier: missingType.generics
+			count: 1
+			path: tests/framework/widgets/stub/FakeClientScript.php

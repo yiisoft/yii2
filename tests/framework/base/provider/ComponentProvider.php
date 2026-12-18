@@ -13,7 +13,8 @@ namespace yiiunit\framework\base\provider;
 /**
  * Data provider for {@see \yiiunit\framework\base\ComponentTest} test cases.
  *
- * Provides representative input/output pairs for property accessibility checks.
+ * Provides representative input/output pairs for property accessibility checks and for event handlers that the `on`
+ * syntax must reject.
  *
  * The `*CheckVars` datasets exercise the `$checkVars` branch against a bare {@see \yiiunit\data\base\NewComponent}
  * (no behaviors attached), while the `*CheckBehaviors` datasets exercise the `$checkBehaviors` branch against
@@ -77,6 +78,63 @@ final class ComponentProvider
     public static function canSetPropertyCheckBehaviors(): array
     {
         return self::checkBehaviorsMatrix();
+    }
+
+    /**
+     * @return array<string, array{string, string|array{string, string}}>
+     */
+    public static function forwardingEventHandler(): array
+    {
+        return [
+            'leading-backslash self string' => [
+                'on *',
+                '\\self::beforeSave',
+            ],
+            'mixed-case static string' => [
+                'on *',
+                'Static::beforeSave',
+            ],
+            'parent array, wildcard event' => [
+                'on *',
+                ['parent', 'beforeSave'],
+            ],
+            'parent string, wildcard event' => [
+                'on *',
+                'parent::beforeSave',
+            ],
+            'self array, named event' => [
+                'on click',
+                ['self', 'beforeSave'],
+            ],
+            'self array, wildcard event' => [
+                'on *',
+                ['self', 'beforeSave'],
+            ],
+            'self string, named event' => [
+                'on click',
+                'self::beforeSave',
+            ],
+            'self string, wildcard event' => [
+                'on *',
+                'self::beforeSave',
+            ],
+            'static array, wildcard event' => [
+                'on *',
+                ['static', 'beforeSave'],
+            ],
+            'static string, wildcard event' => [
+                'on *',
+                'static::beforeSave',
+            ],
+            'uppercase self string' => [
+                'on *',
+                'SELF::beforeSave',
+            ],
+            'whitespace-padded self string' => [
+                'on *',
+                ' self::beforeSave ',
+            ],
+        ];
     }
 
     /**

@@ -333,7 +333,12 @@ class ControllerTest extends TestCase
     {
         $controller = new FakeController('fake', Yii::$app);
 
-        $help = $controller->getActionArgsHelp($controller->createAction('aksi2'));
+        $action = $controller->createAction('aksi2');
+
+        self::assertNotNull($action, 'Action must be resolved.');
+
+        // @phpstan-ignore argument.type (`createAction()` returns `Action<covariant static>`, while `getActionArgsHelp()` expects `Action<static>`)
+        $help = $controller->getActionArgsHelp($action);
 
         self::assertArrayHasKey(
             'values',
@@ -362,7 +367,12 @@ class ControllerTest extends TestCase
     {
         $controller = new FakeController('fake', Yii::$app);
 
-        $help = $controller->getActionArgsHelp($controller->createAction('union-type'));
+        $action = $controller->createAction('union-type');
+
+        self::assertNotNull($action, 'Action must be resolved.');
+
+        // @phpstan-ignore argument.type (`createAction()` returns `Action<covariant static>`, while `getActionArgsHelp()` expects `Action<static>`)
+        $help = $controller->getActionArgsHelp($action);
 
         self::assertArrayHasKey(
             'param',
@@ -384,7 +394,12 @@ class ControllerTest extends TestCase
     {
         $controller = new FakeController('fake', Yii::$app);
 
-        $help = $controller->getActionArgsHelp($controller->createAction('intersection-type'));
+        $action = $controller->createAction('intersection-type');
+
+        self::assertNotNull($action, 'Action must be resolved.');
+
+        // @phpstan-ignore argument.type (`createAction()` returns `Action<covariant static>`, while `getActionArgsHelp()` expects `Action<static>`)
+        $help = $controller->getActionArgsHelp($action);
 
         self::assertArrayHasKey(
             'param',
@@ -406,7 +421,12 @@ class ControllerTest extends TestCase
     {
         $controller = new FakeController('fake', Yii::$app);
 
-        $help = $controller->getActionArgsHelp($controller->createAction('dnf-type'));
+        $action = $controller->createAction('dnf-type');
+
+        self::assertNotNull($action, 'Action must be resolved.');
+
+        // @phpstan-ignore argument.type (`createAction()` returns `Action<covariant static>`, while `getActionArgsHelp()` expects `Action<static>`)
+        $help = $controller->getActionArgsHelp($action);
 
         self::assertArrayHasKey(
             'param',
@@ -428,7 +448,12 @@ class ControllerTest extends TestCase
     {
         $controller = new FakeController('fake', Yii::$app);
 
-        $help = $controller->getActionArgsHelp($controller->createAction('nullable-type'));
+        $action = $controller->createAction('nullable-type');
+
+        self::assertNotNull($action, 'Action must be resolved.');
+
+        // @phpstan-ignore argument.type (`createAction()` returns `Action<covariant static>`, while `getActionArgsHelp()` expects `Action<static>`)
+        $help = $controller->getActionArgsHelp($action);
 
         self::assertArrayHasKey(
             'param',
@@ -450,7 +475,12 @@ class ControllerTest extends TestCase
     {
         $controller = new FakeController('fake', Yii::$app);
 
-        $help = $controller->getActionArgsHelp($controller->createAction('union-nullable-type'));
+        $action = $controller->createAction('union-nullable-type');
+
+        self::assertNotNull($action, 'Action must be resolved.');
+
+        // @phpstan-ignore argument.type (`createAction()` returns `Action<covariant static>`, while `getActionArgsHelp()` expects `Action<static>`)
+        $help = $controller->getActionArgsHelp($action);
 
         self::assertArrayHasKey(
             'param',
@@ -490,10 +520,12 @@ class ControllerTest extends TestCase
         $controller = new FakeController('fake', Yii::$app);
 
         $controller->color = false;
+        // @phpstan-ignore argument.type (We intentionally pass `null` here to test the defensive check)
         $helpSummary = $controller->getActionHelpSummary(null);
         $this->assertEquals('Action not found.', $helpSummary);
 
         $controller->color = true;
+        // @phpstan-ignore argument.type (We intentionally pass `null` here to test the defensive check)
         $helpSummary = $controller->getActionHelpSummary(null);
         $this->assertEquals($controller->ansiFormat('Action not found.', Console::FG_RED), $helpSummary);
     }

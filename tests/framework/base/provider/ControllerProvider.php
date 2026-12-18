@@ -16,8 +16,8 @@ use yiiunit\framework\base\stub\controller\TestController;
 /**
  * Data provider for {@see \yiiunit\framework\base\ControllerTest} test cases.
  *
- * Provides representative input/output pairs for the inline-action resolver and the action-ID regex used by
- * {@see \yii\base\Controller::createAction()}.
+ * Provides representative input/output pairs for the inline-action resolver of
+ * {@see \yii\base\Controller::createAction()}, including action IDs it must reject.
  *
  * @author Wilmer Arambula <terabytesoftw@gmail.com>
  * @since 22.0
@@ -30,33 +30,25 @@ final class ControllerProvider
     public static function inlineAction(): array
     {
         return [
+            [Test1Controller::class, 'test-_1', null],
+            [Test1Controller::class, 'test-test-_test_2', null],
             [Test1Controller::class, 'test-test_test_2', 'actionTestTest_test_2'],
             [Test1Controller::class, 'test_1', 'actionTest_1'],
             [Test1Controller::class, 'test_test', 'actionTest_test'],
+            [TestController::class, '!', null],
+            [TestController::class, '-test1', null],
+            [TestController::class, '9', 'action9'],
+            [TestController::class, 'a', 'actionA'],
             [TestController::class, 'non-existent-id', null],
+            [TestController::class, 'te^st-test', null],
+            [TestController::class, 'test--test', null],
+            [TestController::class, 'test-3', null],
             [TestController::class, 'test-test', 'actionTestTest'],
+            [TestController::class, 'test1-', null],
+            [TestController::class, 'test1.', null],
+            [TestController::class, 'test1]', null],
             [TestController::class, 'test3', 'actionTest3'],
-        ];
-    }
-
-    /**
-     * @return array<int, array{string, int}>
-     */
-    public static function actionIdMatcher(): array
-    {
-        return [
-            ['!', 0],
-            ['-apple', 0],
-            ['9', 1],
-            ['a', 1],
-            ['app^le-999', 0],
-            ['apple--id', 0],
-            ['apple-999', 1],
-            ['apple-id', 1],
-            ['apple.', 0],
-            ['apple333]', 0],
-            ['apple\33', 0],
-            ['apple_222', 1],
+            [TestController::class, 'test\\1', null],
         ];
     }
 }

@@ -54,12 +54,12 @@ class NumberValidator extends Validator
     /**
      * @var string the regular expression for matching integers.
      */
-    public $integerPattern = '/^[+-]?\d+$/';
+    public $integerPattern = '/^[+-]?\d+$/D';
     /**
      * @var string the regular expression for matching numbers. It defaults to a pattern
      * that matches floating numbers with optional exponential part (e.g. -1.23e-10).
      */
-    public $numberPattern = '/^[-+]?[0-9]*\.?[0-9]+([eE][-+]?[0-9]+)?$/';
+    public $numberPattern = '/^[-+]?[0-9]*\.?[0-9]+([eE][-+]?[0-9]+)?$/D';
     /**
      * Client script class to use for client-side validation.
      */

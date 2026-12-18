@@ -10,6 +10,7 @@ namespace yiiunit\framework\grid;
 
 use Yii;
 use yii\base\BaseObject;
+use yii\base\InvalidConfigException;
 use yii\data\ArrayDataProvider;
 use yii\grid\CheckboxColumn;
 use yii\grid\GridView;
@@ -56,6 +57,10 @@ class CheckboxColumnTest extends TestCase
 
         $column = new CheckboxColumn(['name' => 'MyForm[grid1][key][]', 'grid' => $this->getGrid()]);
         $this->assertStringContainsString('name="MyForm[grid1][key_all]"', $column->renderHeaderCell());
+
+        $column = new CheckboxColumn(['name' => 'selection', 'grid' => $this->getGrid()]);
+        $this->assertStringNotContainsString('checked', $column->renderHeaderCell());
+        $this->assertStringContainsString('select-on-check-all', $column->renderHeaderCell());
     }
 
     public function testInputValue(): void
@@ -83,6 +88,42 @@ class CheckboxColumnTest extends TestCase
         ]);
         $this->assertStringNotContainsString('value="1"', $column->renderDataCell([], 1, 0));
         $this->assertStringContainsString('value="42"', $column->renderDataCell([], 1, 0));
+
+        $column = new CheckboxColumn(['checkboxOptions' => ['checked' => false], 'grid' => $this->getGrid()]);
+        $this->assertStringNotContainsString('checked', $column->renderDataCell([], 1, 0));
+
+        $column = new CheckboxColumn(['checkboxOptions' => ['checked' => true], 'grid' => $this->getGrid()]);
+        $this->assertStringContainsString('checked', $column->renderDataCell([], 1, 0));
+    }
+
+    public function testThrowInvalidConfigExceptionWhenNameIsEmpty(): void
+    {
+        $this->expectException(InvalidConfigException::class);
+        $this->expectExceptionMessage('The "name" property must be set.');
+
+        new CheckboxColumn(['name' => '', 'grid' => $this->getGrid()]);
+    }
+
+    public function testNonMultipleHeaderRendersEmptyCell(): void
+    {
+        $column = new CheckboxColumn(['multiple' => false, 'grid' => $this->getGrid()]);
+
+        self::assertSame(
+            '<th>&nbsp;</th>',
+            $column->renderHeaderCell(),
+            'Header must not render the select-all checkbox.',
+        );
+    }
+
+    public function testCssClass(): void
+    {
+        $column = new CheckboxColumn(['cssClass' => 'custom-check', 'grid' => $this->getGrid()]);
+
+        self::assertStringContainsString(
+            'class="custom-check"',
+            $column->renderDataCell([], 1, 0),
+            'CSS class must be added to the checkbox.',
+        );
     }
 
     public function testContent(): void

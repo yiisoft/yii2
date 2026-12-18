@@ -21,6 +21,29 @@ namespace yiiunit\framework\widgets\providers;
 
 final class ActiveFieldProvider
 {
+    /**
+     * @return array<string, array{string, string}>
+     */
+    public static function arrayAttributeBaseErrors(): array
+    {
+        return [
+            'indexed' => ['attributeName[0]', 'activefieldtestmodel-attributename-0'],
+            'tabular indexed' => ['[0]attributeName[1]', 'activefieldtestmodel-0-attributename-1'],
+            'empty index' => ['attributeName[]', 'activefieldtestmodel-attributename'],
+        ];
+    }
+
+    /**
+     * @return array<string, array{string, string}>
+     */
+    public static function arrayAttributeErrors(): array
+    {
+        return [
+            'single model' => ['', 'activefieldtestmodel-attributename-5-data-3'],
+            'tabular' => ['[0]', 'activefieldtestmodel-0-attributename-5-data-3'],
+        ];
+    }
+
     public static function hint(): array
     {
         return [

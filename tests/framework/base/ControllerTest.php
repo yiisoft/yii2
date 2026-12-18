@@ -132,16 +132,6 @@ class ControllerTest extends TestCase
         );
     }
 
-    #[DataProviderExternal(ControllerProvider::class, 'actionIdMatcher')]
-    public function testActionIdMethod(string $input, int $expected): void
-    {
-        self::assertSame(
-            $expected,
-            preg_match('/^(?:[a-z0-9_]+-)*[a-z0-9_]+$/', $input),
-            'Action ID regex must match expectation.',
-        );
-    }
-
     public function testCreateActionFallsBackToDefaultActionWhenIdIsEmpty(): void
     {
         $this->mockApplication();

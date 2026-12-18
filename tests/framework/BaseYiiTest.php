@@ -91,11 +91,14 @@ class BaseYiiTest extends TestCase
         Yii::$container = new Container();
 
         // Test passing in of normal params combined with DI params.
+        // @phpstan-ignore argument.type (The DI container resolves the closure parameters, which cannot be described with the current type system)
         $this->assertTrue(Yii::createObject(fn (Singer $singer, $a) => $a === 'a', ['a']));
 
         $singer = new Singer();
         $singer->firstName = 'Bob';
+        // @phpstan-ignore argument.type (The DI container resolves the closure parameters, which cannot be described with the current type system)
         $this->assertTrue(Yii::createObject(fn (Singer $singer, $a) => $singer->firstName === 'Bob', [$singer, 'a']));
+        // @phpstan-ignore argument.type (The DI container resolves the closure parameters, which cannot be described with the current type system)
         $this->assertTrue(Yii::createObject(fn (Singer $singer, $a = 3) => true));
         $this->assertTrue(Yii::createObject(new CallableClass()));
     }
@@ -113,6 +116,7 @@ class BaseYiiTest extends TestCase
         $this->expectException(InvalidConfigException::class);
         $this->expectExceptionMessage('Unsupported configuration type: ' . gettype(null));
 
+        // @phpstan-ignore argument.type (We intentionally pass an invalid value here to test its processing)
         Yii::createObject(null);
     }
 

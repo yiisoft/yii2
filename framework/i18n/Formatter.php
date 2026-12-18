@@ -600,6 +600,11 @@ class Formatter extends Component
             $url = Url::ensureScheme($url, $scheme);
         }
 
+        // browsers skip leading control characters and spaces and drop tabs and newlines, so strip them first
+        if (stripos(preg_replace('/[\x00-\x20]/', '', $url), 'javascript:') === 0) {
+            $url = 'http://' . $url;
+        }
+
         return Html::a(Html::encode($value), $url, $options);
     }
 
@@ -1695,7 +1700,7 @@ class Formatter extends Component
      *
      * @param string|int|float $value value in bytes to be formatted.
      * @param int|null $decimals the number of digits after the decimal point
-     * @param int $maxPosition maximum internal position of size unit, ignored if $formatBase is an array
+     * @param int|null $maxPosition maximum internal position of size unit, ignored if $formatBase is an array
      * @param array|int $formatBase the base at which each next unit is calculated, either 1000 or 1024, or an array
      * @param array $options optional configuration for the number formatter. This parameter will be merged with [[numberFormatterOptions]].
      * @param array $textOptions optional configuration for the number formatter. This parameter will be merged with [[numberFormatterTextOptions]].
