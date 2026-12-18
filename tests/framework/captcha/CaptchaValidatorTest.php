@@ -10,7 +10,6 @@ declare(strict_types=1);
 
 namespace yiiunit\framework\captcha;
 
-use Yii;
 use yii\captcha\CaptchaAction;
 use yii\captcha\CaptchaValidator;
 use yii\base\InvalidConfigException;

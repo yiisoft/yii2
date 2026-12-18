@@ -61,7 +61,8 @@ use yii\helpers\StringHelper;
  * > Note: just like PHP does for `$_POST` and `$_FILES`, this parser ignores the fields whose name nesting level,
  * for example: `Item[a][b]`, exceeds [[maxInputNestingLevel]].
  *
- * @property int $maxInputNestingLevel Maximum nesting level of the input names.
+ * @property int $maxInputNestingLevel Maximum nesting level of the input names, e.g. `2` for `Item[a][b]`. Defaults to the
+ * `max_input_nesting_level` PHP ini setting.
  * @property int $uploadFileMaxCount Maximum upload files count.
  * @property int $uploadFileMaxSize Upload file max size in bytes.
  *

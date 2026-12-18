@@ -512,7 +512,7 @@ HTML, $result);
         ]);
 
         $this->assertCount(2, $grid->columns);
-        $attributes = array_values(array_map(static fn($column) => $column->attribute, $grid->columns));
+        $attributes = array_values(array_map(static fn ($column) => $column->attribute, $grid->columns));
         $this->assertSame(['id', 'age'], $attributes);
     }
 
