@@ -195,6 +195,16 @@ describe('yii.activeForm', function () {
         })
     });
 
+    it('should ignore blur after the form is destroyed', function () {
+        var $form = $('<form><input id="field"></form>');
+        $form.yiiActiveForm([{id: 'field', input: '#field', status: 3}]);
+        $form.yiiActiveForm('destroy');
+
+        assert.doesNotThrow(function () {
+            $form.find('input').triggerHandler('blur');
+        });
+    });
+
     describe('resetForm method', function () {
         var windowSetTimeoutStub;
 
@@ -390,6 +400,20 @@ describe('yii.activeForm', function () {
             $input.val('manually validated value');
             $activeForm.yiiActiveForm('validateAttribute', inputId);
             assert.deepEqual([0], delays);
+        });
+
+        it('should leave pending validation alone while submitting', function () {
+            var data = $activeForm.data('yiiActiveForm');
+            var attribute = $activeForm.yiiActiveForm('find', inputId);
+            var status = attribute.status;
+            data.submitting = true;
+            [0, 1, 2].forEach(function (state) {
+                attribute.status = state;
+                $input.trigger('blur');
+            });
+            data.submitting = false;
+            attribute.status = status;
+            assert.deepEqual(delays, []);
         });
 
         it('should flush a pending typing delay on blur', function () {
