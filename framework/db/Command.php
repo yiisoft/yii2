@@ -388,7 +388,7 @@ class Command extends Component
      */
     public static function prepareBinding($value, Schema $schema): array
     {
-        if (is_array($value)) { // TODO: Drop in Yii 2.1
+        if (is_array($value)) { // TODO: Drop in Yii 2.2
             return $value;
         }
         if ($value instanceof PdoValue) {

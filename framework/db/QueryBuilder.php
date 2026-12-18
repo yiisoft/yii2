@@ -237,54 +237,64 @@ class QueryBuilder extends \yii\base\BaseObject
 
         $outer = $this->_expressionParameters;
         $inherited = $params;
+        // A subquery can override a named parameter. Reserve all other outer names.
         if ($outer !== null) {
-            // A subquery may bind the same name with a different value. Keep all
-            // other outer names reserved when allocating its placeholders.
             foreach ($query->params ?? [] as $key => $value) {
                 if (is_string($key)) {
-                    $bare = ltrim($key, ':');
-                    unset($inherited[$bare], $inherited[':' . $bare]);
+                    $name = ltrim($key, ':');
+                    unset($inherited[$name], $inherited[':' . $name]);
                 }
-            }
-            if ($inherited === $params) {
-                return $this->buildQuery($query, $params);
             }
         }
 
         $bindings = new ExpressionParameters($this, $outer);
+        if ($outer !== null && $inherited === $params) {
+            $bindings->aliases = &$outer->aliases;
+        }
         $this->_expressionParameters = $bindings;
         try {
-            list($sql, $values) = $this->buildQuery($query, $inherited);
-            $bindings->removeUnused($sql, $values, $inherited);
+            $values = $inherited ? array_merge($inherited, $query->params ?? []) : ($query->params ?? []);
+            $sql = $this->buildQuery($query, $values);
+            if ($outer === null || $inherited !== $params) {
+                $bindings->removeUnused($sql, $values, $inherited);
+            }
         } finally {
             $this->_expressionParameters = $outer;
         }
-
-        if ($outer !== null) {
-            $sql = $outer->bind($sql, array_diff_key($values, $inherited), $params, $bindings);
+        if ($outer !== null && $inherited !== $params) {
+            $sql = $outer->bind($sql, array_diff_key($values, $inherited), $params, $bindings->aliases);
             return [$sql, $params];
         }
-
         return [$sql, $values];
     }
 
-    private function buildQuery($query, $params)
+    private function buildQuery($query, &$params): string
     {
-        $params = empty($params) ? ($query->params ?? []) : array_merge($params, $query->params ?? []);
+        $bindings = $this->_expressionParameters;
+        $pgsql = $this instanceof pgsql\QueryBuilder;
+        $compound = $bindings->compound || ($query->union && $this instanceof sqlite\QueryBuilder);
+        $bindings->clause = $pgsql || $compound ? 'SELECT' : null;
+        $select = $this->buildSelect($query->select, $params, $query->distinct, $query->selectOption);
+        $bindings->clause = null;
         $clauses = [
-            $this->_expressionParameters->buildSelect($query, $params),
+            $select,
             $this->buildFrom($query->from, $params),
             $this->buildJoin($query->join, $params),
             $this->buildWhere($query->where, $params),
-            $this->buildGroupBy($this->prepareColumnExpressions($query->groupBy, $params)),
-            $this->_expressionParameters->buildHaving($query->having, $params),
         ];
+        $bindings->clause = $pgsql ? 'GROUP BY' : null;
+        $clauses[] = $this->buildGroupBy($this->prepareColumnExpressions($query->groupBy, $params));
+        $bindings->clause = $pgsql ? 'HAVING' : null;
+        $clauses[] = $bindings->column($this->buildHaving($query->having, $params), $params);
 
         $sql = implode($this->separator, array_filter($clauses));
+        $bindings->clause = $pgsql || ($bindings->compound && !$query->union) ? 'ORDER BY' : null;
         $orderBy = $this->prepareColumnExpressions($query->orderBy, $params);
         $sql = $this->buildOrderByAndLimit($sql, $orderBy, $query->limit, $query->offset);
 
+        $bindings->clause = 'UNION';
         $union = $this->buildUnion($query->union, $params);
+        $bindings->clause = null;
         if ($union !== '') {
             if (!$this instanceof sqlite\QueryBuilder) {
                 $sql = "($sql)";
@@ -297,7 +307,7 @@ class QueryBuilder extends \yii\base\BaseObject
             $sql = "$with{$this->separator}$sql";
         }
 
-        return [$sql, $params];
+        return $sql;
     }
 
     /**
@@ -312,7 +322,11 @@ class QueryBuilder extends \yii\base\BaseObject
     {
         foreach ($columns ?? [] as $key => $column) {
             if ($column instanceof ExpressionInterface) {
-                $columns[$key] = new PreparedExpression($this->getExpressionParameters()->buildReference($column, $params));
+                $sql = $this->buildExpression($column, $params);
+                if (!$column instanceof Query && $this->_expressionParameters !== null) {
+                    $sql = $this->_expressionParameters->column($sql, $params);
+                }
+                $columns[$key] = new PreparedExpression($sql);
             }
         }
 
@@ -1308,11 +1322,8 @@ class QueryBuilder extends \yii\base\BaseObject
 
         foreach ($columns as $i => $column) {
             if ($column instanceof ExpressionInterface) {
-                if (is_int($i)) {
-                    $columns[$i] = $this->buildExpression($column, $params);
-                } else {
-                    $columns[$i] = $this->buildExpression($column, $params) . ' AS ' . $this->db->quoteColumnName($i);
-                }
+                $column = $this->buildExpression($column, $params);
+                $columns[$i] = is_int($i) ? $column : $column . ' AS ' . $this->db->quoteColumnName($i);
             } elseif ($column instanceof Query) {
                 list($sql, $params) = $this->build($column, $params);
                 $columns[$i] = "($sql) AS " . $this->db->quoteColumnName($i);
@@ -1327,6 +1338,9 @@ class QueryBuilder extends \yii\base\BaseObject
                 } else {
                     $columns[$i] = $this->db->quoteColumnName($column);
                 }
+            }
+            if ($this->_expressionParameters !== null && is_string($column)) {
+                $this->_expressionParameters->column($column, $params);
             }
         }
 
