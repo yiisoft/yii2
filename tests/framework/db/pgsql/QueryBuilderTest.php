@@ -26,18 +26,6 @@ class QueryBuilderTest extends \yiiunit\framework\db\QueryBuilderTest
 {
     public $driverName = 'pgsql';
 
-    public function testArrayExpressionParameterCollision(): void
-    {
-        $query = (new Query())->select([
-            new Expression('CAST(:n AS integer)', [':n' => 1]),
-            new Expression('(ARRAY[CAST(:n AS integer), 3])[1]', [':n' => 2]),
-        ]);
-
-        list($sql, $params) = $this->getQueryBuilder()->build($query);
-        $this->assertSame('SELECT CAST(:n AS integer), (ARRAY[CAST(:n1 AS integer), 3])[1]', $sql);
-        $this->assertSame([':n' => 1, ':n1' => 2], $params);
-    }
-
     public function columnTypes()
     {
         $columns = [
@@ -90,10 +78,10 @@ class QueryBuilderTest extends \yiiunit\framework\db\QueryBuilderTest
                 'duplicate expression parameter matching part of a quoted identifier' => [
                     [
                         'and',
-                        new Expression('"metadata:status" = :status', [':status' => 'active']),
-                        new Expression('"metadata:status" = :status', [':status' => 'pending']),
+                        new Expression('"metadata:status" = ANY(ARRAY[:status])', [':status' => 'active']),
+                        new Expression('"metadata:status" = ANY(ARRAY[:status])', [':status' => 'pending']),
                     ],
-                    '("metadata:status" = :status) AND ("metadata:status" = :status1)',
+                    '("metadata:status" = ANY(ARRAY[:status])) AND ("metadata:status" = ANY(ARRAY[:status1]))',
                     [':status' => 'active', ':status1' => 'pending'],
                 ],
                 [
