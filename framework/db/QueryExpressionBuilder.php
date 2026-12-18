@@ -66,6 +66,9 @@ class QueryExpressionBuilder implements ExpressionBuilderInterface
         $pgsql = $this->queryBuilder instanceof pgsql\QueryBuilder;
         $escapedString = "'(?:''|\\\\.|[^'\\\\]++)*+'";
         $pattern = '~('
+            . ($this->queryBuilder instanceof oci\QueryBuilder
+                ? '\b[nN]?[qQ]\'(?:\[.*?\]|\{.*?\}|\(.*?\)|<.*?>|(?<delimiter>\S[\x80-\xbf]*).*?\k<delimiter>)\'|'
+                : '')
             . ($pgsql ? '\b[eE]' . $escapedString . '|' : '')
             . ($mysql ? $escapedString : "'[^']*'")
             . ($mysql ? '|"(?:""|\\\\.|[^"\\\\]++)*+"' : '|"[^"]*"')
