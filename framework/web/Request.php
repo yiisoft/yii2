@@ -2090,10 +2090,11 @@ class Request extends \yii\base\Request
         if (isset($_SERVER['CONTEXT_PREFIX'], $_SERVER['CONTEXT_DOCUMENT_ROOT'])) {
             $root = rtrim(str_replace('\\', '/', $_SERVER['CONTEXT_DOCUMENT_ROOT']), '/');
 
-            if (strpos($scriptFile . '/', $root . '/') === 0) {
+            // the file system may be case-insensitive, so both comparisons ignore case and the casing of the URL is
+            // kept
+            if (stripos($scriptFile . '/', $root . '/') === 0) {
                 $candidate = rtrim($_SERVER['CONTEXT_PREFIX'], '/') . substr($scriptFile, strlen($root));
 
-                // the file system may be case-insensitive, so the casing of the URL is kept
                 if (stripos($scriptUrl . '/', $candidate . '/') === 0) {
                     return substr($scriptUrl, 0, strlen($candidate));
                 }
