@@ -247,15 +247,28 @@ class ActiveForm extends Widget
     }
 
     /**
+     * Builds the class selector for a field error or form error summary.
+     * @param string $class space-separated CSS classes
+     * @return string the selector, or an empty string when no classes are set
+     * @internal
+     * @since 2.0.56
+     */
+    public static function getErrorClassSelector($class)
+    {
+        $classes = preg_split('/\s+/', (string) $class, -1, PREG_SPLIT_NO_EMPTY);
+
+        return $classes === [] ? '' : '.' . implode('.', $classes);
+    }
+
+    /**
      * Returns the options for the form JS widget.
      * @return array the options.
      */
     protected function getClientOptions()
     {
-        $errorSummaryClasses = preg_split('/\s+/', (string) $this->errorSummaryCssClass, -1, PREG_SPLIT_NO_EMPTY);
         $options = [
             'encodeErrorSummary' => $this->encodeErrorSummary,
-            'errorSummary' => $errorSummaryClasses === [] ? '' : '.' . implode('.', $errorSummaryClasses),
+            'errorSummary' => self::getErrorClassSelector($this->errorSummaryCssClass),
             'validateOnSubmit' => $this->validateOnSubmit,
             'errorCssClass' => $this->errorCssClass,
             'successCssClass' => $this->successCssClass,
