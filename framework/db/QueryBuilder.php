@@ -267,11 +267,7 @@ class QueryBuilder extends \yii\base\BaseObject
      */
     protected function prepareColumnExpressions($columns, &$params)
     {
-        if (empty($columns)) {
-            return $columns;
-        }
-
-        foreach ($columns as $key => $column) {
+        foreach ($columns ?? [] as $key => $column) {
             if ($column instanceof ExpressionInterface) {
                 $columns[$key] = new Expression($this->buildExpression($column, $params));
             }
