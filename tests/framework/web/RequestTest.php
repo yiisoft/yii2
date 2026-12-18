@@ -719,6 +719,16 @@ class RequestTest extends TestCase
                 '/var/www/html/a/b/c/index.php',
                 '/a/b/c/index.php',
             ],
+            'SCRIPT_NAME under a URL alias without path info' => [
+                ['SCRIPT_NAME' => '/shop/index.php'],
+                '/srv/web/index.php',
+                '/shop/index.php',
+            ],
+            'SCRIPT_NAME under a URL alias with path info' => [
+                ['SCRIPT_NAME' => '/shop/index.php/orders/index.php'],
+                '/srv/web/index.php',
+                '/shop/index.php',
+            ],
             'SCRIPT_NAME in a subdirectory is preserved' => [
                 ['SCRIPT_NAME' => '/myapp/index.php'],
                 '/var/www/html/myapp/index.php',

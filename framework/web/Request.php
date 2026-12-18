@@ -2089,6 +2089,11 @@ class Request extends \yii\base\Request
             }
         }
 
-        return $scriptUrl;
+        // An alias can map the URL to a different directory on disk. In that case,
+        // keep the alias and stop at the first complete entry script segment.
+        $segment = '/' . basename($scriptFile);
+        $position = strpos($scriptUrl, $segment . '/');
+
+        return $position === false ? $scriptUrl : substr($scriptUrl, 0, $position + strlen($segment));
     }
 }
