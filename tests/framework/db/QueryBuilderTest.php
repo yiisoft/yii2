@@ -1321,7 +1321,7 @@ abstract class QueryBuilderTest extends DatabaseTestCase
                 '(a = :a) AND (a = :a1 AND b = `:a`)',
                 [':a' => 1, ':a1' => 2],
             ],
-            'duplicate expression parameter matching part of a bracket-quoted identifier' => [
+            'duplicate expression parameter matching part of a quoted identifier' => [
                 [
                     'and',
                     new Expression('[metadata:status] = :status', [':status' => 'active']),
@@ -1341,6 +1341,17 @@ abstract class QueryBuilderTest extends DatabaseTestCase
                 [':a' => 1, ':a1' => 2],
             ],
         ];
+    }
+
+    public function testGroupAndOrderExpressionsShareQueryParameters(): void
+    {
+        $query = (new Query())->select(new Expression(':n', [':n' => 1]))
+            ->groupBy([new Expression(':n', [':n' => 2])])
+            ->orderBy([new Expression(':n', [':n' => 3])]);
+
+        list($sql, $params) = $this->getQueryBuilder()->build($query);
+        $this->assertSame('SELECT :n GROUP BY :n1 ORDER BY :n2', $sql);
+        $this->assertSame([':n' => 1, ':n1' => 2, ':n2' => 3], $params);
     }
 
     public static function filterConditionProvider(): array
@@ -1435,6 +1446,18 @@ abstract class QueryBuilderTest extends DatabaseTestCase
         list($sql, $params) = $this->getQueryBuilder()->build($query);
         $this->assertEquals('SELECT *' . (empty($expected) ? '' : ' WHERE ' . $this->replaceQuotes($expected)), $sql);
         $this->assertEquals($expectedParams, $params);
+    }
+
+    public function testRawSqlSubQueryPreservesOuterParameter(): void
+    {
+        $subQuery = Customer::findBySql('SELECT id FROM customer WHERE status = :status', [':status' => 2]);
+        $query = (new Query())->from('customer')->where('status = :status', [':status' => 1])
+            ->andWhere(['id' => $subQuery]);
+
+        list($sql, $params) = $this->getQueryBuilder()->build($query);
+        $this->assertStringContainsString('WHERE (status = :status) AND', $sql);
+        $this->assertStringContainsString('IN (SELECT id FROM customer WHERE status = :status1)', $sql);
+        $this->assertSame([':status' => 1, ':status1' => 2], $params);
     }
 
     public function testBuildWhereWithRawSqlSubQuery(): void
