@@ -1786,6 +1786,9 @@ class Post3 extends BaseObject
     }
 }
 
+/**
+ * @implements ArrayAccess<array-key, mixed>
+ */
 class ArrayAccessibleObject implements ArrayAccess
 {
     public $name = 'bar1';
@@ -1825,6 +1828,9 @@ class ArrayAccessibleObject implements ArrayAccess
     }
 }
 
+/**
+ * @implements Iterator<array-key, mixed>
+ */
 class TraversableArrayAccessibleObject extends ArrayAccessibleObject implements Iterator
 {
     private $position = 0;

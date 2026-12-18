@@ -3,7 +3,7 @@ includes:
     - phpstan-baseline.neon
 
 parameters:
-    level: 5
+    level: 6
 
     treatPhpDocTypesAsCertain: false
     reportIgnoresWithoutComments: true
@@ -42,3 +42,15 @@ parameters:
             # `Fixture::unload()` is an empty hook meant to be overridden, so `parent::unload()` calls are intentional
             message: '#^Call to yii\\test\\Fixture\:\:unload\(\) on a separate line has no effect\.$#'
             identifier: staticMethod.resultUnused
+        -
+            # TODO: add missing types
+            identifier: missingType.return
+        -
+            # TODO: make iterable types more precise
+            identifier: missingType.iterableValue
+        -
+            # TODO: add missing types
+            identifier: missingType.parameter
+        -
+            # TODO: add missing types
+            identifier: missingType.property
