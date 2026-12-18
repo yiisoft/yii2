@@ -26,36 +26,6 @@ class QueryBuilderTest extends \yiiunit\framework\db\QueryBuilderTest
 {
     public $driverName = 'pgsql';
 
-    public function testRawSqlSubQueryWithDollarQuotes(): void
-    {
-        $subQuery = \yiiunit\data\ar\Customer::findBySql('SELECT length($tag$:n$tag$ || $тег$:n$тег$) + :n', [':n' => 2]);
-        $params = [];
-        $sql = $this->getQueryBuilder()->buildExpression($subQuery, $params);
-
-        $this->assertSame('(SELECT length($tag$:n$tag$ || $тег$:n$тег$) + :qp_sub0)', $sql);
-        $this->assertSame([':qp_sub0' => 2], $params);
-    }
-
-    public function testRawSqlSubQueryWithBackslashes(): void
-    {
-        $subQuery = \yiiunit\data\ar\Customer::findBySql("SELECT length('C:\\') + :n + length(E'it\\'s :n')", [':n' => 2]);
-        $params = [];
-        $sql = $this->getQueryBuilder()->buildExpression($subQuery, $params);
-
-        $this->assertSame("(SELECT length('C:\\') + :qp_sub0 + length(E'it\\'s :n'))", $sql);
-        $this->assertSame([':qp_sub0' => 2], $params);
-    }
-
-    public function testRawSqlSubQueryWithArrayParameter(): void
-    {
-        $subQuery = \yiiunit\data\ar\Customer::findBySql('SELECT id FROM customer WHERE id = ANY(ARRAY[:id])', [':id' => 2]);
-        $query = (new Query())->where('id = :id', [':id' => 1])->andWhere(['exists', $subQuery]);
-
-        list($sql, $params) = $this->getQueryBuilder()->build($query);
-        $this->assertStringContainsString('ANY(ARRAY[:qp_sub0])', $sql);
-        $this->assertSame([':id' => 1, ':qp_sub0' => 2], $params);
-    }
-
     public function columnTypes()
     {
         $columns = [

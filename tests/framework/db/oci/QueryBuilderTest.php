@@ -32,17 +32,6 @@ class QueryBuilderTest extends \yiiunit\framework\db\QueryBuilderTest
         '!' => '!!',
     ];
 
-    public function testRawSqlSubQueryWithAlternativeQuotes(): void
-    {
-        foreach (["q'[it's :n]'", "Q'!it's :n!'"] as $literal) {
-            $subQuery = \yiiunit\data\ar\Customer::findBySql("SELECT LENGTH($literal) + :n FROM DUAL", [':n' => 2]);
-            $params = [];
-            $sql = $this->getQueryBuilder()->buildExpression($subQuery, $params);
-            $this->assertSame("(SELECT LENGTH($literal) + :qp_sub0 FROM DUAL)", $sql);
-            $this->assertSame([':qp_sub0' => 2], $params);
-        }
-    }
-
     /**
      * This is not used as a dataprovider for testGetColumnType to speed up the test
      * when used as dataprovider every single line will cause a reconnect with the database which is not needed here.

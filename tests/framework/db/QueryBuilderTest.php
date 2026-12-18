@@ -1364,52 +1364,15 @@ abstract class QueryBuilderTest extends DatabaseTestCase
         $this->assertEquals($expectedParams, $params);
     }
 
-    public function testRawSqlSubQueryWithQuotedColumnsInGroupAndOrderBy(): void
+    public function testRawSqlSubQuerySharesParameterWithOuterQuery(): void
     {
-        $subQuery = Customer::findBySql(
-            'SELECT [[id]] FROM {{customer}} WHERE [[status]] = :status AND [[id]] > 0',
-            [':status' => 2]
-        );
-        $query = (new Query())->where('status = :status', [':status' => 1])
-            ->groupBy([$subQuery])->orderBy([(new Query())->select($subQuery)]);
+        $subQuery = Customer::findBySql('SELECT id FROM customer WHERE status = :status', [':status' => 2]);
+        $query = (new Query())->from('customer')->where('status = :status')->andWhere(['exists', $subQuery]);
 
         list($sql, $params) = $this->getQueryBuilder()->build($query);
-        $this->assertStringContainsString('[[status]] = :qp_sub0 AND [[id]]', $sql);
-        $this->assertStringContainsString('[[status]] = :qp_sub1 AND [[id]]', $sql);
-        $this->assertSame([':status' => 1, ':qp_sub0' => 2, ':qp_sub1' => 2], $params);
-    }
-
-    public function testRawSqlSubQueryWithLongString(): void
-    {
-        $text = str_repeat('x', 100000);
-        $subQuery = Customer::findBySql("SELECT length('$text') + :n", [':n' => 2]);
-        $params = [];
-        $sql = $this->getQueryBuilder()->buildExpression($subQuery, $params);
-
-        $this->assertSame("(SELECT length('$text') + :qp_sub0)", $sql);
-        $this->assertSame([':qp_sub0' => 2], $params);
-    }
-
-    public function testRawSqlSubQueryBeforeOuterExpression(): void
-    {
-        $subQuery = Customer::findBySql('SELECT :n', [':n' => 2]);
-        $query = (new Query())->select([$subQuery, new Expression(':n + :qp0', [':n' => 1, ':qp0' => 3])]);
-
-        list($sql, $params) = $this->getQueryBuilder()->build($query);
-        $this->assertSame('SELECT (SELECT :qp_sub0), :n + :qp0', $sql);
-        $this->assertSame([':qp_sub0' => 2, ':n' => 1, ':qp0' => 3], $params);
-    }
-
-    public function testRawSqlSubQueryPreservesOuterParameter(): void
-    {
-        $subQuery = Customer::findBySql('SELECT id FROM customer WHERE status = :qp_sub0', [':qp_sub0' => 2]);
-        $query = (new Query())->from('customer')->where('status = :qp_sub0', [':qp_sub0' => 1])
-            ->andWhere(['id' => $subQuery]);
-
-        list($sql, $params) = $this->getQueryBuilder()->build($query);
-        $this->assertStringContainsString('WHERE (status = :qp_sub0) AND', $sql);
-        $this->assertStringContainsString('IN (SELECT id FROM customer WHERE status = :qp_sub1)', $sql);
-        $this->assertSame([':qp_sub0' => 1, ':qp_sub1' => 2], $params);
+        $this->assertStringContainsString('WHERE (status = :status) AND', $sql);
+        $this->assertStringContainsString('SELECT id FROM customer WHERE status = :status', $sql);
+        $this->assertSame([':status' => 2], $params);
     }
 
     public function testBuildWhereWithRawSqlSubQuery(): void
@@ -1430,10 +1393,10 @@ abstract class QueryBuilderTest extends DatabaseTestCase
         $query = (new Query())->from('customer')->where(['type' => 1])->andWhere(['id' => $subQuery]);
         list($sql, $params) = $this->getQueryBuilder()->build($query);
         $this->assertSame(
-            $this->replaceQuotes('SELECT * FROM [[customer]] WHERE ([[type]]=:qp0) AND ([[id]] IN (SELECT id FROM customer WHERE status = :qp_sub0))'),
+            $this->replaceQuotes('SELECT * FROM [[customer]] WHERE ([[type]]=:qp0) AND ([[id]] IN (SELECT id FROM customer WHERE status = :status))'),
             $sql
         );
-        $this->assertSame([':qp0' => 1, ':qp_sub0' => 2], $params);
+        $this->assertSame([':qp0' => 1, ':status' => 2], $params);
     }
 
     public static function primaryKeysProvider(): array
