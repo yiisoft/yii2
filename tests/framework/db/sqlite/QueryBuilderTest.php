@@ -156,6 +156,16 @@ class QueryBuilderTest extends \yiiunit\framework\db\QueryBuilderTest
         $this->assertEquals('ALTER TABLE `table_from` RENAME TO `table_to`', $sql);
     }
 
+    public function testRepeatedParameterAfterBackslashLiteral(): void
+    {
+        $query = (new Query())->select([
+            'first' => new Expression(':n', [':n' => 1]),
+            'second' => new Expression("length('\\') + :n + length('tail')", [':n' => 2]),
+        ]);
+
+        $this->assertEquals(['first' => 1, 'second' => 7], $query->one($this->getConnection()));
+    }
+
     /**
      * {@inheritdoc}
      */
