@@ -60,7 +60,7 @@ Yii Framework 2 Change Log
 - Enh #20681: Add `yii\base\ErrorHandler::fallbackExceptionMessage()` to customize the message shown by `handleFallbackExceptionMessage()` when `YII_DEBUG` is disabled (ZhandosKz, terabytesoftw)
 - Bug #9842: Render errors for individual array elements in `yii\widgets\ActiveField` (ZainnQureshii)
 - Bug #14402: Fix `yii\i18n\GettextMoFile::load()` returning messages of another context whose name is a prefix of the requested one (theluckystrike)
-- Enh #21131: Reject non-string tokens in `yii\web\User::loginByAccessToken()` before the identity lookup, hardening against type-juggling (took)
+- Enh #21131: Reject tokens that are neither strings nor objects in `yii\web\User::loginByAccessToken()` before the identity lookup, hardening against type-juggling (took, terabytesoftw)
 - Bug #21190: Fix `yii\helpers\Inflector::ordinalize()` returning the `th` suffix for negative numbers such as `-1`, `-2` and `-21` (shaurya703)
 - Bug #21185: Restore error reporting for unknown fields in `yii\base\ArrayableTrait::toArray()` and propagate exceptions from getters and relations instead of exporting `null` (terabytesoftw)
 - Bug #18423: Fix invalid jQuery selector built from empty `yii\widgets\ActiveForm::$errorSummaryCssClass` and `yii\widgets\ActiveField::$errorOptions['class']` (WarLikeLaux)
