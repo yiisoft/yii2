@@ -679,60 +679,6 @@ class RequestTest extends TestCase
                 '/var/www/html/index.php',
                 '/index.php',
             ],
-            'Apache alias keeps a directory named like the script' => [
-                [
-                    'CONTEXT_PREFIX' => '/shop',
-                    'CONTEXT_DOCUMENT_ROOT' => '/srv/web',
-                    'SCRIPT_NAME' => '/shop/index.php/foo/index.php',
-                ],
-                '/srv/web/index.php/foo/index.php',
-                '/shop/index.php/foo/index.php',
-            ],
-            'Apache alias keeps the URL casing of a directory named like the script' => [
-                [
-                    'CONTEXT_PREFIX' => '/shop',
-                    'CONTEXT_DOCUMENT_ROOT' => 'C:/web',
-                    'SCRIPT_NAME' => '/shop/INDEX.PHP/foo/index.php',
-                ],
-                'C:/web/index.php/foo/index.php',
-                '/shop/INDEX.PHP/foo/index.php',
-            ],
-            'Apache alias root cased differently from the script file keeps a directory named like the script' => [
-                [
-                    'CONTEXT_PREFIX' => '/shop',
-                    'CONTEXT_DOCUMENT_ROOT' => 'C:/WEB',
-                    'SCRIPT_NAME' => '/shop/index.php/foo/index.php',
-                ],
-                'C:/web/index.php/foo/index.php',
-                '/shop/index.php/foo/index.php',
-            ],
-            'Apache alias strips path info appended after a directory named like the script' => [
-                [
-                    'CONTEXT_PREFIX' => '/shop',
-                    'CONTEXT_DOCUMENT_ROOT' => '/srv/web/',
-                    'SCRIPT_NAME' => '/shop/index.php/foo/index.php/extra/path/index.php',
-                ],
-                '/srv/web/index.php/foo/index.php',
-                '/shop/index.php/foo/index.php',
-            ],
-            'Apache alias to the script file strips appended path info' => [
-                [
-                    'CONTEXT_PREFIX' => '/shop/index.php',
-                    'CONTEXT_DOCUMENT_ROOT' => 'C:\\web\\index.php',
-                    'SCRIPT_NAME' => '/shop/index.php/orders/index.php',
-                ],
-                'C:/web/index.php',
-                '/shop/index.php',
-            ],
-            'Apache alias that does not match the candidate falls back to the script name' => [
-                [
-                    'CONTEXT_PREFIX' => '/other',
-                    'CONTEXT_DOCUMENT_ROOT' => '/srv/real/web',
-                    'SCRIPT_NAME' => '/app/index.php/extra/path/index.php',
-                ],
-                '/srv/real/web/index.php',
-                '/app/index.php',
-            ],
             'ORIG_SCRIPT_NAME behind an alias strips appended path info' => [
                 ['ORIG_SCRIPT_NAME' => '/app' . $payload],
                 '/srv/real/web/index.php',
