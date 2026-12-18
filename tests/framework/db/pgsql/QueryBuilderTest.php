@@ -26,6 +26,16 @@ class QueryBuilderTest extends \yiiunit\framework\db\QueryBuilderTest
 {
     public $driverName = 'pgsql';
 
+    public function testRawSqlSubQueryWithArrayParameter(): void
+    {
+        $subQuery = \yiiunit\data\ar\Customer::findBySql('SELECT id FROM customer WHERE id = ANY(ARRAY[:id])', [':id' => 2]);
+        $query = (new Query())->where('id = :id', [':id' => 1])->andWhere(['exists', $subQuery]);
+
+        list($sql, $params) = $this->getQueryBuilder()->build($query);
+        $this->assertStringContainsString('ANY(ARRAY[:id1])', $sql);
+        $this->assertSame([':id' => 1, ':id1' => 2], $params);
+    }
+
     public function columnTypes()
     {
         $columns = [

@@ -1448,6 +1448,21 @@ abstract class QueryBuilderTest extends DatabaseTestCase
         $this->assertEquals($expectedParams, $params);
     }
 
+    public function testRawSqlSubQueryWithQuotedColumnsInGroupAndOrderBy(): void
+    {
+        $subQuery = Customer::findBySql(
+            'SELECT [[id]] FROM {{customer}} WHERE [[status]] = :status AND [[id]] > 0',
+            [':status' => 2]
+        );
+        $query = (new Query())->where('status = :status', [':status' => 1])
+            ->groupBy([$subQuery])->orderBy([$subQuery]);
+
+        list($sql, $params) = $this->getQueryBuilder()->build($query);
+        $this->assertStringContainsString('[[status]] = :status1 AND [[id]]', $sql);
+        $this->assertStringContainsString('[[status]] = :status2 AND [[id]]', $sql);
+        $this->assertSame([':status' => 1, ':status1' => 2, ':status2' => 2], $params);
+    }
+
     public function testRawSqlSubQueryPreservesOuterParameter(): void
     {
         $subQuery = Customer::findBySql('SELECT id FROM customer WHERE status = :status', [':status' => 2]);
