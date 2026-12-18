@@ -738,6 +738,20 @@ class RequestTest extends TestCase
                 'C:/web/index.php',
                 '/shop/index.php',
             ],
+            'physical script path matches a script-named directory without a context root' => [
+                ['CONTEXT_PREFIX' => '/index.php', 'SCRIPT_NAME' => '/index.php/index.php'],
+                '/srv/web/index.php/index.php',
+                '/index.php/index.php',
+            ],
+            'alias maps to a nested script-named directory' => [
+                [
+                    'CONTEXT_PREFIX' => '/shop',
+                    'CONTEXT_DOCUMENT_ROOT' => '/srv/web/',
+                    'SCRIPT_NAME' => '/shop/index.php/foo/index.php',
+                ],
+                '/srv/web/index.php/foo/index.php',
+                '/shop/index.php/foo/index.php',
+            ],
             'alias itself matches the script filename' => [
                 ['CONTEXT_PREFIX' => '/index.php', 'CONTEXT_DOCUMENT_ROOT' => '/srv/web', 'SCRIPT_NAME' => '/index.php/index.php'],
                 '/srv/web/index.php',

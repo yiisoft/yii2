@@ -2080,11 +2080,15 @@ class Request extends \yii\base\Request
         $prefix = rtrim($_SERVER['CONTEXT_PREFIX'] ?? '', '/');
         $offset = strpos($scriptUrl, $prefix . '/') === 0 ? strlen($prefix) : 0;
 
-        $segment = '/' . basename($scriptFile);
-        // A file alias can include the entry script itself. A directory alias can have the same name.
-        if ($offset && substr($prefix, -strlen($segment)) === $segment
-            && (!isset($_SERVER['CONTEXT_DOCUMENT_ROOT']) || str_replace('\\', '/', $_SERVER['CONTEXT_DOCUMENT_ROOT']) === $scriptFile)) {
-            return $prefix;
+        // A context can map directly to a file or to a directory containing the script.
+        if ($offset && isset($_SERVER['CONTEXT_DOCUMENT_ROOT'])) {
+            $root = rtrim(str_replace('\\', '/', $_SERVER['CONTEXT_DOCUMENT_ROOT']), '/');
+            if (strpos($scriptFile . '/', $root . '/') === 0) {
+                $candidate = $prefix . substr($scriptFile, strlen($root));
+                if (strpos($scriptUrl . '/', $candidate . '/') === 0) {
+                    return $candidate;
+                }
+            }
         }
 
         // Walk the leading path segments of the candidate from longest to shortest and return the first one the script
@@ -2104,6 +2108,11 @@ class Request extends \yii\base\Request
         // Without a matching alias prefix, an earlier script name may be part of the directory path.
         if ($offset === 0) {
             return $scriptUrl;
+        }
+
+        $segment = '/' . basename($scriptFile);
+        if (!isset($_SERVER['CONTEXT_DOCUMENT_ROOT']) && substr($prefix, -strlen($segment)) === $segment) {
+            return $prefix;
         }
 
         $position = strpos($scriptUrl, $segment . '/', $offset);
