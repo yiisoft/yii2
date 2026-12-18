@@ -32,8 +32,8 @@ class QueryBuilderTest extends \yiiunit\framework\db\QueryBuilderTest
         $query = (new Query())->where('id = :id', [':id' => 1])->andWhere(['exists', $subQuery]);
 
         list($sql, $params) = $this->getQueryBuilder()->build($query);
-        $this->assertStringContainsString('ANY(ARRAY[:id1])', $sql);
-        $this->assertSame([':id' => 1, ':id1' => 2], $params);
+        $this->assertStringContainsString('ANY(ARRAY[:qp_sub0])', $sql);
+        $this->assertSame([':id' => 1, ':qp_sub0' => 2], $params);
     }
 
     public function columnTypes()

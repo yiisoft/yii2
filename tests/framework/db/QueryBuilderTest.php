@@ -1248,6 +1248,18 @@ abstract class QueryBuilderTest extends DatabaseTestCase
         ];
     }
 
+    public function testHavingSkipsOccupiedGroupParameters(): void
+    {
+        foreach ([':qp1', 'qp1'] as $key) {
+            $query = (new Query())->params([$key => 10])->groupBy([new Expression('price / :qp1')])
+                ->having(['>', 'COUNT(*)', 1]);
+
+            list($sql, $params) = $this->getQueryBuilder()->build($query);
+            $this->assertSame('SELECT * GROUP BY price / :qp1 HAVING COUNT(*) > :qp2', $sql);
+            $this->assertSame([$key => 10, ':qp2' => 1], $params);
+        }
+    }
+
     public function testGroupAndOrderExpressionsShareQueryParameters(): void
     {
         $column = new Expression('id + :n', [':n' => 1]);
@@ -1359,24 +1371,34 @@ abstract class QueryBuilderTest extends DatabaseTestCase
             [':status' => 2]
         );
         $query = (new Query())->where('status = :status', [':status' => 1])
-            ->groupBy([$subQuery])->orderBy([$subQuery]);
+            ->groupBy([$subQuery])->orderBy([(new Query())->select($subQuery)]);
 
         list($sql, $params) = $this->getQueryBuilder()->build($query);
-        $this->assertStringContainsString('[[status]] = :status1 AND [[id]]', $sql);
-        $this->assertStringContainsString('[[status]] = :status2 AND [[id]]', $sql);
-        $this->assertSame([':status' => 1, ':status1' => 2, ':status2' => 2], $params);
+        $this->assertStringContainsString('[[status]] = :qp_sub0 AND [[id]]', $sql);
+        $this->assertStringContainsString('[[status]] = :qp_sub1 AND [[id]]', $sql);
+        $this->assertSame([':status' => 1, ':qp_sub0' => 2, ':qp_sub1' => 2], $params);
+    }
+
+    public function testRawSqlSubQueryBeforeOuterExpression(): void
+    {
+        $subQuery = Customer::findBySql('SELECT :n', [':n' => 2]);
+        $query = (new Query())->select([$subQuery, new Expression(':n + :qp0', [':n' => 1, ':qp0' => 3])]);
+
+        list($sql, $params) = $this->getQueryBuilder()->build($query);
+        $this->assertSame('SELECT (SELECT :qp_sub0), :n + :qp0', $sql);
+        $this->assertSame([':qp_sub0' => 2, ':n' => 1, ':qp0' => 3], $params);
     }
 
     public function testRawSqlSubQueryPreservesOuterParameter(): void
     {
-        $subQuery = Customer::findBySql('SELECT id FROM customer WHERE status = :status', [':status' => 2]);
-        $query = (new Query())->from('customer')->where('status = :status', [':status' => 1])
+        $subQuery = Customer::findBySql('SELECT id FROM customer WHERE status = :qp_sub0', [':qp_sub0' => 2]);
+        $query = (new Query())->from('customer')->where('status = :qp_sub0', [':qp_sub0' => 1])
             ->andWhere(['id' => $subQuery]);
 
         list($sql, $params) = $this->getQueryBuilder()->build($query);
-        $this->assertStringContainsString('WHERE (status = :status) AND', $sql);
-        $this->assertStringContainsString('IN (SELECT id FROM customer WHERE status = :status1)', $sql);
-        $this->assertSame([':status' => 1, ':status1' => 2], $params);
+        $this->assertStringContainsString('WHERE (status = :qp_sub0) AND', $sql);
+        $this->assertStringContainsString('IN (SELECT id FROM customer WHERE status = :qp_sub1)', $sql);
+        $this->assertSame([':qp_sub0' => 1, ':qp_sub1' => 2], $params);
     }
 
     public function testBuildWhereWithRawSqlSubQuery(): void
@@ -1397,10 +1419,10 @@ abstract class QueryBuilderTest extends DatabaseTestCase
         $query = (new Query())->from('customer')->where(['type' => 1])->andWhere(['id' => $subQuery]);
         list($sql, $params) = $this->getQueryBuilder()->build($query);
         $this->assertSame(
-            $this->replaceQuotes('SELECT * FROM [[customer]] WHERE ([[type]]=:qp0) AND ([[id]] IN (SELECT id FROM customer WHERE status = :status))'),
+            $this->replaceQuotes('SELECT * FROM [[customer]] WHERE ([[type]]=:qp0) AND ([[id]] IN (SELECT id FROM customer WHERE status = :qp_sub0))'),
             $sql
         );
-        $this->assertSame([':qp0' => 1, ':status' => 2], $params);
+        $this->assertSame([':qp0' => 1, ':qp_sub0' => 2], $params);
     }
 
     public static function primaryKeysProvider(): array

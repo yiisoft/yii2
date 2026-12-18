@@ -40,46 +40,42 @@ class QueryExpressionBuilder implements ExpressionBuilderInterface
     }
 
     /**
-     * Keeps findBySql() parameters local to the subquery when the outer query uses the same names.
+     * Gives findBySql() parameters their own bindings even when the outer expression is built later.
      */
     private function buildRawQuery(ActiveQuery $query, array &$params): string
     {
-        $sql = $query->sql;
-        $inner = $query->params ?? [];
-        foreach ($inner as $key => $value) {
-            $name = ltrim((string) $key, ':');
-            if (!array_key_exists($name, $params) && !array_key_exists(':' . $name, $params)) {
+        $bindings = [];
+        $index = 0;
+        foreach ($query->params ?? [] as $name => $value) {
+            if (is_int($name)) {
+                $params[] = $value;
                 continue;
             }
-            $suffix = count($params);
             do {
-                $candidate = $name . $suffix++;
-                $placeholder = ':' . $candidate;
-            } while (
-                array_key_exists($placeholder, $params) || array_key_exists($candidate, $params)
-                || array_key_exists($placeholder, $inner) || array_key_exists($candidate, $inner)
-            );
-            $inner[$placeholder] = $value;
-            unset($inner[$key]);
-
-            // SQLite only escapes quotes by doubling them. A backslash is a literal character.
-            $sqlite = $this->queryBuilder instanceof sqlite\QueryBuilder;
-            $pattern = '~'
-                . ($sqlite ? "('(?:''|[^'])*'" : "('(?:''|\\\\'|[^'])*'")
-                . ($sqlite ? '|"(?:""|[^"])*"' : '|"(?:""|\\\\"|[^"])*"')
-                . '|`(?:``|[^`])*`'                                          // backtick identifier
-                . '|\[\[[\w. -]+\]\]'                                       // Yii column placeholder
-                // PostgreSQL brackets delimit array constructors and subscripts, not identifiers.
-                . ($this->queryBuilder instanceof pgsql\QueryBuilder ? '' : '|\[(?:\]\]|[^\]])*\]')
-                . '|(?<dollar>\$(?:[A-Za-z_][A-Za-z0-9_]*)?\$).*?\k<dollar>' // PostgreSQL dollar-quoted string
-                . '|--[^\r\n]*'                                              // line comment
-                . '|/\*.*?\*/'                                               // block comment
-                . ')(*SKIP)(*F)'
-                . '|(?<!:)' . preg_quote(':' . $name, '~') . '(?![A-Za-z0-9_])'
-                . '~s';
-            $sql = preg_replace($pattern, $placeholder, $sql);
+                $placeholder = ':qp_sub' . $index++;
+            } while (array_key_exists($placeholder, $params) || array_key_exists(substr($placeholder, 1), $params));
+            $bindings[':' . ltrim($name, ':')] = $placeholder;
+            $params[$placeholder] = $value;
         }
-        $params = array_merge($params, $inner);
-        return $sql;
+        if (!$bindings) {
+            return $query->sql;
+        }
+
+        // SQLite only escapes quotes by doubling them. A backslash is a literal character.
+        $sqlite = $this->queryBuilder instanceof sqlite\QueryBuilder;
+        $pattern = '~'
+            . ($sqlite ? "('(?:''|[^'])*'" : "('(?:''|\\\\'|[^'])*'")
+            . ($sqlite ? '|"(?:""|[^"])*"' : '|"(?:""|\\\\"|[^"])*"')
+            . '|`(?:``|[^`])*`'                                          // backtick identifier
+            . '|\[\[[\w. -]+\]\]'                                       // Yii column placeholder
+            // PostgreSQL brackets delimit array constructors and subscripts, not identifiers.
+            . ($this->queryBuilder instanceof pgsql\QueryBuilder ? '' : '|\[(?:\]\]|[^\]])*\]')
+            . '|(?<dollar>\$(?:[A-Za-z_][A-Za-z0-9_]*)?\$).*?\k<dollar>' // PostgreSQL dollar-quoted string
+            . '|--[^\r\n]*'                                              // line comment
+            . '|/\*.*?\*/'                                               // block comment
+            . ')(*SKIP)(*F)'
+            . '|(?<!:):[a-zA-Z0-9_\x80-\xff]+~s';
+
+        return preg_replace_callback($pattern, static fn ($match) => $bindings[$match[0]] ?? $match[0], $query->sql);
     }
 }

@@ -274,7 +274,8 @@ class QueryBuilder extends \yii\base\BaseObject
     }
 
     /**
-     * Resolves findBySql() subqueries so the driver uses their renamed parameters.
+     * Resolves subqueries and bound values before the driver formats the clause.
+     * Expressions and conditions keep their original binding order after HAVING.
      * @param array|null $columns
      * @param array $params query parameters
      * @return array|null the columns with their expressions resolved
@@ -283,7 +284,8 @@ class QueryBuilder extends \yii\base\BaseObject
     protected function prepareColumnExpressions($columns, &$params)
     {
         foreach ($columns ?? [] as $key => $column) {
-            if ($column instanceof ActiveQuery && $column->sql !== null) {
+            if ($column instanceof Query || $column instanceof PdoValue
+                || $column instanceof JsonExpression || $column instanceof ArrayExpression) {
                 $columns[$key] = new Expression($this->buildExpression($column, $params));
             }
         }
@@ -1791,7 +1793,11 @@ class QueryBuilder extends \yii\base\BaseObject
      */
     public function bindParam($value, &$params)
     {
-        $phName = self::PARAM_PREFIX . count($params);
+        $index = count($params);
+        do {
+            $phName = self::PARAM_PREFIX . $index++;
+        } while (array_key_exists($phName, $params) || array_key_exists(substr($phName, 1), $params));
+
         $params[$phName] = $value;
 
         return $phName;
