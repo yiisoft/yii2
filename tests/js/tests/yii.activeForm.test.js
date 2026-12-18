@@ -391,5 +391,13 @@ describe('yii.activeForm', function () {
             $activeForm.yiiActiveForm('validateAttribute', inputId);
             assert.deepEqual([0], delays);
         });
+
+        it('should flush a pending typing delay on blur', function () {
+            windowSetTimeoutStub.restore();
+            windowSetTimeoutStub = sinon.stub(window, 'setTimeout');
+            $input.val('pending typed value').trigger('keyup').trigger('blur');
+            assert.equal(windowSetTimeoutStub.firstCall.args[1], 500);
+            assert.equal(windowSetTimeoutStub.secondCall.args[1], 0);
+        });
     });
 });
