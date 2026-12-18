@@ -330,7 +330,7 @@ class BaseYii
      * Using [[\yii\di\Container|dependency injection container]], this method can also identify
      * dependent objects, instantiate them and inject them into the newly created object.
      *
-     * @template T
+     * @template T of object = object
      *
      * @param class-string<T>|array{class?: class-string<T>, __class?: class-string<T>, ...}|callable(): T $type the object type. This can be specified in one of the following forms:
      *
