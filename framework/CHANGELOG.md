@@ -77,6 +77,7 @@ Yii Framework 2 Change Log
 - Bug #21124, #21135, #21136, #21158: Correct PHPDoc types for parameters, return values, properties and local variables across the framework (mspirkov)
 - Enh #21135, #21136, #21142: Add `@throws` and `@phpstan-impure` annotations to document exceptions and side effects (mspirkov)
 - Enh #21147, #21209: Improve return type inference with PHPDoc templates in `yii\web\HeaderCollection::get()`, `Yii::createObject()`, `yii\di\Container::get()`, `yii\di\Container::build()` and `yii\di\Instance::ensure()` (mspirkov)
+- Bug #21226: Strip appended path info from `yii\web\Request::getScriptUrl()` behind aliases and on case-insensitive file systems (terabytesoftw)
 
 
 2.0.55 May 09, 2026
