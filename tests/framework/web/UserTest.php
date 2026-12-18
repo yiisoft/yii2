@@ -638,7 +638,7 @@ class UserTest extends TestCase
         $session->setId($newId);
     }
 
-    public function testLoginByAccessTokenRejectsNonString(): void
+    public function testLoginByAccessTokenRejectsUnsupportedTypes(): void
     {
         $appConfig = [
             'components' => [
@@ -649,7 +649,7 @@ class UserTest extends TestCase
         ];
         $this->mockWebApplication($appConfig);
 
-        // Hardening: non-string tokens are rejected without authenticating.
+        // Unsupported token types are rejected before identity lookup.
         // @phpstan-ignore argument.type (We intentionally pass a non-string token here to test that it is rejected)
         $this->assertNull(Yii::$app->user->loginByAccessToken(['token1']));
         $this->assertTrue(Yii::$app->user->isGuest);
