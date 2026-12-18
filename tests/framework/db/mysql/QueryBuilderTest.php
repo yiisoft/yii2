@@ -192,6 +192,16 @@ class QueryBuilderTest extends \yiiunit\framework\db\QueryBuilderTest
         return $result;
     }
 
+    public function testGroupByPreservesGeneratedJsonParameter(): void
+    {
+        $query = (new Query())->select([new JsonExpression([2])])
+            ->groupBy([new Expression('price / :qp0', [':qp0' => 10])]);
+
+        list($sql, $params) = $this->getQueryBuilder()->build($query);
+        $this->assertSame('SELECT :qp0 GROUP BY price / :qp01', $sql);
+        $this->assertSame([':qp0' => '[2]', ':qp01' => 10], $params);
+    }
+
     public function testJsonExpressionSkipsOccupiedParameters(): void
     {
         $query = (new Query())->groupBy([new Expression('price / :qp1', [':qp1' => 10])])
