@@ -599,6 +599,20 @@ class FileValidatorTest extends TestCase
         $this->assertFalse((new FileValidator(['extensions' => 'txt']))->validate($file));
     }
 
+    public function testDefaultMimeCheckFollowsExtensionChanges(): void
+    {
+        $file = $this->getRealTestFile('jpgLabelledTxt.txt');
+        $validator = new FileValidator();
+        foreach (['txt', ['txt']] as $extensions) {
+            $validator->extensions = $extensions;
+            $this->assertFalse($validator->validate($file));
+        }
+
+        $validator = new FileValidator(['extensions' => ['txt']]);
+        $validator->extensions = [];
+        $this->assertTrue($validator->validate($file));
+    }
+
     public function casesForCheckExtensionByMimeType(): array
     {
         return [

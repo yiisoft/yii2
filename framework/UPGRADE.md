@@ -61,7 +61,7 @@ Upgrade from Yii 2.0.55
   (for `actionTest_1()`).
 
 * The default value of `yii\validators\FileValidator::$checkExtensionByMimeType` changed from `true` to `null`.
-  During initialization, `null` enables the MIME type check only when `extensions` is non-empty.
+  With `null`, the MIME type check runs only when `extensions` is non-empty at validation time.
   If you explicitly set `checkExtensionByMimeType` to `true` without specifying `extensions`, the validator
   now rejects files whose extension does not match their MIME type. Remove the explicit setting to keep
   the previous behavior.
