@@ -54,6 +54,12 @@ for both A and B.
 Upgrade from Yii 2.0.55
 -----------------------
 
+* Inline action IDs and controller IDs no longer accept a hyphen followed by a digit or an underscore.
+  Such IDs used to resolve to the same action or controller as the canonical ID, so access rules and other
+  filters that list action IDs did not apply to them. They now return 404. Update links and routes to use the
+  canonical ID, for example `step-2` → `step2` (for `actionStep2()` or `Step2Controller`) and `test-_1` → `test_1`
+  (for `actionTest_1()`).
+
 * The default value of `yii\validators\FileValidator::$checkExtensionByMimeType` changed from `true` to `null`.
   During initialization, `null` enables the MIME type check only when `extensions` is non-empty.
   If you explicitly set `checkExtensionByMimeType` to `true` without specifying `extensions`, the validator

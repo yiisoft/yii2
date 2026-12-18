@@ -4,6 +4,7 @@ Yii Framework 2 Change Log
 2.0.56 under development
 ------------------------
 
+- Bug: GHSA-g7vq-gg3g-5pf9, Fix access filter bypass via route aliases with a hyphen before a digit or underscore in `yii\base\Controller::createAction()` and `yii\base\Module::createControllerByID()` (Ottorium)
 - Bug #21048: Fix `yii\validators\FileValidator` ignoring `checkExtensionByMimeType` when set to `true` without an extension list (chriscpty, samdark)
 - Bug #20071: Fix `yii\data\Sort::getAttributeOrders()` ignoring `defaultOrder` when the sort parameter is an empty string and multi-sort is disabled (plux96)
 - Bug #19886: Fix `yii\db\ActiveRelationTrait::populateInverseRelation()` failing with an indirect modification error when the primary model is an `ActiveRecordInterface` object and the related model is an array (hemreduru)
