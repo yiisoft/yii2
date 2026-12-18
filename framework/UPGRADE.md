@@ -60,6 +60,12 @@ Upgrade from Yii 2.0.55
   canonical ID, for example `step-2` → `step2` (for `actionStep2()` or `Step2Controller`) and `test-_1` → `test_1`
   (for `actionTest_1()`).
 
+* If you use `yii\i18n\GettextPoFile`, review literal backslashes in `.po` files saved by earlier
+  versions of Yii. Yii now decodes escape sequences in message contexts as well as in message IDs and
+  translations. For example, if the category is `app\tools`, change `msgctxt "app\tools"` to
+  `msgctxt "app\\tools"` so that `\t` is not read as a tab. Leave correctly escaped backslashes
+  and intentional escape sequences such as `\n` unchanged.
+
 * The default value of `yii\validators\FileValidator::$checkExtensionByMimeType` changed from `true` to `null`.
   With `null`, the MIME type check runs only when `extensions` is non-empty at validation time.
   If you explicitly set `checkExtensionByMimeType` to `true` without specifying `extensions`, the validator
