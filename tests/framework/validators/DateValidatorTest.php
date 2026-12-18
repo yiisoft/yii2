@@ -233,6 +233,23 @@ class DateValidatorTest extends TestCase
         $this->assertFalse($model->hasErrors('attr_date'));
     }
 
+    public function testIntlDayPeriodsPreservePhpHoursAndDateDefaults(): void
+    {
+        foreach (['上午' => '01:15', '下午' => '13:15'] as $period => $time) {
+            foreach (['h:i a' => '', 'Y-m-d H:i A' => '2025-03-11 '] as $format => $date) {
+                $validator = new DateValidator([
+                    'format' => 'php:' . $format,
+                    'locale' => 'zh-CN',
+                    'timestampAttribute' => 'attr_timestamp',
+                ]);
+                $model = new FakedValidationModel();
+                $model->attr_date = $date . '01:15 ' . $period;
+                $validator->validateAttribute($model, 'attr_date');
+                $this->assertSame(strtotime($date . $time), $model->attr_timestamp, $model->attr_date);
+            }
+        }
+    }
+
     public function testIntlDayPeriodsAndCompositePhpFormats(): void
     {
         $formatter = new \yii\i18n\Formatter(['locale' => 'zh-CN', 'timeZone' => 'UTC']);

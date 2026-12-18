@@ -367,6 +367,16 @@ class DateValidator extends Validator
                     return false;
                 }
 
+                // Let PHP handle the hour and missing date fields when only the day period is localized.
+                if (strpbrk($tokens, 'aA') !== false && strpbrk($tokens, 'DlFMcr') === false) {
+                    $period = $this->getIntlDateFormatter('a');
+                    $period->setTimeZone('UTC');
+                    $markers = strpos($tokens, 'A') !== false ? ['AM', 'PM'] : ['am', 'pm'];
+                    $value = strtr($value, [$period->format(0) => $markers[0], $period->format(12 * 3600) => $markers[1]]);
+
+                    return $this->parseDateValuePHP($value, $format);
+                }
+
                 return $this->parseDateValueIntl($value, FormatConverter::convertDatePhpToIcu($format), true);
             }
 
