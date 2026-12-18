@@ -2083,7 +2083,7 @@ class Request extends \yii\base\Request
         $segment = '/' . basename($scriptFile);
         // A file alias can include the entry script itself. A directory alias can have the same name.
         if ($offset && substr($prefix, -strlen($segment)) === $segment
-            && (!isset($_SERVER['CONTEXT_DOCUMENT_ROOT']) || $_SERVER['CONTEXT_DOCUMENT_ROOT'] === $scriptFile)) {
+            && (!isset($_SERVER['CONTEXT_DOCUMENT_ROOT']) || str_replace('\\', '/', $_SERVER['CONTEXT_DOCUMENT_ROOT']) === $scriptFile)) {
             return $prefix;
         }
 
