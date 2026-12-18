@@ -1,12 +1,6 @@
 Yii Framework 2 Change Log
 ==========================
 
-2.0.57 under development
-------------------------
-
-- Bug #21211: Prevent `yii\db\QueryBuilder` from overwriting existing parameters when generating placeholder names (samdark)
-
-
 2.0.56 under development
 ------------------------
 
@@ -38,6 +32,7 @@ Yii Framework 2 Change Log
 - Bug #19653: Fix `yii\log\Target::setLevels()` accepting bitmap values containing bits of invalid log levels (KalimeroMK)
 - Enh #7616: Add `yii\web\ErrorHandler::EVENT_AFTER_RENDER` and `yii\web\ErrorHandlerRenderEvent` to post-process rendered HTML error output (terabytesoftw)
 - Bug #19854: Deduplicate parameter names in `ExpressionBuilder` (chriscpty)
+- Bug #21211: Prevent `yii\db\QueryBuilder` from overwriting explicit query parameters when generating placeholders for later clauses (samdark)
 - Enh #20884: Add `application/x-rar` as an alias of `application/x-rar-compressed` in MIME aliases (WarLikeLaux)
 - Bug #21194: Preserve literal `{value}` and `{attribute}` in `yii\validators\RequiredValidator::$requiredValue` during client validation (samdark)
 - Bug #20838: Publish only `jquery.pjax.js` from `yii\widgets\PjaxAsset` by default (samdark)
