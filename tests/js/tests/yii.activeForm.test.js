@@ -395,11 +395,14 @@ describe('yii.activeForm', function () {
         it('should leave pending validation alone while submitting', function () {
             var data = $activeForm.data('yiiActiveForm');
             var attribute = $activeForm.yiiActiveForm('find', inputId);
-            attribute.status = 2;
+            var status = attribute.status;
             data.submitting = true;
-            $input.trigger('blur');
+            [0, 1, 2].forEach(function (state) {
+                attribute.status = state;
+                $input.trigger('blur');
+            });
             data.submitting = false;
-            attribute.status = 1;
+            attribute.status = status;
             assert.deepEqual(delays, []);
         });
 
