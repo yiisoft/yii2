@@ -256,9 +256,17 @@ class ActiveForm extends Widget
     public static function getErrorClassSelector($class)
     {
         $classes = preg_split('/\s+/', (string) $class, -1, PREG_SPLIT_NO_EMPTY);
-        $classes = preg_replace('/[^a-zA-Z0-9_\x80-\xFF-]/', '\\\\$0', $classes);
+        $selector = '';
+        foreach ($classes as $name) {
+            // jQuery's selector engine can misread CSS hexadecimal escapes for leading digits.
+            if (preg_match('/^-?[0-9]|^-$/', $name)) {
+                $selector .= '[class~="' . addcslashes($name, '"\\\\') . '"]';
+            } else {
+                $selector .= '.' . preg_replace('/[^a-zA-Z0-9_\x80-\xFF-]/', '\\\\$0', $name);
+            }
+        }
 
-        return $classes === [] ? '' : '.' . implode('.', $classes);
+        return $selector;
     }
 
     /**

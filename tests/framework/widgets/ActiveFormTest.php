@@ -202,6 +202,10 @@ HTML,
         $options = $this->invokeMethod($form, 'getClientOptions');
         $this->assertSame('.sm\:p-1\.5.w-1\/2', $options['errorSummary']);
 
+        $form->errorSummaryCssClass = '2xl:text-red -1error';
+        $options = $this->invokeMethod($form, 'getClientOptions');
+        $this->assertSame('[class~="2xl:text-red"][class~="-1error"]', $options['errorSummary']);
+
         $form->errorSummaryCssClass = 'error-summary';
         $options = $this->invokeMethod($form, 'getClientOptions');
         $this->assertArrayNotHasKey('errorSummary', $options);
