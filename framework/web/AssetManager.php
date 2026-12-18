@@ -787,7 +787,8 @@ class AssetManager extends Component
         $prefix = FileHelper::normalizePath($src) . DIRECTORY_SEPARATOR;
 
         return function ($path) use ($prefix, $files) {
-            $path = substr(FileHelper::normalizePath($path), strlen($prefix)) . DIRECTORY_SEPARATOR;
+            // copyDirectory() already uses native separators. A backslash can be part of a Unix filename.
+            $path = substr($path, strlen($prefix)) . DIRECTORY_SEPARATOR;
             foreach ($files as $file) {
                 $file .= DIRECTORY_SEPARATOR;
                 // the entry itself or a file inside it, or a directory on the way to the entry
