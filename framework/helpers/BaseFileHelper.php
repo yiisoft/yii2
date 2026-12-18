@@ -784,7 +784,6 @@ class BaseFileHelper
      */
     private static function matchPathname($path, $basePath, $pattern, $firstWildcard, $flags)
     {
-        $path = str_replace(DIRECTORY_SEPARATOR, '/', $path);
         // match with FNM_PATHNAME; the pattern has base implicitly in front of it.
         if (strncmp($pattern, '/', 1) === 0) {
             $pattern = StringHelper::byteSubstr($pattern, 1, StringHelper::byteLength($pattern));
@@ -843,6 +842,8 @@ class BaseFileHelper
      */
     private static function lastExcludeMatchingFromList($basePath, $path, $excludes)
     {
+        // Patterns match both separators, but directory checks need the native path.
+        $matchPath = str_replace('\\', '/', $path);
         foreach (array_reverse($excludes) as $exclude) {
             if (is_string($exclude)) {
                 $exclude = self::parseExcludePattern($exclude, false);
@@ -855,13 +856,13 @@ class BaseFileHelper
             }
 
             if ($exclude['flags'] & self::PATTERN_NODIR) {
-                if (self::matchBasename(basename($path), $exclude['pattern'], $exclude['firstWildcard'], $exclude['flags'])) {
+                if (self::matchBasename(basename($matchPath), $exclude['pattern'], $exclude['firstWildcard'], $exclude['flags'])) {
                     return $exclude;
                 }
                 continue;
             }
 
-            if (self::matchPathname($path, $basePath, $exclude['pattern'], $exclude['firstWildcard'], $exclude['flags'])) {
+            if (self::matchPathname($matchPath, $basePath, $exclude['pattern'], $exclude['firstWildcard'], $exclude['flags'])) {
                 return $exclude;
             }
         }

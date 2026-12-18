@@ -182,6 +182,24 @@ class FileHelperTest extends TestCase
         $this->assertDirectoryDoesNotExist($dst . '/a\\b/private');
     }
 
+    public function testCopyDirectoryMatchesBothSeparatorsInPatternsOnUnix(): void
+    {
+        if (DIRECTORY_SEPARATOR !== '/') {
+            $this->markTestSkipped('Backslashes are directory separators on Windows.');
+        }
+
+        $src = $this->testFilePath . '/src';
+        $dst = $this->testFilePath . '/dst';
+        $this->createDir($src);
+        file_put_contents($src . '/js\\app.js', 'app');
+
+        FileHelper::copyDirectory($src, $dst, ['only' => ['js/app.js']]);
+        $this->assertFileExists($dst . '/js\\app.js');
+
+        FileHelper::copyDirectory($src, $dst . '-except', ['except' => ['js/app.js']]);
+        $this->assertFileDoesNotExist($dst . '-except/js\\app.js');
+    }
+
     public function testCopyDirectoryNormalizesPathsWithExplicitBasePath(): void
     {
         $this->expectException(\yii\base\InvalidArgumentException::class);
