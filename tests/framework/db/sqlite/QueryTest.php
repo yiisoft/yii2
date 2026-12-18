@@ -8,6 +8,7 @@
 
 namespace yiiunit\framework\db\sqlite;
 
+use yii\db\Expression;
 use yii\db\Query;
 
 /**
@@ -32,5 +33,14 @@ class QueryTest extends \yiiunit\framework\db\QueryTest
         $result = $query->all($connection);
         $this->assertNotEmpty($result);
         $this->assertCount(7, $result);
+    }
+
+    public function testUnionOrderBySelectedExpression(): void
+    {
+        $offset = new Expression('id + :offset', [':offset' => 1]);
+        $query = (new Query())->select([$offset])->from('item')
+            ->union((new Query())->select('id')->from('item')->orderBy([$offset]));
+
+        $this->assertEquals([1, 2, 3, 4, 5, 6], $query->column($this->getConnection()));
     }
 }

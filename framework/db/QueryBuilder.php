@@ -267,8 +267,18 @@ class QueryBuilder extends \yii\base\BaseObject
      */
     protected function prepareColumnExpressions($columns, &$params)
     {
+        // PostgreSQL and SQLite can require the same placeholders as in the SELECT list.
+        $reuseParams = $this instanceof pgsql\QueryBuilder || $this instanceof sqlite\QueryBuilder;
         foreach ($columns ?? [] as $key => $column) {
             if ($column instanceof ExpressionInterface) {
+                if ($reuseParams && $column instanceof Expression && $column->params) {
+                    $column = clone $column;
+                    foreach ($column->params as $name => $value) {
+                        if (array_key_exists($name, $params) && $params[$name] === $value) {
+                            unset($column->params[$name]);
+                        }
+                    }
+                }
                 $columns[$key] = new Expression($this->buildExpression($column, $params));
             }
         }

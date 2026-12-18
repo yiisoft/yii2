@@ -8,6 +8,7 @@
 
 namespace yiiunit\framework\db\pgsql;
 
+use yii\db\Expression;
 use yii\db\Query;
 
 /**
@@ -41,5 +42,21 @@ class QueryTest extends \yiiunit\framework\db\QueryTest
 
         $this->assertEquals(1, (new Query())->from('bool_values')->where('bool_col = :bool_col', ['bool_col' => true])->count('*', $db));
         $this->assertEquals(1, (new Query())->from('bool_values')->where('bool_col = :bool_col', ['bool_col' => false])->count('*', $db));
+    }
+
+    public function testGroupBySelectedExpression(): void
+    {
+        $bucket = new Expression('id / :size', [':size' => 3]);
+        $query = (new Query())->select([$bucket])->from('item')->groupBy([$bucket]);
+
+        $this->assertCount(2, $query->column($this->getConnection()));
+    }
+
+    public function testOrderByDistinctExpression(): void
+    {
+        $bucket = new Expression('id / :size', ['size' => 3]);
+        $query = (new Query())->select([$bucket])->distinct()->from('item')->orderBy([$bucket]);
+
+        $this->assertEquals([0, 1], $query->column($this->getConnection()));
     }
 }
