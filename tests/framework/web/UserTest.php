@@ -26,6 +26,7 @@ use yii\rbac\PhpManager;
 use yii\web\Cookie;
 use yii\web\CookieCollection;
 use yii\web\ForbiddenHttpException;
+use yiiunit\framework\web\stubs\TokenObjectIdentity;
 use yiiunit\TestCase;
 
 /**
@@ -655,6 +656,40 @@ class UserTest extends TestCase
         // @phpstan-ignore argument.type (We intentionally pass a non-string token here to test that it is rejected)
         $this->assertNull(Yii::$app->user->loginByAccessToken(0));
         $this->assertTrue(Yii::$app->user->isGuest);
+    }
+
+    public function testLoginByAccessTokenAcceptsTokenObject(): void
+    {
+        $this->mockWebApplication(
+            [
+                'components' => [
+                    'user' => [
+                        'identityClass' => TokenObjectIdentity::class,
+                    ],
+                ],
+            ]
+        );
+
+        $token = new \stdClass();
+
+        $token->userId = 'user1';
+
+        $identity = Yii::$app->user->loginByAccessToken($token);
+
+        $this->assertInstanceOf(
+            TokenObjectIdentity::class,
+            $identity,
+            'Token object must reach the identity class.',
+        );
+        $this->assertSame(
+            'user1',
+            $identity->getId(),
+            'Identity must be the one the token names.',
+        );
+        $this->assertFalse(
+            Yii::$app->user->isGuest,
+            'User must be logged in.',
+        );
     }
 }
 
