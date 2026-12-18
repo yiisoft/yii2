@@ -192,6 +192,22 @@ class QueryBuilderTest extends \yiiunit\framework\db\QueryBuilderTest
         return $result;
     }
 
+    public function testRawSqlSubQueryWithMySqlCommentsAndIdentifiers(): void
+    {
+        $queries = [
+            "SELECT 1 # user's :n\n + %s + length('x')",
+            'SELECT 1--%s',
+            'SELECT a$x$ + %s + a$x$ FROM t',
+        ];
+        foreach ($queries as $sql) {
+            $subQuery = \yiiunit\data\ar\Customer::findBySql(sprintf($sql, ':n'), [':n' => 2]);
+            $params = [];
+            $actual = $this->getQueryBuilder()->buildExpression($subQuery, $params);
+            $this->assertSame(sprintf("($sql)", ':qp_sub0'), $actual);
+            $this->assertSame([':qp_sub0' => 2], $params);
+        }
+    }
+
     public function testGroupByPreservesGeneratedJsonParameter(): void
     {
         $query = (new Query())->params([':qp1' => 10])->select([new JsonExpression([2])])

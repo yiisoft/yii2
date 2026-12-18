@@ -71,10 +71,11 @@ class QueryExpressionBuilder implements ExpressionBuilderInterface
             . ($mysql ? '|"(?:""|\\\\.|[^"\\\\]++)*+"' : '|"[^"]*"')
             . '|`(?:``|[^`]++)*+`'                                      // backtick identifier
             . '|\[\[[\w. -]+\]\]'                                       // Yii column placeholder
-            // PostgreSQL brackets delimit array constructors and subscripts, not identifiers.
-            . ($pgsql ? '' : '|\[(?:\]\]|[^\]]++)*+\]')
-            . '|(?<dollar>\$(?:[A-Za-z_][A-Za-z0-9_]*)?\$).*?\k<dollar>' // PostgreSQL dollar-quoted string
-            . '|--[^\r\n]*'                                              // line comment
+            // PostgreSQL uses dollar quotes and treats brackets as array syntax.
+            . ($pgsql
+                ? '|(?<![\w$\x80-\xff])(?<dollar>\$(?:[a-zA-Z_\x80-\xff][\w\x80-\xff]*)?\$).*?\k<dollar>'
+                : '|\[(?:\]\]|[^\]]++)*+\]')
+            . ($mysql ? '|(?:#|--(?=[\x00-\x20\x7f]))[^\r\n]*' : '|--[^\r\n]*')
             . '|/\*.*?\*/'                                               // block comment
             . ')(*SKIP)(*F)'
             . '|(?<!:):[a-zA-Z0-9_\x80-\xff]+~s';
