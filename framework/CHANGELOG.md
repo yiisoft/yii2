@@ -79,8 +79,7 @@ Yii Framework 2 Change Log
 - Enh #21079, #21124: Add missing property annotations, clarify the type of `yii\log\Logger::$messages` and document separate read and write types for `yii\db\Migration::$db` (mspirkov)
 - Bug #21124, #21135, #21136, #21158: Correct PHPDoc types for parameters, return values, properties and local variables across the framework (mspirkov)
 - Enh #21135, #21136, #21142: Add `@throws` and `@phpstan-impure` annotations to document exceptions and side effects (mspirkov)
-- Enh #21147: Use a template for the default value in `yii\web\HeaderCollection::get()` to improve return type inference (mspirkov)
-- Enh #21209: Add the `object` bound and default type to `@template` annotations in `Yii::createObject()`, `yii\di\Container::get()`, `yii\di\Container::build()` and `yii\di\Instance::ensure()` (mspirkov)
+- Enh #21147, #21209: Improve return type inference with PHPDoc templates in `yii\web\HeaderCollection::get()`, `Yii::createObject()`, `yii\di\Container::get()`, `yii\di\Container::build()` and `yii\di\Instance::ensure()` (mspirkov)
 
 
 2.0.55 May 09, 2026
