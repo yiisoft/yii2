@@ -1343,6 +1343,18 @@ abstract class QueryBuilderTest extends DatabaseTestCase
         ];
     }
 
+    public function testHavingSkipsOccupiedGroupParameters(): void
+    {
+        foreach ([':qp1', 'qp1'] as $key) {
+            $query = (new Query())->groupBy([new Expression('price / :qp1', [$key => 10])])
+                ->having(['>', 'COUNT(*)', 1]);
+
+            list($sql, $params) = $this->getQueryBuilder()->build($query);
+            $this->assertSame('SELECT * GROUP BY price / :qp1 HAVING COUNT(*) > :qp2', $sql);
+            $this->assertSame([$key => 10, ':qp2' => 1], $params);
+        }
+    }
+
     public function testGroupAndOrderExpressionsShareQueryParameters(): void
     {
         $query = (new Query())->select(new Expression(':n', [':n' => 1]))
