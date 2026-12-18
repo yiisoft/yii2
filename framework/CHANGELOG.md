@@ -70,6 +70,7 @@ Yii Framework 2 Change Log
 - Bug (CVE-2026-57182): Prevent XSS via crafted tag and attribute names in `yii\helpers\BaseHtml::tag()`, `beginTag()`, `endTag()` and `renderTagAttributes()` (terabytesoftw)
 - Bug (CVE-2026-63331): Harden `yii\base\Component` to reject `self`, `static`, and `parent` references in event handlers attached through the `on` config syntax (terabytesoftw)
 - Bug (CVE-2026-63332): Strip attacker-controlled path info from `yii\web\Request::getScriptUrl()` to prevent reflected XSS via `SCRIPT_NAME`, `PHP_SELF`, and `ORIG_SCRIPT_NAME` (terabytesoftw)
+- Bug #21207: Fix `yii\web\Request::getScriptUrl()` retaining trailing path info when the server provides an alias in `CONTEXT_PREFIX` (samdark)
 - Bug #20901: Stop treating an array as empty in `yii\validators\StringValidator` so an array assigned to a string attribute is reported as invalid instead of being saved as `"Array"` (WarLikeLaux)
 - Bug #20873, #20987, #20994, #21047: Correct PHPDoc types in logging, behaviors, themes, access rules and views (mspirkov)
 - Bug #20875, #20878, #20891: Correct PHPDoc types for model errors, validation messages, query sources and request body parameters (mspirkov)

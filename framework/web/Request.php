@@ -916,8 +916,8 @@ class Request extends \yii\base\Request
     /**
      * Sets the relative URL for the application entry script.
      * This setter is provided in case the entry script URL cannot be determined
-     * on certain Web servers. Set it explicitly if an alias contains a directory named like
-     * the entry script and the server does not provide the alias in `CONTEXT_PREFIX`.
+     * on certain Web servers. Set it explicitly if the server appends path info to an aliased
+     * script URL without providing a matching `CONTEXT_PREFIX`.
      * @param string $value the relative URL for the application entry script.
      */
     public function setScriptUrl($value)
@@ -2099,6 +2099,11 @@ class Request extends \yii\base\Request
             if (substr($scriptFile, -strlen($candidate)) === $candidate) {
                 return $candidate;
             }
+        }
+
+        // Without a matching alias prefix, an earlier script name may be part of the directory path.
+        if ($offset === 0) {
+            return $scriptUrl;
         }
 
         $position = strpos($scriptUrl, $segment . '/', $offset);
