@@ -1776,7 +1776,11 @@ class QueryBuilder extends \yii\base\BaseObject
      */
     public function bindParam($value, &$params)
     {
-        $phName = self::PARAM_PREFIX . count($params);
+        $index = count($params);
+        do {
+            $phName = self::PARAM_PREFIX . $index++;
+        } while (array_key_exists($phName, $params) || array_key_exists(substr($phName, 1), $params));
+
         $params[$phName] = $value;
 
         return $phName;
