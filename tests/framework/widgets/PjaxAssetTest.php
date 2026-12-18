@@ -107,12 +107,12 @@ class PjaxAssetTest extends TestCase
 
         $bundle->publish($this->createManager(['linkAssets' => $linkAssets]));
 
-        self::assertSame(
+        $this->assertSame(
             ['jquery.pjax.js'],
             $this->listFiles($bundle->basePath),
             'Only the script must be published.',
         );
-        self::assertSame(
+        $this->assertSame(
             'yii2-pjax/jquery.pjax.js',
             file_get_contents($bundle->basePath . '/jquery.pjax.js'),
             'Published script must come from the default package.'
@@ -134,7 +134,7 @@ class PjaxAssetTest extends TestCase
     {
         $bundle = $this->createManager(['bundles' => [PjaxAsset::class => $config]])->getBundle(PjaxAsset::class);
 
-        self::assertSame(
+        $this->assertSame(
             ['jquery.pjax.js'],
             $this->listFiles($bundle->basePath),
             'Only the script must be published.',
@@ -170,7 +170,7 @@ class PjaxAssetTest extends TestCase
     {
         $bundle = $this->createManager(['bundles' => [$name => $config]])->getBundle($name);
 
-        self::assertSame(
+        $this->assertSame(
             ['my.pjax.js', 'pjax.css'],
             $this->listFiles($bundle->basePath),
             'Every file of the replacement source must be published.'
@@ -202,7 +202,7 @@ class PjaxAssetTest extends TestCase
 
         $bundle->publish($this->createManager());
 
-        self::assertSame(
+        $this->assertSame(
             $expected,
             $this->listFiles($bundle->basePath),
             'Published files must follow the filter.',
@@ -238,7 +238,7 @@ class PjaxAssetTest extends TestCase
     {
         $bundle = $this->createManager(['bundles' => [PjaxAsset::class => $config]])->getBundle(PjaxAsset::class);
 
-        self::assertSame(
+        $this->assertSame(
             $expected,
             $this->listFiles($bundle->basePath),
             'Configured options must select the files.',
@@ -298,7 +298,7 @@ class PjaxAssetTest extends TestCase
 
         $bundle->publish($this->createManager());
 
-        self::assertSame(
+        $this->assertSame(
             $expected,
             [
                 $bundle->basePath,
@@ -307,7 +307,7 @@ class PjaxAssetTest extends TestCase
             ],
             'Bundle must stay unchanged.',
         );
-        self::assertSame(
+        $this->assertSame(
             [],
             FileHelper::findDirectories("{$this->dir}/assets"),
             'Nothing must be published.',
