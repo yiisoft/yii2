@@ -724,8 +724,13 @@ class RequestTest extends TestCase
                 '/srv/web/index.php',
                 '/shop/index.php',
             ],
+            'alias maps directly to the script' => [
+                ['CONTEXT_PREFIX' => '/shop/index.php', 'SCRIPT_NAME' => '/shop/index.php/orders/index.php'],
+                '/srv/web/index.php',
+                '/shop/index.php',
+            ],
             'alias itself matches the script filename' => [
-                ['CONTEXT_PREFIX' => '/index.php', 'SCRIPT_NAME' => '/index.php/index.php'],
+                ['CONTEXT_PREFIX' => '/index.php', 'CONTEXT_DOCUMENT_ROOT' => '/srv/web', 'SCRIPT_NAME' => '/index.php/index.php'],
                 '/srv/web/index.php',
                 '/index.php/index.php',
             ],

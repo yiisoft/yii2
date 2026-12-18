@@ -2080,6 +2080,13 @@ class Request extends \yii\base\Request
         $prefix = rtrim($_SERVER['CONTEXT_PREFIX'] ?? '', '/');
         $offset = strpos($scriptUrl, $prefix . '/') === 0 ? strlen($prefix) : 0;
 
+        $segment = '/' . basename($scriptFile);
+        // A file alias can include the entry script itself. A directory alias can have the same name.
+        if ($offset && substr($prefix, -strlen($segment)) === $segment
+            && (!isset($_SERVER['CONTEXT_DOCUMENT_ROOT']) || $_SERVER['CONTEXT_DOCUMENT_ROOT'] === $scriptFile)) {
+            return $prefix;
+        }
+
         // Walk the leading path segments of the candidate from longest to shortest and return the first one the script
         // file path ends with; any trailing path info is dropped.
         for ($end = strlen($scriptUrl); $end > $offset; $end--) {
@@ -2094,7 +2101,6 @@ class Request extends \yii\base\Request
             }
         }
 
-        $segment = '/' . basename($scriptFile);
         $position = strpos($scriptUrl, $segment . '/', $offset);
 
         return $position === false ? $scriptUrl : substr($scriptUrl, 0, $position + strlen($segment));
