@@ -15,7 +15,7 @@ describe('yii.activeForm', function () {
     function registerYii() {
         var code = fs.readFileSync(yiiPath);
         var script = new vm.Script(code);
-        var sandbox = {window: window, jQuery: $};
+        var sandbox = {window: window, document: window.document, jQuery: $};
         var context = new vm.createContext(sandbox);
         script.runInContext(context);
         return sandbox.window.yii;
@@ -53,10 +53,13 @@ describe('yii.activeForm', function () {
         url: "http://foo.bar"
     });
 
-    before(function () {
+    before(function (done) {
         $ = window.$;
         registerTestableCode();
         sinon = require('sinon');
+        $(function () {
+            done();
+        });
     });
 
     describe('validate method', function () {
@@ -156,6 +159,9 @@ describe('yii.activeForm', function () {
                     function fakeAjax(object) {
                         const request = {
                             jqXHR: {
+                                getResponseHeader: function () {
+                                    return null;
+                                },
                                 abort: function () {
                                     request.aborted = true;
                                 }
