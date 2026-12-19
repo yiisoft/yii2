@@ -4,7 +4,7 @@ Yii Framework 2 Change Log
 2.0.57 under development
 ------------------------
 
-- no changes in this release.
+- Bug #21235: Fix composite `IN` and `NOT IN` conditions with empty values building invalid SQL on SQLite and MSSQL (skybleak333)
 
 
 2.0.56 December 18, 2026
