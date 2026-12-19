@@ -108,7 +108,7 @@ return [
     '{attribute} must not be an IPv6 address.' => 'Ҷадвали «{attribute}» набояд суроғаи IPv6 бошад.',
     '{attribute} must not be equal to "{compareValueOrAttribute}".' => 'Ҷадвали «{attribute}» набояд ба «{compareValueOrAttribute}» баробар бошад.',
     '{attribute} should contain at least {min, number} {min, plural, one{character} other{characters}}.' => 'Ҷадвали «{attribute}» бояд хади ақал {min, number} {min, plural, one{аломат} few{аломат} many{аломат} other{аломат}} дошта бошад.',
-    '{attribute} should contain at most {max, number} {max, plural, one{character} other{characters}}.' => 'Ҷадвали «{attribute}» бояд ҳади аксар {min, number} {min, plural, one{аломат} few{аломат} many{аломат} other{аломат}} дошта бошад.',
+    '{attribute} should contain at most {max, number} {max, plural, one{character} other{characters}}.' => 'Ҷадвали «{attribute}» бояд ҳади аксар {max, number} {max, plural, one{аломат} few{аломат} many{аломат} other{аломат}} дошта бошад.',
     '{attribute} should contain {length, number} {length, plural, one{character} other{characters}}.' => 'Ҷадвали «{attribute}» бояд {length, number} {length, plural, one{аломат} few{аломат} many{аломат} other{аломат}} дошта бошад.',
     '{compareAttribute} is invalid.' => '',
     '{delta, plural, =1{1 day} other{# days}}' => '{delta, plural, one{# рӯз} few{# рӯз} many{# рӯз} other{# рӯз}}',
