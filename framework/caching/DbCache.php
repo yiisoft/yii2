@@ -10,6 +10,7 @@ namespace yii\caching;
 
 use Yii;
 use yii\base\InvalidConfigException;
+use yii\db\Command;
 use yii\db\Connection;
 use yii\db\PdoValue;
 use yii\db\Query;
@@ -205,11 +206,11 @@ class DbCache extends Cache
     {
         try {
             $this->db->noCache(function (Connection $db) use ($key, $value, $duration) {
-                $db->createCommand()->upsert($this->cacheTable, [
+                $this->executeCommand($db, $db->createCommand()->upsert($this->cacheTable, [
                     'id' => $key,
                     'expire' => $duration > 0 ? $duration + time() : 0,
                     'data' => $this->getDataFieldValue($value),
-                ])->execute();
+                ]));
             });
 
             $this->gc();
@@ -237,12 +238,12 @@ class DbCache extends Cache
 
         try {
             $this->db->noCache(function (Connection $db) use ($key, $value, $duration) {
-                $db->createCommand()
+                $this->executeCommand($db, $db->createCommand()
                     ->insert($this->cacheTable, [
                         'id' => $key,
                         'expire' => $duration > 0 ? $duration + time() : 0,
                         'data' => $this->getDataFieldValue($value),
-                    ])->execute();
+                    ]));
             });
 
             return true;
@@ -251,6 +252,26 @@ class DbCache extends Cache
 
             return false;
         }
+    }
+
+    /**
+     * Executes a command that may fail, such as the insertion of a key that exists already.
+     * Inside a transaction, the command runs in a savepoint: on PostgreSQL, a failed command
+     * would otherwise abort the transaction of the application, and its commit roll it back.
+     * @param Connection $db the DB connection
+     * @param Command $command the command to execute
+     * @return int number of rows affected by the execution
+     * @throws \Exception if the execution failed
+     */
+    private function executeCommand(Connection $db, Command $command)
+    {
+        if ($db->getTransaction() === null || !$db->getSchema()->supportsSavepoint()) {
+            return $command->execute();
+        }
+
+        return $db->transaction(static function () use ($command) {
+            return $command->execute();
+        });
     }
 
     /**
