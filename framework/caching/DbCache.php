@@ -256,8 +256,9 @@ class DbCache extends Cache
 
     /**
      * Executes a command that may fail, such as the insertion of a key that exists already.
-     * Inside a transaction, the command runs in a savepoint: on PostgreSQL, a failed command
+     * Inside a transaction on PostgreSQL, the command runs in a savepoint: a failed command
      * would otherwise abort the transaction of the application, and its commit roll it back.
+     * The other databases keep their transaction usable after a failed command.
      * @param Connection $db the DB connection
      * @param Command $command the command to execute
      * @return int number of rows affected by the execution
@@ -265,7 +266,11 @@ class DbCache extends Cache
      */
     private function executeCommand(Connection $db, Command $command)
     {
-        if ($db->getTransaction() === null || !$db->getSchema()->supportsSavepoint()) {
+        if (
+            $db->getDriverName() !== 'pgsql'
+            || $db->getTransaction() === null
+            || !$db->getSchema()->supportsSavepoint()
+        ) {
             return $command->execute();
         }
 
