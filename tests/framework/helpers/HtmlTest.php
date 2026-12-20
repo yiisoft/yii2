@@ -1609,6 +1609,23 @@ EOD;
         );
     }
 
+    public function testAddCssClassIgnoresEmptyValues(): void
+    {
+        foreach ([null, false, '', ' '] as $empty) {
+            $options = ['class' => 'base'];
+            Html::addCssClass($options, $empty);
+            $this->assertSame(['class' => 'base'], $options);
+
+            $options = ['class' => 'base'];
+            Html::addCssClass($options, [$empty, 'extra']);
+            $this->assertSame(['class' => 'base extra'], $options);
+
+            $options = ['class' => ['base']];
+            Html::addCssClass($options, [$empty]);
+            $this->assertSame(['class' => ['base']], $options);
+        }
+    }
+
     public function testAddCssClass(): void
     {
         $options = [];

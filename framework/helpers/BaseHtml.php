@@ -2172,6 +2172,10 @@ class BaseHtml
     private static function mergeCssClasses(array $existingClasses, array $additionalClasses)
     {
         foreach ($additionalClasses as $key => $class) {
+            if ($class === null || $class === false || (is_string($class) && trim($class) === '')) {
+                continue;
+            }
+
             if (is_int($key) && !in_array($class, $existingClasses)) {
                 $existingClasses[] = $class;
             } elseif (!isset($existingClasses[$key])) {
