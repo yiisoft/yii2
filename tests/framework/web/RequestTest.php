@@ -1517,6 +1517,7 @@ class RequestTest extends TestCase
             'json' => ['application/json', '{"foo":"bar","baz":1}', ['foo' => 'bar', 'baz' => 1]],
             'jsonp' => ['application/javascript', 'parseResponse({"foo":"bar","baz":1});', ['foo' => 'bar', 'baz' => 1]],
             'get' => ['application/x-www-form-urlencoded', 'foo=bar&baz=1', ['foo' => 'bar', 'baz' => '1']],
+            'jsonWithSpaceBeforeParameters' => ['application/json ; charset=UTF-8', '{"foo":"bar","baz":1}', ['foo' => 'bar', 'baz' => 1]],
         ];
     }
 

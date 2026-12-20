@@ -625,7 +625,7 @@ class Request extends \yii\base\Request
             $rawContentType = $this->getContentType();
             if (($pos = strpos((string)$rawContentType, ';')) !== false) {
                 // e.g. text/html; charset=UTF-8
-                $contentType = substr($rawContentType, 0, $pos);
+                $contentType = rtrim(substr($rawContentType, 0, $pos));
             } else {
                 $contentType = $rawContentType;
             }

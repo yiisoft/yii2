@@ -5,6 +5,7 @@ Yii Framework 2 Change Log
 ------------------------
 
 - Bug #21231: Fix `yii\validators\IpValidator` rejecting IPv6 addresses with an embedded IPv4 address such as `0:0:0:0:0:ffff:129.144.52.38` and `fe80::5efe:192.0.2.1` (codemaster844)
+- Bug #14521: Fix `yii\web\Request::getBodyParams()` not matching a parser when the `Content-Type` header has whitespace before the `;` separator (vinilpolepalli)
 
 
 2.0.56 December 18, 2026
