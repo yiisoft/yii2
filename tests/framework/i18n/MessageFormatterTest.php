@@ -410,7 +410,7 @@ _MSG_
             $language = basename(dirname($file));
 
             foreach (require $file as $message => $translation) {
-                if ($translation !== '' && \MessageFormatter::create($language, $translation) === null) {
+                if ($translation !== '' && !\MessageFormatter::create($language, $translation) instanceof \MessageFormatter) {
                     $invalid[] = "$language: $message";
                 }
             }
