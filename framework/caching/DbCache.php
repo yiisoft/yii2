@@ -10,7 +10,6 @@ namespace yii\caching;
 
 use Yii;
 use yii\base\InvalidConfigException;
-use yii\db\Command;
 use yii\db\Connection;
 use yii\db\PdoValue;
 use yii\db\Query;
@@ -206,11 +205,13 @@ class DbCache extends Cache
     {
         try {
             $this->db->noCache(function (Connection $db) use ($key, $value, $duration) {
-                $this->executeCommand($db, $db->createCommand()->upsert($this->cacheTable, [
-                    'id' => $key,
-                    'expire' => $duration > 0 ? $duration + time() : 0,
-                    'data' => $this->getDataFieldValue($value),
-                ]));
+                $this->executeCommand($db, function (Connection $db) use ($key, $value, $duration) {
+                    return $db->createCommand()->upsert($this->cacheTable, [
+                        'id' => $key,
+                        'expire' => $duration > 0 ? $duration + time() : 0,
+                        'data' => $this->getDataFieldValue($value),
+                    ]);
+                });
             });
 
             $this->gc();
@@ -238,12 +239,13 @@ class DbCache extends Cache
 
         try {
             $this->db->noCache(function (Connection $db) use ($key, $value, $duration) {
-                $this->executeCommand($db, $db->createCommand()
-                    ->insert($this->cacheTable, [
+                $this->executeCommand($db, function (Connection $db) use ($key, $value, $duration) {
+                    return $db->createCommand()->insert($this->cacheTable, [
                         'id' => $key,
                         'expire' => $duration > 0 ? $duration + time() : 0,
                         'data' => $this->getDataFieldValue($value),
-                    ]));
+                    ]);
+                });
             });
 
             return true;
@@ -255,27 +257,28 @@ class DbCache extends Cache
     }
 
     /**
-     * Executes a command that may fail, such as the insertion of a key that exists already.
-     * Inside a transaction on PostgreSQL, the command runs in a savepoint: a failed command
-     * would otherwise abort the transaction of the application, and its commit roll it back.
+     * Builds and executes a command that may fail, such as the insertion of a key that exists already.
+     * Inside a transaction on PostgreSQL, the command is built and executed in a savepoint: a failed
+     * query would otherwise abort the transaction of the application, and its commit roll it back.
+     * Building the command is included, as it may query the schema of the cache table.
      * The other databases keep their transaction usable after a failed command.
      * @param Connection $db the DB connection
-     * @param Command $command the command to execute
+     * @param callable $createCommand a function that gets the DB connection and returns the command to execute
      * @return int number of rows affected by the execution
      * @throws \Exception if the execution failed
      */
-    private function executeCommand(Connection $db, Command $command)
+    private function executeCommand(Connection $db, callable $createCommand)
     {
         if (
             $db->getDriverName() !== 'pgsql'
             || $db->getTransaction() === null
             || !$db->getSchema()->supportsSavepoint()
         ) {
-            return $command->execute();
+            return $createCommand($db)->execute();
         }
 
-        return $db->transaction(static function () use ($command) {
-            return $command->execute();
+        return $db->transaction(static function (Connection $db) use ($createCommand) {
+            return $createCommand($db)->execute();
         });
     }
 
