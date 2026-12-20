@@ -61,7 +61,9 @@ use yii\helpers\StringHelper;
  * > Note: just like PHP does for `$_POST` and `$_FILES`, this parser ignores the fields whose name nesting level,
  * for example: `Item[a][b]`, exceeds [[maxInputNestingLevel]].
  *
- * @property int $maxInputNestingLevel Maximum nesting level of the input names.
+ * @property int $maxInputNestingLevel Maximum nesting level for input names. Array-style file fields count one extra level
+ * for file metadata. With a limit of `2`, the parser accepts `Item[a][b]` as a regular field but ignores it as a file
+ * field. Defaults to the `max_input_nesting_level` PHP ini setting.
  * @property int $uploadFileMaxCount Maximum upload files count.
  * @property int $uploadFileMaxSize Upload file max size in bytes.
  *
@@ -94,8 +96,9 @@ class MultipartFormDataParser extends BaseObject implements RequestParserInterfa
 
 
     /**
-     * @return int maximum nesting level of the input names, e.g. `2` for `Item[a][b]`. Defaults to the
-     * `max_input_nesting_level` PHP ini setting.
+     * @return int maximum nesting level for input names. Array-style file fields count one extra level
+     * for file metadata. With a limit of `2`, the parser accepts `Item[a][b]` as a regular field but ignores it as a file
+     * field. Defaults to the `max_input_nesting_level` PHP ini setting.
      * @since 2.0.56
      */
     public function getMaxInputNestingLevel()

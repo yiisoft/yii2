@@ -57,6 +57,15 @@ class PunycodeAsset extends AssetBundle
         parent::publish($am);
     }
 
+    /**
+     * Wraps the published CommonJS module for browsers. Reuses the generated script
+     * while it is at least as recent as both the source and this asset bundle.
+     * @param string $path published asset directory
+     * @param bool $force whether to regenerate the script regardless of its modification time
+     * @param int|null $fileMode permissions for the script, or null to inherit the source permissions
+     * @throws InvalidConfigException if the source script was excluded from publication
+     * @throws Exception if the directory is linked or the script cannot be read or published
+     */
     private function publishBrowserScript(string $path, bool $force, ?int $fileMode): void
     {
         $source = $path . '/punycode.js';

@@ -54,85 +54,46 @@ for both A and B.
 Upgrade from Yii 2.0.55
 -----------------------
 
-* Inline action IDs and controller IDs no longer accept a hyphen followed by a digit or an underscore.
-  Such IDs used to resolve to the same action or controller as the canonical ID, so access rules and other
-  filters that list action IDs did not apply to them. They now return 404. Update links and routes to use the
-  canonical ID, for example `step-2` → `step2` (for `actionStep2()` or `Step2Controller`) and `test-_1` → `test_1`
-  (for `actionTest_1()`).
+### Deployment precautions
 
-* The default value of `yii\validators\FileValidator::$checkExtensionByMimeType` changed from `true` to `null`.
-  During initialization, `null` enables the MIME type check only when `extensions` is non-empty.
-  If you explicitly set `checkExtensionByMimeType` to `true` without specifying `extensions`, the validator
-  now rejects files whose extension does not match their MIME type. Remove the explicit setting to keep
-  the previous behavior.
+* **PgsqlMutex.** Drain workers running Yii 2.0.55 or earlier before starting upgraded workers that
+  use the same locks. The lock keys changed, so both versions can acquire the same logical lock at once.
+* **Gettext PO files.** Back up your catalogs and correct unescaped backslashes before running
+  `yii message/extract`, or you may lose translations. In contexts, message IDs and translations,
+  write each literal backslash as `\\` (e.g. `app\\tools`). Check whether an existing `\\` meant one
+  backslash or two. Preserve intentional escapes such as `\n`. Deploy corrected catalogs with Yii
+  2.0.56 and keep separate copies for older versions, including extraction jobs.
+* **AssetManager with `linkAssets` enabled.** Remove old published asset directories after upgrading.
+  Old symlinks can still expose files excluded by `only`, `except` or `beforeCopy`. Yii now applies
+  these filters and calls `afterCopy`. **Writing to `$to` in `afterCopy` can modify the source file.**
+  Skip writes when `is_link($to)` or disable `linkAssets`. To publish new files in filtered directories,
+  remove the published directory or enable `forceCopy`.
+* **Bundles sharing `@bower/yii2-pjax`.** `PjaxAsset` now publishes only `jquery.pjax.js`. If you need
+  other files, list them alongside that script in `publishOptions['files']` for every bundle sharing
+  the directory, including `PjaxAsset`. Remove incompatible `only`, `except` and `filter` options and
+  clear previously published assets.
 
-* `yii\widgets\PjaxAsset` now publishes only `jquery.pjax.js` by default. Asset bundles that share the
-  `@bower/yii2-pjax` source directory also share the published directory. The first bundle to publish
-  determines which files are available. If another bundle needs additional files, configure every bundle
-  sharing that directory, including `PjaxAsset`, with the same `publishOptions['files']` list. Include
-  `jquery.pjax.js` and all other required files. Remove any `only`, `except` or `filter` entries from
-  `publishOptions` because they cannot be combined with `files`.
-  Clear previously published assets after updating the configuration.
-* When using multiple `\yii\db\Expression`s with the same parameter names in a query, the parameters are renamed to avoid clashes.
-  If your code relies on inspecting the SQL created by the query builder, you might need to change it.
-* Client-side validation in `ActiveForm` triggered by a change, by the input losing focus, or by a manual
-  `yiiActiveForm('validateAttribute', ...)` call is no longer delayed by 200 milliseconds. It is still scheduled
-  asynchronously, but with a zero-millisecond delay. `validationDelay` keeps applying while the user is typing,
-  which is the only case it is documented for.
-* `yii\behaviors\AttributeTypecastBehavior` no longer takes validators that have a
-  `yii\validators\Validator::$when` condition into account while detecting `attributeTypes` automatically.
-  The detection result is composed once per owner class, so such a condition can not be resolved there, and an
-  attribute covered by conditional rules only is now left out of the map instead of being type-casted according
-  to the first matching rule. Set `attributeTypes` explicitly if you rely on those attributes being type-casted.
-* `yii\mutex\PgsqlMutex` now maps each lock name to two 32-bit advisory-lock keys (a 64-bit keyspace)
-  instead of two 16-bit keys. Existing lock names therefore produce different PostgreSQL keys than in 2.0.55.
-  If you acquire a `PgsqlMutex` lock across a rolling deployment, drain workers that still run 2.0.55 or
-  earlier before starting workers on 2.0.56. An old worker and a new worker can otherwise hold different
-  advisory locks for the same lock name at the same time.
-* `yii\web\SessionHandler` now implements `create_sid()` and `validateId()`, which PHP 8.6 expects from every
-  `SessionHandlerInterface` implementation. PHP calls them by name, so sessions with custom storage (`DbSession`,
-  `CacheSession` and any class whose `getUseCustomStorage()` returns `true`) change on every supported PHP version:
-  * New session IDs are created by `yii\web\Session::createSessionId()`, which keeps the length and alphabet set by
-    the `session.sid_length` and `session.sid_bits_per_character` ini directives; override it for a different format.
-  * When `useStrictMode` is enabled, PHP replaces an unknown session ID during `session_start()` according to
-    `yii\web\Session::sessionIdExists()`. `DbSession` and `CacheSession` implement it, and no longer check the ID
-    in `openSession()` nor skip it in `writeSession()`.
-  * The strict mode code described in the 2.0.38 notes below (setting `$this->_forceRegenerateId` in `openSession()`
-    and skipping that ID in `writeSession()`) keeps working, but `Session::$_forceRegenerateId` is deprecated.
-    Custom storage classes should override `sessionIdExists()` instead and drop that code. The default
-    implementation accepts every ID, so a class that does neither is not protected by strict mode.
+### Application changes
 
-* `yii\web\AssetManager` with `linkAssets` enabled now honours the `only`, `except`, `beforeCopy` and `afterCopy`
-  publish options (and the `beforeCopy` / `afterCopy` properties of the asset manager). Previously, the whole source
-  directory of an asset bundle was symlinked and these options were ignored. Now, the directory structure is
-  recreated and only the files that pass the filters are symlinked, one by one, so a file that was accessible only
-  because the filters were ignored is not published anymore. A file added to the source directory later is published
-  only after the published directory is removed (or with `forceCopy`, which now recreates the links in this case).
-  To symlink whole subdirectories, list them in the new `files` publish option instead of `only`.
-  **The `afterCopy` callback now receives a symlink to the source file as `$to`**, so a callback that writes to
-  `$to` (e.g. to minify or post-process the published file) modifies the source file instead of a published copy.
-  Check `is_link($to)` in such callbacks and skip the modification, replace the symlink with a copy of the file
-  (`unlink($to); copy($from, $to);`), or disable `linkAssets`.
-  **Remove the directories published by the previous version from the assets directory (`@webroot/assets` by
-  default) after the upgrade.** The name of a published directory depends on the Yii version, so the new version
-  publishes to new directories, and the old symlinks to the whole source directories, including the files excluded
-  by the filters, stay accessible under the old URLs. Only when a custom `hashCallback` keeps the name of the
-  published directory across the upgrade is the existing symlink replaced automatically on the next publish.
-* `yii\i18n\PhpMessageSource` now rejects message categories that contain `..` segments, an absolute path or a
-  stream-wrapper scheme (such as `php://`) with `yii\base\InvalidArgumentException`, unless they are listed in
-  `fileMap`. The check runs when messages are loaded, before `getMessageFilePath()` is called, so it also applies to
-  subclasses that override `getMessageFilePath()`, and such overrides receive only categories that passed it.
-* `yii\base\ArrayableTrait::toArray()`, which `yii\base\Model::toArray()` and `yii\rest\Serializer` rely on, reads
-  fields that are defined by a property name directly again, as it did before 2.0.53. Since 2.0.53, a field that does
-  not exist was exported as `null`, and so was an `ActiveRecord` field whose getter or relation threw an exception.
-  A field that does not exist throws `yii\base\UnknownPropertyException` again, or raises PHP's undefined property
-  warning in a class that uses the trait without `__get()`, and a failing getter or relation throws its original
-  exception, so check the names returned by `fields()` and `extraFields()`. Typed properties that are not initialized
-  yet are still exported as `null`.
-* `yii\validators\StringValidator` no longer treats an array as an empty value. Previously, assigning an array to a
-  string attribute while `skipOnEmpty` was enabled skipped validation, and the array could reach the database as the
-  literal string `"Array"`. Such a value is now reported as invalid (`{attribute} must be a string.`). If you relied on
-  the old behavior, pass a custom `isEmpty` callback to the validator.
+* **Routes.** Remove hyphens before digits or underscores in inline action IDs and controller IDs
+  (`step-2` → `step2`, `test-_1` → `test_1`). These aliases could bypass access rules and now return 404.
+* **FileValidator.** If you omit `extensions` and want to keep skipping the MIME type check,
+  remove any explicit `'checkExtensionByMimeType' => true` setting.
+* **StringValidator.** Empty arrays now fail even with `skipOnEmpty`. Supply a custom `isEmpty`
+  callback if an empty array means no input.
+* **AttributeTypecastBehavior.** Set `attributeTypes` explicitly if you rely on types inferred from
+  validators with a `when` condition. Automatic detection now ignores those validators.
+* **Custom session storage.** For strict mode, override `sessionIdExists()` to reject unknown IDs.
+  The default accepts all IDs. `DbSession` and `CacheSession` already implement this check.
+  Existing `_forceRegenerateId` handling still works but is deprecated.
+* **PhpMessageSource.** List categories containing `..` path segments, absolute paths or stream
+  schemes in `fileMap`, or Yii throws `InvalidArgumentException` before calling `getMessageFilePath()`.
+* **Model and REST serialization.** Check property names in `fields()` and `extraFields()`.
+  `ArrayableTrait::toArray()` again reports missing properties and propagates exceptions from
+  getters and relations instead of returning `null` for those fields.
+* **Log target levels.** Pass `0` or an empty array to `yii\log\Target::setLevels()` for all levels.
+  Integer bitmaps with bits of no `yii\log\Logger::LEVEL_*` constant, such as `-1` or `0xFF`, and values that are
+  not an array, an integer or a string of digits now throw `InvalidConfigException`.
 
 
 Upgrade from Yii 2.0.53

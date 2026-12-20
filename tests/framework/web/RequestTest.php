@@ -679,6 +679,75 @@ class RequestTest extends TestCase
                 '/var/www/html/index.php',
                 '/index.php',
             ],
+            'Apache alias keeps a directory named like the script' => [
+                [
+                    'CONTEXT_PREFIX' => '/shop',
+                    'CONTEXT_DOCUMENT_ROOT' => '/srv/web',
+                    'SCRIPT_NAME' => '/shop/index.php/foo/index.php',
+                ],
+                '/srv/web/index.php/foo/index.php',
+                '/shop/index.php/foo/index.php',
+            ],
+            'Apache alias keeps the URL casing of a directory named like the script' => [
+                [
+                    'CONTEXT_PREFIX' => '/shop',
+                    'CONTEXT_DOCUMENT_ROOT' => 'C:/web',
+                    'SCRIPT_NAME' => '/shop/INDEX.PHP/foo/index.php',
+                ],
+                'C:/web/index.php/foo/index.php',
+                '/shop/INDEX.PHP/foo/index.php',
+            ],
+            'Apache alias root cased differently from the script file keeps a directory named like the script' => [
+                [
+                    'CONTEXT_PREFIX' => '/shop',
+                    'CONTEXT_DOCUMENT_ROOT' => 'C:/WEB',
+                    'SCRIPT_NAME' => '/shop/index.php/foo/index.php',
+                ],
+                'C:/web/index.php/foo/index.php',
+                '/shop/index.php/foo/index.php',
+            ],
+            'Apache alias strips path info appended after a directory named like the script' => [
+                [
+                    'CONTEXT_PREFIX' => '/shop',
+                    'CONTEXT_DOCUMENT_ROOT' => '/srv/web/',
+                    'SCRIPT_NAME' => '/shop/index.php/foo/index.php/extra/path/index.php',
+                ],
+                '/srv/web/index.php/foo/index.php',
+                '/shop/index.php/foo/index.php',
+            ],
+            'Apache alias to the script file strips appended path info' => [
+                [
+                    'CONTEXT_PREFIX' => '/shop/index.php',
+                    'CONTEXT_DOCUMENT_ROOT' => 'C:\\web\\index.php',
+                    'SCRIPT_NAME' => '/shop/index.php/orders/index.php',
+                ],
+                'C:/web/index.php',
+                '/shop/index.php',
+            ],
+            'Apache alias that does not match the candidate falls back to the script name' => [
+                [
+                    'CONTEXT_PREFIX' => '/other',
+                    'CONTEXT_DOCUMENT_ROOT' => '/srv/real/web',
+                    'SCRIPT_NAME' => '/app/index.php/extra/path/index.php',
+                ],
+                '/srv/real/web/index.php',
+                '/app/index.php',
+            ],
+            'DOCUMENT_ROOT layout cased differently keeps a directory named like the script' => [
+                ['DOCUMENT_ROOT' => 'C:/web', 'SCRIPT_NAME' => '/APP/index.php/foo/index.php'],
+                'C:/web/app/index.php/foo/index.php',
+                '/APP/index.php/foo/index.php',
+            ],
+            'ORIG_SCRIPT_NAME behind an alias strips appended path info' => [
+                ['ORIG_SCRIPT_NAME' => '/app' . $payload],
+                '/srv/real/web/index.php',
+                '/app/index.php',
+            ],
+            'ORIG_SCRIPT_NAME in a directory cased differently from the script file strips appended path info' => [
+                ['ORIG_SCRIPT_NAME' => '/APP' . $payload],
+                'C:/inetpub/wwwroot/app/index.php',
+                '/APP/index.php',
+            ],
             'ORIG_SCRIPT_NAME in a directory named like the script is preserved' => [
                 ['ORIG_SCRIPT_NAME' => '/index.phpx/index.php'],
                 '/var/www/html/index.phpx/index.php',
@@ -688,6 +757,11 @@ class RequestTest extends TestCase
                 ['ORIG_SCRIPT_NAME' => $payload],
                 '/var/www/html/index.php',
                 '/index.php',
+            ],
+            'PHP_SELF behind an alias strips appended path info' => [
+                ['PHP_SELF' => '/app' . $payload],
+                '/srv/real/web/index.php',
+                '/app/index.php',
             ],
             'PHP_SELF in a directory named like the script is preserved' => [
                 ['PHP_SELF' => '/index.phpx/index.php'],
@@ -699,10 +773,53 @@ class RequestTest extends TestCase
                 '/var/www/html/index.php',
                 '/index.php',
             ],
+            'PHP_SELF with an unsplit SCRIPT_NAME cased differently from the script file strips appended path info' => [
+                [
+                    'SCRIPT_NAME' => '/APP/INDEX.PHP/extra/path/index.php/x',
+                    'PHP_SELF' => '/APP/INDEX.PHP/extra/path/index.php/x',
+                ],
+                'C:/inetpub/wwwroot/app/index.php',
+                '/APP/INDEX.PHP',
+            ],
             'SCRIPT_NAME at web root is preserved' => [
                 ['SCRIPT_NAME' => '/index.php'],
                 '/var/www/html/index.php',
                 '/index.php',
+            ],
+            'SCRIPT_NAME behind an alias ends at the first segment named like the script' => [
+                ['SCRIPT_NAME' => '/app/index.php/index.php'],
+                '/srv/real/web/index.php/index.php',
+                '/app/index.php',
+            ],
+            'SCRIPT_NAME behind an alias ignores segments that only contain the script name' => [
+                ['SCRIPT_NAME' => '/myindex.php/index.php5' . $payload],
+                '/srv/real/web/index.php',
+                '/myindex.php/index.php5/index.php',
+            ],
+            'SCRIPT_NAME behind an alias is preserved' => [
+                ['SCRIPT_NAME' => '/app/index.php', 'PHP_SELF' => '/app/index.php/site/about'],
+                '/srv/real/web/index.php',
+                '/app/index.php',
+            ],
+            'SCRIPT_NAME behind an alias strips appended path info' => [
+                ['SCRIPT_NAME' => '/app' . $payload],
+                '/srv/real/web/index.php',
+                '/app/index.php',
+            ],
+            'SCRIPT_NAME behind an alias strips appended path info after a custom entry script' => [
+                ['SCRIPT_NAME' => '/app/index-test.php/extra/path/index-test.php'],
+                '/srv/real/web/index-test.php',
+                '/app/index-test.php',
+            ],
+            'SCRIPT_NAME behind an alias strips path info appended after a backslash' => [
+                ['SCRIPT_NAME' => '/app/index.php\\extra\\path/index.php'],
+                '/srv/real/web/index.php',
+                '/app/index.php',
+            ],
+            'SCRIPT_NAME cased differently from the script file strips appended path info' => [
+                ['SCRIPT_NAME' => '/APP/INDEX.PHP/extra/path/index.php'],
+                'C:/inetpub/wwwroot/app/index.php',
+                '/APP/INDEX.PHP',
             ],
             'SCRIPT_NAME in a directory whose name contains the script name is preserved' => [
                 ['SCRIPT_NAME' => '/myindex.php/index.php'],
@@ -723,6 +840,11 @@ class RequestTest extends TestCase
                 ['SCRIPT_NAME' => '/myapp/index.php'],
                 '/var/www/html/myapp/index.php',
                 '/myapp/index.php',
+            ],
+            'SCRIPT_NAME is preserved when the script file name is empty' => [
+                ['SCRIPT_NAME' => '/'],
+                '',
+                '/',
             ],
             'SCRIPT_NAME nested under a directory named exactly like the script is preserved' => [
                 ['SCRIPT_NAME' => '/index.php/index.php'],

@@ -360,9 +360,12 @@ class DateValidator extends Validator
             $format = substr($format, 4);
             $timestamp = $this->parseDateValuePHP($value, $format);
             if ($timestamp === false && extension_loaded('intl')) {
-                // the value may have been produced by Formatter which uses intl for `php:` formats
-                // and may output localized month names that the PHP parser can't read, see #17085.
-                // Strict round-trip check is enforced to not broaden the accepted input beyond that.
+                // Only retry localized names (#17085) if ICU preserves the required PHP fields.
+                $tokens = preg_replace('/\\\\./s', '', $format);
+                if (strpbrk($tokens, 'DlFM') === false || strpbrk($tokens, 'NSwztLBuIvZU') !== false) {
+                    return false;
+                }
+
                 return $this->parseDateValueIntl($value, FormatConverter::convertDatePhpToIcu($format), true);
             }
 

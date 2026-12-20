@@ -8,12 +8,17 @@
 
 namespace yiiunit\framework\log;
 
+use yii\base\InvalidConfigException;
 use yii\log\Dispatcher;
 use yii\log\Logger;
 use yii\log\Target;
 use yiiunit\TestCase;
 
 /**
+ * Unit tests for {@see Target} message filtering, level configuration and collection.
+ *
+ * {@see \yiiunit\framework\log\providers\TargetProvider} for test case data providers.
+ *
  * @group log
  */
 class TargetTest extends TestCase
@@ -195,6 +200,70 @@ class TargetTest extends TestCase
         $this->expectException('yii\\base\\InvalidConfigException');
         $this->expectExceptionMessage('Incorrect 17 value');
         $target->setLevels(Logger::LEVEL_ERROR | 0x10);
+    }
+
+    /**
+     * @dataProvider \yiiunit\framework\log\providers\TargetProvider::levelConstantBitmaps
+     * @covers \yii\log\Target::setLevels()
+     * @covers \yii\log\Target::getLevels()
+     */
+    public function testSetupLevelsThroughBitmapOfLevelConstants(int $levels): void
+    {
+        $target = $this->getMockForAbstractClass(Target::class);
+
+        $target->setLevels($levels);
+
+        $this->assertSame(
+            $levels,
+            $target->getLevels(),
+            'Bitmap must be stored unchanged.',
+        );
+    }
+
+    /**
+     * @dataProvider \yiiunit\framework\log\providers\TargetProvider::numericStringLevels
+     * @covers \yii\log\Target::setLevels()
+     * @covers \yii\log\Target::getLevels()
+     */
+    public function testSetupLevelsThroughNumericString(string $levels, int $expected): void
+    {
+        $target = new TestTarget(['levels' => $levels]);
+
+        $this->assertSame(
+            $expected,
+            $target->getLevels(),
+            'Numeric string must be stored as an integer bitmap.',
+        );
+    }
+
+    /**
+     * @dataProvider \yiiunit\framework\log\providers\TargetProvider::bitmapsWithUnknownBits
+     * @covers \yii\log\Target::setLevels()
+     * @param int|string $levels
+     */
+    public function testThrowInvalidConfigExceptionForBitmapWithUnknownBits($levels, string $message): void
+    {
+        $target = $this->getMockForAbstractClass(Target::class);
+
+        $this->expectException(InvalidConfigException::class);
+        $this->expectExceptionMessage($message);
+
+        $target->setLevels($levels);
+    }
+
+    /**
+     * @dataProvider \yiiunit\framework\log\providers\TargetProvider::nonIntegerLevels
+     * @covers \yii\log\Target::setLevels()
+     * @param mixed $levels
+     */
+    public function testThrowInvalidConfigExceptionForNonIntegerLevels($levels, string $message): void
+    {
+        $target = $this->getMockForAbstractClass(Target::class);
+
+        $this->expectException(InvalidConfigException::class);
+        $this->expectExceptionMessage($message);
+
+        $target->setLevels($levels);
     }
 
     public function testGetEnabled(): void

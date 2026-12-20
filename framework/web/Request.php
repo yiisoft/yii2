@@ -13,7 +13,10 @@ use yii\base\InvalidConfigException;
 use yii\validators\IpValidator;
 
 use function basename;
+use function rtrim;
 use function str_replace;
+use function strcasecmp;
+use function stripos;
 use function strlen;
 use function strpos;
 use function substr;
@@ -902,7 +905,7 @@ class Request extends \yii\base\Request
             } elseif (isset($_SERVER['ORIG_SCRIPT_NAME']) && basename($_SERVER['ORIG_SCRIPT_NAME']) === $scriptName) {
                 $this->_scriptUrl = $this->fixScriptUrlPath($_SERVER['ORIG_SCRIPT_NAME'], $scriptFile);
             } elseif (isset($_SERVER['PHP_SELF']) && ($pos = strpos($_SERVER['PHP_SELF'], '/' . $scriptName)) !== false) {
-                $this->_scriptUrl = substr($_SERVER['SCRIPT_NAME'], 0, $pos) . '/' . $scriptName;
+                $this->_scriptUrl = $this->fixScriptUrlPath(substr($_SERVER['SCRIPT_NAME'], 0, $pos) . '/' . $scriptName, $scriptFile);
             } elseif (!empty($_SERVER['DOCUMENT_ROOT']) && strpos($scriptFile, $_SERVER['DOCUMENT_ROOT']) === 0) {
                 $this->_scriptUrl = str_replace([$_SERVER['DOCUMENT_ROOT'], '\\'], ['', '/'], $scriptFile);
             } else {
@@ -2066,6 +2069,14 @@ class Request extends \yii\base\Request
      * Returns the longest leading path of the candidate that the script file path ends with, dropping any trailing path
      * info so the result stays consistent with the actual entry script location.
      *
+     * When the server reports an alias through `CONTEXT_PREFIX` and `CONTEXT_DOCUMENT_ROOT`, as Apache does, and the
+     * candidate starts with the URL they give for the script file, returns that URL: it is exact even when a directory
+     * is named like the entry script.
+     *
+     * When the script file path ends with none of them (an alias, or a case-insensitive file system where the URL case
+     * differs from the file case), returns the candidate up to its first segment equal to the entry script name,
+     * ignoring case, so the appended path info is dropped as well.
+     *
      * @param string $scriptUrl candidate entry script URL.
      * @param string $scriptFile entry script file path.
      *
@@ -2075,8 +2086,24 @@ class Request extends \yii\base\Request
     {
         $scriptFile = str_replace('\\', '/', $scriptFile);
 
+        // Apache reports how an alias maps a URL prefix to a directory or a file. Both values come from the server
+        // configuration, so together with the script file path they give the exact entry script URL.
+        if (isset($_SERVER['CONTEXT_PREFIX'], $_SERVER['CONTEXT_DOCUMENT_ROOT'])) {
+            $root = rtrim(str_replace('\\', '/', $_SERVER['CONTEXT_DOCUMENT_ROOT']), '/');
+
+            // the file system may be case-insensitive, so both comparisons ignore case and the casing of the URL is
+            // kept
+            if (stripos($scriptFile . '/', $root . '/') === 0) {
+                $candidate = rtrim($_SERVER['CONTEXT_PREFIX'], '/') . substr($scriptFile, strlen($root));
+
+                if (stripos($scriptUrl . '/', $candidate . '/') === 0) {
+                    return substr($scriptUrl, 0, strlen($candidate));
+                }
+            }
+        }
+
         // Walk the leading path segments of the candidate from longest to shortest and return the first one the script
-        // file path ends with; any trailing path info is dropped.
+        // file path ends with, ignoring case as the file system may; any trailing path info is dropped.
         for ($end = strlen($scriptUrl); $end > 0; $end--) {
             if ($end < strlen($scriptUrl) && $scriptUrl[$end] !== '/') {
                 continue;
@@ -2084,11 +2111,21 @@ class Request extends \yii\base\Request
 
             $candidate = substr($scriptUrl, 0, $end);
 
-            if (substr($scriptFile, -strlen($candidate)) === $candidate) {
+            if (strcasecmp(substr($scriptFile, -strlen($candidate)), $candidate) === 0) {
                 return $candidate;
             }
         }
 
-        return $scriptUrl;
+        // The URL path is not a suffix of the file path, so it cannot confirm where the entry script ends. Path info is
+        // always appended after the entry script segment, so cutting at the first segment named like the script keeps
+        // it out; backslashes count as separators, as they do for basename() on Windows.
+        $scriptName = basename($scriptFile);
+        $pos = stripos('/' . str_replace('\\', '/', $scriptUrl) . '/', "/{$scriptName}/");
+
+        if ($scriptName === '' || $pos === false) {
+            return $scriptUrl;
+        }
+
+        return substr($scriptUrl, 0, $pos + strlen($scriptName));
     }
 }

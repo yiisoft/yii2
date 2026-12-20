@@ -233,6 +233,18 @@ class DateValidatorTest extends TestCase
         $this->assertFalse($model->hasErrors('attr_date'));
     }
 
+    public function testIntlFallbackPreservesRequiredPhpDateFields(): void
+    {
+        $validator = new DateValidator(['format' => 'php:Y-m-d H:i:s.u', 'strictDateFormat' => true]);
+        $this->assertFalse($validator->validate('2025-03-11 12:15:22.'));
+
+        $validator->format = 'php:d M Y H:i:s.u';
+        $this->assertFalse($validator->validate('11 Mar 2025 12:15:22.'));
+
+        $validator->format = 'php:Y-m-dS';
+        $this->assertFalse($validator->validate('2025-03-11'));
+    }
+
     /**
      * Values produced by Formatter for `php:` formats use intl and may contain localized
      * month names that the PHP parser can't read, so intl is used as a fallback.

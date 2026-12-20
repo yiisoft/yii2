@@ -40,7 +40,7 @@ class FileValidator extends Validator
     /**
      * @var bool|null whether to check file type (extension) with mime-type. If extension produced by
      * file mime-type check differs from uploaded file extension, the file will be considered as invalid.
-     * By default, this is set to true if [[extensions]] is set to a non-empty value, and set to false if not.
+     * When null, the check runs only if [[extensions]] is non-empty at validation time.
      * @see mimeTypeMismatch for the customized message for mismatches.
      */
     public $checkExtensionByMimeType = null;
@@ -216,9 +216,6 @@ class FileValidator extends Validator
         } else {
             $this->mimeTypes = array_map('strtolower', $this->mimeTypes);
         }
-        if ($this->checkExtensionByMimeType === null) {
-            $this->checkExtensionByMimeType = $this->extensions !== [];
-        }
     }
 
     /**
@@ -296,9 +293,9 @@ class FileValidator extends Validator
                             'formattedLimit' => Yii::$app->formatter->asShortSize($this->minSize),
                         ],
                     ];
-                } elseif (($this->extensions !== [] || $this->checkExtensionByMimeType) && !$this->validateExtension($value)) {
-                    if ($this->extensions !== []) {
-                        return [$this->wrongExtension, ['file' => $value->name, 'extensions' => implode(', ', $this->extensions)]];
+                } elseif ((!empty($this->extensions) || $this->checkExtensionByMimeType) && !$this->validateExtension($value)) {
+                    if (!empty($this->extensions)) {
+                        return [$this->wrongExtension, ['file' => $value->name, 'extensions' => implode(', ', (array) $this->extensions)]];
                     }
                     return [$this->mimeTypeMismatch, ['file' => $value->name]];
                 } elseif (!empty($this->mimeTypes) && !$this->validateMimeType($value)) {
@@ -382,7 +379,7 @@ class FileValidator extends Validator
     {
         $extension = mb_strtolower($file->extension, 'UTF-8');
 
-        if ($this->checkExtensionByMimeType) {
+        if ($this->checkExtensionByMimeType ?? !empty($this->extensions)) {
             $mimeType = FileHelper::getMimeType($file->tempName, null, false);
             if ($mimeType === null) {
                 return false;
@@ -455,7 +452,7 @@ class FileValidator extends Validator
             $options['extensions'] = $this->extensions;
             $options['wrongExtension'] = $this->formatMessage($this->wrongExtension, [
                 'attribute' => $label,
-                'extensions' => implode(', ', $this->extensions),
+                'extensions' => implode(', ', (array) $this->extensions),
             ]);
         }
 

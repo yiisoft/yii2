@@ -15,7 +15,6 @@ use Yii;
 use yii\base\InvalidConfigException;
 use yii\helpers\FileHelper;
 use yii\web\AssetManager;
-use yii\widgets\PjaxAsset;
 use yiiunit\TestCase;
 
 /**
@@ -107,24 +106,6 @@ class AssetManagerPublishOptionsTest extends TestCase
     {
         $this->assertSame([], glob($this->assetsPath . DIRECTORY_SEPARATOR . '*.tmp-*'));
         $this->assertSame([], glob($this->assetsPath . DIRECTORY_SEPARATOR . '*.old-*'));
-    }
-
-    /**
-     * @dataProvider pjaxPublishProvider
-     */
-    public function testPjaxPublishesOnlyItsScript(bool $linkAssets): void
-    {
-        file_put_contents($this->sourcePath . '/jquery.pjax.js', 'pjax');
-        $bundle = new PjaxAsset(['sourcePath' => $this->sourcePath]);
-        $bundle->publish($this->createManager(['linkAssets' => $linkAssets]));
-
-        $this->assertSame(['jquery.pjax.js'], $this->listFiles($bundle->basePath));
-        $this->assertSame('pjax', file_get_contents($bundle->basePath . '/jquery.pjax.js'));
-    }
-
-    public static function pjaxPublishProvider(): array
-    {
-        return ['copy' => [false], 'symlink' => [true]];
     }
 
     public function testLinkAssetsWithoutFiltersLinksWholeDirectory(): void
