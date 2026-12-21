@@ -2202,6 +2202,53 @@ abstract class ActiveRecordTest extends DatabaseTestCase
         $this->assertEquals(1, sizeof($order->orderItems));
     }
 
+    public function testArrayAccessForPublicProperty(): void
+    {
+        $customer = new Customer();
+        foreach (['Some annotation', null, false, 0, '0', ''] as $value) {
+            $customer->status2 = $value;
+            $this->assertSame($value, $customer['status2']);
+            $this->assertSame(isset($customer->status2), isset($customer['status2']));
+            $this->assertSame(empty($customer->status2), empty($customer['status2']));
+        }
+    }
+
+    public function testArrayAccessForAttributesAndRelations(): void
+    {
+        $customer = new Customer();
+        $this->assertFalse(isset($customer['id']));
+        $this->assertTrue(empty($customer['id']));
+
+        $customer->id = 1;
+        $customer->status = 0;
+        $this->assertTrue(isset($customer['id']));
+        $this->assertFalse(empty($customer['id']));
+        $this->assertTrue(isset($customer['status']));
+        $this->assertTrue(empty($customer['status']));
+        $this->assertTrue(isset($customer['orders']));
+        $this->assertFalse(empty($customer['orders']));
+    }
+
+    public function testArrayAccessForUnreadableProperties(): void
+    {
+        $customer = new class extends Customer {
+            public function setWriteOnly($value): void
+            {
+                $this->status2 = $value;
+            }
+
+            public function getInvalidRelation(): ActiveQuery
+            {
+                return $this->hasMany(Order::class, ['customer_id' => 'id'])->via('missingRelation');
+            }
+        };
+
+        foreach (['missing', 'writeOnly', 'invalidRelation'] as $name) {
+            $this->assertFalse(isset($customer[$name]), $name);
+            $this->assertTrue(empty($customer[$name]), $name);
+        }
+    }
+
     public function testIssetThrowable(): void
     {
         $cat = new Cat();
