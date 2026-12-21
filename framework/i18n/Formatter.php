@@ -1131,9 +1131,15 @@ class Formatter extends Component
             return $this->asIntegerStringFallback((string) $value);
         }
 
-        if (is_float($normalizedValue) && is_finite($normalizedValue) && abs($normalizedValue) >= PHP_INT_MAX) {
+        if (
+            is_float($normalizedValue)
+            && is_finite($normalizedValue)
+            && ($normalizedValue < PHP_INT_MIN || $normalizedValue >= -(float) PHP_INT_MIN)
+        ) {
             // The value does not fit into an integer, e.g. "1e19".
-            return $this->asIntegerStringFallback(number_format($normalizedValue, 0, '.', ''));
+            $integerPart = $normalizedValue < 0 ? ceil($normalizedValue) : floor($normalizedValue);
+
+            return $this->asIntegerStringFallback(number_format($integerPart, 0, '.', ''));
         }
 
         if ($this->_intlLoaded) {
