@@ -132,6 +132,7 @@ action: route to action
 --color: whether to enable ANSI color in the output.If not set, ANSI color will only be enabled for terminals that support it.
 --help: whether to display help information about current command.
 --silent-exit-on-exception: if true - script finish with `ExitCode\:\:OK` in case of exception.false - `ExitCode\:\:UNSPECIFIED_ERROR`.Default\: `YII_ENV_TEST`
+--program-status: whether to report the command status to the terminal with the program statusprotocol (OSC 7501). The reports are written only when the output stream is an interactiveterminal, so redirected output is unaffected. `null` means the decision is left to theterminal capabilities, as with [[color]].
 
 STRING
             , $result);
