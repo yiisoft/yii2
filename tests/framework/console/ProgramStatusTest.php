@@ -408,7 +408,7 @@ PHP;
 
         $controller->written = '';
         $controller->getStatusReporter()->reset();
-        $this->assertSame(0, $controller->actionTo(200));
+        $this->assertSame(0, $controller->actionTo('200'));
         $this->assertStringContainsString(
             "\033]7501;state=done:msg=" . base64_encode('nothing to migrate') . "\x07",
             $controller->written
