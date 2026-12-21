@@ -61,6 +61,7 @@ class IpHelperTest extends TestCase
     public function testIpv6ExpandingWithInvalidValue(): void
     {
         try {
+            // @phpstan-ignore staticMethod.resultUnused (The call is only needed to trigger the PHP warning, which is converted to an exception)
             IpHelper::expandIPv6('fa01::1/64');
             $this->addToAssertionCount(1);
         } catch (Exception $exception) {

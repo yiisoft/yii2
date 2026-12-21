@@ -3,7 +3,7 @@ includes:
     - phpstan-baseline.neon
 
 parameters:
-    level: 4
+    level: 6
 
     treatPhpDocTypesAsCertain: false
     reportIgnoresWithoutComments: true
@@ -43,6 +43,14 @@ parameters:
             message: '#^Call to yii\\test\\Fixture\:\:unload\(\) on a separate line has no effect\.$#'
             identifier: staticMethod.resultUnused
         -
-            # `BaseHtmlPurifier::configure()` is an empty hook meant to be overridden in `HtmlPurifier`, so `static::configure()` calls are intentional
-            message: '#^Call to yii\\helpers\\BaseHtmlPurifier\:\:configure\(\) on a separate line has no effect\.$#'
-            identifier: staticMethod.resultUnused
+            # TODO: add missing types
+            identifier: missingType.return
+        -
+            # TODO: make iterable types more precise
+            identifier: missingType.iterableValue
+        -
+            # TODO: add missing types
+            identifier: missingType.parameter
+        -
+            # TODO: add missing types
+            identifier: missingType.property

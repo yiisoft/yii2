@@ -218,6 +218,9 @@ STRING
 }
 
 
+/**
+ * @extends HelpController<Module>
+ */
 class BufferedHelpController extends HelpController
 {
     use StdOutBufferControllerTrait;

@@ -15,6 +15,9 @@ use yii\base\Component;
 use yii\base\Event;
 use yii\base\InvalidConfigException;
 use yii\base\UnknownMethodException;
+use yii\behaviors\AttributeTypecastBehavior;
+use yiiunit\data\base\ForwardingHandlerSentinel;
+use yiiunit\data\base\StringHandlerBehavior;
 use yiiunit\TestCase;
 
 function globalEventHandler($event)
@@ -59,9 +62,9 @@ class ComponentTest extends TestCase
         $behavior = new NewBehavior();
         $component->attachBehavior('a', $behavior);
         $this->assertSame($behavior, $component->getBehavior('a'));
-        $component->on('test', 'fake');
+        $component->on('test', static fn () => null);
         $this->assertTrue($component->hasEventHandlers('test'));
-        $component->on('*', 'fakeWildcard');
+        $component->on('*', static fn () => null);
         $this->assertTrue($component->hasEventHandlers('foo'));
 
         $clone = clone $component;
@@ -179,7 +182,7 @@ class ComponentTest extends TestCase
     public function testOn(): void
     {
         $this->assertFalse($this->component->hasEventHandlers('click'));
-        $this->component->on('click', 'foo');
+        $this->component->on('click', static fn () => null);
         $this->assertTrue($this->component->hasEventHandlers('click'));
 
         $this->assertFalse($this->component->hasEventHandlers('click2'));
@@ -194,17 +197,21 @@ class ComponentTest extends TestCase
      */
     public function testOff(): void
     {
+        $handler1 = static fn () => null;
+        $handler2 = static fn () => null;
+        $handler3 = static fn () => null;
+
         $this->assertFalse($this->component->hasEventHandlers('click'));
-        $this->component->on('click', 'foo');
+        $this->component->on('click', $handler1);
         $this->assertTrue($this->component->hasEventHandlers('click'));
-        $this->component->off('click', 'foo');
+        $this->component->off('click', $handler1);
         $this->assertFalse($this->component->hasEventHandlers('click'));
 
-        $this->component->on('click2', 'foo');
-        $this->component->on('click2', 'foo2');
-        $this->component->on('click2', 'foo3');
+        $this->component->on('click2', $handler1);
+        $this->component->on('click2', $handler2);
+        $this->component->on('click2', $handler3);
         $this->assertTrue($this->component->hasEventHandlers('click2'));
-        $this->component->off('click2', 'foo3');
+        $this->component->off('click2', $handler3);
         $this->assertTrue($this->component->hasEventHandlers('click2'));
         $this->component->off('click2');
         $this->assertFalse($this->component->hasEventHandlers('click2'));
@@ -246,7 +253,7 @@ class ComponentTest extends TestCase
     public function testOnWildcard(): void
     {
         $this->assertFalse($this->component->hasEventHandlers('group.click'));
-        $this->component->on('group.*', 'foo');
+        $this->component->on('group.*', static fn () => null);
         $this->assertTrue($this->component->hasEventHandlers('group.click'));
         $this->assertFalse($this->component->hasEventHandlers('category.click'));
     }
@@ -257,19 +264,23 @@ class ComponentTest extends TestCase
      */
     public function testOffWildcard(): void
     {
+        $handler1 = static fn () => null;
+        $handler2 = static fn () => null;
+        $handler3 = static fn () => null;
+
         $this->assertFalse($this->component->hasEventHandlers('group.click'));
-        $this->component->on('group.*', 'foo');
+        $this->component->on('group.*', $handler1);
         $this->assertTrue($this->component->hasEventHandlers('group.click'));
-        $this->component->off('*', 'foo');
+        $this->component->off('*', $handler1);
         $this->assertTrue($this->component->hasEventHandlers('group.click'));
-        $this->component->off('group.*', 'foo');
+        $this->component->off('group.*', $handler1);
         $this->assertFalse($this->component->hasEventHandlers('group.click'));
 
-        $this->component->on('category.*', 'foo');
-        $this->component->on('category.*', 'foo2');
-        $this->component->on('category.*', 'foo3');
+        $this->component->on('category.*', $handler1);
+        $this->component->on('category.*', $handler2);
+        $this->component->on('category.*', $handler3);
         $this->assertTrue($this->component->hasEventHandlers('category.click'));
-        $this->component->off('category.*', 'foo3');
+        $this->component->off('category.*', $handler3);
         $this->assertTrue($this->component->hasEventHandlers('category.click'));
         $this->component->off('category.*');
         $this->assertFalse($this->component->hasEventHandlers('category.click'));
@@ -309,10 +320,10 @@ class ComponentTest extends TestCase
     {
         $this->assertFalse($this->component->hasEventHandlers('click'));
 
-        $this->component->on('click', 'foo');
+        $this->component->on('click', static fn () => null);
         $this->assertTrue($this->component->hasEventHandlers('click'));
 
-        $this->component->on('*', 'foo');
+        $this->component->on('*', static fn () => null);
         $this->assertTrue($this->component->hasEventHandlers('some'));
     }
 
@@ -587,6 +598,197 @@ class ComponentTest extends TestCase
 
         $this->component->attachBehavior('a', $behavior2);
         $this->assertSame($behavior2, $this->component->getBehavior('a'));
+    }
+
+    /**
+     * @dataProvider forwardingEventHandlerProvider
+     *
+     * @param string $property component property used to attach the handler through the `on` syntax.
+     * @param mixed $handler forwarding-call handler that must be rejected.
+     */
+    public function testThrowInvalidConfigExceptionForForwardingEventHandler(string $property, $handler): void
+    {
+        $component = new NewComponent();
+
+        $this->expectException(InvalidConfigException::class);
+        $this->expectExceptionMessage(
+            'An event handler attached through the "on" syntax cannot reference "self", "static", or "parent".',
+        );
+
+        $component->{$property} = $handler;
+    }
+
+    public function testThrowInvalidConfigExceptionWhenWildcardForwardingHandlerTargetsAttachedBehavior(): void
+    {
+        ForwardingHandlerSentinel::$executed = false;
+
+        $component = new NewComponent();
+
+        // @phpstan-ignore property.notFound (since the property contains a space in its name)
+        $component->{'as xxx'} = [
+            '__class' => AttributeTypecastBehavior::class,
+            '__construct()' => [
+                [
+                    'attributeTypes' => [
+                        'typecastBeforeSave' => [ForwardingHandlerSentinel::class, 'boom'],
+                    ],
+                    'typecastBeforeSave' => 'payload',
+                ],
+            ],
+        ];
+
+        $this->assertInstanceOf(
+            AttributeTypecastBehavior::class,
+            $component->getBehavior('xxx'),
+            'Legitimate behavior must still attach.',
+        );
+
+        try {
+            // @phpstan-ignore property.notFound (since the property contains a space in its name)
+            $component->{'on *'} = 'self::beforeSave';
+
+            $this->fail('Expected exception ' . InvalidConfigException::class . " wasn't thrown");
+        } catch (InvalidConfigException $e) {
+            $this->assertSame(
+                'An event handler attached through the "on" syntax cannot reference "self", "static", or "parent".',
+                $e->getMessage(),
+                'Message must name the rejected reference.',
+            );
+        }
+
+        $component->trigger('xxx');
+
+        $this->assertFalse(
+            ForwardingHandlerSentinel::$executed,
+            'Attacker callable must not run.',
+        );
+    }
+
+    public function testEventHandlerWithGlobalFunctionStillAttaches(): void
+    {
+        $component = new NewComponent();
+
+        // @phpstan-ignore property.notFound (since the property contains a space in its name)
+        $component->{'on click'} = 'yiiunit\framework\base\globalEventHandler';
+
+        $component->trigger('click');
+
+        $this->assertTrue(
+            $component->eventHandled,
+            'Global function handler must fire.',
+        );
+    }
+
+    public function testEventHandlerWithClosureStillAttaches(): void
+    {
+        $component = new NewComponent();
+
+        $fired = false;
+
+        // @phpstan-ignore property.notFound (since the property contains a space in its name)
+        $component->{'on click'} = static function ($event) use (&$fired): void {
+            $fired = true;
+        };
+
+        $component->trigger('click');
+
+        $this->assertTrue(
+            $fired,
+            'Closure handler must fire.',
+        );
+    }
+
+    public function testEventHandlerWithStaticMethodArrayStillAttaches(): void
+    {
+        $component = new NewComponent();
+
+        // @phpstan-ignore property.notFound (since the property contains a space in its name)
+        $component->{'on click'} = [ForwardingHandlerSentinel::class, 'markHandled'];
+
+        $component->trigger('click');
+
+        $this->assertTrue(
+            $component->eventHandled,
+            'Static-method array handler must fire.',
+        );
+    }
+
+    public function testEventHandlerWithStaticMethodStringStillAttaches(): void
+    {
+        $component = new NewComponent();
+
+        // @phpstan-ignore property.notFound (since the property contains a space in its name)
+        $component->{'on click'} = ForwardingHandlerSentinel::class . '::markHandled';
+
+        $component->trigger('click');
+
+        $this->assertTrue(
+            $component->eventHandled,
+            'Static-method string handler must fire.',
+        );
+    }
+
+    public function testEventHandlerWithObjectMethodStillAttaches(): void
+    {
+        $component = new NewComponent();
+
+        $handlerObject = new ForwardingHandlerSentinel();
+
+        // @phpstan-ignore property.notFound (since the property contains a space in its name)
+        $component->{'on click'} = [$handlerObject, 'markHandledInstance'];
+
+        $component->trigger('click');
+
+        $this->assertTrue(
+            $component->eventHandled,
+            'Object-method handler must fire.',
+        );
+    }
+
+    public function testWildcardEventHandlerWithLegitimateHandlerStillWorks(): void
+    {
+        $component = new NewComponent();
+
+        // @phpstan-ignore property.notFound (since the property contains a space in its name)
+        $component->{'on *'} = 'yiiunit\framework\base\globalEventHandler';
+
+        $component->trigger('anyEvent');
+
+        $this->assertTrue(
+            $component->eventHandled,
+            'Wildcard must still match any event.',
+        );
+    }
+
+    public function testBehaviorAutoAttachedStringHandlerStillWorks(): void
+    {
+        $component = new NewComponent();
+
+        $component->attachBehavior('stringHandler', new StringHandlerBehavior());
+        $component->trigger('ping');
+
+        $this->assertTrue(
+            $component->eventHandled,
+            'Behavior string handler must fire.',
+        );
+    }
+
+    public static function forwardingEventHandlerProvider(): array
+    {
+        return [
+            'leading-backslash self string' => ['on *', '\\self::beforeSave'],
+            'mixed-case static string' => ['on *', 'Static::beforeSave'],
+            'parent array, wildcard event' => ['on *', ['parent', 'beforeSave']],
+            'parent string, wildcard event' => ['on *', 'parent::beforeSave'],
+            'self array, named event' => ['on click', ['self', 'beforeSave']],
+            'self array, wildcard event' => ['on *', ['self', 'beforeSave']],
+            'self string, named event' => ['on click', 'self::beforeSave'],
+            'self string, wildcard event' => ['on *', 'self::beforeSave'],
+            'static array, wildcard event' => ['on *', ['static', 'beforeSave']],
+            'static string, wildcard event' => ['on *', 'static::beforeSave'],
+            'uppercase self string' => ['on *', 'SELF::beforeSave'],
+            'whitespace-padded self string' => ['on *', ' self::beforeSave '],
+        ];
     }
 }
 
