@@ -128,6 +128,8 @@ class FormatterNumberTest extends TestCase
         $this->assertSame('0', $this->formatter->asInteger('1e-2'));
         $this->assertSame('5', $this->formatter->asInteger(' 5'));
         $this->assertSame('5', $this->formatter->asInteger("\n5"));
+        $this->assertSame('10,000,000,000,000,000,000', $this->formatter->asInteger('1e19'));
+        $this->assertSame('-10,000,000,000,000,000,000', $this->formatter->asInteger('-1e19'));
 
         $this->assertSame('1,000.00', $this->formatter->asDecimal('1e3'));
         $this->assertSame('0.01', $this->formatter->asDecimal('1e-2'));
@@ -147,6 +149,8 @@ class FormatterNumberTest extends TestCase
         $this->assertSame('0', $this->formatter->asInteger('1e-2'));
         $this->assertSame('5', $this->formatter->asInteger(' 5'));
         $this->assertSame('5', $this->formatter->asInteger("\n5"));
+        $this->assertSame('10,000,000,000,000,000,000', $this->formatter->asInteger('1e19'));
+        $this->assertSame('-10,000,000,000,000,000,000', $this->formatter->asInteger('-1e19'));
 
         $this->assertSame('1,000', $this->formatter->asDecimal('1e3'));
         $this->assertSame('0.01', $this->formatter->asDecimal('1e-2'));

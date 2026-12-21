@@ -1131,6 +1131,11 @@ class Formatter extends Component
             return $this->asIntegerStringFallback((string) $value);
         }
 
+        if (is_float($normalizedValue) && is_finite($normalizedValue) && abs($normalizedValue) >= PHP_INT_MAX) {
+            // The value does not fit into an integer, e.g. "1e19".
+            return $this->asIntegerStringFallback(number_format($normalizedValue, 0, '.', ''));
+        }
+
         if ($this->_intlLoaded) {
             $f = $this->createNumberFormatter(NumberFormatter::DECIMAL, null, $options, $textOptions);
             $f->setAttribute(NumberFormatter::FRACTION_DIGITS, 0);
