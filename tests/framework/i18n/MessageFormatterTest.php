@@ -397,4 +397,25 @@ _MSG_
         $this->assertFalse($result);
         $this->assertNotEmpty($formatter->getErrorMessage());
     }
+
+    public function testFrameworkMessagesAreValidPatterns(): void
+    {
+        if (!extension_loaded('intl')) {
+            $this->markTestSkipped('intl not installed. Skipping.');
+        }
+
+        $invalid = [];
+
+        foreach (glob(__DIR__ . '/../../../framework/messages/*/yii.php') as $file) {
+            $language = basename(dirname($file));
+
+            foreach (require $file as $message => $translation) {
+                if ($translation !== '' && !\MessageFormatter::create($language, $translation) instanceof \MessageFormatter) {
+                    $invalid[] = "$language: $message";
+                }
+            }
+        }
+
+        $this->assertSame([], $invalid);
+    }
 }

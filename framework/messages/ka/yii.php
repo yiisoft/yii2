@@ -63,7 +63,7 @@ return [
     'The image "{file}" is too small. The width cannot be smaller than {limit, number} {limit, plural, one{pixel} other{pixels}}.' => 'ფაილი «{file}» ძალიან პატარაა. სიგანე უნდა აღემატებოდეს {limit, number} {limit, plural, one{პიქსელს} few{პიქსელს} many{პიქსელს} other{პიქსელს}}.',
     'The requested view "{name}" was not found.' => 'მოთხოვნილი წარმოდგენის "{name}" ფაილი ვერ მოიძებნა.',
     'The verification code is incorrect.' => 'არასწორი შემამოწმებელი კოდი.',
-    'Total <b>{count, number}</b> {count, plural, one{item} other{items}}.' => 'სულ <b>{count, number}</b> {count, plural, one{ჩანაწერი} few{ჩანაწერი} many{ჩანაწერი}} other{ჩანაწერი}}.',
+    'Total <b>{count, number}</b> {count, plural, one{item} other{items}}.' => 'სულ <b>{count, number}</b> {count, plural, one{ჩანაწერი} few{ჩანაწერი} many{ჩანაწერი} other{ჩანაწერი}}.',
     'Unable to verify your data submission.' => 'ვერ მოხერხდა გადაცემული მონაცემების შემოწმება.',
     'Unknown alias: -{name}' => '',
     'Unknown filter attribute "{attribute}"' => '',
