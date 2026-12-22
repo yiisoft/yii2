@@ -170,4 +170,35 @@ class PHPMessageControllerTest extends BaseMessageControllerTest
             $this->assertFileDoesNotExist($filePath);
         }
     }
+
+    public function testMergeWithNumericMessages(): void
+    {
+        $category = 'test_numeric_category';
+
+        $this->saveMessages(['404' => 'Not found', '500' => 'Server error'], $category);
+
+        $this->createSourceFile("Yii::t('{$category}', '404'); Yii::t('{$category}', 'new message'); Yii::t('{$category}', '2026');");
+
+        $this->saveConfigFile($this->getConfig(['removeUnused' => false]));
+        $out = $this->runMessageControllerAction('extract', [$this->configFileName]);
+
+        $messages = $this->loadMessages($category);
+        $this->assertEquals(
+            ['404' => 'Not found', '500' => '@@Server error@@', '2026' => '', 'new message' => ''],
+            $messages,
+            "Numeric messages are lost. Command output:\n\n" . $out
+        );
+    }
+
+    public function testNothingToSaveWithNumericMessages(): void
+    {
+        $category = 'test_numeric_category2';
+        $this->createSourceFile("Yii::t('{$category}', '404'); Yii::t('{$category}', 'test message');");
+
+        $this->saveConfigFile($this->getConfig());
+        $this->runMessageControllerAction('extract', [$this->configFileName]);
+        $out = $this->runMessageControllerAction('extract', [$this->configFileName]);
+
+        $this->assertStringContainsString('Nothing to save', $out);
+    }
 }
