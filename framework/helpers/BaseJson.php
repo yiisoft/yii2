@@ -14,6 +14,16 @@ use yii\base\Model;
 use yii\web\JsExpression;
 use yii\web\JsonResponseFormatter;
 
+use function count;
+use function is_array;
+use function is_object;
+use function json_encode;
+use function json_last_error;
+use function restore_error_handler;
+use function set_error_handler;
+use function strtr;
+use function uniqid;
+
 /**
  * BaseJson provides concrete implementation for [[Json]].
  *
@@ -212,7 +222,12 @@ class BaseJson
         if (is_array($data)) {
             foreach ($data as $key => $value) {
                 if (is_array($value) || is_object($value)) {
-                    $data[$key] = static::processData($value, $expressions, $expPrefix);
+                    $processed = static::processData($value, $expressions, $expPrefix);
+
+                    // writing an unchanged value back would make PHP copy the whole array
+                    if ($processed !== $value) {
+                        $data[$key] = $processed;
+                    }
                 }
             }
         }
