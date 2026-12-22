@@ -383,6 +383,9 @@ class IpValidator extends Validator
             }
 
             if ($this->expandIPv6) {
+                if (!$this->isConvertible($ip)) {
+                    return [$this->message, []];
+                }
                 $ip = $this->expandIPv6($ip);
             }
         } else {
@@ -402,6 +405,9 @@ class IpValidator extends Validator
             }
         }
 
+        if (!empty($this->ranges) && !$this->isConvertible($ip)) {
+            return [$this->message, []];
+        }
         if (!$this->isAllowed($ip, $cidr)) {
             return [$this->notInRange, []];
         }
@@ -413,6 +419,19 @@ class IpValidator extends Validator
         }
 
         return $result;
+    }
+
+    /**
+     * Checks whether the IP address can be converted to its binary representation.
+     *
+     * The patterns also accept addresses that PHP can not convert, e.g. `010.0.0.1` or `fe80::1%eth0`.
+     *
+     * @param string $ip
+     * @return bool
+     */
+    private function isConvertible($ip)
+    {
+        return filter_var($ip, FILTER_VALIDATE_IP) !== false;
     }
 
     /**
