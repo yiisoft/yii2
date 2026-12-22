@@ -9,6 +9,9 @@
 namespace yiiunit\framework\web;
 
 use SplStack;
+use yii\data\ArrayDataProvider;
+use yii\rest\Serializer;
+use yii\web\Request;
 use yii\web\XmlResponseFormatter;
 use yiiunit\framework\web\stubs\ModelStub;
 use yiiunit\base\web\BaseFormatter;
@@ -179,5 +182,53 @@ class XmlResponseFormatterTest extends BaseFormatter
         $this->response->data = new Post(123, 'abc');
         $formatter->format($this->response);
         $this->assertEquals(self::$xmlHead . "<response><post><id>123</id><title>abc</title></post></response>\n", $this->response->content);
+    }
+
+    /**
+     * An array of models and a data provider must have the same XML output in a REST response.
+     *
+     * @see https://github.com/yiisoft/yii2/issues/10880
+     */
+    public function testRestCollectionTags(): void
+    {
+        $models = [
+            new ModelStub(['id' => 1, 'title' => 'abc']),
+            new ModelStub(['id' => 2, 'title' => 'def']),
+        ];
+
+        $serializer = new Serializer(
+            [
+                'request' => new Request(),
+                'response' => $this->response,
+            ],
+        );
+
+        $expected = self::$xmlHead . '<response><item><id>1</id><title>abc</title></item>'
+            . "<item><id>2</id><title>def</title></item></response>\n";
+
+        $this->response->data = $serializer->serialize($models);
+        $this->formatter->format($this->response);
+
+        self::assertEquals(
+            $expected,
+            $this->response->content,
+            'Array of models must render item tags.',
+        );
+
+        $this->response->data = $serializer->serialize(
+            new ArrayDataProvider(
+                [
+                    'allModels' => $models,
+                    'pagination' => false,
+                ],
+            ),
+        );
+        $this->formatter->format($this->response);
+
+        self::assertEquals(
+            $expected,
+            $this->response->content,
+            'Data provider must render the same tags.',
+        );
     }
 }

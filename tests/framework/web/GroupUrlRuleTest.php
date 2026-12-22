@@ -218,6 +218,42 @@ class GroupUrlRuleTest extends TestCase
                     ],
                 ],
             ],
+            // https://github.com/yiisoft/yii2/issues/10231
+            [
+                'nested REST rule with its own prefix',
+                [
+                    'prefix' => 'admin',
+                    'rules' => [
+                        ['class' => 'yii\rest\UrlRule', 'prefix' => 'admin', 'controller' => ['posts' => 'admin/post']],
+                        'login' => 'user/login',
+                    ],
+                ],
+                [
+                    ['admin/post/index', [], 'admin/posts', UrlRule::CREATE_STATUS_SUCCESS],
+                    ['admin/post/view', ['id' => 5], 'admin/posts/5', UrlRule::CREATE_STATUS_SUCCESS],
+                    ['admin/user/login', [], 'admin/login', UrlRule::CREATE_STATUS_SUCCESS],
+                    ['post/index', [], false, UrlRule::CREATE_STATUS_ROUTE_MISMATCH],
+                ],
+            ],
+            [
+                'nested group rule with its own prefix',
+                [
+                    'prefix' => 'admin',
+                    'rules' => [
+                        [
+                            'class' => 'yii\web\GroupUrlRule',
+                            'prefix' => 'admin/shop',
+                            'rules' => ['orders' => 'order/index'],
+                        ],
+                        'login' => 'user/login',
+                    ],
+                ],
+                [
+                    ['admin/shop/order/index', [], 'admin/shop/orders', UrlRule::CREATE_STATUS_SUCCESS],
+                    ['admin/user/login', [], 'admin/login', UrlRule::CREATE_STATUS_SUCCESS],
+                    ['shop/order/index', [], false, UrlRule::CREATE_STATUS_ROUTE_MISMATCH],
+                ],
+            ],
         ];
     }
 
@@ -312,6 +348,44 @@ class GroupUrlRuleTest extends TestCase
                     ['_/logout.html', 'admin/user/logout'],
                     ['_/logout', false],
                     ['_/create.html', false],
+                ],
+            ],
+            // https://github.com/yiisoft/yii2/issues/10231
+            [
+                'nested REST rule with its own prefix',
+                [
+                    'prefix' => 'admin',
+                    'rules' => [
+                        ['class' => 'yii\rest\UrlRule', 'prefix' => 'admin', 'controller' => ['posts' => 'admin/post']],
+                        'login' => 'user/login',
+                    ],
+                ],
+                [
+                    ['admin/posts', 'admin/post/index'],
+                    ['admin/posts/5', 'admin/post/view', ['id' => 5]],
+                    ['admin/login', 'admin/user/login'],
+                    ['admin/create', false],
+                    ['posts', false],
+                ],
+            ],
+            [
+                'nested group rule with its own prefix',
+                [
+                    'prefix' => 'admin',
+                    'rules' => [
+                        [
+                            'class' => 'yii\web\GroupUrlRule',
+                            'prefix' => 'admin/shop',
+                            'rules' => ['orders' => 'order/index'],
+                        ],
+                        'login' => 'user/login',
+                    ],
+                ],
+                [
+                    ['admin/shop/orders', 'admin/shop/order/index'],
+                    ['admin/login', 'admin/user/login'],
+                    ['admin/orders', false],
+                    ['shop/orders', false],
                 ],
             ],
         ];

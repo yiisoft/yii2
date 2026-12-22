@@ -1,0 +1,18 @@
+{
+    "$schema": "./vendor/phpbench/phpbench/phpbench.schema.json",
+    "runner.bootstrap": "vendor/autoload.php",
+    "runner.file_pattern": "*Bench.php",
+    "runner.path": "benchmarks/phpbench",
+    "runner.php_config": {
+        "memory_limit": "512M",
+        "opcache.enable_cli": 1,
+        "opcache.file_cache": "",
+        "opcache.file_cache_only": 0,
+        "opcache.file_update_protection": 0,
+        "opcache.jit": "disable"
+    },
+    "runner.progress": "plain",
+    "runner.retry_threshold": 10,
+    "runner.time_unit": "microseconds",
+    "storage.xml_storage_path": "tests/runtime/phpbench"
+}

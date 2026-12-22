@@ -8,8 +8,10 @@ parameters:
     treatPhpDocTypesAsCertain: false
 
     paths:
+        - benchmarks
         - build
         - framework
+        - tally.php
         - tests
 
     excludePaths:

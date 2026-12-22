@@ -19,6 +19,9 @@ use yii\web\Link;
 use yii\web\Request;
 use yii\web\Response;
 
+use function is_array;
+use function is_object;
+
 /**
  * Serializer converts resource objects and collections into array representation.
  *
@@ -145,7 +148,19 @@ class Serializer extends Component
      */
     public function serialize($data)
     {
-        if ($data instanceof Model && $data->hasErrors()) {
+        if (is_array($data)) {
+            // a subclass may override this method to convert scalar values, so they are skipped only in this class
+            $skipScalars = static::class === self::class;
+            $serializedArray = [];
+            foreach ($data as $key => $value) {
+                $serializedArray[$key] = $skipScalars && !is_array($value) && !is_object($value)
+                    ? $value
+                    : $this->serialize($value);
+            }
+            return $serializedArray;
+        } elseif (!is_object($data)) {
+            return $data;
+        } elseif ($data instanceof Model && $data->hasErrors()) {
             return $this->serializeModelErrors($data);
         } elseif ($data instanceof Arrayable) {
             return $this->serializeModel($data);
@@ -153,12 +168,6 @@ class Serializer extends Component
             return $data->jsonSerialize();
         } elseif ($data instanceof DataProviderInterface) {
             return $this->serializeDataProvider($data);
-        } elseif (is_array($data)) {
-            $serializedArray = [];
-            foreach ($data as $key => $value) {
-                $serializedArray[$key] = $this->serialize($value);
-            }
-            return $serializedArray;
         }
 
         return $data;
