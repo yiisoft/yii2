@@ -13,6 +13,8 @@ namespace yiiunit\framework\helpers\providers;
 use stdClass;
 use yii\web\JsExpression;
 
+use function str_repeat;
+
 /**
  * Data provider for {@see \yiiunit\framework\helpers\JsonTest} test cases.
  */
@@ -27,6 +29,10 @@ final class JsonProvider
         $object->id = 3;
 
         return [
+            'expression 64 levels deep' => [
+                self::nested(new JsExpression('run()'), 64),
+                str_repeat('{"a":', 64) . 'run()' . str_repeat('}', 64),
+            ],
             'empty arrays at every level' => [
                 [
                     'a' => [],
@@ -103,5 +109,20 @@ final class JsonProvider
                 '{"first":{"object":{"id":3}},"second":{"object":{"id":3}}}',
             ],
         ];
+    }
+
+    /**
+     * @param mixed $value Value to wrap.
+     * @param int $depth Number of arrays around the value.
+     *
+     * @return mixed Value inside `$depth` arrays, each under the key `a`.
+     */
+    private static function nested($value, int $depth)
+    {
+        for ($i = 0; $i < $depth; $i++) {
+            $value = ['a' => $value];
+        }
+
+        return $value;
     }
 }

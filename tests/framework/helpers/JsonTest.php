@@ -16,6 +16,7 @@ use DateTime;
 use DateTimeZone;
 use yii\helpers\Json;
 use yii\web\JsExpression;
+use yiiunit\data\helpers\NegativeZeroNormalizingJsonStub;
 use yiiunit\framework\helpers\providers\JsonProvider;
 use yiiunit\framework\helpers\stubs\JsonModel;
 use yiiunit\framework\web\Post;
@@ -181,6 +182,35 @@ PHP
             3,
             $object->id,
             'Encoding must not change the input object.',
+        );
+    }
+
+    public function testEncodeUsesConvertedRowWhenConversionReplacesReferencedInput(): void
+    {
+        $row = [];
+
+        $generator = (static function () use (&$row) {
+            // conversion replaces the row the caller still references.
+            $row = ['changed'];
+
+            yield 123;
+        })();
+
+        $row = [&$generator];
+
+        self::assertSame(
+            '{"row":[[123]]}',
+            Json::encode(['row' => &$row]),
+            'Row must be encoded with the values its conversion returned.',
+        );
+    }
+
+    public function testEncodeUsesValueReturnedBySubclassWhenItComparesAsIdentical(): void
+    {
+        self::assertSame(
+            '[{"zero":0.0}]',
+            NegativeZeroNormalizingJsonStub::encode([['zero' => -0.0]], JSON_PRESERVE_ZERO_FRACTION),
+            'Nested array must be encoded as the subclass returned it.',
         );
     }
 
