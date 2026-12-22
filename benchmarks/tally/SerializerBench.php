@@ -46,7 +46,7 @@ final class SerializerBench
     #[DataProvider('cases')]
     public function benchSerialize(string $case)
     {
-        return $this->serializer->serialize($this->data);
+        return SerializerCorpus::run($case, $this->serializer, $this->data);
     }
 
     /**

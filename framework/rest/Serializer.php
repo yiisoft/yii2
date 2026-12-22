@@ -126,11 +126,10 @@ class Serializer extends Component
     public $preserveKeys = false;
 
     /**
-     * @var bool|null whether the scalar values of an array are returned without a recursive call, which is the case
-     * unless a subclass overrides [[serialize()]]. Resolved on the first array.
+     * @var bool|null whether the elements of an array are dispatched by their type without a recursive call for
+     * each one, which is the case unless a subclass overrides [[serialize()]]. Resolved on the first array.
      */
-    private $_skipScalars;
-
+    private bool|null $_dispatchElements = null;
 
     /**
      * {@inheritdoc}
@@ -156,26 +155,39 @@ class Serializer extends Component
      */
     public function serialize($data)
     {
-        if (is_array($data)) {
-            // a subclass may override this method to convert scalar values, so they are returned as they are only
-            // when the method that runs is the one of this class
-            $skipScalars = $this->_skipScalars ??= (new ReflectionMethod($this, 'serialize'))->class === self::class;
+        if (!is_array($data)) {
+            return is_object($data) ? $this->serializeObject($data) : $data;
+        }
 
-            $serialized = [];
+        // a subclass may override this method to convert scalar values, so the elements are dispatched here only when
+        // the method that runs is the one of this class
+        $dispatch = $this->_dispatchElements ??= static::class === self::class
+            || (new ReflectionMethod($this, 'serialize'))->class === self::class;
+        $serialized = [];
 
-            foreach ($data as $key => $value) {
-                $serialized[$key] = $skipScalars && !is_array($value) && !is_object($value)
-                    ? $value
-                    : $this->serialize($value);
+        foreach ($data as $key => $value) {
+            if (!$dispatch) {
+                $serialized[$key] = $this->serialize($value);
+            } elseif (is_object($value)) {
+                $serialized[$key] = $this->serializeObject($value);
+            } elseif (is_array($value)) {
+                $serialized[$key] = $this->serialize($value);
+            } else {
+                $serialized[$key] = $value;
             }
-
-            return $serialized;
         }
 
-        if (!is_object($data)) {
-            return $data;
-        }
+        return $serialized;
+    }
 
+    /**
+     * Serializes an object by its type; an object of any other type is returned as it is.
+     *
+     * @param object $data the object to be serialized.
+     * @return mixed the converted data.
+     */
+    private function serializeObject($data)
+    {
         if ($data instanceof Model && $data->hasErrors()) {
             return $this->serializeModelErrors($data);
         }
