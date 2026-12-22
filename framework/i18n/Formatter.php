@@ -2113,6 +2113,13 @@ class Formatter extends Component
             }
         }
 
+        // the sign is not part of the digit groups
+        $sign = '';
+        if (strncmp($integerPart, '-', 1) === 0) {
+            $sign = '-';
+            $integerPart = substr($integerPart, 1);
+        }
+
         if (strlen($integerPart) > 3) {
             $thousandSeparator = $this->thousandSeparator;
             if ($thousandSeparator === null) {
@@ -2125,7 +2132,7 @@ class Formatter extends Component
             }
         }
 
-        return $integerPart . $decimalOutput;
+        return $sign . $integerPart . $decimalOutput;
     }
 
     /**

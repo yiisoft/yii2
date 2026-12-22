@@ -130,6 +130,8 @@ class FormatterNumberTest extends TestCase
         $this->assertSame('5', $this->formatter->asInteger("\n5"));
         $this->assertSame('10,000,000,000,000,000,000', $this->formatter->asInteger('1e19'));
         $this->assertSame('-10,000,000,000,000,000,000', $this->formatter->asInteger('-1e19'));
+        $this->assertSame('-100,000,000,000,000,000,000', $this->formatter->asInteger('-1e20'));
+        $this->assertSame('-100,000,000,000,000,000,000', $this->formatter->asInteger('-100000000000000000000'));
 
         $this->assertSame('1,000.00', $this->formatter->asDecimal('1e3'));
         $this->assertSame('0.01', $this->formatter->asDecimal('1e-2'));
@@ -151,11 +153,15 @@ class FormatterNumberTest extends TestCase
         $this->assertSame('5', $this->formatter->asInteger("\n5"));
         $this->assertSame('10,000,000,000,000,000,000', $this->formatter->asInteger('1e19'));
         $this->assertSame('-10,000,000,000,000,000,000', $this->formatter->asInteger('-1e19'));
+        $this->assertSame('-100,000,000,000,000,000,000', $this->formatter->asInteger('-1e20'));
+        $this->assertSame('-100,000,000,000,000,000,000', $this->formatter->asInteger('-100000000000000000000'));
 
-        // the smallest integer still uses the locale's symbols
-        $this->formatter->locale = 'de-DE';
-        $this->assertSame('-9.223.372.036.854.775.808', $this->formatter->asInteger(-9223372036854775808.0));
-        $this->formatter->locale = 'en-US';
+        if (PHP_INT_SIZE === 8) {
+            // the smallest integer still uses the locale's symbols
+            $this->formatter->locale = 'de-DE';
+            $this->assertSame('-9.223.372.036.854.775.808', $this->formatter->asInteger(-9223372036854775808.0));
+            $this->formatter->locale = 'en-US';
+        }
 
         $this->assertSame('1,000', $this->formatter->asDecimal('1e3'));
         $this->assertSame('0.01', $this->formatter->asDecimal('1e-2'));
