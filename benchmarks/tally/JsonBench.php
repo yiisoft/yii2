@@ -17,7 +17,8 @@ use yii\benchmarks\support\JsonCorpus;
 use yii\helpers\Json;
 
 /**
- * Counts the instructions, cycles and memory of one {@see Json::encode()} call for every case of the corpus.
+ * Counts the instructions, cycles and memory of every case of the corpus: one {@see Json::encode()} call, or 200 calls
+ * for the cases that encode a small map, so their counts are per batch and not per call.
  *
  * No expected numbers are committed: counts taken on one machine do not transfer to another. CI counts the base commit
  * and the head commit on the same runner and fails when a case regresses.

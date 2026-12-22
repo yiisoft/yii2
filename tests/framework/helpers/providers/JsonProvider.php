@@ -10,7 +10,6 @@ declare(strict_types=1);
 
 namespace yiiunit\framework\helpers\providers;
 
-use ArrayObject;
 use stdClass;
 use yii\web\JsExpression;
 
@@ -75,12 +74,12 @@ final class JsonProvider
                 ],
                 '{"first":[1,2],"second":{"x":"y"},"third":[{"id":3}]}',
             ],
-            'object that converts to an equal array' => [
+            'generator that converts to an equal array' => [
                 [
                     'plain' => ['id' => 3],
-                    'object' => new ArrayObject(['id' => 3]),
+                    'generator' => (static fn() => yield 'id' => 3)(),
                 ],
-                '{"plain":{"id":3},"object":{"id":3}}',
+                '{"plain":{"id":3},"generator":{"id":3}}',
             ],
             'object three levels deep' => [
                 [

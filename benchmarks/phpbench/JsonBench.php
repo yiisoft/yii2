@@ -21,7 +21,8 @@ use yii\benchmarks\support\JsonCorpus;
 use yii\helpers\Json;
 
 /**
- * Measures the wall time of {@see Json::encode()} for every case of the corpus.
+ * Measures the wall time of every case of the corpus: one {@see Json::encode()} call, or 200 calls for the cases that
+ * encode a small map, so their times are per batch and not per call.
  *
  * Wall time varies between runs on a shared runner, so the assertions only reveal gross regressions; the Tally suite
  * is the precise comparison. The assertions compare a run with a baseline and pass when there is none.
