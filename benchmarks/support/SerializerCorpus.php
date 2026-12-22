@@ -24,6 +24,8 @@ use function sprintf;
  * Cases of {@see Serializer::serialize()} shared by the Tally and PHPBench suites, each with the output it must return.
  *
  * - `rows`: 200 rows of scalar values, the shape a REST action returns from a query; every value is returned as it is.
+ * - `rows-configured`: the same rows through {@see ConfiguredSerializer}, a subclass that only changes a property and
+ *   inherits the method, so it must cost the same as `rows`.
  * - `rows-subclass`: the same rows through {@see FloatRoundingSerializer}, a subclass that converts scalar values, so
  *   every element still has to reach the overridden method.
  * - `models`: 50 models, each converted through {@see \yii\base\Arrayable::toArray()}.
@@ -38,6 +40,7 @@ final class SerializerCorpus
         return [
             'models',
             'rows',
+            'rows-configured',
             'rows-subclass',
         ];
     }
@@ -85,7 +88,7 @@ final class SerializerCorpus
     {
         return match ($case) {
             'models' => self::modelRows(),
-            'rows' => [
+            'rows', 'rows-configured' => [
                 'success' => true,
                 'data' => self::rows(),
             ],
@@ -105,7 +108,11 @@ final class SerializerCorpus
     {
         self::boot();
 
-        return $case === 'rows-subclass' ? new FloatRoundingSerializer() : new Serializer();
+        return match ($case) {
+            'rows-configured' => new ConfiguredSerializer(),
+            'rows-subclass' => new FloatRoundingSerializer(),
+            default => new Serializer(),
+        };
     }
 
     /**

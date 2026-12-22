@@ -8,6 +8,8 @@
 
 namespace yii\rest;
 
+use JsonSerializable;
+use ReflectionMethod;
 use Yii;
 use yii\base\Arrayable;
 use yii\base\Component;
@@ -123,6 +125,12 @@ class Serializer extends Component
      */
     public $preserveKeys = false;
 
+    /**
+     * @var bool|null whether the scalar values of an array are returned without a recursive call, which is the case
+     * unless a subclass overrides [[serialize()]]. Resolved on the first array.
+     */
+    private $_skipScalars;
+
 
     /**
      * {@inheritdoc}
@@ -149,24 +157,38 @@ class Serializer extends Component
     public function serialize($data)
     {
         if (is_array($data)) {
-            // a subclass may override this method to convert scalar values, so they are skipped only in this class
-            $skipScalars = static::class === self::class;
-            $serializedArray = [];
+            // a subclass may override this method to convert scalar values, so they are returned as they are only
+            // when the method that runs is the one of this class
+            $skipScalars = $this->_skipScalars ??= (new ReflectionMethod($this, 'serialize'))->class === self::class;
+
+            $serialized = [];
+
             foreach ($data as $key => $value) {
-                $serializedArray[$key] = $skipScalars && !is_array($value) && !is_object($value)
+                $serialized[$key] = $skipScalars && !is_array($value) && !is_object($value)
                     ? $value
                     : $this->serialize($value);
             }
-            return $serializedArray;
-        } elseif (!is_object($data)) {
+
+            return $serialized;
+        }
+
+        if (!is_object($data)) {
             return $data;
-        } elseif ($data instanceof Model && $data->hasErrors()) {
+        }
+
+        if ($data instanceof Model && $data->hasErrors()) {
             return $this->serializeModelErrors($data);
-        } elseif ($data instanceof Arrayable) {
+        }
+
+        if ($data instanceof Arrayable) {
             return $this->serializeModel($data);
-        } elseif ($data instanceof \JsonSerializable) {
+        }
+
+        if ($data instanceof JsonSerializable) {
             return $data->jsonSerialize();
-        } elseif ($data instanceof DataProviderInterface) {
+        }
+
+        if ($data instanceof DataProviderInterface) {
             return $this->serializeDataProvider($data);
         }
 
