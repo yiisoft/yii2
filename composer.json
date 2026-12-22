@@ -121,6 +121,11 @@
         "allow-plugins": {
             "yiisoft/yii2-composer": true,
             "php-forge/foxy": true
+        },
+        "audit": {
+            "ignore-abandoned": {
+                "doctrine/annotations": "Required by phpbench/phpbench, a development dependency; it has no replacement."
+            }
         }
     },
     "bin": [
