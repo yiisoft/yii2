@@ -14,6 +14,7 @@ use RuntimeException;
 use yii\helpers\Json;
 use yii\web\JsExpression;
 
+use function array_fill;
 use function json_encode;
 use function sprintf;
 use function str_repeat;
@@ -21,6 +22,10 @@ use function str_repeat;
 /**
  * Cases of {@see Json::encode()} shared by the Tally and PHPBench suites, each with the output it must return.
  *
+ * - `deep-expression`: a {@see JsExpression} inside 128 arrays, so every level holds a value that was converted.
+ * - `deep-object`: a {@see StatusResource} inside 128 arrays, converted through `jsonSerialize()` at the deepest level.
+ * - `deep-plain`: an integer inside 256 arrays, so no level holds anything to convert.
+ * - `trees`: 32 trees, each 16 levels of a node with one child list and a {@see StatusResource} as the last leaf.
  * - `expressions`: 200 encodings of a small map that holds a {@see JsExpression}, as a widget encodes its options.
  * - `map`: 200 encodings of a small map of scalar values, the cost a short JSON response pays.
  * - `nested`: 50 groups, each with a list of rows, so arrays three levels deep are left as they are.
@@ -35,11 +40,15 @@ final class JsonCorpus
     public static function caseNames(): array
     {
         return [
+            'deep-expression',
+            'deep-object',
+            'deep-plain',
             'expressions',
             'map',
             'nested',
             'objects',
             'rows',
+            'trees',
         ];
     }
 
@@ -51,6 +60,9 @@ final class JsonCorpus
     public static function data(string $case): mixed
     {
         return match ($case) {
+            'deep-expression' => self::nested(new JsExpression('run()'), 128),
+            'deep-object' => self::nested(new StatusResource(2), 128),
+            'deep-plain' => self::nested(123, 256),
             'expressions' => [
                 'id' => 'grid',
                 'onChange' => new JsExpression('function (event) { refresh(event); }'),
@@ -63,6 +75,7 @@ final class JsonCorpus
             ],
             'nested' => self::groups(),
             'objects' => self::resources(),
+            'trees' => array_fill(0, 32, self::tree(new StatusResource(2))),
             default => [
                 'success' => true,
                 'data' => self::rows(200),
@@ -78,9 +91,13 @@ final class JsonCorpus
     public static function expected(string $case): string
     {
         return match ($case) {
+            'deep-expression' => str_repeat('{"a":', 128) . 'run()' . str_repeat('}', 128),
+            'deep-object' => str_repeat('{"a":', 128) . '{"id":2,"active":true}' . str_repeat('}', 128),
+            'deep-plain' => str_repeat('{"a":', 256) . '123' . str_repeat('}', 256),
             'expressions' => '{"id":"grid","onChange":function (event) { refresh(event); },"pageSize":20}',
             'map' => '{"message":"Hello","status":"ok","time":1767225600}',
             'objects' => (string) json_encode(self::resourceRows()),
+            'trees' => (string) json_encode(array_fill(0, 32, self::tree(['id' => 2, 'active' => true]))),
             default => (string) json_encode(self::data($case), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE),
         };
     }
@@ -146,6 +163,21 @@ final class JsonCorpus
     }
 
     /**
+     * @param mixed $value Value to wrap.
+     * @param int $depth Number of arrays around the value.
+     *
+     * @return mixed Value inside `$depth` arrays, each under the key `a`.
+     */
+    private static function nested(mixed $value, int $depth): mixed
+    {
+        for ($i = 0; $i < $depth; $i++) {
+            $value = ['a' => $value];
+        }
+
+        return $value;
+    }
+
+    /**
      * @return list<array{id: int, active: bool}> JSON form of every resource of {@see resources()}.
      */
     private static function resourceRows(): array
@@ -198,5 +230,23 @@ final class JsonCorpus
         }
 
         return $rows;
+    }
+
+    /**
+     * @param mixed $leaf Value the deepest child list holds.
+     *
+     * @return array{title: string, index: int, children: list<mixed>} Node with 16 levels of one child each.
+     */
+    private static function tree(mixed $leaf): array
+    {
+        for ($i = 0; $i < 16; $i++) {
+            $leaf = [
+                'title' => 'a',
+                'index' => $i,
+                'children' => [$leaf],
+            ];
+        }
+
+        return $leaf;
     }
 }

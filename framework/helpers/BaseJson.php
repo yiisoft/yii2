@@ -222,12 +222,7 @@ class BaseJson
         if (is_array($data)) {
             foreach ($data as $key => $value) {
                 if (is_array($value) || is_object($value)) {
-                    $processed = static::processData($value, $expressions, $expPrefix);
-
-                    // writing an unchanged value back would make PHP copy the whole array
-                    if ($processed !== $value) {
-                        $data[$key] = $processed;
-                    }
+                    $data[$key] = static::processData($value, $expressions, $expPrefix);
                 }
             }
         }

@@ -166,7 +166,8 @@ Yii Framework 2 Change Log
 - Bug #20745: Fix `yii\web\SessionHandler::read()` and `gc()` raising `TypeError` for storage results PHP treated as failures (terabytesoftw)
 - Enh #21242: Speed up `yii\rest\Serializer::serialize()` for arrays by skipping recursive calls for scalar values (terabytesoftw)
 - Enh #21243: Dispatch array elements by type in `yii\rest\Serializer::serialize()` so `JsonSerializable` objects and new serializers cost no more than before #21242 (terabytesoftw)
-- Enh #21244: Speed up `yii\helpers\Json::encode()` for nested arrays by importing the native functions it calls and keeping unchanged arrays as they are (terabytesoftw)
+- Enh #21244: Speed up `yii\helpers\Json::encode()` for nested arrays by importing the native functions it calls (terabytesoftw)
+- Bug #21245: Fix `yii\helpers\Json::encode()` slowing down with nesting depth and encoding stale values after #21244 skipped writing back unchanged arrays (terabytesoftw)
 
 2.0.57 under development
 ------------------------
