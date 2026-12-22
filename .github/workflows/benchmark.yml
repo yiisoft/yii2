@@ -1,0 +1,48 @@
+---
+name: benchmark
+
+permissions:
+  contents: read
+
+on:
+  pull_request: &ignore-paths
+    paths-ignore:
+      - ".dockerignore"
+      - ".editorconfig"
+      - ".git-blame-ignore-revs"
+      - ".gitattributes"
+      - ".github/CONTRIBUTING.md"
+      - ".github/FUNDING.yml"
+      - ".github/ISSUE_TEMPLATE.md"
+      - ".github/PULL_REQUEST_TEMPLATE.md"
+      - ".github/SECURITY.md"
+      - ".gitignore"
+      - ".gitlab-ci.yml"
+      - "code-of-conduct.md"
+      - "docs/**"
+      - "framework/.gitignore"
+      - "framework/.phpstorm.meta.php"
+      - "framework/CHANGELOG.md"
+      - "framework/LICENSE.md"
+      - "framework/README.md"
+      - "framework/UPGRADE.md"
+      - "framework/UPGRADE-22.md"
+      - "eslint.config.js"
+      - "LICENSE.md"
+      - "README.md"
+      - "ROADMAP.md"
+
+  push: *ignore-paths
+
+jobs:
+  # Wall time of the base and head commits; shared runners vary, so a failed assertion is only a warning.
+  phpbench:
+    uses: yiisoft/yii2-actions/.github/workflows/phpbench.yml@master
+    with:
+      concurrency-group: phpbench-${{ github.ref }}
+
+  # Instructions, cycles and memory of the base and head commits; fails when a case regresses beyond the tolerance.
+  tally:
+    uses: yiisoft/yii2-actions/.github/workflows/tally.yml@master
+    with:
+      concurrency-group: tally-${{ github.ref }}

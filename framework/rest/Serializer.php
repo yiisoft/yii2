@@ -8,6 +8,8 @@
 
 namespace yii\rest;
 
+use JsonSerializable;
+use ReflectionMethod;
 use Yii;
 use yii\base\Arrayable;
 use yii\base\Component;
@@ -18,6 +20,9 @@ use yii\helpers\ArrayHelper;
 use yii\web\Link;
 use yii\web\Request;
 use yii\web\Response;
+
+use function is_array;
+use function is_object;
 
 /**
  * Serializer converts resource objects and collections into array representation.
@@ -120,6 +125,12 @@ class Serializer extends Component
      */
     public $preserveKeys = false;
 
+    /**
+     * @var bool|null whether the scalar values of an array are returned without a recursive call, which is the case
+     * unless a subclass overrides [[serialize()]]. Resolved on the first array.
+     */
+    private $_skipScalars;
+
 
     /**
      * {@inheritdoc}
@@ -145,20 +156,40 @@ class Serializer extends Component
      */
     public function serialize($data)
     {
+        if (is_array($data)) {
+            // a subclass may override this method to convert scalar values, so they are returned as they are only
+            // when the method that runs is the one of this class
+            $skipScalars = $this->_skipScalars ??= (new ReflectionMethod($this, 'serialize'))->class === self::class;
+
+            $serialized = [];
+
+            foreach ($data as $key => $value) {
+                $serialized[$key] = $skipScalars && !is_array($value) && !is_object($value)
+                    ? $value
+                    : $this->serialize($value);
+            }
+
+            return $serialized;
+        }
+
+        if (!is_object($data)) {
+            return $data;
+        }
+
         if ($data instanceof Model && $data->hasErrors()) {
             return $this->serializeModelErrors($data);
-        } elseif ($data instanceof Arrayable) {
+        }
+
+        if ($data instanceof Arrayable) {
             return $this->serializeModel($data);
-        } elseif ($data instanceof \JsonSerializable) {
+        }
+
+        if ($data instanceof JsonSerializable) {
             return $data->jsonSerialize();
-        } elseif ($data instanceof DataProviderInterface) {
+        }
+
+        if ($data instanceof DataProviderInterface) {
             return $this->serializeDataProvider($data);
-        } elseif (is_array($data)) {
-            $serializedArray = [];
-            foreach ($data as $key => $value) {
-                $serializedArray[$key] = $this->serialize($value);
-            }
-            return $serializedArray;
         }
 
         return $data;

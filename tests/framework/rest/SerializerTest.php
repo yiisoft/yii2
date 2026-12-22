@@ -8,13 +8,20 @@
 
 namespace yiiunit\framework\rest;
 
+use ArrayObject;
+use PHPUnit\Framework\Attributes\DataProviderExternal;
 use Yii;
 use JsonSerializable;
 use ReturnTypeWillChange;
+use stdClass;
 use yii\data\DataProviderInterface;
 use yii\base\Model;
 use yii\data\ArrayDataProvider;
 use yii\rest\Serializer;
+use yiiunit\data\rest\JsonSerializableStub;
+use yiiunit\data\rest\RequestedFieldsArrayableStub;
+use yiiunit\data\rest\ScalarConvertingSerializerStub;
+use yiiunit\framework\rest\providers\SerializerProvider;
 use yiiunit\TestCase;
 
 /**
@@ -475,6 +482,700 @@ class SerializerTest extends TestCase
                 'field2' => 2,
             ],
         ], $serializer->serialize([$model1, $model2, 'testKey' => $model3]));
+    }
+
+    /**
+     * @param mixed $data
+     */
+    #[DataProviderExternal(SerializerProvider::class, 'plainData')]
+    public function testSerializePlainData($data): void
+    {
+        $serializer = new Serializer();
+
+        self::assertSame(
+            $data,
+            $serializer->serialize($data),
+            'Plain data must be returned unchanged.',
+        );
+    }
+
+    public function testSerializeUnrecognizedTypes(): void
+    {
+        $serializer = new Serializer();
+
+        $data = [
+            'object' => new stdClass(),
+            'traversable' => new ArrayObject([new TestModel()]),
+            'closure' => function () {
+                return 'result';
+            },
+            'resource' => fopen('php://memory', 'r'),
+        ];
+
+        foreach ($data as $value) {
+            self::assertSame(
+                $value,
+                $serializer->serialize($value),
+                'Unrecognized value must be returned as it is.',
+            );
+        }
+        self::assertSame(
+            $data,
+            $serializer->serialize($data),
+            'Array of unrecognized values must be returned unchanged.',
+        );
+        self::assertSame(
+            ['nested' => [$data]],
+            $serializer->serialize(['nested' => [$data]]),
+            'Nested unrecognized values must be returned unchanged.',
+        );
+    }
+
+    public function testSerializeNestedArrayWithMixedValues(): void
+    {
+        $serializer = new Serializer();
+        $object = new stdClass();
+
+        self::assertSame(
+            [
+                'success' => true,
+                'total' => 1.5,
+                'none' => null,
+                'empty' => [],
+                'model' => [
+                    'field1' => 'test',
+                    'field2' => 2,
+                ],
+                'list' => [
+                    'first',
+                    [
+                        'field1' => 'test',
+                        'field2' => 2,
+                    ],
+                    7 => ['customField2' => 'test5/test6'],
+                    'nested' => [
+                        'customField' => ['customField' => 'test3/test4'],
+                        'object' => $object,
+                        'id' => 10,
+                    ],
+                ],
+                'provider' => [
+                    ['id' => 1],
+                    [
+                        'field1' => 'test',
+                        'field2' => 2,
+                    ],
+                ],
+                'last' => 'value',
+            ],
+            $serializer->serialize(
+                [
+                    'success' => true,
+                    'total' => 1.5,
+                    'none' => null,
+                    'empty' => [],
+                    'model' => new TestModel(),
+                    'list' => [
+                        'first',
+                        new TestModel(),
+                        7 => new TestModel4(),
+                        'nested' => [
+                            'customField' => new TestModel3(),
+                            'object' => $object,
+                            'id' => 10,
+                        ],
+                    ],
+                    'provider' => new ArrayDataProvider([
+                        'allModels' => [
+                            ['id' => 1],
+                            new TestModel(),
+                        ],
+                        'pagination' => false,
+                    ]),
+                    'last' => 'value',
+                ],
+            ),
+            'Each nested value must be serialized by its type, with its key.',
+        );
+    }
+
+    public function testSerializeArrayWithReferencesDoesNotChangeSource(): void
+    {
+        $serializer = new Serializer();
+        $testModel = new TestModel();
+
+        $scalar = 'original';
+        $model = $testModel;
+        $nested = ['model' => $testModel];
+        $source = [
+            'scalar' => &$scalar,
+            'model' => &$model,
+            'nested' => &$nested,
+        ];
+
+        $result = $serializer->serialize($source);
+
+        self::assertSame(
+            [
+                'scalar' => 'original',
+                'model' => $testModel,
+                'nested' => ['model' => $testModel],
+            ],
+            $source,
+            'Source array must keep its values.',
+        );
+
+        $scalar = 'changed';
+
+        self::assertSame(
+            [
+                'scalar' => 'original',
+                'model' => [
+                    'field1' => 'test',
+                    'field2' => 2,
+                ],
+                'nested' => [
+                    'model' => [
+                        'field1' => 'test',
+                        'field2' => 2,
+                    ],
+                ],
+            ],
+            $result,
+            'Result must not follow later changes of the source.',
+        );
+    }
+
+    public function testSerializeJsonSerializableResultIsNotProcessed(): void
+    {
+        $serializer = new Serializer();
+        $model = new TestModel();
+
+        self::assertSame(
+            ['model' => $model],
+            $serializer->serialize(new JsonSerializableStub(['model' => $model])),
+            'Object in the result must not be serialized again.',
+        );
+        self::assertSame(
+            [['model' => $model]],
+            $serializer->serialize([new JsonSerializableStub(['model' => $model])]),
+            'Nested result must not be serialized again.',
+        );
+        self::assertNull(
+            $serializer->serialize(new JsonSerializableStub(null)),
+            "Result 'null' must be returned.",
+        );
+        self::assertSame(
+            'text',
+            $serializer->serialize(new JsonSerializableStub('text')),
+            'Scalar result must be returned.',
+        );
+    }
+
+    public function testSerializeModelErrorsResponseStatus(): void
+    {
+        $serializer = new Serializer();
+        $model = new TestModel();
+
+        $serializer->serialize($model);
+
+        self::assertSame(
+            200,
+            Yii::$app->response->getStatusCode(),
+            'Valid model must leave the status code.',
+        );
+
+        $model->addError('field1', 'Test error');
+
+        self::assertSame(
+            [
+                'form' => [
+                    [
+                        'field' => 'field1',
+                        'message' => 'Test error',
+                    ],
+                ],
+                'id' => 1,
+            ],
+            $serializer->serialize(['form' => $model, 'id' => 1]),
+            'Errors of a nested model must be serialized.',
+        );
+        self::assertSame(
+            422,
+            Yii::$app->response->getStatusCode(),
+            "Model errors must set status '422'.",
+        );
+        self::assertSame(
+            'Data Validation Failed.',
+            Yii::$app->response->statusText,
+            'Model errors must set the status text.',
+        );
+    }
+
+    #[DataProviderExternal(SerializerProvider::class, 'requestedFields')]
+    public function testSerializeRequestedFields(array $config, array $queryParams, array $fields, array $expand): void
+    {
+        $serializer = new Serializer($config);
+
+        Yii::$app->request->setQueryParams($queryParams);
+
+        $expected = [
+            'fields' => $fields,
+            'expand' => $expand,
+        ];
+
+        self::assertSame(
+            $expected,
+            $serializer->serialize(new RequestedFieldsArrayableStub()),
+            'Requested fields must reach the model.',
+        );
+        self::assertSame(
+            ['nested' => [$expected]],
+            $serializer->serialize(['nested' => [new RequestedFieldsArrayableStub()]]),
+            'Requested fields must reach a nested model.',
+        );
+        self::assertSame(
+            [$expected],
+            $serializer->serialize(new ArrayDataProvider([
+                'allModels' => [new RequestedFieldsArrayableStub()],
+                'pagination' => false,
+            ])),
+            'Requested fields must reach the models of a data provider.',
+        );
+    }
+
+    public function testSerializeDataProviderWithMixedModels(): void
+    {
+        $serializer = new Serializer();
+        $object = new stdClass();
+
+        self::assertSame(
+            [
+                [
+                    'field1' => 'test',
+                    'field2' => 2,
+                ],
+                [
+                    'id' => 1,
+                    'model' => [
+                        'field1' => 'test',
+                        'field2' => 2,
+                    ],
+                    'none' => null,
+                ],
+                $object,
+                'text',
+            ],
+            $serializer->serialize(new ArrayDataProvider([
+                'allModels' => [
+                    'a' => new TestModel(),
+                    'b' => [
+                        'id' => 1,
+                        'model' => new TestModel(),
+                        'none' => null,
+                    ],
+                    'c' => $object,
+                    'd' => 'text',
+                ],
+                'pagination' => false,
+            ])),
+            'Each model must be serialized by its type, without its key.',
+        );
+    }
+
+    #[DataProviderExternal(SerializerProvider::class, 'collection')]
+    public function testSerializeCollection(array $config, bool $pagination, array $expected): void
+    {
+        Yii::$app->request->setHostInfo('http://localhost');
+
+        $serializer = new Serializer($config);
+
+        self::assertSame(
+            $expected,
+            $serializer->serialize(self::createCollection($pagination)),
+            'Collection must use the configured envelopes.',
+        );
+        self::assertSame(
+            ['nested' => $expected],
+            $serializer->serialize(['nested' => self::createCollection($pagination)]),
+            'Nested collection must be serialized the same way.',
+        );
+    }
+
+    public function testSerializePaginationHeaders(): void
+    {
+        Yii::$app->request->setHostInfo('http://localhost');
+
+        $headers = Yii::$app->response->getHeaders();
+
+        $serializer = new Serializer();
+
+        $serializer->serialize(self::createCollection(false));
+
+        self::assertSame(
+            [],
+            $headers->toArray(),
+            'No headers must be sent without pagination.',
+        );
+
+        $serializer->serialize(self::createCollection(true));
+
+        self::assertEquals(
+            [
+                'x-pagination-total-count' => [3],
+                'x-pagination-page-count' => [3],
+                'x-pagination-current-page' => [2],
+                'x-pagination-per-page' => [1],
+                'link' => [
+                    '<http://localhost/index.php?r=items&page=2&per-page=1>; rel=self, '
+                    . '<http://localhost/index.php?r=items&page=1&per-page=1>; rel=first, '
+                    . '<http://localhost/index.php?r=items&page=3&per-page=1>; rel=last, '
+                    . '<http://localhost/index.php?r=items&page=1&per-page=1>; rel=prev, '
+                    . '<http://localhost/index.php?r=items&page=3&per-page=1>; rel=next',
+                ],
+            ],
+            $headers->toArray(),
+            'Pagination must add the count and link headers.',
+        );
+    }
+
+    public function testSerializePaginationHeadersWithCustomNames(): void
+    {
+        Yii::$app->request->setHostInfo('http://localhost');
+
+        $serializer = new Serializer(
+            [
+                'totalCountHeader' => 'X-Total',
+                'pageCountHeader' => 'X-Pages',
+                'currentPageHeader' => 'X-Page',
+                'perPageHeader' => 'X-Size',
+            ],
+        );
+
+        $serializer->serialize(self::createCollection(true));
+
+        $headers = Yii::$app->response->getHeaders()->toArray();
+
+        unset($headers['link']);
+
+        self::assertEquals(
+            [
+                'x-total' => [3],
+                'x-pages' => [3],
+                'x-page' => [2],
+                'x-size' => [1],
+            ],
+            $headers,
+            'Configured header names must be used.',
+        );
+    }
+
+    public function testSerializeHeadRequest(): void
+    {
+        $_SERVER['REQUEST_METHOD'] = 'HEAD';
+
+        Yii::$app->request->setHostInfo('http://localhost');
+
+        $serializer = new Serializer(['collectionEnvelope' => 'items']);
+        $invalidModel = new TestModel();
+
+        $invalidModel->addError('field1', 'Test error');
+
+        self::assertNull(
+            $serializer->serialize(new TestModel()),
+            "Model must yield 'null'.",
+        );
+        self::assertNull(
+            $serializer->serialize(self::createCollection(true)),
+            "Collection must yield 'null'.",
+        );
+        self::assertEquals(
+            [3],
+            Yii::$app->response->getHeaders()->get('X-Pagination-Total-Count', null, false),
+            'Pagination headers must still be sent.',
+        );
+        self::assertSame(
+            [
+                'model' => null,
+                'provider' => null,
+                'json' => ['customField2' => 'test5/test6'],
+                'scalar' => 1,
+                'errors' => [
+                    [
+                        'field' => 'field1',
+                        'message' => 'Test error',
+                    ],
+                ],
+            ],
+            $serializer->serialize(
+                [
+                    'model' => new TestModel(),
+                    'provider' => self::createCollection(true),
+                    'json' => new TestModel4(),
+                    'scalar' => 1,
+                    'errors' => $invalidModel,
+                ],
+            ),
+            'Only models and collections must be dropped inside an array.',
+        );
+    }
+
+    /**
+     * When several elements of an array change the response, the last one must win.
+     */
+    public function testSerializeArrayChangesResponseInElementOrder(): void
+    {
+        Yii::$app->request->setHostInfo('http://localhost');
+
+        $headers = Yii::$app->response->getHeaders();
+
+        $serializer = new Serializer();
+
+        $large = self::createCollection(true);
+
+        $small = new ArrayDataProvider(
+            [
+                'allModels' => [['id' => 9]],
+                'pagination' => ['route' => 'items'],
+            ],
+        );
+
+        $serializer->serialize(
+            [
+                'first' => $large,
+                'text',
+                'nested' => [
+                    1,
+                    'second' => $small,
+                ],
+            ],
+        );
+
+        self::assertEquals(
+            1,
+            $headers->get('X-Pagination-Total-Count'),
+            'Last collection must set the headers.',
+        );
+
+        $serializer->serialize(
+            [
+                'first' => $small,
+                'text',
+                'nested' => [
+                    1,
+                    'second' => $large,
+                ],
+            ],
+        );
+
+        self::assertEquals(
+            3,
+            $headers->get('X-Pagination-Total-Count'),
+            'Headers must follow the element order.',
+        );
+    }
+
+    /**
+     * An overridden `serialize()` method must be called for every element of an array, including scalar ones.
+     */
+    public function testSerializeArrayCallsOverriddenSerialize(): void
+    {
+        $serializer = new ScalarConvertingSerializerStub();
+
+        self::assertSame(
+            '1.50',
+            $serializer->serialize(1.5),
+            'Scalar must reach the override.',
+        );
+        self::assertSame(
+            [
+                'total' => '10.00',
+                'none' => 'n/a',
+                'rows' => [
+                    [
+                        'id' => 1,
+                        'price' => '0.33',
+                        'model' => [
+                            'field1' => 'test',
+                            'field2' => 2,
+                        ],
+                    ],
+                    [
+                        'id' => 2,
+                        'price' => 'n/a',
+                        'model' => [
+                            'field1' => 'test',
+                            'field2' => 2,
+                        ],
+                    ],
+                ],
+            ],
+            $serializer->serialize(
+                [
+                    'total' => 10.0,
+                    'none' => null,
+                    'rows' => [
+                        [
+                            'id' => 1,
+                            'price' => 1 / 3,
+                            'model' => new TestModel(),
+                        ],
+                        [
+                            'id' => 2,
+                            'price' => null,
+                            'model' => new TestModel(),
+                        ],
+                    ],
+                ],
+            ),
+            'Every nested value must be converted by the override.',
+        );
+        self::assertSame(
+            [
+                'array',
+                'double',
+                'NULL',
+                'array',
+                'array',
+                'integer',
+                'double',
+                'object',
+                'array',
+                'integer',
+                'NULL',
+                'object',
+            ],
+            array_slice($serializer->types, 1),
+            'Override must be called once per element, in order.',
+        );
+    }
+
+    public function testSerializeArrayCallsOverriddenProtectedMethods(): void
+    {
+        $invalidModel = new TestModel();
+
+        $invalidModel->addError('field1', 'Test error');
+
+        $serializer = new class() extends Serializer {
+            protected function serializeModel($model): array
+            {
+                return ['type' => 'model'] + parent::serializeModel($model);
+            }
+
+            protected function serializeModelErrors($model): array
+            {
+                return ['type' => 'errors', 'errors' => parent::serializeModelErrors($model)];
+            }
+
+            protected function serializeDataProvider($dataProvider): array
+            {
+                return ['type' => 'collection', 'rows' => parent::serializeDataProvider($dataProvider)];
+            }
+        };
+
+        self::assertSame(
+            [
+                'id' => 1,
+                'nested' => [
+                    [
+                        'type' => 'model',
+                        'field1' => 'test',
+                        'field2' => 2,
+                    ],
+                    [
+                        'type' => 'errors',
+                        'errors' => [
+                            [
+                                'field' => 'field1',
+                                'message' => 'Test error',
+                            ],
+                        ],
+                    ],
+                    [
+                        'type' => 'collection',
+                        'rows' => [
+                            ['id' => 1],
+                            ['id' => 2],
+                            ['id' => 3],
+                        ],
+                    ],
+                    'text',
+                ],
+            ],
+            $serializer->serialize(
+                [
+                    'id' => 1,
+                    'nested' => [
+                        new TestModel(),
+                        $invalidModel,
+                        self::createCollection(false),
+                        'text',
+                    ],
+                ],
+            ),
+            'Nested values must use the overridden methods.',
+        );
+    }
+
+    public function testSerializeArrayWithSubclassThatOnlyChangesProperties(): void
+    {
+        $serializer = new class() extends Serializer {
+            public $collectionEnvelope = 'items';
+        };
+
+        self::assertSame(
+            [
+                'id' => 1,
+                'rows' => [
+                    [
+                        'price' => 1.5,
+                        'none' => null,
+                    ],
+                ],
+                'model' => [
+                    'field1' => 'test',
+                    'field2' => 2,
+                ],
+                'provider' => [
+                    'items' => [
+                        ['id' => 1],
+                        ['id' => 2],
+                        ['id' => 3],
+                    ],
+                ],
+            ],
+            $serializer->serialize(
+                [
+                    'id' => 1,
+                    'rows' => [
+                        [
+                            'price' => 1.5,
+                            'none' => null,
+                        ],
+                    ],
+                    'model' => new TestModel(),
+                    'provider' => self::createCollection(false),
+                ],
+            ),
+            'Subclass properties must apply and scalars stay unchanged.',
+        );
+    }
+
+    /**
+     * Creates a collection of three rows, showing the second page of one row when the pagination is enabled.
+     */
+    private static function createCollection(bool $pagination): ArrayDataProvider
+    {
+        return new ArrayDataProvider(
+            [
+                'allModels' => [
+                    'a' => ['id' => 1],
+                    'b' => ['id' => 2],
+                    'c' => ['id' => 3],
+                ],
+                'pagination' => $pagination ? ['route' => 'items', 'pageSize' => 1, 'page' => 1] : false,
+            ],
+        );
     }
 }
 

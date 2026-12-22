@@ -7,6 +7,10 @@ $header = '@link https://www.yiiframework.com/
 @copyright Copyright (c) 2008 Yii Software LLC
 @license https://www.yiiframework.com/license/';
 
+$benchmarksFinder = (new Finder())
+    ->in(__DIR__ . '/benchmarks')
+    ->append([__DIR__ . '/tally.php']);
+
 $buildFinder = (new Finder())
     ->in(__DIR__ . '/build')
     ->notPath([
@@ -36,7 +40,8 @@ $testsFinder = (new Finder())
         '#(^|/)enums/#',
     ]);
 
-$finder = $buildFinder
+$finder = $benchmarksFinder
+    ->append($buildFinder)
     ->append($frameworkFinder)
     ->append($testsFinder);
 

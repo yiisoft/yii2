@@ -248,6 +248,75 @@ will also include the pagination information by the following HTTP headers:
 * `X-Pagination-Per-Page`: The number of resources in each page;
 * `Link`: A set of navigational links allowing client to traverse the resources page by page.
 
+By default, the response body contains only the resource objects. To also include the pagination information in the
+body, for example because the client cannot easily read HTTP headers, set the
+[[yii\rest\Serializer::collectionEnvelope]] property by configuring the
+[[yii\rest\Controller::serializer|serializer]] property of the controller. You do not need to override any method:
+
+```php
+namespace app\controllers;
+
+use yii\rest\Controller;
+use yii\data\ActiveDataProvider;
+use app\models\Post;
+
+class PostController extends Controller
+{
+    public $serializer = [
+        'class' => 'yii\rest\Serializer',
+        'collectionEnvelope' => 'items',
+    ];
+
+    public function actionIndex()
+    {
+        return new ActiveDataProvider([
+            'query' => Post::find(),
+        ]);
+    }
+}
+```
+
+The resource objects are then returned in the `items` element, next to the pagination links and the pagination
+information:
+
+```json
+{
+    "items": [
+        {
+            "id": 1,
+            "title": "Post 1"
+        },
+        ...
+    ],
+    "_links": {
+        "self": {
+            "href": "http://localhost/posts?page=1"
+        },
+        "first": {
+            "href": "http://localhost/posts?page=1"
+        },
+        "last": {
+            "href": "http://localhost/posts?page=3"
+        },
+        "next": {
+            "href": "http://localhost/posts?page=2"
+        }
+    },
+    "_meta": {
+        "totalCount": 45,
+        "pageCount": 3,
+        "currentPage": 1,
+        "perPage": 20
+    }
+}
+```
+
+The same configuration works for [[yii\rest\ActiveController]]. You may rename the `_links` and `_meta` elements with
+the [[yii\rest\Serializer::linksEnvelope]] and [[yii\rest\Serializer::metaEnvelope]] properties. If the pagination of
+the data provider is disabled, the body contains only the `items` element. The HTTP headers are sent in the same way as
+without the envelope. For more details about the serializer, see the
+[Data Serializing](rest-response-formatting.md#data-serializing) section.
+
 Since collection in REST APIs is a data provider, it shares all data provider features i.e. pagination and sorting.
 
 An example may be found in the [Quick Start](rest-quick-start.md#trying-it-out) section.

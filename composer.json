@@ -83,7 +83,9 @@
         "phpstan/phpstan": "^2.1",
         "phpstan/phpstan-phpunit": "^2.0",
         "rector/rector": "2.9.4",
-        "friendsofphp/php-cs-fixer": "^3.95"
+        "friendsofphp/php-cs-fixer": "^3.95",
+        "phpbench/phpbench": "^1.7.1",
+        "phpstan/tally": "^1.0.2"
     },
     "provide": {
         "psr/log-implementation": "3.0"
@@ -107,6 +109,7 @@
     },
     "autoload-dev": {
         "psr-4": {
+            "yii\\benchmarks\\": "benchmarks/",
             "yii\\build\\": "build/",
             "yiiunit\\": "tests/"
         },
@@ -118,6 +121,11 @@
         "allow-plugins": {
             "yiisoft/yii2-composer": true,
             "php-forge/foxy": true
+        },
+        "audit": {
+            "ignore-abandoned": {
+                "doctrine/annotations": "Required by phpbench/phpbench, a development dependency; it has no replacement."
+            }
         }
     },
     "bin": [
