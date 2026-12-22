@@ -168,10 +168,10 @@ class Serializer extends Component
         foreach ($data as $key => $value) {
             if (!$dispatch) {
                 $serialized[$key] = $this->serialize($value);
-            } elseif (is_object($value)) {
-                $serialized[$key] = $this->serializeObject($value);
             } elseif (is_array($value)) {
                 $serialized[$key] = $this->serialize($value);
+            } elseif (is_object($value)) {
+                $serialized[$key] = $this->serializeObject($value);
             } else {
                 $serialized[$key] = $value;
             }
