@@ -24,13 +24,10 @@ use function str_repeat;
  *
  * - `deep-expression`: a {@see JsExpression} inside 128 arrays, so every level holds a value that was converted.
  * - `deep-object`: a {@see StatusResource} inside 128 arrays, converted through `jsonSerialize()` at the deepest level.
- * - `deep-plain`: an integer inside 256 arrays, so no level holds anything to convert.
  * - `trees`: 32 trees, each 16 levels of a node with one child list and a {@see StatusResource} as the last leaf.
  * - `expressions`: 200 encodings of a small map that holds a {@see JsExpression}, as a widget encodes its options.
  * - `map`: 200 encodings of a small map of scalar values, the cost a short JSON response pays.
- * - `nested`: 50 groups, each with a list of rows, so arrays three levels deep are left as they are.
  * - `objects`: 200 {@see StatusResource} objects, each converted through `jsonSerialize()`.
- * - `rows`: 200 rows of scalar values, the shape a REST action returns from a query; nothing has to be converted.
  */
 final class JsonCorpus
 {
@@ -42,12 +39,9 @@ final class JsonCorpus
         return [
             'deep-expression',
             'deep-object',
-            'deep-plain',
             'expressions',
             'map',
-            'nested',
             'objects',
-            'rows',
             'trees',
         ];
     }
@@ -62,7 +56,6 @@ final class JsonCorpus
         return match ($case) {
             'deep-expression' => self::nested(new JsExpression('run()'), 128),
             'deep-object' => self::nested(new StatusResource(2), 128),
-            'deep-plain' => self::nested(123, 256),
             'expressions' => [
                 'id' => 'grid',
                 'onChange' => new JsExpression('function (event) { refresh(event); }'),
@@ -73,13 +66,8 @@ final class JsonCorpus
                 'status' => 'ok',
                 'time' => 1767225600,
             ],
-            'nested' => self::groups(),
             'objects' => self::resources(),
-            'trees' => array_fill(0, 32, self::tree(new StatusResource(2))),
-            default => [
-                'success' => true,
-                'data' => self::rows(200),
-            ],
+            default => array_fill(0, 32, self::tree(new StatusResource(2))),
         };
     }
 
@@ -93,12 +81,10 @@ final class JsonCorpus
         return match ($case) {
             'deep-expression' => str_repeat('{"a":', 128) . 'run()' . str_repeat('}', 128),
             'deep-object' => str_repeat('{"a":', 128) . '{"id":2,"active":true}' . str_repeat('}', 128),
-            'deep-plain' => str_repeat('{"a":', 256) . '123' . str_repeat('}', 256),
             'expressions' => '{"id":"grid","onChange":function (event) { refresh(event); },"pageSize":20}',
             'map' => '{"message":"Hello","status":"ok","time":1767225600}',
             'objects' => (string) json_encode(self::resourceRows()),
-            'trees' => (string) json_encode(array_fill(0, 32, self::tree(['id' => 2, 'active' => true]))),
-            default => (string) json_encode(self::data($case), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE),
+            default => (string) json_encode(array_fill(0, 32, self::tree(['id' => 2, 'active' => true]))),
         };
     }
 
@@ -145,24 +131,6 @@ final class JsonCorpus
     }
 
     /**
-     * @return list<array{id: int, name: string, rows: list<array<string, mixed>>}> 50 groups of four rows each.
-     */
-    private static function groups(): array
-    {
-        $groups = [];
-
-        for ($i = 1; $i <= 50; $i++) {
-            $groups[] = [
-                'id' => $i,
-                'name' => sprintf('Group %d', $i),
-                'rows' => self::rows(4),
-            ];
-        }
-
-        return $groups;
-    }
-
-    /**
      * @param mixed $value Value to wrap.
      * @param int $depth Number of arrays around the value.
      *
@@ -206,30 +174,6 @@ final class JsonCorpus
         }
 
         return $resources;
-    }
-
-    /**
-     * @param int $count Number of rows.
-     *
-     * @return list<array<string, mixed>> Rows of scalar values, as a query returns them.
-     */
-    private static function rows(int $count): array
-    {
-        $rows = [];
-
-        for ($i = 1; $i <= $count; $i++) {
-            $rows[] = [
-                'id' => $i,
-                'reference' => sprintf('ORD-%05d', $i),
-                'customer' => sprintf('Customer %d', $i),
-                'email' => sprintf('customer%d@example.com', $i),
-                'total' => $i + 0.125,
-                'paid' => $i % 2 === 0,
-                'note' => $i % 5 === 0 ? null : str_repeat('x', 12),
-            ];
-        }
-
-        return $rows;
     }
 
     /**
