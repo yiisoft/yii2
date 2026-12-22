@@ -746,7 +746,11 @@ EOD;
             $existingMessages = $rawExistingMessages;
             sort($messages);
             ksort($existingMessages);
-            if (array_keys($existingMessages) === $messages && (!$sort || array_keys($rawExistingMessages) === $messages)) {
+            // PHP converts numeric string keys such as '404' to integers
+            $rawExistingKeys = array_map('strval', array_keys($rawExistingMessages));
+            $existingKeys = $rawExistingKeys;
+            sort($existingKeys);
+            if ($existingKeys === $messages && (!$sort || $rawExistingKeys === $messages)) {
                 $this->stdout("Nothing new in \"$category\" category... Nothing to save.\n\n", Console::FG_GREEN);
                 return ExitCode::OK;
             }
@@ -776,7 +780,8 @@ EOD;
                     }
                 }
             }
-            $merged = array_merge($merged, $todo);
+            // array_merge() would renumber the integer keys
+            $merged += $todo;
             if ($sort) {
                 ksort($merged);
             }
