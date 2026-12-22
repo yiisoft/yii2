@@ -138,6 +138,7 @@ PHP
     public function testEncodeKeepsInputArrayUnchanged(): void
     {
         $object = new stdClass();
+
         $object->id = 3;
 
         $expression = new JsExpression('run()');
@@ -175,6 +176,11 @@ PHP
             ],
             $data,
             'Input array must keep its original objects.',
+        );
+        self::assertSame(
+            3,
+            $object->id,
+            'Encoding must not change the input object.',
         );
     }
 
