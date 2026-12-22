@@ -4,6 +4,7 @@ Yii Framework 2 Change Log
 2.0.57 under development
 ------------------------
 
+- Bug #21189: Fix `yii\i18n\Formatter` formatting numeric strings in exponent notation or padded with whitespace, such as `"1e3"` or `" 5"`, as garbage in `asInteger()`, `asDecimal()`, `asPercent()` and `asCurrency()` (shaurya703)
 - Bug #21231: Fix `yii\validators\IpValidator` rejecting IPv6 addresses with an embedded IPv4 address such as `0:0:0:0:0:ffff:129.144.52.38` and `fe80::5efe:192.0.2.1` (codemaster844)
 
 

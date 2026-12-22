@@ -1131,6 +1131,17 @@ class Formatter extends Component
             return $this->asIntegerStringFallback((string) $value);
         }
 
+        if (
+            is_float($normalizedValue)
+            && is_finite($normalizedValue)
+            && ($normalizedValue < PHP_INT_MIN || $normalizedValue >= -(float) PHP_INT_MIN)
+        ) {
+            // The value does not fit into an integer, e.g. "1e19".
+            $integerPart = $normalizedValue < 0 ? ceil($normalizedValue) : floor($normalizedValue);
+
+            return $this->asIntegerStringFallback(number_format($integerPart, 0, '.', ''));
+        }
+
         if ($this->_intlLoaded) {
             $f = $this->createNumberFormatter(NumberFormatter::DECIMAL, null, $options, $textOptions);
             $f->setAttribute(NumberFormatter::FRACTION_DIGITS, 0);
@@ -1937,6 +1948,11 @@ class Formatter extends Component
             $value = 0;
         }
 
+        if (is_string($value) && !preg_match('/^[+-]?(\d+(?:\.\d*)?|\.\d+)$/D', $value)) {
+            // The string fallbacks only understand plain decimal notation, e.g. not "1e3" or " 5".
+            return false;
+        }
+
         return (string) $normalizedValue !== $this->normalizeNumericStringValue((string) $value);
     }
 
@@ -2097,6 +2113,13 @@ class Formatter extends Component
             }
         }
 
+        // the sign is not part of the digit groups
+        $sign = '';
+        if (strncmp($integerPart, '-', 1) === 0) {
+            $sign = '-';
+            $integerPart = substr($integerPart, 1);
+        }
+
         if (strlen($integerPart) > 3) {
             $thousandSeparator = $this->thousandSeparator;
             if ($thousandSeparator === null) {
@@ -2109,7 +2132,7 @@ class Formatter extends Component
             }
         }
 
-        return $integerPart . $decimalOutput;
+        return $sign . $integerPart . $decimalOutput;
     }
 
     /**
