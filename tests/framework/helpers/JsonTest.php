@@ -8,6 +8,7 @@
 
 namespace yiiunit\framework\helpers;
 
+use PHPUnit\Framework\Attributes\DataProviderExternal;
 use stdClass;
 use SplStack;
 use yii\base\InvalidArgumentException;
@@ -15,6 +16,7 @@ use DateTime;
 use DateTimeZone;
 use yii\helpers\Json;
 use yii\web\JsExpression;
+use yiiunit\framework\helpers\providers\JsonProvider;
 use yiiunit\framework\helpers\stubs\JsonModel;
 use yiiunit\framework\web\Post;
 use yiiunit\TestCase;
@@ -118,6 +120,62 @@ class JsonTest extends TestCase
 PHP
         );
         $this->assertSame('{"a":1,"b":2}', Json::encode($data()));
+    }
+
+    /**
+     * @param mixed $data
+     */
+    #[DataProviderExternal(JsonProvider::class, 'nestedData')]
+    public function testEncodeNestedData($data, string $expected): void
+    {
+        self::assertSame(
+            $expected,
+            Json::encode($data),
+            'Nested data must be encoded with every value converted.',
+        );
+    }
+
+    public function testEncodeKeepsInputArrayUnchanged(): void
+    {
+        $object = new stdClass();
+        $object->id = 3;
+
+        $expression = new JsExpression('run()');
+
+        $data = [
+            'rows' => [
+                [
+                    'object' => $object,
+                    'expression' => $expression,
+                ],
+            ],
+            'plain' => [
+                1,
+                2,
+            ],
+        ];
+
+        self::assertSame(
+            '{"rows":[{"object":{"id":3},"expression":run()}],"plain":[1,2]}',
+            Json::encode($data),
+            'Objects inside nested arrays must be converted.',
+        );
+        self::assertSame(
+            [
+                'rows' => [
+                    [
+                        'object' => $object,
+                        'expression' => $expression,
+                    ],
+                ],
+                'plain' => [
+                    1,
+                    2,
+                ],
+            ],
+            $data,
+            'Input array must keep its original objects.',
+        );
     }
 
     public function testHtmlEncode(): void
