@@ -19,6 +19,7 @@ use yii\base\Model;
 use yii\data\ArrayDataProvider;
 use yii\rest\Serializer;
 use yiiunit\data\rest\JsonSerializableStub;
+use yiiunit\data\rest\OwnSerializeObjectSerializerStub;
 use yiiunit\data\rest\RequestedFieldsArrayableStub;
 use yiiunit\data\rest\ScalarConvertingSerializerStub;
 use yiiunit\framework\rest\providers\SerializerProvider;
@@ -1114,6 +1115,36 @@ class SerializerTest extends TestCase
                 ],
             ),
             'Nested values must use the overridden methods.',
+        );
+    }
+
+    public function testSerializeArrayIgnoresSubclassMethodNamedAsPrivateMethod(): void
+    {
+        $serializer = new OwnSerializeObjectSerializerStub();
+
+        self::assertSame(
+            [
+                'model' => [
+                    'field1' => 'test',
+                    'field2' => 2,
+                ],
+                'id' => 1,
+            ],
+            $serializer->serialize(['model' => new TestModel(), 'id' => 1]),
+            'Object in an array must be serialized by its type.',
+        );
+        self::assertSame(
+            [
+                'field1' => 'test',
+                'field2' => 2,
+            ],
+            $serializer->serialize(new TestModel()),
+            'Object must be serialized by its type.',
+        );
+        self::assertSame(
+            0,
+            $serializer->calls,
+            'Method of the subclass must not be called.',
         );
     }
 

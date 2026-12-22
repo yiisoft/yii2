@@ -36,6 +36,10 @@ use yii\rest\Serializer;
 final class SerializerBench
 {
     /**
+     * @var string Name of the case that {@see prepare()} built.
+     */
+    private $case = '';
+    /**
      * @var mixed Data that {@see prepare()} built.
      */
     private $data;
@@ -51,7 +55,7 @@ final class SerializerBench
     #[Revs(100)]
     public function benchSerialize(): void
     {
-        $this->serializer->serialize($this->data);
+        SerializerCorpus::run($this->case, $this->serializer, $this->data);
     }
 
     /**
@@ -63,6 +67,7 @@ final class SerializerBench
     {
         SerializerCorpus::verify($params['case']);
 
+        $this->case = $params['case'];
         $this->serializer = SerializerCorpus::serializer($params['case']);
         $this->data = SerializerCorpus::data($params['case']);
     }

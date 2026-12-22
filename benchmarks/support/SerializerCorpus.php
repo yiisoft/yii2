@@ -15,6 +15,7 @@ use Yii;
 use yii\rest\Serializer;
 use yii\web\Application;
 
+use function array_fill;
 use function is_array;
 use function is_float;
 use function round;
@@ -23,11 +24,14 @@ use function sprintf;
 /**
  * Cases of {@see Serializer::serialize()} shared by the Tally and PHPBench suites, each with the output it must return.
  *
+ * - `new-serializers`: a one-field array on each of 100 new serializers, the cost a request pays before any data.
  * - `rows`: 200 rows of scalar values, the shape a REST action returns from a query; every value is returned as it is.
  * - `rows-configured`: the same rows through {@see ConfiguredSerializer}, a subclass that only changes a property and
  *   inherits the method, so it must cost the same as `rows`.
  * - `rows-subclass`: the same rows through {@see FloatRoundingSerializer}, a subclass that converts scalar values, so
  *   every element still has to reach the overridden method.
+ * - `empty-arrays`: 512 empty arrays, where only the dispatch of each element is left to count.
+ * - `json-objects`: 512 lightweight {@see StatusResource} objects, each converted through `jsonSerialize()`.
  * - `models`: 50 models, each converted through {@see \yii\base\Arrayable::toArray()}.
  */
 final class SerializerCorpus
@@ -38,7 +42,10 @@ final class SerializerCorpus
     public static function caseNames(): array
     {
         return [
+            'empty-arrays',
+            'json-objects',
             'models',
+            'new-serializers',
             'rows',
             'rows-configured',
             'rows-subclass',
@@ -76,7 +83,16 @@ final class SerializerCorpus
      */
     public static function data(string $case): mixed
     {
-        return $case === 'models' ? self::models() : ['success' => true, 'data' => self::rows()];
+        return match ($case) {
+            'empty-arrays' => array_fill(0, 512, []),
+            'json-objects' => self::resources(),
+            'models' => self::models(),
+            'new-serializers' => ['id' => 1],
+            default => [
+                'success' => true,
+                'data' => self::rows(),
+            ],
+        };
     }
 
     /**
@@ -87,7 +103,10 @@ final class SerializerCorpus
     public static function expected(string $case): array
     {
         return match ($case) {
+            'empty-arrays' => array_fill(0, 512, []),
+            'json-objects' => self::resourceRows(),
             'models' => self::modelRows(),
+            'new-serializers' => ['id' => 1],
             'rows', 'rows-configured' => [
                 'success' => true,
                 'data' => self::rows(),
@@ -97,6 +116,31 @@ final class SerializerCorpus
                 'data' => self::rounded(self::rows()),
             ],
         };
+    }
+
+    /**
+     * Runs the measured work of a case: one call, or for `new-serializers` one call on each of 100 new serializers,
+     * as a REST controller creates one for every request.
+     *
+     * @param string $case Name of the case.
+     * @param Serializer $serializer Serializer of the case.
+     * @param mixed $data Data of the case.
+     *
+     * @return mixed Serialized data.
+     */
+    public static function run(string $case, Serializer $serializer, mixed $data): mixed
+    {
+        if ($case !== 'new-serializers') {
+            return $serializer->serialize($data);
+        }
+
+        $result = null;
+
+        for ($i = 0; $i < 100; $i++) {
+            $result = (new Serializer())->serialize($data);
+        }
+
+        return $result;
     }
 
     /**
@@ -124,7 +168,7 @@ final class SerializerCorpus
      */
     public static function verify(string $case): void
     {
-        if (self::serializer($case)->serialize(self::data($case)) !== self::expected($case)) {
+        if (self::run($case, self::serializer($case), self::data($case)) !== self::expected($case)) {
             throw new RuntimeException(
                 sprintf(
                     "Case '%s' does not return its expected output.",
@@ -164,6 +208,37 @@ final class SerializerCorpus
         }
 
         return $models;
+    }
+
+    /**
+     * @return list<array{id: int, active: bool}> JSON form of every resource of {@see resources()}.
+     */
+    private static function resourceRows(): array
+    {
+        $rows = [];
+
+        for ($i = 1; $i <= 512; $i++) {
+            $rows[] = [
+                'id' => $i,
+                'active' => $i % 2 === 0,
+            ];
+        }
+
+        return $rows;
+    }
+
+    /**
+     * @return list<StatusResource> 512 lightweight resources.
+     */
+    private static function resources(): array
+    {
+        $resources = [];
+
+        for ($i = 1; $i <= 512; $i++) {
+            $resources[] = new StatusResource($i);
+        }
+
+        return $resources;
     }
 
     /**

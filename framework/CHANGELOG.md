@@ -165,6 +165,7 @@ Yii Framework 2 Change Log
 - Bug #20694: Document the `yii\console\Controller::getOptionValues()` behavior change in `UPGRADE-22.md` and the PHPDoc (terabytesoftw)
 - Bug #20745: Fix `yii\web\SessionHandler::read()` and `gc()` raising `TypeError` for storage results PHP treated as failures (terabytesoftw)
 - Enh #21242: Speed up `yii\rest\Serializer::serialize()` for arrays by skipping recursive calls for scalar values (terabytesoftw)
+- Enh #21243: Dispatch array elements by type in `yii\rest\Serializer::serialize()` so `JsonSerializable` objects and new serializers cost no more than before #21242 (terabytesoftw)
 
 2.0.57 under development
 ------------------------
