@@ -77,7 +77,7 @@ final class JsonProvider
             'generator that converts to an equal array' => [
                 [
                     'plain' => ['id' => 3],
-                    'generator' => (static fn() => yield 'id' => 3)(),
+                    'generator' => (static fn () => yield 'id' => 3)(),
                 ],
                 '{"plain":{"id":3},"generator":{"id":3}}',
             ],
