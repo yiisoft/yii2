@@ -46,6 +46,10 @@ class WinCacheTest extends CacheTestCase
      */
     public function testMultiSetAndMultiAddStoreLargeIntegerKeysOneByOne(): void
     {
+        if (PHP_INT_SIZE < 8) {
+            $this->markTestSkipped('Integer keys larger than 32 bits need 64-bit PHP.');
+        }
+
         $cache = new class extends WinCache {
             public array $keys = [];
 

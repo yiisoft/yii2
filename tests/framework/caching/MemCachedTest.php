@@ -65,6 +65,10 @@ class MemCachedTest extends CacheTestCase
      */
     public function testMultiSetStoresLargeIntegerKeysOneByOne(): void
     {
+        if (PHP_INT_SIZE < 8) {
+            $this->markTestSkipped('Integer keys larger than 32 bits need 64-bit PHP.');
+        }
+
         $cache = new class(['useMemcached' => true]) extends MemCache {
             public array $keys = [];
 
