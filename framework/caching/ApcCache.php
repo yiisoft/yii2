@@ -85,7 +85,8 @@ class ApcCache extends Cache
     protected function getValues($keys)
     {
         $values = $this->useApcu ? apcu_fetch($keys) : apc_fetch($keys);
-        return is_array($values) ? $values : [];
+        // APCu keeps numeric string keys as strings, array_combine() converts them to regular PHP array keys
+        return is_array($values) ? array_combine(array_keys($values), $values) : [];
     }
 
     /**

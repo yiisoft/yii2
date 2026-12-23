@@ -51,6 +51,16 @@ if you want to upgrade from version A to version C and there is
 version B between A and C, you need to follow the instructions
 for both A and B.
 
+Upgrade from Yii 2.0.56
+-----------------------
+
+* `yii\caching\Cache::buildKey()` now treats an integer key as the equal numeric string, so `$cache->get(11)` and
+  `$cache->get('11')` read the same value. Values that earlier versions stored under integer keys, or with `multiSet()`
+  and `multiAdd()` under numeric string keys, are no longer found or deleted by key. `$cache->get(11)` can also return
+  an older value that was stored under `'11'`. Flush the cache when upgrading if you use integer keys or if such values
+  have no expiration time. If you use an integer and the equal numeric string as keys for different values, change one
+  of them.
+
 Upgrade from Yii 2.0.55
 -----------------------
 

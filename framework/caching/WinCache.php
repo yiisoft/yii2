@@ -58,7 +58,9 @@ class WinCache extends Cache
      */
     protected function getValues($keys)
     {
-        return wincache_ucache_get($keys);
+        $values = wincache_ucache_get($keys);
+        // WinCache keeps numeric string keys as strings, array_combine() converts them to regular PHP array keys
+        return is_array($values) ? array_combine(array_keys($values), $values) : [];
     }
 
     /**

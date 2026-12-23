@@ -250,6 +250,30 @@ abstract class CacheTestCase extends TestCase
         $this->assertEquals(13, $cache->get('add_test'));
     }
 
+    /**
+     * PHP converts numeric string array keys to integers, so both forms have to identify the same cached value.
+     *
+     * @see https://github.com/yiisoft/yii2/issues/17292
+     */
+    public function testNumericStringKeys(): void
+    {
+        $cache = $this->prepare();
+
+        $this->assertSame([], $cache->multiSet(['11' => 'a', '-5' => 'b']));
+        $this->assertSame('a', $cache->get('11'));
+        $this->assertSame('a', $cache->get(11));
+        $this->assertSame('b', $cache->get('-5'));
+        $this->assertSame('b', $cache->get(-5));
+        $this->assertSame(['11' => 'a', '-5' => 'b'], $cache->multiGet(['11', '-5']));
+
+        $this->assertTrue($cache->set('22', 'c'));
+        $cache->multiAdd(['22' => 'd', '33' => 'e']);
+        $this->assertSame(['22' => 'c', '33' => 'e'], $cache->multiGet(['22', '33']));
+
+        $this->assertTrue($cache->delete('11'));
+        $this->assertFalse($cache->exists(11));
+    }
+
     public function testDelete(): void
     {
         $cache = $this->prepare();
