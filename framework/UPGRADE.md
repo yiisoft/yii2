@@ -58,8 +58,8 @@ Upgrade from Yii 2.0.56
   `$cache->get('11')` read the same value. Values that earlier versions stored under integer keys, or with `multiSet()`
   and `multiAdd()` under numeric string keys, are no longer found or deleted by key. `$cache->get(11)` can also return
   an older value that was stored under `'11'`. Flush the cache when upgrading if you use integer keys or if such values
-  have no expiration time. If you use an integer and the equal numeric string as keys for different values, change one
-  of them.
+  have no expiration time. If several servers share the cache, flush it after all of them run the new version. If you
+  use an integer and the equal numeric string as keys for different values, change one of them.
 
 Upgrade from Yii 2.0.55
 -----------------------

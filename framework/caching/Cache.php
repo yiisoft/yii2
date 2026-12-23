@@ -343,6 +343,25 @@ abstract class Cache extends Component implements CacheInterface
     }
 
     /**
+     * Checks whether the data contains integer keys that do not fit into 32 bits.
+     * The Memcached and WinCache extensions shorten such keys on Windows when they store multiple values at once.
+     *
+     * @param array $data array where key corresponds to cache key while value is the value stored
+     * @return bool whether there is at least one such key
+     * @since 2.0.57
+     */
+    protected function hasLargeIntegerKeys($data)
+    {
+        foreach ($data as $key => $value) {
+            if (is_int($key) && abs($key) > 0x7FFFFFFF) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
      * Prepares data for caching by serializing values and evaluating dependencies.
      *
      * @param array $items The items to be cached.
