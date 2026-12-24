@@ -425,6 +425,65 @@ describe('yii.activeForm', function () {
         });
     });
 
+    describe('submission with a native submitter', function () {
+        var $form;
+        var $button;
+        var windowSetTimeoutStub;
+
+        beforeEach(function () {
+            windowSetTimeoutStub = sinon.stub(window, 'setTimeout', function (callback) {
+                callback();
+            });
+            $form = $('<form id="external-submit-form" method="post" action="/save">' +
+                '<button type="submit" name="operation" value="save">Save</button></form>').appendTo('body');
+            $button = $('<button type="submit" form="external-submit-form" name="operation" value="publish" ' +
+                'formaction="/publish" formmethod="get">Publish</button>').appendTo('body');
+        });
+
+        afterEach(function () {
+            windowSetTimeoutStub.restore();
+            $form.remove();
+            $button.remove();
+        });
+
+        it('should preserve the name, value and form options of a submitter outside the form', function () {
+            var submitted = [];
+            $form.yiiActiveForm([]).on('submit', function (event) {
+                if ($form.data('yiiActiveForm').validated) {
+                    submitted.push({
+                        action: $form.attr('action'),
+                        method: $form.attr('method'),
+                        data: $form.serializeArray()
+                    });
+                }
+                event.preventDefault();
+            });
+
+            var event;
+            if (typeof window.SubmitEvent === 'function') {
+                event = new window.SubmitEvent('submit', {
+                    bubbles: true,
+                    cancelable: true,
+                    submitter: $button[0]
+                });
+            } else {
+                // Fall back for DOM implementations without SubmitEvent.
+                event = document.createEvent('Event');
+                event.initEvent('submit', true, true);
+                event.submitter = $button[0];
+            }
+            $form[0].dispatchEvent(event);
+
+            assert.deepEqual(submitted, [{
+                action: '/publish',
+                method: 'get',
+                data: [{name: 'operation', value: 'publish'}]
+            }]);
+            assert.strictEqual($form.attr('action'), '/save');
+            assert.strictEqual($form.attr('method'), 'post');
+        });
+    });
+
     describe('submission through yii.js while a validation triggered by a change is pending', function () {
         var original = {method: 'post', params: 0};
         var windowSetTimeoutStub;
