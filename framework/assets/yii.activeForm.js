@@ -434,7 +434,7 @@
             });
         },
 
-        submitForm: function () {
+        submitForm: function (submitEvent) {
             var $form = $(this),
                 data = $form.data('yiiActiveForm');
             if (data.validated) {
@@ -451,6 +451,10 @@
                 return true;   // continue submitting the form since validation passes
             } else {
                 // First submit's call (from yii.js/handleAction) - execute validating
+                // Native submit events also identify buttons associated with the form via the form attribute.
+                if (submitEvent && submitEvent.originalEvent && submitEvent.originalEvent.submitter) {
+                    data.submitObject = $(submitEvent.originalEvent.submitter);
+                }
                 setSubmitFinalizeDefer($form);
 
                 if (data.settings.timer !== undefined) {
