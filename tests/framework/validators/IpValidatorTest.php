@@ -158,6 +158,25 @@ class IpValidatorTest extends TestCase
         $this->assertFalse($validator->validate('!2008:fa::0::1'));
         $this->assertFalse($validator->validate('2008:fa::0:1/64'));
 
+        // IPv6 addresses with an embedded IPv4 address, RFC 4291 section 2.2
+        $this->assertTrue($validator->validate('0:0:0:0:0:0:13.1.68.3'));
+        $this->assertTrue($validator->validate('0:0:0:0:0:FFFF:129.144.52.38'));
+        $this->assertTrue($validator->validate('::13.1.68.3'));
+        $this->assertTrue($validator->validate('::FFFF:129.144.52.38'));
+        $this->assertTrue($validator->validate('::ffff:0:192.0.2.1'));
+        $this->assertTrue($validator->validate('64:ff9b::192.0.2.33'));
+        $this->assertTrue($validator->validate('fe80::5efe:192.0.2.1'));
+        $this->assertTrue($validator->validate('2001:db8::200:5efe:192.0.2.1'));
+        $this->assertTrue($validator->validate('1:2:3:4:5::192.0.2.1'));
+        $this->assertTrue($validator->validate('1::2:3:4:5:192.0.2.1'));
+        $this->assertFalse($validator->validate('1:2:3:4:5:6:7:192.0.2.1'));
+        $this->assertFalse($validator->validate('1:2:3:4:5:6::192.0.2.1'));
+        $this->assertFalse($validator->validate('1::2:3:4:5:6:192.0.2.1'));
+        $this->assertFalse($validator->validate('1:2:3:4:5:192.0.2.1'));
+        $this->assertFalse($validator->validate('::192.0.2.256'));
+        $this->assertFalse($validator->validate('0:0:0:0:0:ffff:192.0.2.01'));
+        $this->assertFalse($validator->validate('fe80::5efe:192.0.02.1'));
+
         $validator->ipv4 = false;
         $this->assertTrue($validator->validate('2008:fa::1'));
 
@@ -465,7 +484,7 @@ class IpValidatorTest extends TestCase
         $model->attr_ip = '192.168.10.11';
 
         $expected = 'yii.validation.ip(value, messages, {"ipv4Pattern":/^(?:(?:2(?:[0-4]\\d|5[0-5])|[0-1]?\\d?\\d)\\.){3}(?:(?:2([0-4]\\d|5[0-5])|[0-1]?\\d?\\d))$/'
-            . ',"ipv6Pattern":/^(([\\da-fA-F]{1,4}:){7}[\\da-fA-F]{1,4}|([\\da-fA-F]{1,4}:){1,7}:|([\\da-fA-F]{1,4}:){1,6}:[\\da-fA-F]{1,4}|([\\da-fA-F]{1,4}:){1,5}(:[\\da-fA-F]{1,4}){1,2}|([\\da-fA-F]{1,4}:){1,4}(:[\\da-fA-F]{1,4}){1,3}|([\\da-fA-F]{1,4}:){1,3}(:[\\da-fA-F]{1,4}){1,4}|([\\da-fA-F]{1,4}:){1,2}(:[\\da-fA-F]{1,4}){1,5}|[\\da-fA-F]{1,4}:((:[\\da-fA-F]{1,4}){1,6})|:((:[\\da-fA-F]{1,4}){1,7}|:)|fe80:(:[\\da-fA-F]{0,4}){0,4}%[\\da-zA-Z]+|::(ffff(:0{1,4})?:)?((25[0-5]|(2[0-4]|1?\\d)?\\d)\\.){3}(25[0-5]|(2[0-4]|1?\\d)?\\d)|([\\da-fA-F]{1,4}:){1,4}:((25[0-5]|(2[0-4]|1?[\\d])?\\d)\\.){3}(25[0-5]|(2[0-4]|1?\\d)?\\d))$/'
+            . ',"ipv6Pattern":/^(([\\da-fA-F]{1,4}:){7}[\\da-fA-F]{1,4}|([\\da-fA-F]{1,4}:){1,7}:|([\\da-fA-F]{1,4}:){1,6}:[\\da-fA-F]{1,4}|([\\da-fA-F]{1,4}:){1,5}(:[\\da-fA-F]{1,4}){1,2}|([\\da-fA-F]{1,4}:){1,4}(:[\\da-fA-F]{1,4}){1,3}|([\\da-fA-F]{1,4}:){1,3}(:[\\da-fA-F]{1,4}){1,4}|([\\da-fA-F]{1,4}:){1,2}(:[\\da-fA-F]{1,4}){1,5}|[\\da-fA-F]{1,4}:((:[\\da-fA-F]{1,4}){1,6})|:((:[\\da-fA-F]{1,4}){1,7}|:)|fe80:(:[\\da-fA-F]{0,4}){0,4}%[\\da-zA-Z]+|::(ffff(:0{1,4})?:)?((25[0-5]|(2[0-4]|1?\\d)?\\d)\\.){3}(25[0-5]|(2[0-4]|1?\\d)?\\d)|([\\da-fA-F]{1,4}:){1,4}:((25[0-5]|(2[0-4]|1?[\\d])?\\d)\\.){3}(25[0-5]|(2[0-4]|1?\\d)?\\d)|(([\\da-fA-F]{1,4}:){6}|([\\da-fA-F]{1,4}:){1,5}:|([\\da-fA-F]{1,4}:){1,4}:[\\da-fA-F]{1,4}:|([\\da-fA-F]{1,4}:){1,3}(:[\\da-fA-F]{1,4}){1,2}:|([\\da-fA-F]{1,4}:){1,2}(:[\\da-fA-F]{1,4}){1,3}:|[\\da-fA-F]{1,4}:(:[\\da-fA-F]{1,4}){1,4}:|::([\\da-fA-F]{1,4}:){0,5})((25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)\\.){3}(25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d))$/'
             . ',"messages":{"ipv6NotAllowed":"attr_ip must not be an IPv6 address.","ipv4NotAllowed":"attr_ip must not be an IPv4 address.","message":"attr_ip must be a valid IP address.","noSubnet":"attr_ip must be an IP address with specified subnet.","hasSubnet":"attr_ip must not be a subnet."}'
             . ',"ipv4":true,"ipv6":true,"ipParsePattern":/^(\\!?)(.+?)(\\/(\\d+))?$/,"negation":false,"subnet":false,"skipOnEmpty":1});';
 
@@ -474,5 +493,15 @@ class IpValidatorTest extends TestCase
             $validator->clientValidateAttribute($model, 'attr_ip', new ViewStub()),
             'Client script must pin the whole option set.',
         );
+    }
+
+    public function testValidateValueRejectsTrailingNewline(): void
+    {
+        $validator = new IpValidator();
+        $subnetValidator = new IpValidator(['subnet' => null]);
+
+        $this->assertFalse($validator->validate("192.168.10.11\n"));
+        $this->assertFalse($validator->validate("2008:fa::1\n"));
+        $this->assertFalse($subnetValidator->validate("192.168.10.0/24\n"));
     }
 }

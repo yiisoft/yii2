@@ -159,7 +159,7 @@ namespace yiiunit\framework\log {
             $target->enabled = false;
 
             $dispatcher = new Dispatcher(['targets' => ['fakeTarget' => $target]]);
-            $dispatcher->dispatch('messages', true);
+            $dispatcher->dispatch(['messages'], true);
         }
 
         /**
@@ -171,12 +171,12 @@ namespace yiiunit\framework\log {
             $target->expects($this->once())
                 ->method('collect')
                 ->with(
-                    $this->equalTo('messages'),
+                    $this->equalTo(['messages']),
                     $this->equalTo(true)
                 );
 
             $dispatcher = new Dispatcher(['targets' => ['fakeTarget' => $target]]);
-            $dispatcher->dispatch('messages', true);
+            $dispatcher->dispatch(['messages'], true);
         }
 
         /**
@@ -199,7 +199,7 @@ namespace yiiunit\framework\log {
                 ->willReturnCallback(
                     function (...$parameters) use ($target1, $matcher): void {
                         if ($matcher->getInvocationCount() === 1) {
-                            $this->assertEquals('messages', $parameters[0]);
+                            $this->assertEquals(['messages'], $parameters[0]);
                             $this->assertTrue($parameters[1]);
                         }
 
@@ -248,7 +248,7 @@ namespace yiiunit\framework\log {
             $target2->expects($this->once())
                 ->method('collect')
                 ->with(
-                    $this->equalTo('messages'),
+                    $this->equalTo(['messages']),
                     $this->equalTo(true)
                 )->will($this->throwException(new UserException('some error')));
 
@@ -259,7 +259,7 @@ namespace yiiunit\framework\log {
                 return 'time data';
             };
 
-            $dispatcher->dispatch('messages', true);
+            $dispatcher->dispatch(['messages'], true);
         }
 
         /**
@@ -303,6 +303,7 @@ namespace yiiunit\framework\log {
                 'collectOverride' => function () {
                     $this->targetThrowFirstCount++;
                     require_once __DIR__ . DIRECTORY_SEPARATOR . 'mocks' . DIRECTORY_SEPARATOR . 'typed_error.php';
+                    // @phpstan-ignore argument.type (We intentionally pass an invalid value here to trigger a `TypeError`)
                     typed_error_test_mock([]);
                 }
             ]);
