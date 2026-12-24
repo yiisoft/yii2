@@ -51,6 +51,16 @@ if you want to upgrade from version A to version C and there is
 version B between A and C, you need to follow the instructions
 for both A and B.
 
+Upgrade from Yii 2.0.56
+-----------------------
+
+* `yii\helpers\StringHelper::matchWildcard()` (and `FileHelper` patterns, which use it) now treats `\[`, `\]`, `\!`
+  and `\-` as escaped characters, also inside brackets, as `fnmatch()` does. A backslash right before the closing `]`
+  of a bracket expression now escapes it, so a pattern like `[/\]` is an unterminated bracket expression, like `[abc`:
+  `preg_match()` raises a warning, which Yii's error handler turns into `yii\base\ErrorException`; without it the
+  pattern matches nothing. Escape the backslash to keep matching it (`[/\\]`). When calling
+  `StringHelper::matchWildcard()` directly, `'escape' => false` works too.
+
 Upgrade from Yii 2.0.55
 -----------------------
 
