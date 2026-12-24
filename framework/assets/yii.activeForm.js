@@ -204,6 +204,19 @@
         return true;
     };
 
+    var validateSubmission = function ($form, data) {
+        try {
+            methods.validate.call($form);
+        } catch (error) {
+            // A thrown validation handler must not leave the native submission locked.
+            if (data.nativeSubmitObject) {
+                data.submitting = false;
+                submitFinalize($form);
+            }
+            throw error;
+        }
+    };
+
     var clearNativeSubmitter = function ($form) {
         var data = $form.data('yiiActiveForm');
         if (data && data.nativeSubmitObject) {
@@ -418,7 +431,8 @@
                 if (needAjaxValidation && ($.isEmptyObject(messages) || data.submitting)) {
                     var $button = data.nativeSubmitObject || data.submitObject,
                         extData = '&' + data.settings.ajaxParam + '=' + $form.attr('id');
-                    if ($button && $button.length && $button.attr('name')) {
+                    if ($button && $button.length && $button.attr('name') &&
+                        (!data.nativeSubmitObject || !$button.is(':disabled'))) {
                         extData += '&' + (data.nativeSubmitObject
                             ? $.param([{name: $button.attr('name'), value: $button.val()}])
                             : $button.attr('name') + '=' + $button.attr('value'));
@@ -495,7 +509,7 @@
                     clearTimeout(data.settings.timer);
                 }
                 data.submitting = true;
-                methods.validate.call($form);
+                validateSubmission($form, data);
                 return false;
             }
         },
@@ -762,12 +776,16 @@
     /**
      * Restores original form options
      * @param $form the form jQuery object
+     * @param snapshot the live options before applying native overrides, if present
      */
-    var restoreButtonOptions = function ($form) {
+    var restoreButtonOptions = function ($form, snapshot) {
         var data = $form.data('yiiActiveForm');
 
         for (var i = 0; i < buttonOptions.length; i++) {
-            $form.attr(buttonOptions[i], data.options[buttonOptions[i]] || null);
+            var name = buttonOptions[i];
+            $form.attr(name, snapshot
+                ? (snapshot[name] === undefined ? null : snapshot[name])
+                : data.options[name] || null);
         }
     };
 
@@ -813,13 +831,14 @@
             } else {
                 data.validated = true;
                 if (!data.validate_only) {
-                    var $button = data.nativeSubmitObject || data.submitObject;
+                    var $button = data.nativeSubmitObject || data.submitObject,
+                        snapshot = data.nativeSubmitObject && getFormOptions($form);
                     if ($button && $button.length) {
                         applyButtonOptions($form, $button, data.nativeSubmitObject !== undefined);
                     }
                     $form.submit();
                     if ($button && $button.length) {
-                        restoreButtonOptions($form);
+                        restoreButtonOptions($form, snapshot);
                     }
                 }
             }
@@ -835,7 +854,8 @@
 
     var updateNativeHiddenButton = function ($form, data) {
         var $button = data.nativeSubmitObject;
-        if ($button.length && $button.prop('type') === 'submit' && $button.attr('name')) {
+        if ($button.length && $button.prop('type') === 'submit' && $button.attr('name') &&
+            !$button.is(':disabled')) {
             // Keep existing user-supplied hidden inputs intact. Only remove this temporary input.
             data.nativeHiddenButton = $('<input>').attr({
                 type: 'hidden',
