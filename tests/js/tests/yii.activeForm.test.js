@@ -724,6 +724,75 @@ describe('yii.activeForm', function () {
             }]);
         });
 
+        describe('native submission after a legacy synthetic submission', function () {
+            var $preview;
+            beforeEach(function () {
+                $form.find('button').attr('name', 'operation[]');
+                $preview = $('<button type="submit" name="operation[]" value="preview">Preview</button>')
+                    .appendTo($form);
+            });
+
+            function submitPreview() {
+                // The application permits a new validation on a form that stayed loaded.
+                $form.data('yiiActiveForm').validated = false;
+                $preview.trigger('mouseup');
+                nativeSubmit($preview[0]);
+            }
+
+            it('should replace only the previous generated submitter value', function () {
+                initForm();
+                $form.trigger('submit');
+                completeValidation();
+                assert.deepEqual(submitted[0].data, [{name: 'operation[]', value: 'save'}]);
+                assert.lengthOf($form.find('input[type="hidden"]'), 1);
+
+                submitPreview();
+                completeValidation();
+
+                assert.deepEqual(submitted[1].data, [{name: 'operation[]', value: 'preview'}]);
+            });
+
+            it('should exclude the stale generated value from native AJAX validation, retaining user fields', function () {
+                $form.append('<input type="hidden" name="retained" value="user">' +
+                    '<div class="field-native-email"><input name="email" id="native-email"></div>');
+                initForm([{
+                    id: 'native-email',
+                    input: '#native-email',
+                    container: '.field-native-email',
+                    enableAjaxValidation: true
+                }]);
+
+                var ajaxStub = sinon.stub($, 'ajax');
+                try {
+                    $form.trigger('submit');
+                    assert.isTrue(ajaxStub.calledOnce);
+                    ajaxStub.firstCall.args[0].success({});
+                    assert.deepEqual(submitted[0].data, [
+                        {name: 'retained', value: 'user'},
+                        {name: 'email', value: ''},
+                        {name: 'operation[]', value: 'save'}
+                    ]);
+
+                    submitPreview();
+                    assert.isTrue(ajaxStub.calledTwice);
+                    var options = ajaxStub.secondCall.args[0];
+                    var params = new URLSearchParams(options.data);
+                    assert.deepEqual(params.getAll('operation[]'), ['preview']);
+                    assert.deepEqual(params.getAll('retained'), ['user']);
+                    options.success({});
+
+                    assert.deepEqual(submitted[1].data, [
+                        {name: 'retained', value: 'user'},
+                        {name: 'email', value: ''},
+                        {name: 'operation[]', value: 'preview'}
+                    ]);
+                    assert.strictEqual($form.find('input[name="retained"]').val(), 'user');
+                } finally {
+                    ajaxStub.restore();
+                }
+            });
+        });
+
         describe('failed submissions', function () {
             it('should allow a native retry after a synchronous synthetic validation exception', function () {
                 initForm();

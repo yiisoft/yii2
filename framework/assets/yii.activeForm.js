@@ -179,6 +179,7 @@
 
 
     var submitDefer;
+    var legacyHiddenButtonMarker = {};
 
     var setSubmitFinalizeDefer = function ($form) {
         submitDefer = $.Deferred();
@@ -199,6 +200,12 @@
         // Do not let another submit overwrite an attempt that is still validating.
         if (data.nativeSubmitObject || ($button && data.submitting && $form.data('yiiSubmitFinalizePromise'))) {
             return false;
+        }
+        if ($button) {
+            // Only remove hidden inputs created by our legacy replay, not user fields.
+            $form.find('input[type="hidden"]').filter(function () {
+                return $(this).data('yiiActiveFormLegacySubmitButton') === legacyHiddenButtonMarker;
+            }).remove();
         }
         data.nativeSubmitObject = $button;
         return true;
@@ -912,7 +919,7 @@
                     type: 'hidden',
                     name: $button.attr('name'),
                     value: $button.attr('value')
-                }).appendTo($form);
+                }).data('yiiActiveFormLegacySubmitButton', legacyHiddenButtonMarker).appendTo($form);
             } else {
                 $hiddenButton.attr('value', $button.attr('value'));
             }
