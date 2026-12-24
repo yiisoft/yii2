@@ -204,16 +204,29 @@
         return true;
     };
 
+    var failSubmission = function ($form, data, error) {
+        // Failed synthetic and native attempts must not block a later native submit.
+        data.submitting = false;
+        data.validated = false;
+        try {
+            // The existing shared Deferred may have been replaced by another form.
+            // Failure cleanup must not resolve that other form's pending submission.
+            if (submitDefer && submitDefer.promise() === $form.data('yiiSubmitFinalizePromise')) {
+                submitFinalize($form);
+            } else {
+                clearNativeSubmitter($form);
+                $form.removeData('yiiSubmitFinalizePromise');
+            }
+        } finally {
+            throw error;
+        }
+    };
+
     var validateSubmission = function ($form, data) {
         try {
             methods.validate.call($form);
         } catch (error) {
-            // A thrown validation handler must not leave the native submission locked.
-            if (data.nativeSubmitObject) {
-                data.submitting = false;
-                submitFinalize($form);
-            }
-            throw error;
+            failSubmission($form, data, error);
         }
     };
 
@@ -801,7 +814,18 @@
         if (data === undefined) {
             return false;
         }
+        // Timer and AJAX callbacks run after the first-pass validation wrapper.
+        try {
+            return updateFormInputs($form, data, messages, submitting);
+        } catch (error) {
+            if (submitting) {
+                failSubmission($form, data, error);
+            }
+            throw error;
+        }
+    };
 
+    var updateFormInputs = function ($form, data, messages, submitting) {
         var errorAttributes = [], $input;
         $.each(data.attributes, function () {
             var hasError = (submitting && updateInput($form, this, messages)) || (!submitting && attrHasError($form, this, messages));
@@ -833,12 +857,15 @@
                 if (!data.validate_only) {
                     var $button = data.nativeSubmitObject || data.submitObject,
                         snapshot = data.nativeSubmitObject && getFormOptions($form);
-                    if ($button && $button.length) {
-                        applyButtonOptions($form, $button, data.nativeSubmitObject !== undefined);
-                    }
-                    $form.submit();
-                    if ($button && $button.length) {
-                        restoreButtonOptions($form, snapshot);
+                    try {
+                        if ($button && $button.length) {
+                            applyButtonOptions($form, $button, data.nativeSubmitObject !== undefined);
+                        }
+                        $form.submit();
+                    } finally {
+                        if ($button && $button.length) {
+                            restoreButtonOptions($form, snapshot);
+                        }
                     }
                 }
             }

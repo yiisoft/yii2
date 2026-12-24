@@ -724,6 +724,147 @@ describe('yii.activeForm', function () {
             }]);
         });
 
+        describe('failed submissions', function () {
+            it('should allow a native retry after a synchronous synthetic validation exception', function () {
+                initForm();
+                $form.one('beforeValidate', function () {
+                    throw new Error('synthetic validation failed');
+                });
+
+                assert.throws(function () {
+                    $form.yiiActiveForm('submitForm');
+                }, /synthetic validation failed/);
+
+                nativeSubmit($button[0]);
+                completeValidation();
+                assert.deepEqual(submitted, [publishSubmission()]);
+            });
+
+            it('should allow a native retry after a timer-based validation completion throws', function () {
+                initForm();
+                $form.one('afterValidate', function () {
+                    throw new Error('validation completion failed');
+                });
+
+                nativeSubmit($button[0]);
+                assert.throws(completeValidation, /validation completion failed/);
+
+                nativeSubmit($alternative[0]);
+                completeValidation();
+                assert.deepEqual(submitted, [{
+                    action: '/preview',
+                    method: 'post',
+                    data: [{name: 'other', value: 'preview'}]
+                }]);
+            });
+
+            it('should not finalize another form when a native validation completion throws', function () {
+                var $otherForm = $('<form method="post" action="/original"></form>').appendTo('body');
+                var $link = $('<a href="/other" data-method="get">Other</a>').data('params', {redirect: 'other'})
+                    .appendTo($otherForm);
+                var otherSubmitted = [];
+                $otherForm.yiiActiveForm([]).on('submit', function (event) {
+                    if ($otherForm.data('yiiActiveForm').validated) {
+                        otherSubmitted.push({
+                            action: $otherForm.attr('action'),
+                            method: $otherForm.attr('method'),
+                            data: $otherForm.serializeArray()
+                        });
+                    }
+                    event.preventDefault();
+                });
+
+                try {
+                    initForm();
+                    $form.one('afterValidate', function () {
+                        throw new Error('validation completion failed');
+                    });
+                    nativeSubmit($button[0]);
+                    window.yii.handleAction($link);
+                    assert.lengthOf(callbacks, 2);
+
+                    assert.throws(callbacks.shift(), /validation completion failed/);
+                    assert.strictEqual($otherForm.attr('action'), '/other');
+                    assert.strictEqual($otherForm.attr('method'), 'get');
+                    assert.lengthOf($otherForm.find('input[name="redirect"]'), 1);
+                    completeValidation();
+                    // jQuery may schedule a Deferred continuation to restore yii.js parameters.
+                    for (var i = 0; callbacks.length && i < 5; i++) {
+                        callbacks.shift()();
+                    }
+                    assert.lengthOf(callbacks, 0);
+
+                    assert.deepEqual(otherSubmitted, [{
+                        action: '/other',
+                        method: 'get',
+                        data: [{name: 'redirect', value: 'other'}]
+                    }]);
+                    assert.strictEqual($otherForm.attr('action'), '/original');
+                    assert.strictEqual($otherForm.attr('method'), 'post');
+                    assert.lengthOf($otherForm.find('input[name="redirect"]'), 0);
+                } finally {
+                    $otherForm.remove();
+                }
+            });
+
+            it('should allow a native retry after an AJAX validation completion throws', function () {
+                $form.append('<div class="field-native-email"><input name="email" id="native-email"></div>');
+                initForm([{
+                    id: 'native-email',
+                    input: '#native-email',
+                    container: '.field-native-email',
+                    enableAjaxValidation: true
+                }]);
+                $form.one('afterValidate', function () {
+                    throw new Error('AJAX validation completion failed');
+                });
+
+                var ajaxStub = sinon.stub($, 'ajax');
+                try {
+                    nativeSubmit($button[0]);
+                    assert.isTrue(ajaxStub.calledOnce);
+                    assert.throws(function () {
+                        ajaxStub.firstCall.args[0].success({});
+                    }, /AJAX validation completion failed/);
+
+                    nativeSubmit($alternative[0]);
+                    assert.isTrue(ajaxStub.calledTwice);
+                    ajaxStub.secondCall.args[0].success({});
+
+                    assert.deepEqual(submitted, [{
+                        action: '/preview',
+                        method: 'post',
+                        data: [{name: 'email', value: ''}, {name: 'other', value: 'preview'}]
+                    }]);
+                } finally {
+                    ajaxStub.restore();
+                }
+            });
+
+            it('should restore native form overrides and allow a retry after validated replay throws', function () {
+                initForm();
+                $form.attr({action: '/save/123', target: ''});
+                $button.attr('formtarget', 'preview');
+                $form.one('beforeSubmit', function () {
+                    throw new Error('beforeSubmit failed');
+                });
+
+                nativeSubmit($button[0]);
+                assert.throws(completeValidation, /beforeSubmit failed/);
+                assert.strictEqual($form.attr('action'), '/save/123');
+                assert.strictEqual($form.attr('method'), 'post');
+                assert.strictEqual($form.attr('target'), '');
+
+                nativeSubmit($alternative[0]);
+                completeValidation();
+                assert.deepEqual(submitted, [{
+                    action: '/preview',
+                    method: 'post',
+                    data: [{name: 'other', value: 'preview'}]
+                }]);
+            });
+        });
+
         it('should encode an external submitter name and value in AJAX validation', function () {
             $form.append('<div class="field-native-email"><input name="email" id="native-email"></div>');
             $button.attr({name: 'op&key', value: 'a=b+c'});
