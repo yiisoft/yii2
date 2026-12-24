@@ -733,8 +733,6 @@ describe('yii.activeForm', function () {
             });
 
             function submitPreview() {
-                // The application permits a new validation on a form that stayed loaded.
-                $form.data('yiiActiveForm').validated = false;
                 $preview.trigger('mouseup');
                 nativeSubmit($preview[0]);
             }
@@ -746,10 +744,28 @@ describe('yii.activeForm', function () {
                 assert.deepEqual(submitted[0].data, [{name: 'operation[]', value: 'save'}]);
                 assert.lengthOf($form.find('input[type="hidden"]'), 1);
 
-                submitPreview();
+                $button.attr('name', 'operation[]');
+                nativeSubmit($button[0]);
                 completeValidation();
 
-                assert.deepEqual(submitted[1].data, [{name: 'operation[]', value: 'preview'}]);
+                assert.deepEqual(submitted[1], {
+                    action: '/publish',
+                    method: 'get',
+                    data: [{name: 'operation[]', value: 'publish'}]
+                });
+            });
+
+            it('should keep staged validate-only behavior when the form is subsequently submitted', function () {
+                initForm();
+                $form.data('yiiActiveForm').validate_only = true;
+                $form.yiiActiveForm('validate', true);
+                completeValidation();
+                assert.lengthOf(submitted, 0);
+
+                nativeSubmit($form.find('button')[0]);
+
+                assert.lengthOf(callbacks, 0);
+                assert.deepEqual(submitted[0].data, [{name: 'operation[]', value: 'save'}]);
             });
 
             it('should exclude the stale generated value from native AJAX validation, retaining user fields', function () {
