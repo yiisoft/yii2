@@ -178,11 +178,11 @@
     };
 
 
-    var submitDefer;
     var legacyHiddenButtonMarker = {};
 
     var setSubmitFinalizeDefer = function ($form) {
-        submitDefer = $.Deferred();
+        var submitDefer = $.Deferred();
+        $form.data('yiiSubmitFinalizeDefer', submitDefer);
         $form.data('yiiSubmitFinalizePromise', submitDefer.promise());
     };
 
@@ -221,14 +221,7 @@
         data.submitting = false;
         data.validated = false;
         try {
-            // The existing shared Deferred may have been replaced by another form.
-            // Failure cleanup must not resolve that other form's pending submission.
-            if (submitDefer && submitDefer.promise() === $form.data('yiiSubmitFinalizePromise')) {
-                submitFinalize($form);
-            } else {
-                clearNativeSubmitter($form);
-                $form.removeData('yiiSubmitFinalizePromise');
-            }
+            submitFinalize($form);
         } finally {
             throw error;
         }
@@ -256,11 +249,12 @@
 
     // finalize yii.js $form.submit
     var submitFinalize = function ($form) {
+        var submitDefer = $form.data('yiiSubmitFinalizeDefer');
         clearNativeSubmitter($form);
+        // Remove this attempt before resolving callbacks that may submit again.
+        $form.removeData('yiiSubmitFinalizeDefer yiiSubmitFinalizePromise');
         if (submitDefer) {
             submitDefer.resolve();
-            submitDefer = undefined;
-            $form.removeData('yiiSubmitFinalizePromise');
         }
     };
 

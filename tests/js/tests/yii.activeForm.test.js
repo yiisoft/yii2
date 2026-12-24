@@ -497,6 +497,33 @@ describe('yii.activeForm', function () {
             };
         }
 
+        it('should capture a native submitter after overlapping synthetic submissions finish', function () {
+            var $otherForm = $('<form method="post" action="/other"></form>').appendTo('body');
+            $otherForm.yiiActiveForm([]).on('submit', function (event) {
+                event.preventDefault();
+            });
+
+            try {
+                initForm();
+                $otherForm.trigger('submit');
+                $form.trigger('submit');
+                assert.lengthOf(callbacks, 2);
+                callbacks.shift()();
+                completeValidation();
+                assert.deepEqual(submitted, [{
+                    action: '/save',
+                    method: 'post',
+                    data: [{name: 'operation', value: 'save'}]
+                }]);
+
+                nativeSubmit($button[0]);
+                completeValidation();
+                assert.deepEqual(submitted[1], publishSubmission());
+            } finally {
+                $otherForm.remove();
+            }
+        });
+
         it('should preserve the name, value and form options of a submitter outside the form', function () {
             initForm();
             nativeSubmit($button[0]);
@@ -841,6 +868,53 @@ describe('yii.activeForm', function () {
                     method: 'post',
                     data: [{name: 'other', value: 'preview'}]
                 }]);
+            });
+
+            it('should finalize only the failing action while another form validates', function () {
+                var $otherForm = $('<form method="post" action="/original"></form>').appendTo('body');
+                var $firstLink = $('<a href="/first" data-method="get">First</a>').data('params', {first: 'one'})
+                    .appendTo($form);
+                var $otherLink = $('<a href="/second" data-method="get">Second</a>').data('params', {second: 'two'})
+                    .appendTo($otherForm);
+                $otherForm.yiiActiveForm([]).on('submit', function (event) {
+                    event.preventDefault();
+                });
+
+                try {
+                    initForm();
+                    $form.one('afterValidate', function () {
+                        throw new Error('first validation failed');
+                    });
+                    window.yii.handleAction($firstLink);
+                    window.yii.handleAction($otherLink);
+                    assert.lengthOf(callbacks, 2);
+
+                    var completeFirst = callbacks.shift();
+                    var completeOther = callbacks.shift();
+                    assert.throws(completeFirst, /first validation failed/);
+                    // jQuery can schedule the $.when() restoration callback.
+                    for (var i = 0; callbacks.length && i < 5; i++) {
+                        callbacks.shift()();
+                    }
+                    assert.lengthOf(callbacks, 0);
+                    assert.strictEqual($form.attr('action'), '/save');
+                    assert.strictEqual($form.attr('method'), 'post');
+                    assert.lengthOf($form.find('input[name="first"]'), 0);
+                    assert.strictEqual($otherForm.attr('action'), '/second');
+                    assert.strictEqual($otherForm.attr('method'), 'get');
+                    assert.lengthOf($otherForm.find('input[name="second"]'), 1);
+
+                    completeOther();
+                    for (var j = 0; callbacks.length && j < 5; j++) {
+                        callbacks.shift()();
+                    }
+                    assert.lengthOf(callbacks, 0);
+                    assert.strictEqual($otherForm.attr('action'), '/original');
+                    assert.strictEqual($otherForm.attr('method'), 'post');
+                    assert.lengthOf($otherForm.find('input[name="second"]'), 0);
+                } finally {
+                    $otherForm.remove();
+                }
             });
 
             it('should not finalize another form when a native validation completion throws', function () {
