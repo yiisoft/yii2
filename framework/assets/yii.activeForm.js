@@ -185,8 +185,40 @@
         $form.data('yiiSubmitFinalizePromise', submitDefer.promise());
     };
 
+    var nativeSubmitter = function (submitEvent) {
+        var originalEvent = submitEvent && submitEvent.originalEvent;
+        // An empty jQuery object distinguishes a native event without a submitter
+        // from an older browser or synthetic event that provides no submitter information.
+        if (originalEvent && 'submitter' in originalEvent) {
+            return $(originalEvent.submitter);
+        }
+    };
+
+    var rememberNativeSubmitter = function ($form, data, submitEvent) {
+        var $button = nativeSubmitter(submitEvent);
+        // Do not let another submit overwrite an attempt that is still validating.
+        if (data.nativeSubmitObject || ($button && data.submitting && $form.data('yiiSubmitFinalizePromise'))) {
+            return false;
+        }
+        data.nativeSubmitObject = $button;
+        return true;
+    };
+
+    var clearNativeSubmitter = function ($form) {
+        var data = $form.data('yiiActiveForm');
+        if (data && data.nativeSubmitObject) {
+            if (data.nativeHiddenButton) {
+                data.nativeHiddenButton.remove();
+                delete data.nativeHiddenButton;
+            }
+            delete data.nativeSubmitObject;
+            data.validated = false;
+        }
+    };
+
     // finalize yii.js $form.submit
     var submitFinalize = function ($form) {
+        clearNativeSubmitter($form);
         if (submitDefer) {
             submitDefer.resolve();
             submitDefer = undefined;
@@ -384,10 +416,12 @@
                     }
                 }
                 if (needAjaxValidation && ($.isEmptyObject(messages) || data.submitting)) {
-                    var $button = data.submitObject,
+                    var $button = data.nativeSubmitObject || data.submitObject,
                         extData = '&' + data.settings.ajaxParam + '=' + $form.attr('id');
                     if ($button && $button.length && $button.attr('name')) {
-                        extData += '&' + $button.attr('name') + '=' + $button.attr('value');
+                        extData += '&' + (data.nativeSubmitObject
+                            ? $.param([{name: $button.attr('name'), value: $button.val()}])
+                            : $button.attr('name') + '=' + $button.attr('value'));
                     }
                     $.ajax({
                         url: data.settings.validationUrl,
@@ -451,9 +485,9 @@
                 return true;   // continue submitting the form since validation passes
             } else {
                 // First submit's call (from yii.js/handleAction) - execute validating
-                // Native submit events also identify buttons associated with the form via the form attribute.
-                if (submitEvent && submitEvent.originalEvent && submitEvent.originalEvent.submitter) {
-                    data.submitObject = $(submitEvent.originalEvent.submitter);
+                // Keep the native submitter separate from the legacy click and yii.js fallbacks.
+                if (!rememberNativeSubmitter($form, data, submitEvent)) {
+                    return false;
                 }
                 setSubmitFinalizeDefer($form);
 
@@ -714,11 +748,12 @@
      * Applies temporary form options related to submit button
      * @param $form the form jQuery object
      * @param $button the button jQuery object
+     * @param includeEmpty whether explicit empty native overrides should be applied
      */
-    var applyButtonOptions = function ($form, $button) {
+    var applyButtonOptions = function ($form, $button, includeEmpty) {
         for (var i = 0; i < buttonOptions.length; i++) {
             var value = $button.attr('form' + buttonOptions[i]);
-            if (value) {
+            if (value || (includeEmpty && value !== undefined)) {
                 $form.attr(buttonOptions[i], value);
             }
         }
@@ -778,11 +813,12 @@
             } else {
                 data.validated = true;
                 if (!data.validate_only) {
-                    if (data.submitObject) {
-                        applyButtonOptions($form, data.submitObject);
+                    var $button = data.nativeSubmitObject || data.submitObject;
+                    if ($button && $button.length) {
+                        applyButtonOptions($form, $button, data.nativeSubmitObject !== undefined);
                     }
                     $form.submit();
-                    if (data.submitObject) {
+                    if ($button && $button.length) {
                         restoreButtonOptions($form);
                     }
                 }
@@ -797,12 +833,28 @@
         }
     };
 
+    var updateNativeHiddenButton = function ($form, data) {
+        var $button = data.nativeSubmitObject;
+        if ($button.length && $button.prop('type') === 'submit' && $button.attr('name')) {
+            // Keep existing user-supplied hidden inputs intact. Only remove this temporary input.
+            data.nativeHiddenButton = $('<input>').attr({
+                type: 'hidden',
+                name: $button.attr('name'),
+                value: $button.val()
+            }).appendTo($form);
+        }
+    };
+
     /**
      * Updates hidden field that represents clicked submit button.
      * @param $form the form jQuery object.
      */
     var updateHiddenButton = function ($form) {
         var data = $form.data('yiiActiveForm');
+        if (data.nativeSubmitObject) {
+            updateNativeHiddenButton($form, data);
+            return;
+        }
         var $button = data.submitObject || $form.find(':submit:first');
         // TODO: if the submission is caused by "change" event, it will not work
         if ($button.length && $button.attr('type') == 'submit' && $button.attr('name')) {

@@ -428,27 +428,34 @@ describe('yii.activeForm', function () {
     describe('submission with a native submitter', function () {
         var $form;
         var $button;
+        var $alternative;
         var windowSetTimeoutStub;
+        var callbacks;
+        var submitted;
 
         beforeEach(function () {
+            callbacks = [];
+            submitted = [];
             windowSetTimeoutStub = sinon.stub(window, 'setTimeout', function (callback) {
-                callback();
+                callbacks.push(callback);
             });
             $form = $('<form id="external-submit-form" method="post" action="/save">' +
                 '<button type="submit" name="operation" value="save">Save</button></form>').appendTo('body');
             $button = $('<button type="submit" form="external-submit-form" name="operation" value="publish" ' +
                 'formaction="/publish" formmethod="get">Publish</button>').appendTo('body');
+            $alternative = $('<button type="submit" form="external-submit-form" name="other" value="preview" ' +
+                'formaction="/preview">Preview</button>').appendTo('body');
         });
 
         afterEach(function () {
             windowSetTimeoutStub.restore();
             $form.remove();
             $button.remove();
+            $alternative.remove();
         });
 
-        it('should preserve the name, value and form options of a submitter outside the form', function () {
-            var submitted = [];
-            $form.yiiActiveForm([]).on('submit', function (event) {
+        function initForm(attributes) {
+            $form.yiiActiveForm(attributes || []).on('submit', function (event) {
                 if ($form.data('yiiActiveForm').validated) {
                     submitted.push({
                         action: $form.attr('action'),
@@ -458,29 +465,180 @@ describe('yii.activeForm', function () {
                 }
                 event.preventDefault();
             });
+        }
 
+        function nativeSubmit(submitter) {
             var event;
             if (typeof window.SubmitEvent === 'function') {
                 event = new window.SubmitEvent('submit', {
                     bubbles: true,
                     cancelable: true,
-                    submitter: $button[0]
+                    submitter: submitter
                 });
             } else {
                 // Fall back for DOM implementations without SubmitEvent.
                 event = document.createEvent('Event');
                 event.initEvent('submit', true, true);
-                event.submitter = $button[0];
+                event.submitter = submitter;
             }
             $form[0].dispatchEvent(event);
+        }
 
-            assert.deepEqual(submitted, [{
+        function completeValidation() {
+            assert.lengthOf(callbacks, 1);
+            callbacks.shift()();
+        }
+
+        function publishSubmission() {
+            return {
                 action: '/publish',
                 method: 'get',
                 data: [{name: 'operation', value: 'publish'}]
-            }]);
+            };
+        }
+
+        it('should preserve the name, value and form options of a submitter outside the form', function () {
+            initForm();
+            nativeSubmit($button[0]);
+            completeValidation();
+
+            assert.deepEqual(submitted, [publishSubmission()]);
             assert.strictEqual($form.attr('action'), '/save');
             assert.strictEqual($form.attr('method'), 'post');
+        });
+
+        it('should preserve the value of a button without an explicit type', function () {
+            $button.removeAttr('type');
+            initForm();
+            nativeSubmit($button[0]);
+            completeValidation();
+
+            assert.deepEqual(submitted, [publishSubmission()]);
+        });
+
+        it('should not reuse a canceled external submitter for a later synthetic submission', function () {
+            initForm();
+            $form.one('beforeValidate', function () {
+                return false;
+            });
+            nativeSubmit($button[0]);
+            assert.lengthOf(callbacks, 0);
+
+            $form.trigger('submit');
+            completeValidation();
+
+            assert.deepEqual(submitted, [{
+                action: '/save',
+                method: 'post',
+                data: [{name: 'operation', value: 'save'}]
+            }]);
+        });
+
+        it('should restore the native overrides if beforeSubmit cancels the validated replay', function () {
+            initForm();
+            $form.one('beforeSubmit', function () {
+                return false;
+            });
+            nativeSubmit($button[0]);
+            completeValidation();
+            assert.deepEqual(submitted, []);
+            assert.strictEqual($form.attr('action'), '/save');
+
+            $form.trigger('submit');
+            completeValidation();
+            assert.deepEqual(submitted, [{
+                action: '/save',
+                method: 'post',
+                data: [{name: 'operation', value: 'save'}]
+            }]);
+        });
+
+        it('should preserve an existing hidden field that has the native submitter name', function () {
+            $form.append('<input type="hidden" name="operation" value="existing">');
+            initForm();
+            nativeSubmit($button[0]);
+            completeValidation();
+
+            var expected = publishSubmission();
+            expected.data.unshift({name: 'operation', value: 'existing'});
+            assert.deepEqual(submitted, [expected]);
+            assert.deepEqual($form.serializeArray(), [{name: 'operation', value: 'existing'}]);
+        });
+
+        it('should not retain the first external submitter or its hidden input on a later native submission', function () {
+            initForm();
+            nativeSubmit($button[0]);
+            completeValidation();
+            nativeSubmit($alternative[0]);
+            completeValidation();
+
+            assert.deepEqual(submitted, [publishSubmission(), {
+                action: '/preview',
+                method: 'post',
+                data: [{name: 'other', value: 'preview'}]
+            }]);
+            assert.lengthOf($form.find('input[type="hidden"]'), 0);
+        });
+
+        it('should not let a second native submit overwrite the one being validated', function () {
+            initForm();
+            nativeSubmit($button[0]);
+            nativeSubmit($alternative[0]);
+            completeValidation();
+
+            assert.deepEqual(submitted, [publishSubmission()]);
+        });
+
+        it('should not serialize the first in-form button for a native submission without a submitter', function () {
+            initForm();
+            nativeSubmit(null);
+            completeValidation();
+
+            assert.deepEqual(submitted, [{
+                action: '/save',
+                method: 'post',
+                data: []
+            }]);
+        });
+
+        it('should preserve explicit empty native action overrides', function () {
+            $button.attr('formaction', '');
+            initForm();
+            nativeSubmit($button[0]);
+            completeValidation();
+
+            var expected = publishSubmission();
+            expected.action = '';
+            assert.deepEqual(submitted, [expected]);
+            assert.strictEqual($form.attr('action'), '/save');
+        });
+
+        it('should encode an external submitter name and value in AJAX validation', function () {
+            $form.append('<div class="field-native-email"><input name="email" id="native-email"></div>');
+            $button.attr({name: 'op&key', value: 'a=b+c'});
+            initForm([{
+                id: 'native-email',
+                input: '#native-email',
+                container: '.field-native-email',
+                enableAjaxValidation: true
+            }]);
+            var ajaxStub = sinon.stub($, 'ajax');
+            try {
+                nativeSubmit($button[0]);
+                assert.isTrue(ajaxStub.calledOnce);
+                var options = ajaxStub.firstCall.args[0];
+                assert.include(options.data, '&op%26key=a%3Db%2Bc');
+                options.error();
+
+                $form.trigger('submit');
+                assert.isTrue(ajaxStub.calledTwice);
+                var nextOptions = ajaxStub.secondCall.args[0];
+                assert.notInclude(nextOptions.data, 'op%26key');
+                assert.notInclude(nextOptions.data, 'op&key');
+                nextOptions.error();
+            } finally {
+                ajaxStub.restore();
+            }
         });
     });
 
