@@ -149,9 +149,18 @@ class JsonResponseFormatter extends Component implements ResponseFormatterInterf
             is_array($response->data)
             && isset($response->data['data'], $response->data['callback'])
         ) {
+            $callback = $response->data['callback'];
+            if (!is_string($callback) || !preg_match('/^[A-Za-z_$][0-9A-Za-z_$]*(\.[A-Za-z_$][0-9A-Za-z_$]*)*\z/', $callback)) {
+                $response->content = '';
+                Yii::warning(
+                    "The 'jsonp' response 'callback' must be a valid JavaScript identifier or member expression.",
+                    __METHOD__
+                );
+                return;
+            }
             $response->content = sprintf(
                 '%s(%s);',
-                $response->data['callback'],
+                $callback,
                 Json::htmlEncode($response->data['data'])
             );
         } elseif ($response->data !== null) {

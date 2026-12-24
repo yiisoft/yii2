@@ -171,6 +171,12 @@ class ModuleTest extends TestCase
 
         $route = 'very---complex---name---test';
         $this->assertNotInstanceOf(VeryComplexNameTestController::class, $module->createControllerByID($route));
+
+        $route = 'module-test2';
+        $this->assertInstanceOf(ModuleTest2Controller::class, $module->createControllerByID($route));
+
+        $route = 'module-test-2';
+        $this->assertNotInstanceOf(ModuleTest2Controller::class, $module->createControllerByID($route));
     }
 
     public function testCreateController(): void
@@ -233,6 +239,14 @@ class ModuleTestController extends Controller
     }
 
     public function actionTest2(): void
+    {
+        ModuleTest::$actionRuns[] = $this->action->uniqueId;
+    }
+}
+
+class ModuleTest2Controller extends Controller
+{
+    public function actionIndex(): void
     {
         ModuleTest::$actionRuns[] = $this->action->uniqueId;
     }

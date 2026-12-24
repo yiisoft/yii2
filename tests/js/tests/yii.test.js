@@ -78,7 +78,7 @@ describe('yii', function () {
         url: "http://foo.bar"
     });
 
-    before(function () {
+    before(function (done) {
         $ = window.$;
         registerTestableCode();
         sinon = require('sinon');
@@ -88,6 +88,11 @@ describe('yii', function () {
         });
         yiiGetCurrentUrlStub = sinon.stub(yii, 'getCurrentUrl', function () {
             return 'http://foo.bar/';
+        });
+
+        // Wait for the ready callback in yii.js to initialize the module.
+        $(function () {
+            done();
         });
     });
 

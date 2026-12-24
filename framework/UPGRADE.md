@@ -54,17 +54,47 @@ for both A and B.
 Upgrade from Yii 2.0.55
 -----------------------
 
-* When using multiple `\yii\db\Expression`s with the same parameter names in a query, the parameters are renamed to avoid clashes.
-  If your code relies on inspecting the SQL created by the query builder, you might need to change it.
-* Client-side validation in `ActiveForm` triggered by a change, by the input losing focus, or by a manual
-  `yiiActiveForm('validateAttribute', ...)` call is no longer delayed by 200 milliseconds. It is still scheduled
-  asynchronously, but with a zero-millisecond delay. `validationDelay` keeps applying while the user is typing,
-  which is the only case it is documented for.
-* `yii\behaviors\AttributeTypecastBehavior` no longer takes validators that have a
-  `yii\validators\Validator::$when` condition into account while detecting `attributeTypes` automatically.
-  The detection result is composed once per owner class, so such a condition can not be resolved there, and an
-  attribute covered by conditional rules only is now left out of the map instead of being type-casted according
-  to the first matching rule. Set `attributeTypes` explicitly if you rely on those attributes being type-casted.
+### Deployment precautions
+
+* **PgsqlMutex.** Drain workers running Yii 2.0.55 or earlier before starting upgraded workers that
+  use the same locks. The lock keys changed, so both versions can acquire the same logical lock at once.
+* **Gettext PO files.** Back up your catalogs and correct unescaped backslashes before running
+  `yii message/extract`, or you may lose translations. In contexts, message IDs and translations,
+  write each literal backslash as `\\` (e.g. `app\\tools`). Check whether an existing `\\` meant one
+  backslash or two. Preserve intentional escapes such as `\n`. Deploy corrected catalogs with Yii
+  2.0.56 and keep separate copies for older versions, including extraction jobs.
+* **AssetManager with `linkAssets` enabled.** Remove old published asset directories after upgrading.
+  Old symlinks can still expose files excluded by `only`, `except` or `beforeCopy`. Yii now applies
+  these filters and calls `afterCopy`. **Writing to `$to` in `afterCopy` can modify the source file.**
+  Skip writes when `is_link($to)` or disable `linkAssets`. To publish new files in filtered directories,
+  remove the published directory or enable `forceCopy`.
+* **Bundles sharing `@bower/yii2-pjax`.** `PjaxAsset` now publishes only `jquery.pjax.js`. If you need
+  other files, list them alongside that script in `publishOptions['files']` for every bundle sharing
+  the directory, including `PjaxAsset`. Remove incompatible `only`, `except` and `filter` options and
+  clear previously published assets.
+
+### Application changes
+
+* **Routes.** Remove hyphens before digits or underscores in inline action IDs and controller IDs
+  (`step-2` → `step2`, `test-_1` → `test_1`). These aliases could bypass access rules and now return 404.
+* **FileValidator.** If you omit `extensions` and want to keep skipping the MIME type check,
+  remove any explicit `'checkExtensionByMimeType' => true` setting.
+* **StringValidator.** Empty arrays now fail even with `skipOnEmpty`. Supply a custom `isEmpty`
+  callback if an empty array means no input.
+* **AttributeTypecastBehavior.** Set `attributeTypes` explicitly if you rely on types inferred from
+  validators with a `when` condition. Automatic detection now ignores those validators.
+* **Custom session storage.** For strict mode, override `sessionIdExists()` to reject unknown IDs.
+  The default accepts all IDs. `DbSession` and `CacheSession` already implement this check.
+  Existing `_forceRegenerateId` handling still works but is deprecated.
+* **PhpMessageSource.** List categories containing `..` path segments, absolute paths or stream
+  schemes in `fileMap`, or Yii throws `InvalidArgumentException` before calling `getMessageFilePath()`.
+* **Model and REST serialization.** Check property names in `fields()` and `extraFields()`.
+  `ArrayableTrait::toArray()` again reports missing properties and propagates exceptions from
+  getters and relations instead of returning `null` for those fields.
+* **Log target levels.** Pass `0` or an empty array to `yii\log\Target::setLevels()` for all levels.
+  Integer bitmaps with bits of no `yii\log\Logger::LEVEL_*` constant, such as `-1` or `0xFF`, and values that are
+  not an array, an integer or a string of digits now throw `InvalidConfigException`.
+
 
 Upgrade from Yii 2.0.53
 -----------------------
@@ -201,8 +231,9 @@ Upgrade from Yii 2.0.52
 Upgrade from Yii 2.0.51
 -----------------------
 
-* The function signature for `yii\web\Session::readSession()` and `yii\web\Session::gcSession()` have been changed.
-  They now have the same return types as `\SessionHandlerInterface::read()` and `\SessionHandlerInterface::gc()` respectively.
+* The return values of `yii\web\Session::readSession()` and `yii\web\Session::gcSession()` have been changed.
+  They now follow `\SessionHandlerInterface::read()` (`string|false`) and `\SessionHandlerInterface::gc()` (`int|false`,
+  the number of deleted sessions) respectively; no native return type has been added.
   In case those methods have overwritten you will need to update your child classes accordingly.
 
 Upgrade from Yii 2.0.50
@@ -337,6 +368,14 @@ class m251103_091000_example_migration extends Migration {
   }
   ```
 
+Upgrade from Yii 2.0.49
+-----------------------
+
+* Raised minimum supported PHP version to `7.3`.
+
+* The compatibility class `yii\base\Object`, deprecated since 2.0.13, has been removed. Classes extending it must extend
+  `yii\base\BaseObject` instead.
+
 Upgrade from Yii 2.0.48
 -----------------------
 
@@ -425,9 +464,11 @@ Upgrade from Yii 2.0.43
 Upgrade from Yii 2.0.42
 -----------------------
 
-* `yii\base\ErrorHandler` does not expose the `$_SERVER` information implicitly anymore.
+* `yii\base\ErrorHandler` does not expose the `$_SERVER` information implicitly anymore. It is only appended to the
+  message written with `error_log()` when `YII_DEBUG` is enabled.
 * The methods `phpTypecast()` and `dbTypecast()` of `yii\db\ColumnSchema` will no longer convert `$value` from `int` to 
-  `string`, if database column type is `INTEGER UNSIGNED` or `BIGINT UNSIGNED`.
+  `string`, if database column type is `INTEGER UNSIGNED` or `BIGINT UNSIGNED`. The same applies to any other numeric
+  column whose PHP type is `string`, such as `DECIMAL` and `MONEY`.
   * I.e. it affects update and insert queries. For example:
   ```php
   \Yii::$app->db->createCommand()->insert('{{some_table}}', ['int_unsigned_col' => 22])->execute();
@@ -437,7 +478,9 @@ Upgrade from Yii 2.0.42
   INSERT INTO `some_table` (`int_unsigned_col`) VALUES (22)
   ```
 * Property `yii\db\ColumnSchemaBuilder::$categoryMap` has been removed in favor of getter/setter methods `getCategoryMap()` 
-  and `setCategoryMap()`.
+  and `setCategoryMap()`. The map is now stored in the static `yii\db\ColumnSchemaBuilder::$typeCategoryMap` property,
+  which both methods read and write. A `$categoryMap` property redeclared in a subclass is not synchronized with it:
+  `getTypeCategory()` still reads the redeclared property, while `getCategoryMap()` does not.
 
 Upgrade from Yii 2.0.41
 -----------------------
@@ -461,8 +504,9 @@ Upgrade from Yii 2.0.39.3
 -------------------------
 
 * Priority of processing `yii\base\Arrayable`, and `JsonSerializable` data has been reversed (`Arrayable` data is checked
-  first now) in `yii\base\Model`, and `yii\rest\Serializer`. If your application relies on the previous priority you need 
-  to fix it manually based on the complexity of desired (de)serialization result.
+  first now) in `yii\base\ArrayableTrait` (used by `yii\base\Model`), and `yii\rest\Serializer`. If your application
+  relies on the previous priority you need to fix it manually based on the complexity of desired (de)serialization
+  result.
 
 Upgrade from Yii 2.0.38
 -----------------------
@@ -515,7 +559,8 @@ Upgrade from Yii 2.0.36
 -----------------------
 
 * `yii\db\Exception::getCode()` now returns full PDO code that is SQLSTATE string. If you have relied on comparing code
-  with an integer value, adjust your code.
+  with an integer value, adjust your code. In 2.0.37 this applies to errors raised while executing a statement; errors
+  raised while preparing a statement or opening the connection return the full code since 2.0.46.
 
 Upgrade from Yii 2.0.35
 -----------------------
@@ -639,7 +684,8 @@ Upgrade from Yii 2.0.32
 
 * Exception will be thrown if `UrlManager::$cache` configuration is incorrect (previously misconfiguration was silently 
   ignored and `UrlManager` continue to work without cache). Make sure that `UrlManager::$cache` is correctly configured 
-  or set it to `null` to explicitly disable cache.
+  or set it to `null` to explicitly disable cache. This applies to 2.0.33 only: since 2.0.34 the misconfiguration is
+  logged as a warning and `UrlManager` continues to work without cache.
 
 Upgrade from Yii 2.0.31
 -----------------------
@@ -658,7 +704,10 @@ Upgrade from Yii 2.0.28
 
 * `yii\helpers\Html::tag()` now generates boolean attributes
   [according to HTML specification](https://html.spec.whatwg.org/multipage/common-microsyntaxes.html#boolean-attribute).
-  For `true` value attribute is present, for `false` value it is absent.  
+  For `true` value attribute is present, for `false` value it is absent. The change affects boolean values nested in
+  the `data`, `data-ng` and `ng` attribute arrays; top-level boolean attributes already behaved this way. The `aria`
+  attribute array, supported since 2.0.32, renders nested boolean values the same way, so pass ARIA states as the
+  strings `'true'` and `'false'`.
 
 Upgrade from Yii 2.0.20
 -----------------------
@@ -793,7 +842,8 @@ Upgrade from Yii 2.0.13
   assigned for further saving it into the database.
 
   In case this change makes the upgrade process to Yii 2.0.14 too hard in your project, you can [switch off the described behavior](https://github.com/yiisoft/yii2/issues/15716#issuecomment-368143206)
-  Then you can take your time to change your code and then re-enable arrays or JSON support.
+  Then you can take your time to change your code and then re-enable arrays or JSON support. The properties used to
+  switch it off are available since 2.0.14.1.
 
 * `yii\db\PdoValue` class has been introduced to replace a special syntax that was used to declare PDO parameter type 
   when binding parameters to an SQL command, for example: `['value', \PDO::PARAM_STR]`.

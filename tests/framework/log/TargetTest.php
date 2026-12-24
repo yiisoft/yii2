@@ -8,17 +8,28 @@
 
 namespace yiiunit\framework\log;
 
+use yii\base\InvalidConfigException;
 use yii\log\Dispatcher;
 use yii\log\Logger;
 use yii\log\Target;
 use yiiunit\TestCase;
 
 /**
+ * Unit tests for {@see Target} message filtering, level configuration and collection.
+ *
+ * {@see \yiiunit\framework\log\providers\TargetProvider} for test case data providers.
+ *
  * @group log
  */
 class TargetTest extends TestCase
 {
     public static $messages;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        static::$messages = [];
+    }
 
     public static function filters(): array
     {
@@ -59,8 +70,6 @@ class TargetTest extends TestCase
      */
     public function testFilter($filter, $expected): void
     {
-        static::$messages = [];
-
         $logger = new Logger();
         $dispatcher = new Dispatcher([
             'logger' => $logger,
@@ -181,6 +190,82 @@ class TargetTest extends TestCase
         $target->setLevels(128);
     }
 
+    /**
+     * @covers \yii\log\Target::setLevels()
+     */
+    public function testSetupLevelsThroughBitmapWithInvalidBits(): void
+    {
+        $target = $this->getMockForAbstractClass(Target::class);
+
+        $this->expectException('yii\\base\\InvalidConfigException');
+        $this->expectExceptionMessage('Incorrect 17 value');
+        $target->setLevels(Logger::LEVEL_ERROR | 0x10);
+    }
+
+    /**
+     * @dataProvider \yiiunit\framework\log\providers\TargetProvider::levelConstantBitmaps
+     * @covers \yii\log\Target::setLevels()
+     * @covers \yii\log\Target::getLevels()
+     */
+    public function testSetupLevelsThroughBitmapOfLevelConstants(int $levels): void
+    {
+        $target = $this->getMockForAbstractClass(Target::class);
+
+        $target->setLevels($levels);
+
+        $this->assertSame(
+            $levels,
+            $target->getLevels(),
+            'Bitmap must be stored unchanged.',
+        );
+    }
+
+    /**
+     * @dataProvider \yiiunit\framework\log\providers\TargetProvider::numericStringLevels
+     * @covers \yii\log\Target::setLevels()
+     * @covers \yii\log\Target::getLevels()
+     */
+    public function testSetupLevelsThroughNumericString(string $levels, int $expected): void
+    {
+        $target = new TestTarget(['levels' => $levels]);
+
+        $this->assertSame(
+            $expected,
+            $target->getLevels(),
+            'Numeric string must be stored as an integer bitmap.',
+        );
+    }
+
+    /**
+     * @dataProvider \yiiunit\framework\log\providers\TargetProvider::bitmapsWithUnknownBits
+     * @covers \yii\log\Target::setLevels()
+     * @param int|string $levels
+     */
+    public function testThrowInvalidConfigExceptionForBitmapWithUnknownBits($levels, string $message): void
+    {
+        $target = $this->getMockForAbstractClass(Target::class);
+
+        $this->expectException(InvalidConfigException::class);
+        $this->expectExceptionMessage($message);
+
+        $target->setLevels($levels);
+    }
+
+    /**
+     * @dataProvider \yiiunit\framework\log\providers\TargetProvider::nonIntegerLevels
+     * @covers \yii\log\Target::setLevels()
+     * @param mixed $levels
+     */
+    public function testThrowInvalidConfigExceptionForNonIntegerLevels($levels, string $message): void
+    {
+        $target = $this->getMockForAbstractClass(Target::class);
+
+        $this->expectException(InvalidConfigException::class);
+        $this->expectExceptionMessage($message);
+
+        $target->setLevels($levels);
+    }
+
     public function testGetEnabled(): void
     {
         $target = $this->getMockForAbstractClass(Target::class);
@@ -228,7 +313,6 @@ class TargetTest extends TestCase
     public function testCollectMessageStructure(): void
     {
         $target = new TestTarget(['logVars' => ['_SERVER']]);
-        static::$messages = [];
 
         $messages = [
             ['test', 1, 'application', 1560428356.212978, [], 1888416]
@@ -275,14 +359,14 @@ class TargetTest extends TestCase
             ->willReturnCallback(
                 function (...$parameters) use ($matcher): void {
                     if ($matcher->getInvocationCount() === 1) {
-                        $callback = fn($messages): bool => count($messages) === 1 && $messages[0][0] === 'info';
+                        $callback = fn ($messages): bool => count($messages) === 1 && $messages[0][0] === 'info';
 
                         $this->assertTrue($callback($parameters[0]));
                         $this->assertFalse($parameters[1]);
                     }
 
                     if ($matcher->getInvocationCount() === 2) {
-                        $callback = fn($messages): bool => count($messages) === 2
+                        $callback = fn ($messages): bool => count($messages) === 2
                             && $messages[0][0] === 'token.a'
                             && $messages[0][1] === Logger::LEVEL_PROFILE_BEGIN
                             && $messages[1][0] === 'token.a'
@@ -319,7 +403,7 @@ class TargetTest extends TestCase
             ->willReturnCallback(
                 function (...$parameters) use ($matcher): void {
                     if ($matcher->getInvocationCount() === 1) {
-                        $callback = fn($messages): bool => count($messages) === 2
+                        $callback = fn ($messages): bool => count($messages) === 2
                             && $messages[0][0] === 'token.a'
                             && $messages[0][1] === Logger::LEVEL_PROFILE_BEGIN
                             && $messages[1][0] === 'token.b'
@@ -330,7 +414,7 @@ class TargetTest extends TestCase
                     }
 
                     if ($matcher->getInvocationCount() === 2) {
-                        $callback = fn($messages): bool => count($messages) === 1
+                        $callback = fn ($messages): bool => count($messages) === 1
                             && $messages[0][0] === 'Number of dangling profiling block messages reached flushInterval value and therefore these were flushed. Please consider setting higher flushInterval value or making profiling blocks shorter.';
 
                         $this->assertTrue($callback($parameters[0]));
@@ -338,7 +422,7 @@ class TargetTest extends TestCase
                     }
 
                     if ($matcher->getInvocationCount() === 3) {
-                        $callback = fn($messages): bool => count($messages) === 2
+                        $callback = fn ($messages): bool => count($messages) === 2
                             && $messages[0][0] === 'token.b'
                             && $messages[0][1] === Logger::LEVEL_PROFILE_END
                             && $messages[1][0] === 'token.a'
@@ -402,6 +486,9 @@ class TargetTest extends TestCase
     }
 }
 
+/**
+ * @property-read string $contextMessage The context information. If an empty string, it means no context information.
+ */
 class TestTarget extends Target
 {
     public $exportInterval = 1;

@@ -26,6 +26,7 @@ use yii\rbac\PhpManager;
 use yii\web\Cookie;
 use yii\web\CookieCollection;
 use yii\web\ForbiddenHttpException;
+use yiiunit\framework\web\stubs\TokenObjectIdentity;
 use yiiunit\TestCase;
 
 /**
@@ -366,41 +367,47 @@ class UserTest extends TestCase
         Yii::$app->user->loginRequired();
     }
 
-    public function testAccessChecker(): void
+    public static function accessCheckerProvider(): array
     {
-        $this->mockWebApplication([
-            'components' => [
-                'user' => [
-                    'identityClass' => UserIdentity::class,
-                    'accessChecker' => AccessChecker::class
-                ]
+        return [
+            'class name' => [
+                [
+                    'user' => [
+                        'identityClass' => UserIdentity::class,
+                        'accessChecker' => AccessChecker::class
+                    ]
+                ],
             ],
-        ]);
-        $this->assertInstanceOf(AccessChecker::class, Yii::$app->user->accessChecker);
-
-        $this->mockWebApplication([
-            'components' => [
-                'user' => [
-                    'identityClass' => UserIdentity::class,
-                    'accessChecker' => [
-                        'class' => AccessChecker::class,
+            'configuration array' => [
+                [
+                    'user' => [
+                        'identityClass' => UserIdentity::class,
+                        'accessChecker' => [
+                            'class' => AccessChecker::class,
+                        ],
                     ],
                 ],
             ],
-        ]);
-        $this->assertInstanceOf(AccessChecker::class, Yii::$app->user->accessChecker);
-
-        $this->mockWebApplication([
-            'components' => [
-                'user' => [
-                    'identityClass' => UserIdentity::class,
-                    'accessChecker' => 'accessChecker',
+            'component ID' => [
+                [
+                    'user' => [
+                        'identityClass' => UserIdentity::class,
+                        'accessChecker' => 'accessChecker',
+                    ],
+                    'accessChecker' => [
+                        'class' => AccessChecker::class,
+                    ]
                 ],
-                'accessChecker' => [
-                    'class' => AccessChecker::class,
-                ]
             ],
-        ]);
+        ];
+    }
+
+    /**
+     * @dataProvider accessCheckerProvider
+     */
+    public function testAccessChecker(array $components): void
+    {
+        $this->mockWebApplication(['components' => $components]);
         $this->assertInstanceOf(AccessChecker::class, Yii::$app->user->accessChecker);
     }
 
@@ -457,19 +464,21 @@ class UserTest extends TestCase
         $am->addChild($role, $perm);
         $am->assign($role, 'user1');
 
-        $this->assertNull(Yii::$app->user->identity);
-        $this->assertFalse(Yii::$app->user->can('doSomething'));
+        $user = Yii::$app->user;
+        $this->assertNull($user->getIdentity());
+        $this->assertFalse($user->can('doSomething'));
 
-        Yii::$app->user->setIdentity(UserIdentity::findIdentity('user1'));
-        $this->assertInstanceOf(UserIdentity::class, Yii::$app->user->identity);
-        $this->assertTrue(Yii::$app->user->can('doSomething'));
+        $user->setIdentity(UserIdentity::findIdentity('user1'));
+        $this->assertInstanceOf(UserIdentity::class, $user->getIdentity());
+        $this->assertTrue($user->can('doSomething'));
 
-        Yii::$app->user->setIdentity(null);
-        $this->assertNull(Yii::$app->user->identity);
-        $this->assertFalse(Yii::$app->user->can('doSomething'));
+        $user->setIdentity(null);
+        $this->assertNull($user->getIdentity());
+        $this->assertFalse($user->can('doSomething'));
 
         $this->expectException('\yii\base\InvalidValueException');
-        Yii::$app->user->setIdentity(new \stdClass());
+        // @phpstan-ignore argument.type (We intentionally pass an invalid value here to test its processing)
+        $user->setIdentity(new \stdClass());
     }
 
     public function testSessionAuthWithNonExistingId(): void
@@ -566,6 +575,121 @@ class UserTest extends TestCase
 
         $this->assertNull(Yii::$app->user->getIdentity());
         $this->assertNotSame($id, Yii::$app->session->id);
+    }
+
+    /**
+     * @see https://github.com/yiisoft/yii2/issues/18063
+     */
+    public function testLoginRegeneratesSessionIdWhenSessionIsNotActive(): void
+    {
+        $appConfig = [
+            'components' => [
+                'user' => [
+                    'identityClass' => UserIdentity::class,
+                ],
+            ],
+        ];
+
+        $this->mockWebApplication($appConfig);
+
+        $session = Yii::$app->session;
+        $fixedId = 'fixedsessionid0123456789abcdef';
+
+        // simulate a request carrying a pre-set session ID, where nothing has opened the session before login
+        $session->close();
+        $session->setId($fixedId);
+
+        $this->assertFalse(
+            $session->getIsActive(),
+            'Session must be inactive before login.',
+        );
+
+        Yii::$app->user->login(UserIdentity::findIdentity('user1'));
+
+        $this->assertTrue(
+            $session->getIsActive(),
+            'Session must be active after login.',
+        );
+        $this->assertNotSame(
+            $fixedId,
+            $session->getId(),
+            'Pre-login session ID must not survive authentication.',
+        );
+        $this->assertSame(
+            'user1',
+            $session->get('__id'),
+            'Identity must be stored in the new session.',
+        );
+
+        $newId = $session->getId();
+
+        // the pre-login session ID must not give access to the authenticated session
+        $session->close();
+        $session->setId($fixedId);
+        $session->open();
+
+        $this->assertNull(
+            $session->get('__id'),
+            'Pre-login session ID must not be authenticated.',
+        );
+
+        $session->destroy();
+        $session->close();
+        $session->setId($newId);
+    }
+
+    public function testLoginByAccessTokenRejectsUnsupportedTypes(): void
+    {
+        $appConfig = [
+            'components' => [
+                'user' => [
+                    'identityClass' => UserIdentity::class,
+                ],
+            ],
+        ];
+        $this->mockWebApplication($appConfig);
+
+        // Unsupported token types are rejected before identity lookup.
+        // @phpstan-ignore argument.type (We intentionally pass a non-string token here to test that it is rejected)
+        $this->assertNull(Yii::$app->user->loginByAccessToken(['token1']));
+        $this->assertTrue(Yii::$app->user->isGuest);
+        // @phpstan-ignore argument.type (We intentionally pass a non-string token here to test that it is rejected)
+        $this->assertNull(Yii::$app->user->loginByAccessToken(0));
+        $this->assertTrue(Yii::$app->user->isGuest);
+    }
+
+    public function testLoginByAccessTokenAcceptsTokenObject(): void
+    {
+        $this->mockWebApplication(
+            [
+                'components' => [
+                    'user' => [
+                        'identityClass' => TokenObjectIdentity::class,
+                    ],
+                ],
+            ]
+        );
+
+        $token = new \stdClass();
+
+        $token->userId = 'user1';
+
+        $identity = Yii::$app->user->loginByAccessToken($token);
+
+        $this->assertInstanceOf(
+            TokenObjectIdentity::class,
+            $identity,
+            'Token object must reach the identity class.',
+        );
+        $this->assertSame(
+            'user1',
+            $identity->getId(),
+            'Identity must be the one the token names.',
+        );
+        $this->assertFalse(
+            Yii::$app->user->isGuest,
+            'User must be logged in.',
+        );
     }
 }
 

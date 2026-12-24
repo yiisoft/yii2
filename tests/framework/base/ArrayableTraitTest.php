@@ -10,12 +10,23 @@ declare(strict_types=1);
 
 namespace yiiunit\framework\base;
 
+use DivisionByZeroError;
+use Error;
 use JsonSerializable;
+use RuntimeException;
+use TypeError;
 use yii\base\Arrayable;
 use yii\base\ArrayableTrait;
 use yii\base\Model;
+use yii\base\UnknownPropertyException;
 use yii\web\Link;
 use yii\web\Linkable;
+use yiiunit\data\base\ArrayableGetterFieldsStub;
+use yiiunit\data\base\ArrayablePlainPrivateTypedPropertyStub;
+use yiiunit\data\base\ArrayablePlainTypedPropertiesStub;
+use yiiunit\data\base\ArrayableProtectedTypedPropertyStub;
+use yiiunit\data\base\ArrayableShadowedGetterFieldsStub;
+use yiiunit\data\base\ArrayableTypedPropertiesStub;
 use yiiunit\TestCase;
 
 class ArrayableTraitTest extends TestCase
@@ -359,6 +370,218 @@ class ArrayableTraitTest extends TestCase
         $result = $model->toArray(['name'], []);
         $this->assertSame(['name' => 'John'], $result);
     }
+
+    public function testToArrayExportsUninitializedTypedPropertyAsNull(): void
+    {
+        $model = new ArrayableTypedPropertiesStub();
+
+        $this->assertSame(
+            [
+                'id' => null,
+                'name' => null,
+                'title' => 'title',
+            ],
+            $model->toArray(),
+            "Uninitialized typed property must be exported as 'null'.",
+        );
+    }
+
+    public function testToArrayExportsUninitializedTypedPropertyAsNullWithoutMagicMethods(): void
+    {
+        $object = new ArrayablePlainTypedPropertiesStub();
+
+        $this->assertSame(
+            [
+                'id' => null,
+                'title' => 'title',
+            ],
+            $object->toArray(),
+            "Uninitialized typed property must be exported as 'null'.",
+        );
+    }
+
+    public function testToArrayExportsUninitializedProtectedTypedPropertyAsNull(): void
+    {
+        $model = new ArrayableProtectedTypedPropertyStub();
+
+        $this->assertSame(
+            ['id' => null],
+            $model->toArray(),
+            "Uninitialized typed property must be exported as 'null'.",
+        );
+    }
+
+    public function testToArrayEvaluatesGetterOnce(): void
+    {
+        $model = new ArrayableGetterFieldsStub();
+
+        $this->assertSame(
+            ['computed' => 'computed'],
+            $model->toArray(),
+            'Getter value must be exported.',
+        );
+        $this->assertSame(
+            1,
+            $model->computedCalls,
+            'Getter must run once per export.',
+        );
+    }
+
+    public function testThrowUnknownPropertyExceptionForUnknownField(): void
+    {
+        $model = new ArrayableGetterFieldsStub();
+
+        $this->expectException(UnknownPropertyException::class);
+        $this->expectExceptionMessage('Getting unknown property: ' . ArrayableGetterFieldsStub::class . '::unknown');
+
+        $model->toArray([], ['unknown']);
+    }
+
+    public function testThrowRuntimeExceptionWhenGetterFails(): void
+    {
+        $model = new ArrayableGetterFieldsStub();
+
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessage('Getter failed.');
+
+        $model->toArray([], ['failing']);
+    }
+
+    public function testThrowDivisionByZeroErrorWhenGetterFails(): void
+    {
+        $model = new ArrayableGetterFieldsStub();
+
+        $this->expectException(DivisionByZeroError::class);
+        $this->expectExceptionMessage('Getter errored.');
+
+        $model->toArray([], ['erroring']);
+    }
+
+    public function testThrowDivisionByZeroErrorWhenGetterOfDeclaredPropertyFails(): void
+    {
+        $model = new ArrayableGetterFieldsStub();
+
+        $this->expectException(DivisionByZeroError::class);
+
+        $model->toArray([], ['quotient']);
+    }
+
+    public function testThrowDivisionByZeroErrorWhenCallableFieldFails(): void
+    {
+        $model = new ArrayableGetterFieldsStub();
+
+        $this->expectException(DivisionByZeroError::class);
+        $this->expectExceptionMessage('Callable errored.');
+
+        $model->toArray([], ['callableErroring']);
+    }
+
+    public function testToArrayExportsGetterValueForUnsetTypedProperty(): void
+    {
+        $model = new ArrayableShadowedGetterFieldsStub();
+
+        $this->assertSame(
+            ['lazy' => 42],
+            $model->toArray(),
+            'Getter value must be exported.',
+        );
+        $this->assertSame(
+            1,
+            $model->lazyCalls,
+            'Getter must run once per export.',
+        );
+    }
+
+    public function testThrowDivisionByZeroErrorWhenGetterOfStaticPropertyFails(): void
+    {
+        $model = new ArrayableShadowedGetterFieldsStub();
+
+        $this->expectException(DivisionByZeroError::class);
+        $this->expectExceptionMessage(
+            'Division by zero',
+        );
+
+        $model->toArray([], ['ratio']);
+    }
+
+    /**
+     * @see https://github.com/yiisoft/yii2/pull/21186#discussion_r4962111032
+     */
+    public function testThrowErrorWhenGetterOfStaticPropertyThrowsErrorCreatedAtExportDepth(): void
+    {
+        $model = new ArrayableShadowedGetterFieldsStub();
+
+        $model->storeError();
+
+        $this->expectException(Error::class);
+        $this->expectExceptionMessage(
+            'Stored error.',
+        );
+
+        $model->toArray([], ['stored']);
+    }
+
+    /**
+     * @see https://github.com/yiisoft/yii2/pull/21186#discussion_r4962470438
+     */
+    public function testThrowErrorWhenGetterThrowsUninitializedPropertyErrorOfAnotherObject(): void
+    {
+        $model = new ArrayableShadowedGetterFieldsStub();
+
+        $model->storeUninitializedPropertyError();
+
+        $this->expectException(Error::class);
+        $this->expectExceptionMessage(
+            '::$stored must not be accessed before initialization',
+        );
+
+        $model->toArray([], ['stored']);
+    }
+
+    public function testThrowDivisionByZeroErrorWhenGetterOfUnsetPropertyFails(): void
+    {
+        $model = new ArrayableShadowedGetterFieldsStub();
+
+        $this->expectException(DivisionByZeroError::class);
+        $this->expectExceptionMessage(
+            'Division by zero',
+        );
+
+        $model->toArray([], ['quotient']);
+    }
+
+    public function testThrowErrorWhenGetterOfUnsetTypedPropertyFails(): void
+    {
+        $model = new ArrayableShadowedGetterFieldsStub();
+
+        $this->expectException(Error::class);
+        $this->expectExceptionMessage(
+            'Getter errored.',
+        );
+
+        $model->toArray([], ['erroring']);
+    }
+
+    public function testThrowTypeErrorWhenGetterOfUnsetTypedPropertyReturnsWrongType(): void
+    {
+        $model = new ArrayableShadowedGetterFieldsStub();
+
+        $this->expectException(TypeError::class);
+
+        $model->toArray([], ['mistyped']);
+    }
+
+    public function testThrowErrorForInaccessiblePrivateTypedProperty(): void
+    {
+        $object = new ArrayablePlainPrivateTypedPropertyStub();
+
+        $this->expectException(Error::class);
+        $this->expectExceptionMessage(
+            'Cannot access private property ' . ArrayablePlainPrivateTypedPropertyStub::class . '::$secret',
+        );
+
+        $object->toArray();
+    }
 }
 
 class ArrayableStub extends Model implements Arrayable
@@ -476,6 +699,9 @@ class ArrayableIntegerKeyExtraStub extends Model implements Arrayable
     }
 }
 
+/**
+ * @property-read mixed[] $links The links.
+ */
 class ArrayableLinkableStub extends Model implements Arrayable, Linkable
 {
     use ArrayableTrait;

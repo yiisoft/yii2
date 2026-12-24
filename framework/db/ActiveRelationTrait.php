@@ -33,7 +33,7 @@ trait ActiveRelationTrait
      */
     public $multiple;
     /**
-     * @var ActiveRecord the primary model of a relational query.
+     * @var BaseActiveRecord|null the primary model of a relational query.
      * This is used only in lazy loading with dynamic query options.
      */
     public $primaryModel;
@@ -53,7 +53,7 @@ trait ActiveRelationTrait
      */
     public $via;
     /**
-     * @var string the name of the relation that is the inverse of this relation.
+     * @var string|null the name of the relation that is the inverse of this relation.
      * For example, an order has a customer, which means the inverse of the "customer" relation
      * is the "orders", and the inverse of the "orders" relation is the "customer".
      * If this property is set, the primary record(s) will be referenced through the specified relation.
@@ -313,7 +313,7 @@ trait ActiveRelationTrait
                 }
             } else {
                 $key = $this->getModelKey($primaryModel, $link);
-                $value = isset($buckets[$key]) ? $buckets[$key] : ($this->multiple ? [] : null);
+                $value = $key !== false && isset($buckets[$key]) ? $buckets[$key] : ($this->multiple ? [] : null);
             }
             if ($primaryModel instanceof ActiveRecordInterface) {
                 $primaryModel->populateRelation($name, $value);
@@ -330,7 +330,7 @@ trait ActiveRelationTrait
 
     /**
      * @param ActiveRecordInterface[]|array<array-key, array<string, mixed>> $primaryModels primary models
-     * @param ActiveRecordInterface[] $models models
+     * @param ActiveRecordInterface[]|array<array-key, array<string, mixed>> $models models
      * @param string $primaryName the primary relation name
      * @param string $name the relation name
      */
@@ -359,32 +359,62 @@ trait ActiveRelationTrait
             } else {
                 foreach ($primaryModels as $i => $primaryModel) {
                     if ($this->multiple) {
-                        foreach ($primaryModel as $j => $m) {
-                            $key = $this->getModelKey($m, $relation->link);
-                            $primaryModels[$i][$j][$name] = isset($buckets[$key]) ? $buckets[$key] : [];
+                        if (!empty($primaryModel[$primaryName])) {
+                            $relatedModels = $primaryModel[$primaryName];
+                            foreach ($relatedModels as $j => $m) {
+                                $key = $this->getModelKey($m, $relation->link);
+                                $relatedModels[$j][$name] = isset($buckets[$key]) ? $buckets[$key] : [];
+                            }
+                            if ($primaryModel instanceof ActiveRecordInterface) {
+                                $primaryModel->populateRelation($primaryName, $relatedModels);
+                            } else {
+                                $primaryModels[$i][$primaryName] = $relatedModels;
+                            }
                         }
                     } elseif (!empty($primaryModel[$primaryName])) {
-                        $key = $this->getModelKey($primaryModel[$primaryName], $relation->link);
-                        $primaryModels[$i][$primaryName][$name] = isset($buckets[$key]) ? $buckets[$key] : [];
+                        $relatedModel = $primaryModel[$primaryName];
+                        $key = $this->getModelKey($relatedModel, $relation->link);
+                        $relatedModel[$name] = isset($buckets[$key]) ? $buckets[$key] : [];
+                        if ($primaryModel instanceof ActiveRecordInterface) {
+                            $primaryModel->populateRelation($primaryName, $relatedModel);
+                        } else {
+                            $primaryModels[$i][$primaryName] = $relatedModel;
+                        }
                     }
                 }
             }
         } elseif ($this->multiple) {
             foreach ($primaryModels as $i => $primaryModel) {
-                foreach ($primaryModel[$primaryName] as $j => $m) {
+                $relatedModels = $primaryModel[$primaryName];
+                $updated = false;
+                foreach ($relatedModels as $j => $m) {
                     if ($m instanceof ActiveRecordInterface) {
                         $m->populateRelation($name, $primaryModel);
                     } else {
-                        $primaryModels[$i][$primaryName][$j][$name] = $primaryModel;
+                        $relatedModels[$j][$name] = $primaryModel;
+                        $updated = true;
+                    }
+                }
+                if ($updated) {
+                    if ($primaryModel instanceof ActiveRecordInterface) {
+                        $primaryModel->populateRelation($primaryName, $relatedModels);
+                    } else {
+                        $primaryModels[$i][$primaryName] = $relatedModels;
                     }
                 }
             }
         } else {
             foreach ($primaryModels as $i => $primaryModel) {
-                if ($primaryModels[$i][$primaryName] instanceof ActiveRecordInterface) {
-                    $primaryModels[$i][$primaryName]->populateRelation($name, $primaryModel);
-                } elseif (!empty($primaryModels[$i][$primaryName])) {
-                    $primaryModels[$i][$primaryName][$name] = $primaryModel;
+                $relatedModel = $primaryModel[$primaryName];
+                if ($relatedModel instanceof ActiveRecordInterface) {
+                    $relatedModel->populateRelation($name, $primaryModel);
+                } elseif (!empty($relatedModel)) {
+                    $relatedModel[$name] = $primaryModel;
+                    if ($primaryModel instanceof ActiveRecordInterface) {
+                        $primaryModel->populateRelation($primaryName, $relatedModel);
+                    } else {
+                        $primaryModels[$i][$primaryName] = $relatedModel;
+                    }
                 }
             }
         }
@@ -626,7 +656,7 @@ trait ActiveRelationTrait
             return [];
         }
         $this->filterByModels($primaryModels);
-        /** @var ActiveRecord $primaryModel */
+        /** @var ActiveRecord|array<string, mixed> $primaryModel */
         $primaryModel = reset($primaryModels);
         if (!$primaryModel instanceof ActiveRecordInterface) {
             // when primaryModels are array of arrays (asArray case)

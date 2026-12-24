@@ -8,6 +8,7 @@
 
 namespace yii\web;
 
+use Yii;
 use yii\base\BaseObject;
 use yii\helpers\ArrayHelper;
 use yii\helpers\StringHelper;
@@ -57,6 +58,12 @@ use yii\helpers\StringHelper;
  * files, which are available via `tmp_name` key, will not be recognized by PHP as uploaded ones.
  * Thus functions like `is_uploaded_file()` and `move_uploaded_file()` will fail on them.
  *
+ * > Note: just like PHP does for `$_POST` and `$_FILES`, this parser ignores the fields whose name nesting level,
+ * for example: `Item[a][b]`, exceeds [[maxInputNestingLevel]].
+ *
+ * @property int $maxInputNestingLevel Maximum nesting level for input names. Array-style file fields count one extra level
+ * for file metadata. With a limit of `2`, the parser accepts `Item[a][b]` as a regular field but ignores it as a file
+ * field. Defaults to the `max_input_nesting_level` PHP ini setting.
  * @property int $uploadFileMaxCount Maximum upload files count.
  * @property int $uploadFileMaxSize Upload file max size in bytes.
  *
@@ -82,7 +89,35 @@ class MultipartFormDataParser extends BaseObject implements RequestParserInterfa
      * @var int maximum upload files count.
      */
     private $_uploadFileMaxCount;
+    /**
+     * @var int|null maximum nesting level of the input names.
+     */
+    private $_maxInputNestingLevel;
 
+
+    /**
+     * @return int maximum nesting level for input names. Array-style file fields count one extra level
+     * for file metadata. With a limit of `2`, the parser accepts `Item[a][b]` as a regular field but ignores it as a file
+     * field. Defaults to the `max_input_nesting_level` PHP ini setting.
+     * @since 2.0.56
+     */
+    public function getMaxInputNestingLevel()
+    {
+        if ($this->_maxInputNestingLevel === null) {
+            $this->_maxInputNestingLevel = (int) ini_get('max_input_nesting_level');
+        }
+
+        return $this->_maxInputNestingLevel;
+    }
+
+    /**
+     * @param int $maxInputNestingLevel maximum nesting level of the input names. Fields exceeding it are ignored.
+     * @since 2.0.56
+     */
+    public function setMaxInputNestingLevel($maxInputNestingLevel)
+    {
+        $this->_maxInputNestingLevel = (int) $maxInputNestingLevel;
+    }
 
     /**
      * @return int upload file max size in bytes.
@@ -142,21 +177,23 @@ class MultipartFormDataParser extends BaseObject implements RequestParserInterfa
             return [];
         }
 
-        if (!preg_match('/boundary="?(.*)"?$/is', $contentType, $matches)) {
+        $boundary = $this->getMimeParameter($contentType, 'boundary');
+        if ($boundary === null || $boundary === '') {
             return [];
         }
-
-        $boundary = trim($matches[1], '"');
 
         $bodyParts = preg_split('/\\R?-+' . preg_quote($boundary, '/') . '/s', $rawBody);
         array_pop($bodyParts); // last block always has no data, contains boundary ending like `--`
 
         $bodyParams = [];
         $filesCount = 0;
+        $ignoredCount = 0;
+
         foreach ($bodyParts as $bodyPart) {
             if (empty($bodyPart)) {
                 continue;
             }
+
             list($headers, $value) = preg_split('/\\R\\R/', $bodyPart, 2);
             $headers = $this->parseHeaders($headers);
 
@@ -164,7 +201,14 @@ class MultipartFormDataParser extends BaseObject implements RequestParserInterfa
                 continue;
             }
 
-            if (isset($headers['content-disposition']['filename'])) {
+            $isFile = isset($headers['content-disposition']['filename']);
+
+            if ($this->isNestingLevelExceeded($headers['content-disposition']['name'], $isFile)) {
+                $ignoredCount++;
+                continue;
+            }
+
+            if ($isFile) {
                 // file upload:
                 if ($filesCount >= $this->getUploadFileMaxCount()) {
                     continue;
@@ -208,7 +252,104 @@ class MultipartFormDataParser extends BaseObject implements RequestParserInterfa
             }
         }
 
+        if ($ignoredCount > 0) {
+            Yii::warning(
+                "Ignored {$ignoredCount} field(s) with input name nesting level exceeding "
+                    . $this->getMaxInputNestingLevel() . '.',
+                __METHOD__
+            );
+        }
+
         return $bodyParams;
+    }
+
+    /**
+     * Returns a MIME header parameter (RFC 2045), or `null` if it is absent.
+     *
+     * `;` and `name=value` inside quoted-strings are not treated as delimiters.
+     *
+     * @param string $header Content-Type (or similar) header value
+     * @param string $name parameter name (matched case-insensitively)
+     * @return string|null
+     */
+    private function getMimeParameter($header, $name)
+    {
+        $name = strtolower($name);
+        $length = strlen($header);
+        $i = 0;
+
+        while ($i < $length) {
+            if ($header[$i] === '"') {
+                $i++;
+                while ($i < $length) {
+                    if ($header[$i] === '\\') {
+                        $i += ($i + 1 < $length) ? 2 : 1;
+                        continue;
+                    }
+                    if ($header[$i] === '"') {
+                        $i++;
+                        break;
+                    }
+                    $i++;
+                }
+                continue;
+            }
+
+            if ($header[$i] !== ';') {
+                $i++;
+                continue;
+            }
+
+            $i++;
+            while ($i < $length && ($header[$i] === ' ' || $header[$i] === "\t")) {
+                $i++;
+            }
+
+            $attrStart = $i;
+            while ($i < $length && $header[$i] !== '=' && $header[$i] !== ';') {
+                $i++;
+            }
+            $attr = strtolower(trim(substr($header, $attrStart, $i - $attrStart)));
+
+            if ($attr === '' || $i >= $length || $header[$i] !== '=') {
+                continue;
+            }
+
+            $i++;
+            while ($i < $length && ($header[$i] === ' ' || $header[$i] === "\t")) {
+                $i++;
+            }
+
+            if ($i < $length && $header[$i] === '"') {
+                $i++;
+                $value = '';
+                while ($i < $length) {
+                    if ($header[$i] === '\\' && $i + 1 < $length) {
+                        $value .= $header[$i + 1];
+                        $i += 2;
+                        continue;
+                    }
+                    if ($header[$i] === '"') {
+                        $i++;
+                        break;
+                    }
+                    $value .= $header[$i];
+                    $i++;
+                }
+            } else {
+                $valueStart = $i;
+                while ($i < $length && $header[$i] !== ';' && $header[$i] !== ' ' && $header[$i] !== "\t") {
+                    $i++;
+                }
+                $value = substr($header, $valueStart, $i - $valueStart);
+            }
+
+            if ($attr === $name) {
+                return $value;
+            }
+        }
+
+        return null;
     }
 
     /**
@@ -248,6 +389,27 @@ class MultipartFormDataParser extends BaseObject implements RequestParserInterfa
         }
 
         return $headers;
+    }
+
+    /**
+     * Checks whether the nesting level of the input name exceeds [[maxInputNestingLevel]].
+     *
+     * Each `[` of the name adds one array level in [[addValue()]] and [[addFile()]]. An array-style file name gets
+     * one more level for the file info attribute, e.g. `Item[file]` is stored as `$_FILES['Item']['name']['file']`.
+     *
+     * @param string $name input name specification.
+     * @param bool $isFile whether the input is a file upload.
+     * @return bool whether the nesting level is exceeded.
+     */
+    private function isNestingLevelExceeded($name, $isFile)
+    {
+        $level = substr_count($name, '[');
+
+        if ($isFile && $level > 0) {
+            $level++;
+        }
+
+        return $level > $this->getMaxInputNestingLevel();
     }
 
     /**

@@ -668,7 +668,7 @@ class Module extends ServiceLocator
         }
 
         $className = preg_replace_callback('%-([a-z0-9_])%i', function ($matches) {
-                return ucfirst($matches[1]);
+            return ucfirst($matches[1]);
         }, ucfirst($className)) . 'Controller';
         $className = ltrim($this->controllerNamespace . '\\' . str_replace('/', '\\', $prefix) . $className, '\\');
         if (strpos($className, '-') !== false || !class_exists($className)) {
@@ -694,7 +694,7 @@ class Module extends ServiceLocator
      */
     private function isIncorrectClassNameOrPrefix($className, $prefix)
     {
-        if (!preg_match('%^[a-z][a-z0-9\\-_]*$%', $className)) {
+        if (!preg_match('%^[a-z][a-z0-9_]*(?:-[a-z][a-z0-9_]*)*$%', $className)) {
             return true;
         }
         if ($prefix !== '' && !preg_match('%^[a-z0-9_/]+$%i', $prefix)) {

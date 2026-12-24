@@ -156,6 +156,15 @@ class QueryBuilderTest extends \yiiunit\framework\db\QueryBuilderTest
         $this->assertEquals('ALTER TABLE `table_from` RENAME TO `table_to`', $sql);
     }
 
+    public function testUnionOrderByRepeatedParameter(): void
+    {
+        $column = new Expression('id + :n', [':n' => 1]);
+        $member = (new Query())->select('id')->from('item')->orderBy([$column]);
+        $query = (new Query())->select($column)->from('item')->union($member);
+
+        $this->assertEquals([1, 2, 3, 4, 5, 6], $query->column($this->getConnection()));
+    }
+
     /**
      * {@inheritdoc}
      */

@@ -24,6 +24,7 @@ use yii\helpers\StringHelper;
  * For more details and usage information on QueryBuilder, see the [guide article on query builders](guide:db-query-builder).
  *
  * @property-write string[] $conditionClasses Map of condition aliases to condition classes. For example:
+ *
  * ```
  * ['LIKE' => yii\db\condition\LikeCondition::class]
  * ```
@@ -235,22 +236,24 @@ class QueryBuilder extends \yii\base\BaseObject
             $this->buildFrom($query->from, $params),
             $this->buildJoin($query->join, $params),
             $this->buildWhere($query->where, $params),
-            $this->buildGroupBy($query->groupBy),
-            $this->buildHaving($query->having, $params),
         ];
+        $groupBy = $this->prepareColumnExpressions($query->groupBy, $params);
+        $clauses[] = $this->buildGroupBy($groupBy);
+        $clauses[] = $this->buildHaving($query->having, $params);
 
         $sql = implode($this->separator, array_filter($clauses));
-        $sql = $this->buildOrderByAndLimit($sql, $query->orderBy, $query->limit, $query->offset);
+        $orderBy = $this->prepareColumnExpressions($query->orderBy, $params);
+        $sql = $this->buildOrderByAndLimit($sql, $orderBy, $query->limit, $query->offset);
 
-        if (!empty($query->orderBy)) {
-            foreach ($query->orderBy as $expression) {
+        if (!empty($orderBy)) {
+            foreach ($orderBy as $expression) {
                 if ($expression instanceof ExpressionInterface) {
                     $this->buildExpression($expression, $params);
                 }
             }
         }
-        if (!empty($query->groupBy)) {
-            foreach ($query->groupBy as $expression) {
+        if (!empty($groupBy)) {
+            foreach ($groupBy as $expression) {
                 if ($expression instanceof ExpressionInterface) {
                     $this->buildExpression($expression, $params);
                 }
@@ -268,6 +271,26 @@ class QueryBuilder extends \yii\base\BaseObject
         }
 
         return [$sql, $params];
+    }
+
+    /**
+     * Resolves subqueries and bound values before the driver formats the clause.
+     * Expressions and conditions keep their original binding order after HAVING.
+     * @param array|null $columns
+     * @param array $params query parameters
+     * @return array|null the columns with their expressions resolved
+     * @since 2.0.56
+     */
+    protected function prepareColumnExpressions($columns, &$params)
+    {
+        foreach ($columns ?? [] as $key => $column) {
+            if ($column instanceof Query || $column instanceof PdoValue
+                || $column instanceof JsonExpression || $column instanceof ArrayExpression) {
+                $columns[$key] = new Expression($this->buildExpression($column, $params));
+            }
+        }
+
+        return $columns;
     }
 
     /**
@@ -540,7 +563,7 @@ class QueryBuilder extends \yii\base\BaseObject
      * @param string $table
      * @param array|Query $insertColumns
      * @param array|bool $updateColumns
-     * @param Constraint[] $constraints this parameter recieves a matched constraint list.
+     * @param Constraint[] $constraints this parameter receives a matched constraint list.
      * The constraints will be unique by their column names.
      * @return array
      * @since 2.0.14
@@ -568,7 +591,7 @@ class QueryBuilder extends \yii\base\BaseObject
      *
      * @param string $name table name. The table name may contain schema name if any. Do not quote the table name.
      * @param string[] $columns source column list.
-     * @param Constraint[] $constraints this parameter optionally recieves a matched constraint list.
+     * @param Constraint[] $constraints this parameter optionally receives a matched constraint list.
      * The constraints will be unique by their column names.
      * @return string[] column list.
      */
@@ -591,14 +614,15 @@ class QueryBuilder extends \yii\base\BaseObject
         }
         $constraints = array_merge($constraints, $schema->getTableUniques($name));
         // Remove duplicates
-        $constraints = array_combine(array_map(function (Constraint $constraint) {
-            $columns = $constraint->columnNames;
-            sort($columns, SORT_STRING);
-            return json_encode($columns);
-        }, $constraints), $constraints);
+        $uniqueConstraints = [];
+        foreach ($constraints as $constraint) {
+            $sortedColumnNames = $constraint->columnNames;
+            sort($sortedColumnNames, SORT_STRING);
+            $uniqueConstraints[json_encode($sortedColumnNames)] = $constraint;
+        }
         $columnNames = [];
         // Remove all constraints which do not cover the specified column list
-        $constraints = array_values(array_filter($constraints, function (Constraint $constraint) use ($schema, $columns, &$columnNames) {
+        $constraints = array_values(array_filter($uniqueConstraints, function (Constraint $constraint) use ($schema, $columns, &$columnNames) {
             $constraintColumnNames = array_map([$schema, 'quoteColumnName'], $constraint->columnNames);
             $result = !array_diff($constraintColumnNames, $columns);
             if ($result) {
@@ -801,7 +825,7 @@ class QueryBuilder extends \yii\base\BaseObject
      * Builds a SQL statement for adding a new DB column.
      * @param string $table the table that the new column will be added to. The table name will be properly quoted by the method.
      * @param string $column the name of the new column. The name will be properly quoted by the method.
-     * @param string $type the column type. The [[getColumnType()]] method will be invoked to convert abstract column type (if any)
+     * @param string|ColumnSchemaBuilder $type the column type. The [[getColumnType()]] method will be invoked to convert abstract column type (if any)
      * into the physical one. Anything that is not recognized as abstract type will be kept in the generated SQL.
      * For example, 'string' will be turned into 'varchar(255)', while 'string not null' will become 'varchar(255) not null'.
      * @return string the SQL statement for adding a new column.
@@ -843,7 +867,7 @@ class QueryBuilder extends \yii\base\BaseObject
      * Builds a SQL statement for changing the definition of a column.
      * @param string $table the table whose column is to be changed. The table name will be properly quoted by the method.
      * @param string $column the name of the column to be changed. The name will be properly quoted by the method.
-     * @param string $type the new column type. The [[getColumnType()]] method will be invoked to convert abstract
+     * @param string|ColumnSchemaBuilder $type the new column type. The [[getColumnType()]] method will be invoked to convert abstract
      * column type (if any) into the physical one. Anything that is not recognized as abstract type will be kept
      * in the generated SQL. For example, 'string' will be turned into 'varchar(255)', while 'string not null'
      * will become 'varchar(255) not null'.
@@ -1039,7 +1063,7 @@ class QueryBuilder extends \yii\base\BaseObject
      * The sequence will be reset such that the primary key of the next new row inserted
      * will have the specified value or the maximum existing value +1.
      * @param string $tableName the name of the table whose primary key sequence will be reset
-     * @param array|string|null $value the value for the primary key of the next new row inserted. If this is not set,
+     * @param int|string|null $value the value for the primary key of the next new row inserted. If this is not set,
      * the next new row's primary key will have the maximum existing value +1.
      * @return string the SQL statement for resetting sequence
      * @throws NotSupportedException if this is not supported by the underlying DBMS
@@ -1055,7 +1079,7 @@ class QueryBuilder extends \yii\base\BaseObject
      * The sequence is reset such that the primary key of the next new row inserted
      * will have the specified value or the maximum existing value +1.
      * @param string $table the name of the table whose primary key sequence is reset
-     * @param array|string|null $value the value for the primary key of the next new row inserted. If this is not set,
+     * @param int|string|null $value the value for the primary key of the next new row inserted. If this is not set,
      * the next new row's primary key will have the maximum existing value +1.
      * @throws NotSupportedException if this is not supported by the underlying DBMS
      * @since 2.0.16
@@ -1769,7 +1793,11 @@ class QueryBuilder extends \yii\base\BaseObject
      */
     public function bindParam($value, &$params)
     {
-        $phName = self::PARAM_PREFIX . count($params);
+        $index = count($params);
+        do {
+            $phName = self::PARAM_PREFIX . $index++;
+        } while (array_key_exists($phName, $params) || array_key_exists(substr($phName, 1), $params));
+
         $params[$phName] = $value;
 
         return $phName;

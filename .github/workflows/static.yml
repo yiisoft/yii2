@@ -1,3 +1,4 @@
+---
 name: static analysis
 
 permissions:
@@ -6,7 +7,6 @@ permissions:
 on:
   pull_request: &ignore-paths
     paths-ignore:
-      - ".appveyor.yml"
       - ".dockerignore"
       - ".editorconfig"
       - ".git-blame-ignore-revs"
@@ -35,16 +35,19 @@ on:
 
 jobs:
   phpstan:
-    uses: yiisoft/yii2-actions/.github/workflows/phpstan.yml@f14284136c895c1af50b8ed5c80d83afa31461e7 # master
+    uses: yiisoft/yii2-actions/.github/workflows/phpstan.yml@master
     with:
+      composer-root-version: 2.0.x-dev
       configuration: phpstan.dist.neon
       concurrency-group: phpstan-${{ github.ref }}
       extensions: apcu, curl, dom, imagick, intl, mbstring, mcrypt, memcached
-      php-version: '["8.5"]'
+      ignore-platform-reqs-php-version: "[8.6]"
+      php-version: "[8.6]"
 
   phpstan-7x:
-    uses: yiisoft/yii2-actions/.github/workflows/phpstan.yml@f14284136c895c1af50b8ed5c80d83afa31461e7 # master
+    uses: yiisoft/yii2-actions/.github/workflows/phpstan.yml@master
     with:
+      composer-root-version: 2.0.x-dev
       configuration: phpstan-7x.dist.neon
       concurrency-group: phpstan7x-${{ github.ref }}
       extensions: apc, curl, dom, imagick, intl, mbstring, mcrypt, memcached

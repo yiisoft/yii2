@@ -135,6 +135,7 @@ class I18NTest extends TestCase
         $this->assertEquals('The dog runs fast.', $i18n->translate('test', $msg, [], 'en'));
 
         // language is set to null
+        // @phpstan-ignore argument.type (We intentionally pass `null` here to test its processing)
         $this->assertEquals($msg, $i18n->translate('test', $msg, [], null));
     }
 
@@ -164,8 +165,11 @@ class I18NTest extends TestCase
     {
         $msg = 'His speed is about {0} km/h.';
 
+        // @phpstan-ignore argument.type (We intentionally pass a scalar value here to test that it is converted to an array)
         $this->assertEquals('His speed is about 0 km/h.', $this->i18n->translate('test', $msg, 0, 'en-US'));
+        // @phpstan-ignore argument.type (We intentionally pass a scalar value here to test that it is converted to an array)
         $this->assertEquals('His speed is about 42 km/h.', $this->i18n->translate('test', $msg, 42, 'en-US'));
+        // @phpstan-ignore argument.type (We intentionally pass `null` here to test that it is converted to an array)
         $this->assertEquals('His speed is about {0} km/h.', $this->i18n->translate('test', $msg, null, 'en-US'));
         $this->assertEquals('His speed is about {0} km/h.', $this->i18n->translate('test', $msg, [], 'en-US'));
     }
@@ -177,6 +181,7 @@ class I18NTest extends TestCase
      */
     public function testMissingTranslationFormatting(): void
     {
+        // @phpstan-ignore argument.type (We intentionally pass a scalar value here to test that it is converted to an array)
         $this->assertEquals('1 item', $this->i18n->translate('test', '{0, number} {0, plural, one{item} other{items}}', 1, 'hu'));
     }
 
@@ -257,20 +262,20 @@ class I18NTest extends TestCase
         };
 
         $this->assertEquals('The dog runs fast.', $this->i18n->translate('test', 'The dog runs fast.', [], 'en-GB'));
-        $this->assertEquals([], array_filter($logger->messages, $filter));
+        $this->assertEquals([], array_filter($this->getLoggerMessages(), $filter));
 
         $this->assertEquals('The dog runs fast.', $this->i18n->translate('test', 'The dog runs fast.', [], 'en'));
-        $this->assertEquals([], array_filter($logger->messages, $filter));
+        $this->assertEquals([], array_filter($this->getLoggerMessages(), $filter));
 
         $this->assertEquals('The dog runs fast.', $this->i18n->translate('test', 'The dog runs fast.', [], 'en-CA'));
-        $this->assertEquals([], array_filter($logger->messages, $filter));
+        $this->assertEquals([], array_filter($this->getLoggerMessages(), $filter));
 
         $this->assertEquals('The dog runs fast.', $this->i18n->translate('test', 'The dog runs fast.', [], 'hz-HZ'));
-        $this->assertCount(1, array_filter($logger->messages, $filter));
+        $this->assertCount(1, array_filter($this->getLoggerMessages(), $filter));
         $logger->messages = [];
 
         $this->assertEquals('The dog runs fast.', $this->i18n->translate('test', 'The dog runs fast.', [], 'hz'));
-        $this->assertCount(1, array_filter($logger->messages, $filter));
+        $this->assertCount(1, array_filter($this->getLoggerMessages(), $filter));
         $logger->messages = [];
     }
 
@@ -291,5 +296,13 @@ class I18NTest extends TestCase
 
         $message = 'date: {dt.test,date}';
         $this->assertEquals('date: Nov 8, 2017', $this->i18n->format($message, ['dt.test' => 1510147434], 'en'));
+    }
+
+    /**
+     * @return array the messages logged by the logger.
+     */
+    private function getLoggerMessages(): array
+    {
+        return Yii::getLogger()->messages;
     }
 }

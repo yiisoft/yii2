@@ -16,8 +16,8 @@ use yiiunit\framework\db\ActiveRecordTest;
 /**
  * Class Customer.
  *
- * @property int $id
- * @property string $name
+ * @property int|null $id
+ * @property string|null $name
  * @property string $email
  * @property string $address
  * @property int $status
@@ -30,12 +30,13 @@ use yiiunit\framework\db\ActiveRecordTest;
  * @property-read Order[] $orders
  * @property-read Order[] $expensiveOrders
  * @property-read Order[] $ordersWithItems
- * @property-read Order[] $expensiveOrdersWithNullFK
- * @property-read Order[] $ordersWithNullFK
+ * @property-read OrderWithNullFK[] $expensiveOrdersWithNullFK
+ * @property-read OrderWithNullFK[] $ordersWithNullFK
  * @property-read Order[] $orders2
  * @property-read Item[] $orderItems
  * @property-read OrderItem[] $orderItems2
  * @property-read Item[] $items
+ * @property-read Customer[] $statusMates
  */
 class Customer extends ActiveRecord
 {
@@ -54,6 +55,15 @@ class Customer extends ActiveRecord
     public function getProfile()
     {
         return $this->hasOne(Profile::class, ['id' => 'profile_id']);
+    }
+
+    /**
+     * Customers sharing the same `status`.
+     * @see https://github.com/yiisoft/yii2/issues/20117
+     */
+    public function getStatusMates()
+    {
+        return $this->hasMany(Customer::class, ['status' => 'status']);
     }
 
     public function getOrdersPlain()

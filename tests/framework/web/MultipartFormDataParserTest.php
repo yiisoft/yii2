@@ -11,8 +11,44 @@ namespace yiiunit\framework\web;
 use yii\web\MultipartFormDataParser;
 use yiiunit\TestCase;
 
+/**
+ * @group web
+ */
 class MultipartFormDataParserTest extends TestCase
 {
+    public function testParseWithBoundaryFollowedByAdditionalParameters(): void
+    {
+        $parser = new MultipartFormDataParser();
+
+        $boundary = '---------------------------22472926011618';
+        $rawBody = "--{$boundary}\nContent-Disposition: form-data; name=\"title\"\r\n\r\ntest-title";
+        $rawBody .= "\r\n--{$boundary}--";
+
+        foreach (
+            [
+                'multipart/form-data; boundary=' . $boundary . '; charset=utf-8',
+                'multipart/form-data; boundary="' . $boundary . '"; charset=utf-8',
+                'multipart/form-data; x-boundary=wrong; boundary=' . $boundary,
+                'multipart/form-data; foo="a; boundary=wrong"; boundary=' . $boundary,
+                'multipart/form-data; charset="boundary=abc"; boundary=' . $boundary,
+                'multipart/form-data; charset="boundary=abc"; boundary="' . $boundary . '"',
+            ] as $contentType
+        ) {
+            $bodyParams = $parser->parse($rawBody, $contentType);
+            $this->assertSame(['title' => 'test-title'], $bodyParams, 'Content-Type: ' . $contentType);
+        }
+    }
+
+    public function testParseWithoutBoundary(): void
+    {
+        $parser = new MultipartFormDataParser();
+
+        $this->assertSame([], $parser->parse("--irrelevant\r\n\r\ndata", 'multipart/form-data'));
+        $this->assertSame([], $parser->parse('--irrelevant', 'multipart/form-data; boundary='));
+        $this->assertSame([], $parser->parse('--irrelevant', 'multipart/form-data; boundary=""'));
+        $this->assertSame([], $parser->parse('--irrelevant', 'multipart/form-data; boundary=""; charset=utf-8'));
+    }
+
     public function testParse(): void
     {
         if (defined('HHVM_VERSION')) {
@@ -239,5 +275,100 @@ class MultipartFormDataParserTest extends TestCase
 
         $this->assertNotEmpty($_FILES['someFile']);
         $this->assertSame($unicodeName, $_FILES['someFile']['name']);
+    }
+
+    public function testMaxInputNestingLevelDefaultsToIniSetting(): void
+    {
+        $parser = new MultipartFormDataParser();
+
+        $this->assertSame(
+            (int) ini_get('max_input_nesting_level'),
+            $parser->getMaxInputNestingLevel(),
+            "Default must match the 'max_input_nesting_level' ini setting.",
+        );
+    }
+
+    public function testParseIgnoresValueExceedingMaxInputNestingLevel(): void
+    {
+        $parser = new MultipartFormDataParser();
+
+        $parser->force = true;
+
+        $parser->setMaxInputNestingLevel(3);
+
+        $boundary = '---------------------------22472926011618';
+        $contentType = "multipart/form-data; boundary={$boundary}";
+        $rawBody = "--{$boundary}\nContent-Disposition: form-data; name=\"title\"\r\n\r\ntest-title";
+        $rawBody .= "\r\n--{$boundary}\nContent-Disposition: form-data; name=\"Item[a][b][c]\"\r\n\r\nallowed";
+        $rawBody .= "\r\n--{$boundary}\nContent-Disposition: form-data; name=\"Item[a][b][c][d]\"\r\n\r\nignored";
+        $rawBody .= "\r\n--{$boundary}\nContent-Disposition: form-data; name=\"Other[][][][]\"\r\n\r\nignored";
+        $rawBody .= "\r\n--{$boundary}--";
+
+        $this->assertSame(
+            [
+                'title' => 'test-title',
+                'Item' => ['a' => ['b' => ['c' => 'allowed']]],
+            ],
+            $parser->parse($rawBody, $contentType),
+            'Only fields within the nesting limit must be kept.',
+        );
+    }
+
+    public function testParseIgnoresFileExceedingMaxInputNestingLevel(): void
+    {
+        $parser = new MultipartFormDataParser();
+
+        $parser->force = true;
+
+        $parser->setMaxInputNestingLevel(3);
+
+        // array-style file names take one extra level for the file info attribute, as in `$_FILES` built by PHP
+        $boundary = '---------------------------22472926011618';
+        $contentType = "multipart/form-data; boundary={$boundary}";
+        $rawBody = "--{$boundary}\nContent-Disposition: form-data; name=\"Item[a][b]\"; filename=\"allowed.txt\"\nContent-Type: text/plain\r\n\r\nallowed";
+        $rawBody .= "\r\n--{$boundary}\nContent-Disposition: form-data; name=\"Item[a][b][c]\"; filename=\"ignored.txt\"\nContent-Type: text/plain\r\n\r\nignored";
+        $rawBody .= "\r\n--{$boundary}\nContent-Disposition: form-data; name=\"Other[a][b][c]\"; filename=\"ignored.txt\"\nContent-Type: text/plain\r\n\r\nignored";
+        $rawBody .= "\r\n--{$boundary}--";
+
+        $parser->parse($rawBody, $contentType);
+
+        $files = $_FILES;
+        $_FILES = [];
+
+        $this->assertSame(
+            ['Item'],
+            array_keys($files),
+            'File exceeding the nesting limit must not be registered.',
+        );
+        $this->assertSame(
+            ['a' => ['b' => 'allowed.txt']],
+            $files['Item']['name'],
+            'Only the allowed file must be kept.',
+        );
+    }
+
+    public function testParseIgnoresDeeplyNestedNamesWithDefaultMaxInputNestingLevel(): void
+    {
+        $parser = new MultipartFormDataParser();
+
+        $parser->force = true;
+
+        $name = 'upload' . str_repeat('[a]', 60000);
+        $boundary = '---------------------------22472926011618';
+        $contentType = "multipart/form-data; boundary={$boundary}";
+        $rawBody = "--{$boundary}\nContent-Disposition: form-data; name=\"{$name}\"\r\n\r\nvalue";
+        $rawBody .= "\r\n--{$boundary}\nContent-Disposition: form-data; name=\"{$name}\"; filename=\"test.txt\"\nContent-Type: text/plain\r\n\r\nx";
+        $rawBody .= "\r\n--{$boundary}--";
+
+        $this->assertSame(
+            [],
+            $parser->parse($rawBody, $contentType),
+            'Deeply nested value must be ignored.',
+        );
+        $this->assertSame(
+            [],
+            $_FILES,
+            'Deeply nested file must be ignored.',
+        );
     }
 }

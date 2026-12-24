@@ -61,7 +61,7 @@ class ControllerTest extends TestCase
         /** @var Controller $controller */
         $controller = new $controllerClass('test-controller', Yii::$app);
 
-        /** @var InlineAction $action */
+        /** @var InlineAction|null $action */
         $action = $controller->createAction($actionId);
         $actionMethod = $action !== null ? $action->actionMethod : null;
 
@@ -72,40 +72,24 @@ class ControllerTest extends TestCase
     {
         return [
             ['\yiiunit\framework\base\TestController', 'non-existent-id', null],
+            ['\yiiunit\framework\base\TestController', 'a', 'actionA'],
+            ['\yiiunit\framework\base\TestController', '9', 'action9'],
             ['\yiiunit\framework\base\TestController', 'test3', 'actionTest3'],
             ['\yiiunit\framework\base\TestController', 'test-test', 'actionTestTest'],
             ['\yiiunit\framework\base\Test1Controller', 'test_test', 'actionTest_test'],
             ['\yiiunit\framework\base\Test1Controller', 'test_1', 'actionTest_1'],
             ['\yiiunit\framework\base\Test1Controller', 'test-test_test_2', 'actionTestTest_test_2'],
-        ];
-    }
-
-    /**
-     * @param $input
-     * @param $expected
-     *
-     * @dataProvider actionIdMethodProvider
-     */
-    public function testActionIdMethod($input, $expected): void
-    {
-        $this->assertSame($expected, preg_match('/^(?:[a-z0-9_]+-)*[a-z0-9_]+$/', $input));
-    }
-
-    public static function actionIdMethodProvider(): array
-    {
-        return [
-            ['apple-id', 1],
-            ['-apple', 0],
-            ['apple.', 0],
-            ['apple--id', 0],
-            ['a', 1],
-            ['9', 1],
-            ['apple-999', 1],
-            ['app^le-999', 0],
-            ['!', 0],
-            ['apple\33', 0],
-            ['apple333]', 0],
-            ['apple_222', 1],
+            ['\yiiunit\framework\base\TestController', 'test-3', null],
+            ['\yiiunit\framework\base\Test1Controller', 'test-_1', null],
+            ['\yiiunit\framework\base\Test1Controller', 'test-test-_test_2', null],
+            ['\yiiunit\framework\base\TestController', '-test1', null],
+            ['\yiiunit\framework\base\TestController', 'test1-', null],
+            ['\yiiunit\framework\base\TestController', 'test--test', null],
+            ['\yiiunit\framework\base\TestController', 'test1.', null],
+            ['\yiiunit\framework\base\TestController', 'te^st-test', null],
+            ['\yiiunit\framework\base\TestController', '!', null],
+            ['\yiiunit\framework\base\TestController', 'test\\1', null],
+            ['\yiiunit\framework\base\TestController', 'test1]', null],
         ];
     }
 }
@@ -125,6 +109,14 @@ class TestController extends Controller
     {
         ControllerTest::$actionRuns[] = $this->action->uniqueId;
         return 'test2';
+    }
+
+    public function actionA()
+    {
+    }
+
+    public function action9()
+    {
     }
 
     public function actionTest3()

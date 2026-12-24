@@ -11,6 +11,10 @@ namespace yii\base;
 use Yii;
 use yii\helpers\StringHelper;
 
+use function in_array;
+use function is_array;
+use function is_string;
+
 /**
  * Component is the base class that implements the *property*, *event* and *behavior* features.
  *
@@ -168,12 +172,18 @@ class Component extends BaseObject
      *  - a behavior in the format of "as xyz": attach the behavior named as "xyz"
      *  - a property of a behavior: set the behavior property value
      *
+     * For security, never assign untrusted input (such as request data) wholesale to component properties.
+     *
+     * The `on <event>` and `as <behavior>` syntax attaches event handlers and behaviors that can reach arbitrary
+     * callables, so map external input only to an explicit list of known, safe property names.
+     *
      * Do not call this method directly as it is a PHP magic method that
      * will be implicitly called when executing `$component->property = $value;`.
      * @param string $name the property name or the event name
      * @param mixed $value the property value
      * @throws UnknownPropertyException if the property is not defined
      * @throws InvalidCallException if the property is read-only.
+     * @throws InvalidConfigException if the behavior configuration is invalid.
      * @see __get()
      */
     public function __set($name, $value)
@@ -186,6 +196,12 @@ class Component extends BaseObject
             return;
         } elseif (strncmp($name, 'on ', 3) === 0) {
             // on event: attach event handler
+            if ($this->isForwardingEventHandler($value)) {
+                throw new InvalidConfigException(
+                    'An event handler attached through the "on" syntax cannot reference "self", "static", or "parent".'
+                );
+            }
+
             $this->on(trim(substr($name, 3)), $value);
 
             return;
@@ -464,7 +480,7 @@ class Component extends BaseObject
      *
      * Behaviors declared in this method will be attached to the component automatically (on demand).
      *
-     * @return array<array-key, class-string|array{class: class-string, ...}|Behavior> the behavior configurations.
+     * @return array<array-key, class-string|array{class?: class-string, __class?: class-string, ...}|Behavior> the behavior configurations.
      */
     public function behaviors()
     {
@@ -702,6 +718,8 @@ class Component extends BaseObject
      *
      * @phpstan-return Behavior<static>
      * @psalm-return Behavior<self>
+     *
+     * @phpstan-impure
      */
     public function attachBehavior($name, $behavior)
     {
@@ -795,5 +813,35 @@ class Component extends BaseObject
         }
 
         return $behavior;
+    }
+
+    /**
+     * Checks whether the given event handler is a forwarding-call reference to `self`, `static`, or `parent`.
+     *
+     * @param mixed $handler the event handler supplied through the `on <event>` syntax.
+     *
+     * @return bool whether the handler references `self`, `static`, or `parent`.
+     */
+    private function isForwardingEventHandler($handler)
+    {
+        if (is_string($handler)) {
+            $separator = strpos($handler, '::');
+
+            if ($separator === false) {
+                return false;
+            }
+
+            $class = substr($handler, 0, $separator);
+        } elseif (is_array($handler) && isset($handler[0]) && is_string($handler[0])) {
+            $class = $handler[0];
+        } else {
+            return false;
+        }
+
+        return in_array(
+            strtolower(ltrim(trim($class), '\\')),
+            ['self', 'static', 'parent'],
+            true,
+        );
     }
 }

@@ -364,6 +364,7 @@ return [
   'yii\web\DbSession' => YII2_PATH . '/web/DbSession.php',
   'yii\web\ErrorAction' => YII2_PATH . '/web/ErrorAction.php',
   'yii\web\ErrorHandler' => YII2_PATH . '/web/ErrorHandler.php',
+  'yii\web\ErrorHandlerRenderEvent' => YII2_PATH . '/web/ErrorHandlerRenderEvent.php',
   'yii\web\ForbiddenHttpException' => YII2_PATH . '/web/ForbiddenHttpException.php',
   'yii\web\GoneHttpException' => YII2_PATH . '/web/GoneHttpException.php',
   'yii\web\GroupUrlRule' => YII2_PATH . '/web/GroupUrlRule.php',

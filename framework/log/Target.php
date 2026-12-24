@@ -28,21 +28,24 @@ use yii\web\User;
  * satisfying both filter conditions will be handled. Additionally, you
  * may specify [[except]] to exclude messages of certain categories.
  *
+ * For more details and usage information on Target, see the [guide article on logging & targets](guide:runtime-logging).
+ *
  * @property-read bool $enabled A value indicating whether this log target is enabled.
- * @property-write bool|callable $enabled A boolean value or a callable to obtain the value from. The callable
- * value is available since version 2.0.13. A callable may be used to determine whether the log target should be
- * enabled in a dynamic way. For example, to only enable a log if the current user is logged in you can configure
- * the target as follows:
+ * @property-write bool|callable $enabled A boolean value or a callable to obtain the value from.
+ * The callable value is available since version 2.0.13.
+ *
+ * A callable may be used to determine whether the log target should be enabled in a dynamic way.
+ * For example, to only enable a log if the current user is logged in you can configure the target
+ * as follows:
+ *
  * ```
  * 'enabled' => function() {
  *     return !Yii::$app->user->isGuest;
  * }
  * ```
- * @property-read int $levels The message levels that this target is interested in. This is a bitmap of level
- * values. Defaults to 0, meaning all available levels.
+ * @property-read int $levels The message levels that this target is interested in. This is a bitmap of
+ * level values. Defaults to 0, meaning all available levels.
  * @property-write array|int $levels Message levels that this target is interested in.
- *
- * For more details and usage information on Target, see the [guide article on logging & targets](guide:runtime-logging).
  *
  * @author Qiang Xue <qiang.xue@gmail.com>
  * @since 2.0
@@ -249,10 +252,24 @@ abstract class Target extends Component
                 }
             }
         } else {
-            $bitmapValues = array_reduce($levelMap, function ($carry, $item) {
-                return $carry | $item;
-            });
-            if (!($bitmapValues & $levels) && $levels !== 0) {
+            // a string of digits, such as a value read from an environment variable, is accepted as an integer
+            if (is_string($levels) && ctype_digit($levels)) {
+                $levels = (int) $levels;
+            }
+            if (!is_int($levels)) {
+                // the content of an object is not exported: it may hold sensitive data
+                $value = is_object($levels) ? get_class($levels) : VarDumper::export($levels);
+                throw new InvalidConfigException('Incorrect ' . $value . ' value');
+            }
+            // the bitmap must combine whole level values: the bits that LEVEL_PROFILE_BEGIN and LEVEL_PROFILE_END
+            // add to LEVEL_PROFILE are not levels on their own
+            $bitmapValues = 0;
+            foreach (array_merge($levelMap, [Logger::LEVEL_PROFILE_BEGIN, Logger::LEVEL_PROFILE_END]) as $value) {
+                if (($levels & $value) === $value) {
+                    $bitmapValues |= $value;
+                }
+            }
+            if ($bitmapValues !== $levels) {
                 throw new InvalidConfigException("Incorrect $levels value");
             }
             $this->_levels = $levels;
@@ -354,7 +371,7 @@ abstract class Target extends Component
         $request = Yii::$app->getRequest();
         $ip = $request instanceof Request ? $request->getUserIP() : '-';
 
-        /** @var User $user */
+        /** @var User|null $user */
         $user = Yii::$app->has('user', true) ? Yii::$app->get('user') : null;
         if ($user && ($identity = $user->getIdentity(false))) {
             $userID = $identity->getId();
@@ -362,7 +379,7 @@ abstract class Target extends Component
             $userID = '-';
         }
 
-        /** @var \yii\web\Session $session */
+        /** @var \yii\web\Session|null $session */
         $session = Yii::$app->has('session', true) ? Yii::$app->get('session') : null;
         $sessionID = $session && $session->getIsActive() ? $session->getId() : '-';
 

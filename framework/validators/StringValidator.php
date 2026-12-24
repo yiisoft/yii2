@@ -67,7 +67,7 @@ class StringValidator extends Validator
      */
     public $encoding;
     /**
-     * @var boolean whether to require the value to be a string data type.
+     * @var bool whether to require the value to be a string data type.
      * If false any scalar value will be treated as it's string equivalent.
      * @since 2.0.33
      */
@@ -104,6 +104,24 @@ class StringValidator extends Validator
         if ($this->length !== null && $this->notEqual === null) {
             $this->notEqual = Yii::t('yii', '{attribute} should contain {length, number} {length, plural, one{character} other{characters}}.');
         }
+    }
+
+    /**
+     * {@inheritdoc}
+     *
+     * Unlike the base implementation, an array is not treated as empty. This way an array assigned to a
+     * string attribute is reported as invalid instead of being skipped when [[skipOnEmpty]] is enabled and
+     * later cast to the literal string `"Array"`.
+     *
+     * @since 2.0.56
+     */
+    public function isEmpty($value)
+    {
+        if ($this->isEmpty !== null) {
+            return call_user_func($this->isEmpty, $value);
+        }
+
+        return $value === null || $value === '';
     }
 
     /**
