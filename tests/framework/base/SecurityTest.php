@@ -1195,6 +1195,13 @@ TEXT;
         $this->security->validatePassword('', 'hash');
     }
 
+    public function testValidatePasswordNullHash(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('Hash is invalid.');
+        $this->security->validatePassword('password', null);
+    }
+
     public function testValidatePasswordInvalidHash(): void
     {
         $this->expectException(InvalidArgumentException::class);
