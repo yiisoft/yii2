@@ -505,6 +505,11 @@
         submitForm: function (submitEvent) {
             var $form = $(this),
                 data = $form.data('yiiActiveForm');
+            // A fresh native submit after a completed legacy attempt must record its own submitter.
+            if (data.validated && !data.validate_only && nativeSubmitter(submitEvent) !== undefined &&
+                !$form.data('yiiSubmitFinalizePromise')) {
+                data.validated = false;
+            }
             if (data.validated) {
                 // Second submit's call (from validate/updateInputs)
                 data.submitting = false;
