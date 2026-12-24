@@ -4,6 +4,7 @@ Yii Framework 2 Change Log
 2.0.57 under development
 ------------------------
 
+- Bug #21235: Fix composite `IN` and `NOT IN` conditions with empty values building invalid SQL on SQLite and MSSQL (skybleak333)
 - Bug #21231: Fix `yii\validators\IpValidator` rejecting IPv6 addresses with an embedded IPv4 address such as `0:0:0:0:0:ffff:129.144.52.38` and `fe80::5efe:192.0.2.1` (codemaster844)
 
 
