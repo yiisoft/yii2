@@ -8,9 +8,13 @@
 
 namespace yiiunit\framework\caching;
 
+use yii\base\InvalidConfigException;
+use yii\caching\ApcCache;
 use yii\caching\Cache;
 use yii\caching\Dependency;
 use yii\caching\ExpressionDependency;
+use yii\caching\MemCache;
+use yii\caching\WinCache;
 use yiiunit\TestCase;
 
 /**
@@ -73,6 +77,12 @@ class CacheIntegrityTest extends TestCase
         return $cache;
     }
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+        MutableDependency::$sourceValue = 1;
+    }
+
     public function testGetSetRoundTrip()
     {
         $cache = $this->createCache();
@@ -80,6 +90,36 @@ class CacheIntegrityTest extends TestCase
         $this->assertSame(['hello' => 'world'], $cache->get('k'));
         $this->assertSame(['hello' => 'world'], $cache->multiGet(['k'])['k']);
         $this->assertTrue($cache->exists('k'));
+    }
+
+    /**
+     * @return array
+     */
+    public static function writePathProvider()
+    {
+        return [
+            'add' => [function (Cache $cache) {
+                $cache->add('k', 'value');
+            }],
+            'multiSet' => [function (Cache $cache) {
+                $cache->multiSet(['k' => 'value']);
+            }],
+            'multiAdd' => [function (Cache $cache) {
+                $cache->multiAdd(['k' => 'value']);
+            }],
+        ];
+    }
+
+    /**
+     * @dataProvider writePathProvider
+     */
+    public function testWritePathSignsPayload($write)
+    {
+        $cache = $this->createCache();
+        $write($cache);
+
+        $this->assertSame('value', $cache->get('k'));
+        $this->assertSame('value', $cache->multiGet(['k'])['k']);
     }
 
     public function testDependencyRoundTrip()
@@ -165,6 +205,86 @@ class CacheIntegrityTest extends TestCase
 
         $cache->store[$cache->buildKey('k')] = base64_encode(json_encode(['tampered' => true]));
         $this->assertFalse($cache->get('k'));
+    }
+
+    /**
+     * @return array
+     */
+    public static function weakKeyProvider()
+    {
+        return [
+            'empty' => [''],
+            '31 bytes' => [str_repeat('k', 31)],
+            'not a string' => [false],
+        ];
+    }
+
+    /**
+     * @dataProvider weakKeyProvider
+     */
+    public function testWeakKeyIsRejected($key)
+    {
+        $this->expectException(InvalidConfigException::class);
+        new IntegrityTestCache(['integrityKey' => $key]);
+    }
+
+    public function testWeakKeyAssignedAfterInitIsRejectedOnRead()
+    {
+        $cache = new IntegrityTestCache();
+        $cache->integrityKey = '';
+
+        $this->expectException(InvalidConfigException::class);
+        $cache->get('k');
+    }
+
+    /**
+     * @return array
+     */
+    public static function nativeDecodingBackendProvider()
+    {
+        return [[ApcCache::class], [MemCache::class], [WinCache::class]];
+    }
+
+    /**
+     * @dataProvider nativeDecodingBackendProvider
+     */
+    public function testNativeDecodingBackendIsRejected($class)
+    {
+        $this->expectException(InvalidConfigException::class);
+        $this->expectExceptionMessage('does not support "integrityKey"');
+        new $class(['integrityKey' => str_repeat('k', 32)]);
+    }
+
+    public function testNonStringSerializerOutputIsNotStored()
+    {
+        $cache = $this->createCache();
+        $identity = function ($value) {
+            return $value;
+        };
+        $cache->serializer = [$identity, $identity];
+
+        try {
+            $cache->set('k', 'value');
+            $this->fail('A non-string payload cannot be signed.');
+        } catch (InvalidConfigException $e) {
+            $this->assertSame([], $cache->store);
+        }
+    }
+
+    public function testEmptySerializedPayloadRoundTrip()
+    {
+        $cache = $this->createCache();
+        $cache->serializer = [
+            function ($value) {
+                return '';
+            },
+            function ($value) {
+                return ['decoded', null];
+            },
+        ];
+        $cache->set('k', 'value');
+
+        $this->assertSame('decoded', $cache->get('k'));
     }
 
     public function testDisabledIntegrityKeyKeepsDefaultBehavior()

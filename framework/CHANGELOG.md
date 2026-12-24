@@ -4,6 +4,7 @@ Yii Framework 2 Change Log
 2.0.57 under development
 ------------------------
 
+- Enh #21071: Add `yii\caching\Cache::$integrityKey` to sign serialized cache payloads with HMAC-SHA256 and treat unsigned or modified entries as cache misses (iliaal)
 - Bug #21231: Fix `yii\validators\IpValidator` rejecting IPv6 addresses with an embedded IPv4 address such as `0:0:0:0:0:ffff:129.144.52.38` and `fe80::5efe:192.0.2.1` (codemaster844)
 
 
