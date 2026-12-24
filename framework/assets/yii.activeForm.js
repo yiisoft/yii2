@@ -195,6 +195,11 @@
         }
     };
 
+    var shouldRevalidateNativeSubmit = function ($form, data, submitEvent) {
+        return data.validated && !data.validate_only && nativeSubmitter(submitEvent) !== undefined &&
+            !$form.data('yiiSubmitFinalizePromise');
+    };
+
     var rememberNativeSubmitter = function ($form, data, submitEvent) {
         var $button = nativeSubmitter(submitEvent);
         // Do not let another submit overwrite an attempt that is still validating.
@@ -506,8 +511,7 @@
             var $form = $(this),
                 data = $form.data('yiiActiveForm');
             // A fresh native submit after a completed legacy attempt must record its own submitter.
-            if (data.validated && !data.validate_only && nativeSubmitter(submitEvent) !== undefined &&
-                !$form.data('yiiSubmitFinalizePromise')) {
+            if (shouldRevalidateNativeSubmit($form, data, submitEvent)) {
                 data.validated = false;
             }
             if (data.validated) {
