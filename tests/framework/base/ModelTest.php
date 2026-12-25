@@ -19,6 +19,7 @@ use yiiunit\data\base\Singer;
 use yiiunit\data\base\Speaker;
 use yiiunit\TestCase;
 use yii\validators\RequiredValidator;
+use yii\validators\Validator;
 
 /**
  * @group base
@@ -523,6 +524,27 @@ class ModelTest extends TestCase
         $model->account_id = 'TheAccount';
         $this->assertTrue($model->validate());
         $this->assertEquals(['first', 'second'], $calls);
+    }
+
+    public function testValidatorsReceiveAttributeNamesAsList(): void
+    {
+        $validator = new class(['attributes' => ['account_id', 'email']]) extends Validator {
+            public $received;
+
+            public function validateAttributes($model, $attributes = null)
+            {
+                $this->received = $attributes;
+            }
+        };
+        $model = new RulesModel();
+        $model->rules = [
+            ['!account_id', 'safe'],
+            ['account_id', 'safe'],
+            ['email', 'safe'],
+            $validator,
+        ];
+        $this->assertTrue($model->validate());
+        $this->assertSame(['account_id', 'email'], $validator->received);
     }
 
     public function testFormNameWithAnonymousClass(): void

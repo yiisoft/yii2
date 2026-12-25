@@ -378,7 +378,7 @@ class Model extends Component implements StaticInstanceInterface, IteratorAggreg
             $attributeNames = $this->activeAttributes();
         }
 
-        $attributeNames = array_unique((array)$attributeNames);
+        $attributeNames = array_values(array_unique((array)$attributeNames));
 
         foreach ($this->getActiveValidators() as $validator) {
             $validator->validateAttributes($this, $attributeNames);
