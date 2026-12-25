@@ -51,6 +51,13 @@ if you want to upgrade from version A to version C and there is
 version B between A and C, you need to follow the instructions
 for both A and B.
 
+Upgrade from Yii 2.0.56
+-----------------------
+
+* Relations linked by several columns no longer return records when one of the link columns is `null` in the primary
+  model. Before, SQLite and MSSQL matched such records with `IS NULL`. Other databases never did. If you rely on this,
+  query these records without a relation.
+
 Upgrade from Yii 2.0.55
 -----------------------
 

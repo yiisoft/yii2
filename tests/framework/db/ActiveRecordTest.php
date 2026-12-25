@@ -1974,6 +1974,40 @@ abstract class ActiveRecordTest extends DatabaseTestCase
     }
 
     /**
+     * @see https://github.com/yiisoft/yii2/issues/9251
+     */
+    public function testCompositeRelationSkipsNullKeys(): void
+    {
+        OrderItemWithNullFK::deleteAll();
+        foreach ([[1, 1], [1, 1], [1, null], [null, 1], [null, null]] as $quantity => $row) {
+            $item = new OrderItemWithNullFK();
+            $item->order_id = $row[0];
+            $item->item_id = $row[1];
+            $item->quantity = $quantity;
+            $item->subtotal = '1';
+            $item->save(false);
+        }
+
+        $expected = [2, 2, 0, 0, 0];
+
+        $lazy = OrderItemWithNullFK::find()->orderBy('quantity')->all();
+        $this->assertSame($expected, array_map(static fn ($item) => count($item->sameOrderAndItem), $lazy));
+
+        $eager = OrderItemWithNullFK::find()->with('sameOrderAndItem')->orderBy('quantity')->all();
+        $this->assertSame($expected, array_map(static fn ($item) => count($item->sameOrderAndItem), $eager));
+
+        $sql = $lazy[2]->getSameOrderAndItem()->createCommand()->getRawSql();
+        $this->assertStringContainsString('0=1', $sql);
+        $this->assertStringNotContainsString('NULL', $sql);
+
+        // the same query finds records once the missing key is set
+        $query = $lazy[2]->getSameOrderAndItem();
+        $this->assertCount(0, $query->all());
+        $lazy[2]->item_id = 1;
+        $this->assertCount(2, $query->all());
+    }
+
+    /**
      * Ensure no ambiguous column error occurs if ActiveQuery adds a JOIN.
      *
      * @see https://github.com/yiisoft/yii2/issues/13757
