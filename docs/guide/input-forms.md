@@ -90,17 +90,29 @@ of all attributes for the login form to be available in `$_POST['LoginForm']` on
 > overriding the [[yii\base\Model::formName()|formName()]] method of the model to return an empty string.
 > This can be useful for filter models used in the [GridView](output-data-widgets.md#grid-view) to create nicer URLs.
 
-Specifying the attribute of the model can be done in more sophisticated ways. For example when an attribute may
-take an array value when uploading multiple files or selecting multiple items you may specify it by appending `[]`
-to the attribute name:
+For multiple file uploads, append `[]` to the attribute name.
 
 ```php
 // allow multiple files to be uploaded:
 echo $form->field($model, 'uploadFile[]')->fileInput(['multiple'=>'multiple']);
-
-// allow multiple items to be checked:
-echo $form->field($model, 'items[]')->checkboxList(['a' => 'Item A', 'b' => 'Item B', 'c' => 'Item C']);
 ```
+
+For an array of selected values, pass the attribute name without `[]` to [[yii\widgets\ActiveField::checkboxList()|checkboxList()]].
+The same rule applies to [[yii\widgets\ActiveField::listBox()|listBox()]] and [[yii\widgets\ActiveField::dropDownList()|dropDownList()]]
+with `multiple` enabled. These methods append `[]` to the HTML input name automatically.
+Adding it to the attribute name prevents Yii from reading the saved selections.
+
+For example, if `$model->items` is `['a', 'c']`, Yii checks Item A and Item C.
+
+```php
+// allow multiple items to be checked:
+echo $form->field($model, 'items')->checkboxList(['a' => 'Item A', 'b' => 'Item B', 'c' => 'Item C']);
+```
+
+Each call to `checkbox()` compares a single attribute value with the checkbox value.
+It does not check whether that value belongs to an array. To customize individual checkboxes
+in a group, use the `item` callback of [[yii\helpers\Html::checkboxList()|checkboxList()]].
+Yii passes the selection state of each item to the callback as `$checked`.
 
 Be careful when naming form elements such as submit buttons. According to the [jQuery documentation](https://api.jquery.com/submit/) there
 are some reserved names that can cause conflicts:

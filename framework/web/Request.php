@@ -12,6 +12,15 @@ use Yii;
 use yii\base\InvalidConfigException;
 use yii\validators\IpValidator;
 
+use function basename;
+use function rtrim;
+use function str_replace;
+use function strcasecmp;
+use function stripos;
+use function strlen;
+use function strpos;
+use function substr;
+
 /**
  * The web Request class represents an HTTP request.
  *
@@ -138,6 +147,8 @@ class Request extends \yii\base\Request
     /**
      * @var array "unsafe" methods not triggered a CORS-preflight request
      * This property is used only when both [[enableCsrfValidation]] and [[validateCsrfHeaderOnly]] are true.
+     * A request whose method is overridden via [[methodParam]] is also matched against the method actually used to
+     * send it, because the override does not make the browser send a CORS-preflight request.
      * @see https://fetch.spec.whatwg.org/#http-cors-protocol
      */
     public $csrfHeaderUnsafeMethods = ['GET', 'HEAD', 'POST'];
@@ -435,17 +446,20 @@ class Request extends \yii\base\Request
      */
     public function getMethod()
     {
-        if (
-            isset($_POST[$this->methodParam])
-            // Never allow to downgrade request from WRITE methods (POST, PATCH, DELETE, etc)
-            // to read methods (GET, HEAD, OPTIONS) for security reasons.
-            && !in_array(strtoupper($_POST[$this->methodParam]), ['GET', 'HEAD', 'OPTIONS'], true)
-        ) {
-            return strtoupper($_POST[$this->methodParam]);
+        $method = null;
+
+        // The method parameter takes precedence over the header; a rejected override never falls through to the
+        // other source.
+        if (isset($_POST[$this->methodParam])) {
+            $method = strtoupper($_POST[$this->methodParam]);
+        } elseif ($this->headers->has('X-Http-Method-Override')) {
+            $method = strtoupper($this->headers->get('X-Http-Method-Override'));
         }
 
-        if ($this->headers->has('X-Http-Method-Override')) {
-            return strtoupper($this->headers->get('X-Http-Method-Override'));
+        // Never allow to downgrade request from WRITE methods (POST, PATCH, DELETE, etc)
+        // to read methods (GET, HEAD, OPTIONS) for security reasons.
+        if ($method !== null && !in_array($method, ['GET', 'HEAD', 'OPTIONS'], true)) {
+            return $method;
         }
 
         if (isset($_SERVER['REQUEST_METHOD'])) {
@@ -883,14 +897,15 @@ class Request extends \yii\base\Request
         if ($this->_scriptUrl === null) {
             $scriptFile = $this->getScriptFile();
             $scriptName = basename($scriptFile);
+
             if (isset($_SERVER['SCRIPT_NAME']) && basename($_SERVER['SCRIPT_NAME']) === $scriptName) {
-                $this->_scriptUrl = $_SERVER['SCRIPT_NAME'];
+                $this->_scriptUrl = $this->fixScriptUrlPath($_SERVER['SCRIPT_NAME'], $scriptFile);
             } elseif (isset($_SERVER['PHP_SELF']) && basename($_SERVER['PHP_SELF']) === $scriptName) {
-                $this->_scriptUrl = $_SERVER['PHP_SELF'];
+                $this->_scriptUrl = $this->fixScriptUrlPath($_SERVER['PHP_SELF'], $scriptFile);
             } elseif (isset($_SERVER['ORIG_SCRIPT_NAME']) && basename($_SERVER['ORIG_SCRIPT_NAME']) === $scriptName) {
-                $this->_scriptUrl = $_SERVER['ORIG_SCRIPT_NAME'];
+                $this->_scriptUrl = $this->fixScriptUrlPath($_SERVER['ORIG_SCRIPT_NAME'], $scriptFile);
             } elseif (isset($_SERVER['PHP_SELF']) && ($pos = strpos($_SERVER['PHP_SELF'], '/' . $scriptName)) !== false) {
-                $this->_scriptUrl = substr($_SERVER['SCRIPT_NAME'], 0, $pos) . '/' . $scriptName;
+                $this->_scriptUrl = $this->fixScriptUrlPath(substr($_SERVER['SCRIPT_NAME'], 0, $pos) . '/' . $scriptName, $scriptFile);
             } elseif (!empty($_SERVER['DOCUMENT_ROOT']) && strpos($scriptFile, $_SERVER['DOCUMENT_ROOT']) === 0) {
                 $this->_scriptUrl = str_replace([$_SERVER['DOCUMENT_ROOT'], '\\'], ['', '/'], $scriptFile);
             } else {
@@ -1899,9 +1914,16 @@ class Request extends \yii\base\Request
         $method = $this->getMethod();
 
         if ($this->validateCsrfHeaderOnly) {
-            return in_array($method, $this->csrfHeaderUnsafeMethods, true)
-                ? $this->headers->has($this->csrfHeader)
-                : true;
+            $methods = [$method];
+
+            // A method overridden via [[methodParam]] is still sent by the browser as a plain form POST, which does
+            // not trigger a CORS-preflight request, so the method actually used to send the request is checked too.
+            if (isset($_POST[$this->methodParam], $_SERVER['REQUEST_METHOD'])) {
+                $methods[] = strtoupper($_SERVER['REQUEST_METHOD']);
+            }
+
+            return array_intersect($methods, $this->csrfHeaderUnsafeMethods) === []
+                || $this->headers->has($this->csrfHeader);
         }
 
         if (!$this->enableCsrfValidation || in_array($method, $this->csrfTokenSafeMethods, true)) {
@@ -2039,5 +2061,71 @@ class Request extends \yii\base\Request
             }, []);
         }
         return $this->_secureForwardedHeaderParts;
+    }
+
+    /**
+     * Resolves the entry script URL from a candidate server value using the entry script file path.
+     *
+     * Returns the longest leading path of the candidate that the script file path ends with, dropping any trailing path
+     * info so the result stays consistent with the actual entry script location.
+     *
+     * When the server reports an alias through `CONTEXT_PREFIX` and `CONTEXT_DOCUMENT_ROOT`, as Apache does, and the
+     * candidate starts with the URL they give for the script file, returns that URL: it is exact even when a directory
+     * is named like the entry script.
+     *
+     * When the script file path ends with none of them (an alias, or a case-insensitive file system where the URL case
+     * differs from the file case), returns the candidate up to its first segment equal to the entry script name,
+     * ignoring case, so the appended path info is dropped as well.
+     *
+     * @param string $scriptUrl candidate entry script URL.
+     * @param string $scriptFile entry script file path.
+     *
+     * @return string the relative URL of the entry script.
+     */
+    private function fixScriptUrlPath($scriptUrl, $scriptFile)
+    {
+        $scriptFile = str_replace('\\', '/', $scriptFile);
+
+        // Apache reports how an alias maps a URL prefix to a directory or a file. Both values come from the server
+        // configuration, so together with the script file path they give the exact entry script URL.
+        if (isset($_SERVER['CONTEXT_PREFIX'], $_SERVER['CONTEXT_DOCUMENT_ROOT'])) {
+            $root = rtrim(str_replace('\\', '/', $_SERVER['CONTEXT_DOCUMENT_ROOT']), '/');
+
+            // the file system may be case-insensitive, so both comparisons ignore case and the casing of the URL is
+            // kept
+            if (stripos($scriptFile . '/', $root . '/') === 0) {
+                $candidate = rtrim($_SERVER['CONTEXT_PREFIX'], '/') . substr($scriptFile, strlen($root));
+
+                if (stripos($scriptUrl . '/', $candidate . '/') === 0) {
+                    return substr($scriptUrl, 0, strlen($candidate));
+                }
+            }
+        }
+
+        // Walk the leading path segments of the candidate from longest to shortest and return the first one the script
+        // file path ends with, ignoring case as the file system may; any trailing path info is dropped.
+        for ($end = strlen($scriptUrl); $end > 0; $end--) {
+            if ($end < strlen($scriptUrl) && $scriptUrl[$end] !== '/') {
+                continue;
+            }
+
+            $candidate = substr($scriptUrl, 0, $end);
+
+            if (strcasecmp(substr($scriptFile, -strlen($candidate)), $candidate) === 0) {
+                return $candidate;
+            }
+        }
+
+        // The URL path is not a suffix of the file path, so it cannot confirm where the entry script ends. Path info is
+        // always appended after the entry script segment, so cutting at the first segment named like the script keeps
+        // it out; backslashes count as separators, as they do for basename() on Windows.
+        $scriptName = basename($scriptFile);
+        $pos = stripos('/' . str_replace('\\', '/', $scriptUrl) . '/', "/{$scriptName}/");
+
+        if ($scriptName === '' || $pos === false) {
+            return $scriptUrl;
+        }
+
+        return substr($scriptUrl, 0, $pos + strlen($scriptName));
     }
 }

@@ -415,8 +415,10 @@
                             }
                         },
                         error: function () {
-                            data.submitting = false;
-                            submitFinalize($form);
+                            if (submitting) {
+                                data.submitting = false;
+                                submitFinalize($form);
+                            }
                         }
                     });
                 } else {
@@ -529,7 +531,11 @@
         }
         if (attribute.validateOnBlur) {
             $input.on('blur.yiiActiveForm', function () {
-                if (attribute.status == 0 || attribute.status == 1) {
+                var data = $form.data('yiiActiveForm');
+                if (!data || data.submitting) {
+                    return;
+                }
+                if ($.inArray(attribute.status, [0, 1]) !== -1 || (attribute.status === 2 && attribute.validateOnType)) {
                     validateAttribute($form, attribute, true);
                 }
             });
@@ -778,6 +784,7 @@
                     }
                 }
             }
+            submitFinalize($form);
         } else {
             $.each(data.attributes, function () {
                 if (!this.cancelled && (this.status === 2 || this.status === 3)) {
@@ -785,7 +792,6 @@
                 }
             });
         }
-        submitFinalize($form);
     };
 
     /**
