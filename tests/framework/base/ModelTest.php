@@ -507,6 +507,24 @@ class ModelTest extends TestCase
         $this->assertFalse($model->validate(), 'Should validate all attributes');
     }
 
+    public function testUnsafeAndSafeAttributeWithSameNameIsValidatedOnce(): void
+    {
+        $model = new RulesModel();
+        $calls = [];
+        $model->rules = [
+            ['!account_id', 'required'],
+            ['account_id', function () use (&$calls) {
+                $calls[] = 'first';
+            }],
+            ['account_id', function () use (&$calls) {
+                $calls[] = 'second';
+            }],
+        ];
+        $model->account_id = 'TheAccount';
+        $this->assertTrue($model->validate());
+        $this->assertEquals(['first', 'second'], $calls);
+    }
+
     public function testFormNameWithAnonymousClass(): void
     {
         $model = require __DIR__ . '/stubs/AnonymousModelClass.php';
