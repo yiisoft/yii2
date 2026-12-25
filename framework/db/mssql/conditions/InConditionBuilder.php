@@ -61,6 +61,10 @@ class InConditionBuilder extends \yii\db\conditions\InConditionBuilder
             $vss[] = '(' . implode($operator === 'IN' ? ' AND ' : ' OR ', $vs) . ')';
         }
 
+        if (empty($vss)) {
+            return $operator === 'IN' ? '0=1' : '';
+        }
+
         return '(' . implode($operator === 'IN' ? ' OR ' : ' AND ', $vss) . ')';
     }
 }
