@@ -1199,6 +1199,7 @@ TEXT;
     {
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Hash is invalid.');
+        // @phpstan-ignore argument.type (We intentionally pass an invalid value here to test its processing)
         $this->security->validatePassword('password', null);
     }
 
