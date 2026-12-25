@@ -354,6 +354,11 @@ var keys = $('#grid').yiiGridView('getSelectedRows');
 // keys is an array consisting of the keys associated with the selected rows
 ```
 
+> Note: The built-in row selection supports only one CheckboxColumn per GridView. If you configure multiple
+> CheckboxColumns, `getSelectedRows()` uses the last registered selection column and the select-all handlers do
+> not provide independent selection for each column. For additional checkbox controls, use a custom
+> [[yii\grid\DataColumn|DataColumn]] with your own content and client-side selection logic.
+
 #### Serial column <span id="serial-column"></span>
 
 [[yii\grid\SerialColumn|Serial column]] renders row numbers starting with `1` and going forward.
