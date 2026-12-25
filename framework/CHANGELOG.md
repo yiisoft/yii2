@@ -5,6 +5,7 @@ Yii Framework 2 Change Log
 ------------------------
 
 - Bug #21231: Fix `yii\validators\IpValidator` rejecting IPv6 addresses with an embedded IPv4 address such as `0:0:0:0:0:ffff:129.144.52.38` and `fe80::5efe:192.0.2.1` (codemaster844)
+- Bug #17952: Fix `yii\helpers\BaseHtml::addCssClass()` adding empty (`null`, `false`, empty or blank string) classes, which left stray spaces in the `class` attribute (vinilpolepalli)
 
 
 2.0.56 December 18, 2026
