@@ -438,7 +438,7 @@ class BaseFileHelper
      *
      * - traverseSymlinks: boolean, whether symlinks to the directories should be traversed too.
      *   Defaults to `false`, meaning the content of the symlinked directory would not be deleted.
-     *   Only symlink would be removed in that default case.
+     *   Only symlink would be removed in that default case. Junctions on Windows are handled in the same way.
      *
      * @throws ErrorException in case of failure
      */
@@ -447,7 +447,7 @@ class BaseFileHelper
         if (!is_dir($dir)) {
             return;
         }
-        if (!empty($options['traverseSymlinks']) || !is_link($dir)) {
+        if (!empty($options['traverseSymlinks']) || (!is_link($dir) && !self::isJunction($dir))) {
             if (!($handle = opendir($dir))) {
                 return;
             }
@@ -487,7 +487,7 @@ class BaseFileHelper
             return unlink($path);
         }
 
-        if (is_link($path) && is_dir($path)) {
+        if ((is_link($path) && is_dir($path)) || self::isJunction($path)) {
             return rmdir($path);
         }
 
@@ -506,6 +506,26 @@ class BaseFileHelper
 
             return false;
         }
+    }
+
+    /**
+     * Checks whether the path is a junction, which PHP does not recognize as a link.
+     *
+     * @param string $path the path to check.
+     * @return bool whether the path is a junction. Always `false` on other systems than Windows.
+     */
+    private static function isJunction($path)
+    {
+        if (DIRECTORY_SEPARATOR !== '\\') {
+            return false;
+        }
+
+        $stat = @lstat($path);
+        // `is_dir()` would return `false` for a junction as long as the result of `lstat()` is cached
+        clearstatcache();
+
+        // the mode of a junction does not contain any file type
+        return $stat !== false && ($stat['mode'] & 0170000) === 0;
     }
 
     /**
