@@ -1999,6 +1999,12 @@ abstract class ActiveRecordTest extends DatabaseTestCase
         $sql = $lazy[2]->getSameOrderAndItem()->createCommand()->getRawSql();
         $this->assertStringContainsString('0=1', $sql);
         $this->assertStringNotContainsString('NULL', $sql);
+
+        // the same query finds records once the missing key is set
+        $query = $lazy[2]->getSameOrderAndItem();
+        $this->assertCount(0, $query->all());
+        $lazy[2]->item_id = 1;
+        $this->assertCount(2, $query->all());
     }
 
     /**
