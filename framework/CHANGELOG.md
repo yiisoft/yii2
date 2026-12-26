@@ -6,6 +6,7 @@ Yii Framework 2 Change Log
 
 - Bug #21231: Fix `yii\validators\IpValidator` rejecting IPv6 addresses with an embedded IPv4 address such as `0:0:0:0:0:ffff:129.144.52.38` and `fe80::5efe:192.0.2.1` (codemaster844)
 - Bug #21233: Fix `yii\validators\IpValidator` skipping negated `ranges` and emptying the value with `expandIPv6` for addresses that PHP can not convert, such as `010.0.0.1` (NINJA981)
+- Bug #21248: Fix `@var` annotation for `yii\filters\auth\HttpHeaderAuth::$pattern` to allow `null` (mspirkov)
 
 
 2.0.56 December 18, 2026
