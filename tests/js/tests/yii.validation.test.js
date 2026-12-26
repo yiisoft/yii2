@@ -823,6 +823,16 @@ describe('yii.validation', function () {
                 yii.validation.number('', messages, options, $wrapper);
                 assert.deepEqual(messages, ['Not a number.']);
             });
+
+            it('should find bad input in an element followed by a div', function () {
+                var options = $.extend({}, defaultOptions, {pattern: numberPattern, skipOnEmpty: true});
+                var messages = [];
+                var $elements = $('<input type="number"><div></div>');
+                Object.defineProperty($elements[0], 'validity', {value: {badInput: true}});
+
+                yii.validation.number('', messages, options, $elements);
+                assert.deepEqual(messages, ['Not a number.']);
+            });
         });
     });
 

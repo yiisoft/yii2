@@ -504,7 +504,7 @@ yii.validation = (function ($) {
             return false;
         }
 
-        var $inputs = $input.is('div') ? $input.find('input') : $input;
+        var $inputs = $($input[0]).is('div') ? $input.find('input') : $input;
         for (var i = 0; i < $inputs.length; i++) {
             if ($inputs[i].validity && $inputs[i].validity.badInput) {
                 return true;
