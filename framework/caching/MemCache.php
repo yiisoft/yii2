@@ -306,7 +306,7 @@ class MemCache extends Cache
      */
     protected function setValues($data, $duration)
     {
-        if ($this->useMemcached) {
+        if ($this->useMemcached && !$this->hasLargeIntegerKeys($data)) {
             $expire = $this->normalizeDuration($duration);
 
             // Memcached::setMulti() returns boolean

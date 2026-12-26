@@ -4,6 +4,7 @@ Yii Framework 2 Change Log
 2.0.57 under development
 ------------------------
 
+- Bug #17292: Fix `yii\caching\Cache::multiSet()`, `multiAdd()` and `multiGet()` not finding values with numeric string keys when they are read back (AurkoDatta)
 - Bug #21231: Fix `yii\validators\IpValidator` rejecting IPv6 addresses with an embedded IPv4 address such as `0:0:0:0:0:ffff:129.144.52.38` and `fe80::5efe:192.0.2.1` (codemaster844)
 - Bug #21248: Fix `@var` annotation for `yii\filters\auth\HttpHeaderAuth::$pattern` to allow `null` (mspirkov)
 

@@ -58,6 +58,55 @@ class MemCachedTest extends CacheTestCase
         return $this->_cacheInstance;
     }
 
+    /**
+     * `Memcached::setMulti()` shortens integer keys to 32 bits on Windows, so larger keys have to be stored one by one.
+     *
+     * @see https://github.com/yiisoft/yii2/issues/17292
+     */
+    public function testMultiSetStoresLargeIntegerKeysOneByOne(): void
+    {
+        if (PHP_INT_SIZE < 8) {
+            $this->markTestSkipped('Integer keys larger than 32 bits need 64-bit PHP.');
+        }
+
+        $cache = new class(['useMemcached' => true]) extends MemCache {
+            public array $keys = [];
+
+            public function init()
+            {
+                // no connection is needed
+            }
+
+            protected function setValue($key, $value, $duration)
+            {
+                $this->keys[] = $key;
+
+                return true;
+            }
+        };
+        $memcached = new class {
+            public array $batches = [];
+
+            public function setMulti($items, $expiration)
+            {
+                $this->batches[] = array_keys($items);
+
+                return true;
+            }
+        };
+        $this->setInaccessibleProperty($cache, '_cache', $memcached);
+
+        $this->assertSame([], $cache->multiSet(['2147483647' => 'a', 'b' => 'b']));
+        $this->assertSame([[2147483647, 'b']], $memcached->batches);
+        $this->assertSame([], $cache->keys);
+
+        $this->assertSame([], $cache->multiSet(['2147483648' => 'a', '11' => 'b']));
+        $cache->keyPrefix = '-';
+        $this->assertSame([], $cache->multiSet(['2147483649' => 'c']));
+        $this->assertCount(1, $memcached->batches);
+        $this->assertSame(['2147483648', '11', '-2147483649'], $cache->keys);
+    }
+
     public function testExpire(): void
     {
         if (getenv('GITHUB_ACTIONS') == 'true') {

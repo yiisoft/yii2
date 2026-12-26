@@ -58,7 +58,9 @@ class WinCache extends Cache
      */
     protected function getValues($keys)
     {
-        return wincache_ucache_get($keys);
+        $values = wincache_ucache_get($keys);
+        // WinCache keeps numeric string keys as strings, array_combine() converts them to regular PHP array keys
+        return is_array($values) ? array_combine(array_keys($values), $values) : [];
     }
 
     /**
@@ -84,6 +86,10 @@ class WinCache extends Cache
      */
     protected function setValues($data, $duration)
     {
+        if ($this->hasLargeIntegerKeys($data)) {
+            return parent::setValues($data, $duration);
+        }
+
         return wincache_ucache_set($data, null, $duration);
     }
 
@@ -112,6 +118,11 @@ class WinCache extends Cache
      */
     protected function addValues($data, $duration)
     {
+        if ($this->hasLargeIntegerKeys($data)) {
+            // unlike the call with an array, adding a single existing key triggers a warning
+            return @parent::addValues($data, $duration);
+        }
+
         return wincache_ucache_add($data, null, $duration);
     }
 
