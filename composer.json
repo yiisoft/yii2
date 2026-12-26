@@ -84,7 +84,7 @@
         "cebe/indent": "~1.0.2",
         "dms/phpunit-arraysubset-asserts": "^0.5",
         "phpunit/phpunit": "^9.6",
-        "phpstan/phpstan": "^2.1",
+        "phpstan/phpstan": "^2.4",
         "phpstan/phpstan-phpunit": "^2.0",
         "rector/rector": "2.9.4",
         "mspirkov/yii2-rector": "^0.2.1",
