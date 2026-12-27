@@ -431,6 +431,26 @@ abstract class Schema extends BaseObject
      */
     public function insert($table, $columns)
     {
+        // A log target may insert its messages through the same connection. Flushing them before
+        // the last insert ID is read would return the ID of the log row.
+        $logger = Yii::getLogger();
+        $flushInterval = $logger->flushInterval;
+        $logger->flushInterval = 0;
+        try {
+            return $this->insertInternal($table, $columns);
+        } finally {
+            $logger->flushInterval = $flushInterval;
+        }
+    }
+
+    /**
+     * Executes the INSERT command and reads the last insert ID.
+     * @param string $table the table that new rows will be inserted into.
+     * @param array $columns the column data (name => value) to be inserted into the table.
+     * @return array|false primary key values or false if the command fails
+     */
+    private function insertInternal($table, $columns)
+    {
         $command = $this->db->createCommand()->insert($table, $columns);
         if (!$command->execute()) {
             return false;
