@@ -440,16 +440,19 @@ abstract class Schema extends BaseObject
             return $this->insertInternal($table, $columns);
         } finally {
             $logger->flushInterval = $flushInterval;
+            if ($flushInterval > 0 && count($logger->messages) >= $flushInterval) {
+                $logger->flush();
+            }
         }
     }
 
     /**
-     * Executes the INSERT command and reads the last insert ID.
+     * Executes the INSERT command and reads the last insert ID. It is called by [[insert()]].
      * @param string $table the table that new rows will be inserted into.
      * @param array $columns the column data (name => value) to be inserted into the table.
      * @return array|false primary key values or false if the command fails
      */
-    private function insertInternal($table, $columns)
+    protected function insertInternal($table, $columns)
     {
         $command = $this->db->createCommand()->insert($table, $columns);
         if (!$command->execute()) {

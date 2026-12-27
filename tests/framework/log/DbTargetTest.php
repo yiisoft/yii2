@@ -171,22 +171,28 @@ abstract class DbTargetTest extends TestCase
         $target->table = $db->quoteTableName($db->getSchema()->getRawTableName(self::$logTable));
 
         $logger->flush(true);
+        $flushInterval = $logger->flushInterval;
         $logger->flushInterval = 1;
         Yii::$app->log->targets['flushed'] = $target;
 
         try {
-            $result = $db->getSchema()->insert(self::$logTable, ['category' => 'record']);
+            foreach (['first', 'second'] as $category) {
+                $result = $db->getSchema()->insert(self::$logTable, ['category' => $category]);
+                $ids[$category] = $result['id'];
 
-            $this->assertSame(1, $logger->flushInterval);
-            Yii::info('The messages of the insert are flushed with the next one');
+                $this->assertSame(1, $logger->flushInterval);
+                $this->assertSame([], $logger->messages);
+            }
         } finally {
             unset(Yii::$app->log->targets['flushed']);
-            $logger->flushInterval = 1000;
+            $logger->flushInterval = $flushInterval;
         }
 
-        $ids = (new Query())->select('id')->from(self::$logTable);
-        $this->assertEquals($ids->where(['category' => 'record'])->scalar($db), $result['id']);
-        $this->assertNotFalse($ids->where(['category' => 'flushed'])->scalar($db));
+        $query = (new Query())->select('id')->from(self::$logTable);
+        foreach ($ids as $category => $id) {
+            $this->assertEquals($query->where(['category' => $category])->scalar($db), $id);
+        }
+        $this->assertNotFalse($query->where(['category' => 'flushed'])->scalar($db));
     }
 
     public function testTransactionRollBack(): void
