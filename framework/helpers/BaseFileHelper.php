@@ -444,10 +444,12 @@ class BaseFileHelper
      */
     public static function removeDirectory($dir, $options = [])
     {
-        if (!is_dir($dir)) {
+        $isJunction = self::isJunction($dir);
+        $isDir = is_dir($dir);
+        if (!$isJunction && !$isDir) {
             return;
         }
-        if (!empty($options['traverseSymlinks']) || (!is_link($dir) && !self::isJunction($dir))) {
+        if ($isDir && (!empty($options['traverseSymlinks']) || (!is_link($dir) && !$isJunction))) {
             if (!($handle = opendir($dir))) {
                 return;
             }
@@ -520,12 +522,22 @@ class BaseFileHelper
             return false;
         }
 
-        $stat = @lstat($path);
-        // `is_dir()` would return `false` for a junction as long as the result of `lstat()` is cached
-        clearstatcache();
+        $normalized = rtrim($path, '\\/');
+        // A filesystem or drive root is never a junction.
+        if ($normalized === '' || preg_match('/^[A-Za-z]:$/', $normalized) === 1) {
+            return false;
+        }
 
-        // the mode of a junction does not contain any file type
-        return $stat !== false && ($stat['mode'] & 0170000) === 0;
+        $stat = @lstat($normalized);
+        // `is_dir()` would return `false` for a junction as long as the result of `lstat()` is cached.
+        clearstatcache(true, $normalized);
+        if ($normalized !== $path) {
+            clearstatcache(true, $path);
+        }
+
+        // On Windows, PHP leaves the file-type bits zero for non-symlink reparse points,
+        // including junctions and cloud-placeholder files. Exclude files so only junctions match.
+        return $stat !== false && ($stat['mode'] & 0170000) === 0 && !is_file($normalized);
     }
 
     /**

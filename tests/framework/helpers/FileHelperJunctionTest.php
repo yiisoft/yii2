@@ -40,7 +40,9 @@ class FileHelperJunctionTest extends TestCase
         mkdir($this->testFilePath . '\\directory\\nested', 0777, true);
         file_put_contents($this->testFilePath . '\\target\\file', 'content');
         file_put_contents($this->testFilePath . '\\directory\\nested\\file', 'content');
-        exec(sprintf('mklink /J "%1$s\\directory\\nested\\junction" "%1$s\\target"', $this->testFilePath));
+        exec(sprintf('mklink /J "%1$s\\directory\\nested\\junction" "%1$s\\target"', $this->testFilePath), $output, $exitCode);
+        $this->assertSame(0, $exitCode, 'mklink /J failed: ' . implode("\n", $output));
+        $this->assertFileExists($this->testFilePath . '\\directory\\nested\\junction\\file');
     }
 
     protected function tearDown(): void
@@ -79,6 +81,30 @@ class FileHelperJunctionTest extends TestCase
         FileHelper::removeDirectory($this->testFilePath . '\\directory');
 
         $this->assertDirectoryDoesNotExist($this->testFilePath . '\\directory');
+    }
+
+    public function testRemoveDirectoryWithBrokenJunctionAsRoot(): void
+    {
+        unlink($this->testFilePath . '\\target\\file');
+        rmdir($this->testFilePath . '\\target');
+        $junction = $this->testFilePath . '\\directory\\nested\\junction';
+
+        FileHelper::removeDirectory($junction);
+
+        $this->assertFalse(is_dir($junction));
+        $this->assertFalse(file_exists($junction));
+        $this->assertFalse(@lstat($junction));
+    }
+
+    public function testRemoveDirectoryWithTrailingSeparatorOnJunction(): void
+    {
+        $junction = $this->testFilePath . '\\directory\\nested\\junction';
+
+        FileHelper::removeDirectory($junction . '\\');
+
+        $this->assertFalse(is_dir($junction));
+        $this->assertFalse(@lstat($junction));
+        $this->assertFileExists($this->testFilePath . '\\target\\file');
     }
 
     public function testUnlink(): void
