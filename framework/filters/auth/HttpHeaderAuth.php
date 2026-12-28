@@ -44,7 +44,7 @@ class HttpHeaderAuth extends AuthMethod
      */
     public $header = 'X-Api-Key';
     /**
-     * @var string a pattern to use to extract the HTTP authentication value
+     * @var string|null a pattern to use to extract the HTTP authentication value
      */
     public $pattern;
 
