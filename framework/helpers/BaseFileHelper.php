@@ -489,8 +489,18 @@ class BaseFileHelper
             return unlink($path);
         }
 
-        if ((is_link($path) && is_dir($path)) || self::isJunction($path)) {
+        if (is_link($path) && is_dir($path)) {
             return rmdir($path);
+        }
+
+        if (self::isJunction($path)) {
+            if (is_dir($path)) {
+                return rmdir($path);
+            }
+
+            if (@rmdir($path)) {
+                return true;
+            }
         }
 
         try {
@@ -536,7 +546,8 @@ class BaseFileHelper
         }
 
         // On Windows, PHP leaves the file-type bits zero for non-symlink reparse points,
-        // including junctions and cloud-placeholder files. Exclude files so only junctions match.
+        // including junctions and file reparse points. Exclude files PHP recognizes as files;
+        // unlink() also falls back from @rmdir() to unlink() when neither is_file() nor is_dir() is true.
         return $stat !== false && ($stat['mode'] & 0170000) === 0 && !is_file($normalized);
     }
 

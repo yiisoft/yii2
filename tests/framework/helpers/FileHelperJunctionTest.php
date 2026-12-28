@@ -114,4 +114,29 @@ class FileHelperJunctionTest extends TestCase
         $this->assertDirectoryDoesNotExist($this->testFilePath . '\\directory\\nested\\junction');
         $this->assertFileExists($this->testFilePath . '\\target\\file');
     }
+
+    public function testUnlinkRegularFile(): void
+    {
+        $file = $this->testFilePath . '\\directory\\nested\\file';
+
+        $this->assertTrue(FileHelper::unlink($file));
+        $this->assertFileDoesNotExist($file);
+    }
+
+    public function testUnlinkBrokenJunction(): void
+    {
+        unlink($this->testFilePath . '\\target\\file');
+        rmdir($this->testFilePath . '\\target');
+        $junction = $this->testFilePath . '\\directory\\nested\\junction';
+
+        $this->assertTrue(FileHelper::unlink($junction));
+        $this->assertFalse(@lstat($junction));
+    }
+
+    public function testRemoveDirectoryEmptyPath(): void
+    {
+        FileHelper::removeDirectory('');
+
+        $this->assertFileExists($this->testFilePath . '\\target\\file');
+    }
 }
