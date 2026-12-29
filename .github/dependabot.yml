@@ -16,7 +16,9 @@ updates:
 
   # Maintain dependencies for Composer
   - package-ecosystem: "composer"
-    directory: "/"
+    directories:
+      - "/"
+      - "/tools/rector"
     schedule:
       interval: "daily"
     cooldown:

@@ -37,6 +37,5 @@ jobs:
   rector:
     uses: yiisoft/yii2-actions/.github/workflows/rector.yml@master
     with:
-      composer-root-version: 2.0.x-dev
       ignore-platform-reqs-php-version: "[8.6]"
       php-version: "[8.6]"
