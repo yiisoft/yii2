@@ -882,7 +882,7 @@ class BaseArrayHelper
      * This method does the same as the PHP function [is_array()](https://www.php.net/manual/en/function.is-array.php)
      * but additionally works on objects that implement the [[Traversable]] interface.
      * @param mixed $var The variable being evaluated.
-     * @return bool whether $var can be traversed via foreach
+     * @return ($var is iterable ? true : false) whether $var can be traversed via foreach
      * @see https://www.php.net/manual/en/function.is-array.php
      * @since 2.0.8
      */
