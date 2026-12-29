@@ -22,6 +22,8 @@ Thumbs.db
 
 # composer vendor dir
 /vendor
+/tools/*/vendor/
+
 # cubrid install dir
 /cubrid
 
