@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "6ed38b82c468ba5e86f16c00405a6540",
+    "content-hash": "fbb24c646206a4e1fc30f1c14f5efac9",
     "packages": [
         {
             "name": "bower-asset/inputmask",
@@ -284,6 +284,63 @@
         }
     ],
     "packages-dev": [
+        {
+            "name": "bamarni/composer-bin-plugin",
+            "version": "1.9.1",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/bamarni/composer-bin-plugin.git",
+                "reference": "641d0663f5ac270b1aeec4337b7856f76204df47"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/bamarni/composer-bin-plugin/zipball/641d0663f5ac270b1aeec4337b7856f76204df47",
+                "reference": "641d0663f5ac270b1aeec4337b7856f76204df47",
+                "shasum": ""
+            },
+            "require": {
+                "composer-plugin-api": "^2.0",
+                "php": "^7.2.5 || ^8.0"
+            },
+            "require-dev": {
+                "composer/composer": "^2.2.26",
+                "ext-json": "*",
+                "phpstan/extension-installer": "^1.1",
+                "phpstan/phpstan": "^1.8 || ^2.0",
+                "phpstan/phpstan-phpunit": "^1.1 || ^2.0",
+                "phpunit/phpunit": "^8.5 || ^9.6 || ^10.0",
+                "symfony/console": "^2.8.52 || ^3.4.35 || ^4.4 || ^5.0 || ^6.0",
+                "symfony/finder": "^2.8.52 || ^3.4.35 || ^4.4 || ^5.0 || ^6.0",
+                "symfony/process": "^2.8.52 || ^3.4.35 || ^4.4 || ^5.0 || ^6.0"
+            },
+            "type": "composer-plugin",
+            "extra": {
+                "class": "Bamarni\\Composer\\Bin\\BamarniBinPlugin"
+            },
+            "autoload": {
+                "psr-4": {
+                    "Bamarni\\Composer\\Bin\\": "src"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "description": "No conflicts for your bin dependencies",
+            "keywords": [
+                "composer",
+                "conflict",
+                "dependency",
+                "executable",
+                "isolation",
+                "tool"
+            ],
+            "support": {
+                "issues": "https://github.com/bamarni/composer-bin-plugin/issues",
+                "source": "https://github.com/bamarni/composer-bin-plugin/tree/1.9.1"
+            },
+            "time": "2026-02-04T10:18:12+00:00"
+        },
         {
             "name": "cebe/indent",
             "version": "1.0.2",
@@ -997,70 +1054,6 @@
                 }
             ],
             "time": "2026-09-22T09:54:55+00:00"
-        },
-        {
-            "name": "mspirkov/yii2-rector",
-            "version": "0.2.1",
-            "source": {
-                "type": "git",
-                "url": "https://github.com/mspirkov/yii2-rector.git",
-                "reference": "435fc95ca8ccf3b6ba0a4cf25110482bde6a953a"
-            },
-            "dist": {
-                "type": "zip",
-                "url": "https://api.github.com/repos/mspirkov/yii2-rector/zipball/435fc95ca8ccf3b6ba0a4cf25110482bde6a953a",
-                "reference": "435fc95ca8ccf3b6ba0a4cf25110482bde6a953a",
-                "shasum": ""
-            },
-            "require": {
-                "php": ">=7.4",
-                "rector/rector": "^2.8.3",
-                "yiisoft/yii2": "^2.0.53|^22"
-            },
-            "require-dev": {
-                "ergebnis/phpstan-rules": "^2.13",
-                "friendsofphp/php-cs-fixer": "^3.89",
-                "kubawerlos/php-cs-fixer-custom-fixers": "^3.37",
-                "phpstan/phpstan": "^2.2",
-                "phpstan/phpstan-phpunit": "^2.0",
-                "phpstan/phpstan-strict-rules": "^2.0",
-                "phpunit/phpunit": "^9.6",
-                "rector/rector": "^2.8.3",
-                "shipmonk/phpstan-rules": "^4.2",
-                "spaze/phpstan-disallowed-calls": "^4.7",
-                "yiisoft/yii2-mongodb": "^3.0",
-                "yiisoft/yii2-redis": "^2.1"
-            },
-            "suggest": {
-                "mspirkov/yii2-phpstan": "for better error detection in Yii2 projects"
-            },
-            "type": "rector-extension",
-            "autoload": {
-                "psr-4": {
-                    "MSpirkov\\Yii2\\Rector\\": "src/"
-                }
-            },
-            "notification-url": "https://packagist.org/downloads/",
-            "license": [
-                "MIT"
-            ],
-            "authors": [
-                {
-                    "name": "Maksim Sprikov",
-                    "email": "spirkov.2001@mail.ru"
-                }
-            ],
-            "description": "A set of Rector rules for projects using the Yii2 framework",
-            "keywords": [
-                "rector",
-                "yii",
-                "yii2"
-            ],
-            "support": {
-                "issues": "https://github.com/mspirkov/yii2-rector/issues",
-                "source": "https://github.com/mspirkov/yii2-rector/tree/0.2.1"
-            },
-            "time": "2026-10-29T07:29:25+00:00"
         },
         {
             "name": "myclabs/deep-copy",
@@ -2511,64 +2504,6 @@
                 }
             ],
             "time": "2024-06-11T12:45:25+00:00"
-        },
-        {
-            "name": "rector/rector",
-            "version": "2.9.4",
-            "source": {
-                "type": "git",
-                "url": "https://github.com/rectorphp/rector.git",
-                "reference": "7c28bf98472657d5ab645fcaeea680917727fd28"
-            },
-            "dist": {
-                "type": "zip",
-                "url": "https://api.github.com/repos/rectorphp/rector/zipball/7c28bf98472657d5ab645fcaeea680917727fd28",
-                "reference": "7c28bf98472657d5ab645fcaeea680917727fd28",
-                "shasum": ""
-            },
-            "require": {
-                "php": "^7.4|^8.0",
-                "phpstan/phpstan": "^2.4"
-            },
-            "conflict": {
-                "rector/rector-doctrine": "*",
-                "rector/rector-downgrade-php": "*",
-                "rector/rector-pest": "*",
-                "rector/rector-phpunit": "*",
-                "rector/rector-symfony": "*"
-            },
-            "bin": [
-                "bin/rector"
-            ],
-            "type": "library",
-            "autoload": {
-                "files": [
-                    "bootstrap.php"
-                ]
-            },
-            "notification-url": "https://packagist.org/downloads/",
-            "license": [
-                "MIT"
-            ],
-            "description": "Instant Upgrade and Automated Refactoring of any PHP code",
-            "homepage": "https://getrector.com/",
-            "keywords": [
-                "automation",
-                "dev",
-                "migration",
-                "refactoring"
-            ],
-            "support": {
-                "issues": "https://github.com/rectorphp/rector/issues",
-                "source": "https://github.com/rectorphp/rector/tree/2.9.4"
-            },
-            "funding": [
-                {
-                    "url": "https://github.com/tomasvotruba",
-                    "type": "github"
-                }
-            ],
-            "time": "2026-12-07T22:25:11+00:00"
         },
         {
             "name": "sebastian/cli-parser",

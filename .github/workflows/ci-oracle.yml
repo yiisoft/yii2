@@ -38,7 +38,6 @@ jobs:
     name: Oracle tests with coverage
     uses: yiisoft/yii2-actions/.github/workflows/database.yml@master
     with:
-      composer-root-version: 2.0.x-dev
       concurrency-group: oracle-${{ github.ref }}
       coverage-driver: xdebug
       database-env: '{"ORACLE_PASSWORD":"oracle"}'

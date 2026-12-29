@@ -80,7 +80,6 @@ jobs:
       - name: Setup PHP with Composer.
         uses: yiisoft/yii2-actions/actions/php-setup@master
         with:
-          composer-root-version: 2.0.x-dev
           coverage-driver: ${{ env.COVERAGE_DRIVER }}
           extensions: ${{ matrix.php < 8.0 && 'apc' || 'apcu' }}, ${{ env.PHP_EXTENSIONS }}
           ignore-platform-reqs-php-version: "[8.6]"
@@ -116,7 +115,6 @@ jobs:
       - name: Setup PHP with Composer.
         uses: yiisoft/yii2-actions/actions/php-setup@master
         with:
-          composer-root-version: 2.0.x-dev
           coverage-driver: none
           extensions: ${{ env.PHP_EXTENSIONS }}
           ini-values: ${{ env.PHP_INI_VALUES }}
