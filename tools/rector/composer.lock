@@ -4,39 +4,40 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "099e0929f17640a5eacc3676f9b62667",
+    "content-hash": "139261de2cf07cfebfe825c12e7456d6",
     "packages": [],
     "packages-dev": [
         {
             "name": "mspirkov/yii2-rector",
-            "version": "0.2.1",
+            "version": "1.0.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/mspirkov/yii2-rector.git",
-                "reference": "435fc95ca8ccf3b6ba0a4cf25110482bde6a953a"
+                "reference": "7c33354b2ba927a2388c944337b1f83bd1bcf24f"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/mspirkov/yii2-rector/zipball/435fc95ca8ccf3b6ba0a4cf25110482bde6a953a",
-                "reference": "435fc95ca8ccf3b6ba0a4cf25110482bde6a953a",
+                "url": "https://api.github.com/repos/mspirkov/yii2-rector/zipball/7c33354b2ba927a2388c944337b1f83bd1bcf24f",
+                "reference": "7c33354b2ba927a2388c944337b1f83bd1bcf24f",
                 "shasum": ""
             },
             "require": {
                 "php": ">=7.4",
-                "rector/rector": "^2.8.3",
+                "phpstan/phpstan": "^2.4",
+                "rector/rector": "^2.9.3",
                 "yiisoft/yii2": "^2.0.53|^22"
             },
             "require-dev": {
-                "ergebnis/phpstan-rules": "^2.13",
-                "friendsofphp/php-cs-fixer": "^3.89",
+                "ergebnis/phpstan-rules": "^2.19",
+                "friendsofphp/php-cs-fixer": "^3.95",
                 "kubawerlos/php-cs-fixer-custom-fixers": "^3.37",
-                "phpstan/phpstan": "^2.2",
-                "phpstan/phpstan-phpunit": "^2.0",
-                "phpstan/phpstan-strict-rules": "^2.0",
+                "phpstan/phpstan-phpunit": "^2.1",
+                "phpstan/phpstan-strict-rules": "^2.1",
                 "phpunit/phpunit": "^9.6",
-                "rector/rector": "^2.8.3",
+                "sebastian/diff": "^4.0",
+                "shipmonk/composer-dependency-analyser": "^1.8",
                 "shipmonk/phpstan-rules": "^4.2",
-                "spaze/phpstan-disallowed-calls": "^4.7",
+                "spaze/phpstan-disallowed-calls": "^4.15",
                 "yiisoft/yii2-mongodb": "^3.0",
                 "yiisoft/yii2-redis": "^2.1"
             },
@@ -55,7 +56,7 @@
             ],
             "authors": [
                 {
-                    "name": "Maksim Sprikov",
+                    "name": "Maksim Spirkov",
                     "email": "spirkov.2001@mail.ru"
                 }
             ],
@@ -67,9 +68,9 @@
             ],
             "support": {
                 "issues": "https://github.com/mspirkov/yii2-rector/issues",
-                "source": "https://github.com/mspirkov/yii2-rector/tree/0.2.1"
+                "source": "https://github.com/mspirkov/yii2-rector/tree/1.0.0"
             },
-            "time": "2026-10-29T07:29:25+00:00"
+            "time": "2026-12-20T17:19:16+00:00"
         },
         {
             "name": "phpstan/phpstan",
@@ -137,16 +138,16 @@
         },
         {
             "name": "rector/rector",
-            "version": "2.9.4",
+            "version": "2.9.7",
             "source": {
                 "type": "git",
                 "url": "https://github.com/rectorphp/rector.git",
-                "reference": "7c28bf98472657d5ab645fcaeea680917727fd28"
+                "reference": "f6376070f17ac83465b97651d9645b9860dbac0c"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/rectorphp/rector/zipball/7c28bf98472657d5ab645fcaeea680917727fd28",
-                "reference": "7c28bf98472657d5ab645fcaeea680917727fd28",
+                "url": "https://api.github.com/repos/rectorphp/rector/zipball/f6376070f17ac83465b97651d9645b9860dbac0c",
+                "reference": "f6376070f17ac83465b97651d9645b9860dbac0c",
                 "shasum": ""
             },
             "require": {
@@ -154,6 +155,7 @@
                 "phpstan/phpstan": "^2.4"
             },
             "conflict": {
+                "driftingly/rector-laravel": "*",
                 "rector/rector-doctrine": "*",
                 "rector/rector-downgrade-php": "*",
                 "rector/rector-pest": "*",
@@ -183,7 +185,7 @@
             ],
             "support": {
                 "issues": "https://github.com/rectorphp/rector/issues",
-                "source": "https://github.com/rectorphp/rector/tree/2.9.4"
+                "source": "https://github.com/rectorphp/rector/tree/2.9.7"
             },
             "funding": [
                 {
@@ -191,7 +193,7 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-12-07T22:25:11+00:00"
+            "time": "2026-12-18T15:21:15+00:00"
         }
     ],
     "aliases": [],
