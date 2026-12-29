@@ -121,7 +121,12 @@ yii.validation = (function ($) {
             fileReader.readAsDataURL(file);
         },
 
-        number: function (value, messages, options) {
+        number: function (value, messages, options, $input) {
+            if (hasBadInput($input)) {
+                pub.addMessage(messages, options.message, value);
+                return;
+            }
+
             if (options.skipOnEmpty && pub.isEmpty(value)) {
                 return;
             }
@@ -258,7 +263,11 @@ yii.validation = (function ($) {
                 } else {
                     value = trimString(value, options);
                 }
-                $input.val(value);
+                // Setting the value would discard the text the browser cannot parse and reset `validity.badInput`,
+                // so the validators that follow would treat the input as empty.
+                if (!hasBadInput($input)) {
+                    $input.val(value);
+                }
             }
 
             return value;
@@ -482,6 +491,27 @@ yii.validation = (function ($) {
         if (options.maxHeight && image.height > options.maxHeight) {
             messages.push(options.overHeight.replace(/\{file\}/g, file.name));
         }
+    }
+
+    /**
+     * Checks if an input contains text the browser cannot parse, e.g. "1e" in `<input type="number">`.
+     * The value of such an input is an empty string, but its `validity.badInput` is `true`.
+     * @param $input jQuery object with the input or, as in ActiveForm, with a `div` element containing inputs
+     * @return boolean
+     */
+    function hasBadInput($input) {
+        if (!$input) {
+            return false;
+        }
+
+        var $inputs = $($input[0]).is('div') ? $input.find('input') : $input;
+        for (var i = 0; i < $inputs.length; i++) {
+            if ($inputs[i].validity && $inputs[i].validity.badInput) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**
