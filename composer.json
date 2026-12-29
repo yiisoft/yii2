@@ -84,11 +84,10 @@
         "cebe/indent": "~1.0.2",
         "dms/phpunit-arraysubset-asserts": "^0.5",
         "phpunit/phpunit": "^9.6",
-        "phpstan/phpstan": "^2.1",
+        "phpstan/phpstan": "^2.4",
         "phpstan/phpstan-phpunit": "^2.0",
-        "rector/rector": "2.9.4",
-        "mspirkov/yii2-rector": "^0.2.1",
-        "friendsofphp/php-cs-fixer": "^3.95"
+        "friendsofphp/php-cs-fixer": "^3.95",
+        "bamarni/composer-bin-plugin": "^1.9"
     },
     "repositories": [
         {
@@ -109,7 +108,8 @@
     },
     "config": {
         "allow-plugins": {
-            "yiisoft/yii2-composer": true
+            "yiisoft/yii2-composer": true,
+            "bamarni/composer-bin-plugin": true
         }
     },
     "bin": [
@@ -118,6 +118,11 @@
     "extra": {
         "branch-alias": {
             "dev-master": "2.0.x-dev"
+        },
+        "bamarni-bin": {
+            "target-directory": "tools",
+            "bin-links": true,
+            "forward-command": true
         }
     },
     "scripts": {

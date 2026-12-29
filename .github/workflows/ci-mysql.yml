@@ -38,7 +38,6 @@ jobs:
     name: MySQL tests with coverage
     uses: yiisoft/yii2-actions/.github/workflows/database.yml@master
     with:
-      composer-root-version: 2.0.x-dev
       concurrency-group: mysql-${{ github.ref }}
       coverage-driver: xdebug
       database-env: '{"MYSQL_ROOT_PASSWORD":"root","MYSQL_DATABASE":"yiitest"}'
@@ -59,7 +58,6 @@ jobs:
     name: MySQL tests
     uses: yiisoft/yii2-actions/.github/workflows/database.yml@master
     with:
-      composer-root-version: 2.0.x-dev
       concurrency-group: mysql-dev-${{ github.ref }}
       coverage-driver: none
       database-env: '{"MYSQL_ROOT_PASSWORD":"root","MYSQL_DATABASE":"yiitest"}'
