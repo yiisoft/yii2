@@ -57,8 +57,6 @@ class CommandTest extends \yiiunit\framework\db\CommandTest
 
     /**
      * Testing the "ORA-01461: can bind a LONG value only for insert into a LONG column"
-     *
-     * @return void
      */
     public function testCLOBStringInsertion(): void
     {

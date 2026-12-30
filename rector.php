@@ -4,6 +4,7 @@ use MSpirkov\Yii2\Rector\Rules\AddPropertyTagsRector;
 use MSpirkov\Yii2\Rector\Rules\RemoveRedundantPropertyTagsRector;
 use Rector\Config\RectorConfig;
 use Rector\DeadCode\Rector\ClassMethod\RemoveUselessParamTagRector;
+use Rector\DeadCode\Rector\ClassMethod\RemoveUselessReturnTagRector;
 use yii\di\Container;
 
 return RectorConfig::configure()
@@ -21,6 +22,7 @@ return RectorConfig::configure()
     ->withRules([
         RemoveRedundantPropertyTagsRector::class,
         RemoveUselessParamTagRector::class,
+        RemoveUselessReturnTagRector::class,
     ])
     ->withSkip([
         RemoveUselessParamTagRector::class => [

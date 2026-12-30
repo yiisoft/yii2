@@ -436,9 +436,6 @@ class HtmlTest extends TestCase
         $this->assertEquals('<a href="mailto:test&gt;">test<></a>', Html::mailto('test<>', 'test>'));
     }
 
-    /**
-     * @return array
-     */
     public static function imgDataProvider(): array
     {
         return [
@@ -607,9 +604,6 @@ class HtmlTest extends TestCase
         $this->assertEquals('<input type="file" class="t" name="test" value="value">', Html::fileInput('test', 'value', ['class' => 't']));
     }
 
-    /**
-     * @return array
-     */
     public static function textareaDataProvider(): array
     {
         return [

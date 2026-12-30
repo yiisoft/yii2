@@ -212,7 +212,6 @@ class ResponseTest extends TestCase
      * @link https://stackoverflow.com/questions/30591706/what-is-the-user-agent-string-name-for-microsoft-edge/31279980#31279980
      * @link https://developers.whatismybrowser.com/useragents/explore/software_name/chrome/
      * @link https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/User-Agent/Firefox
-     * @return array
      */
     public static function dataProviderAjaxRedirectInternetExplorer11(): array
     {

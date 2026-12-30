@@ -147,7 +147,6 @@ class YiiRequirementCheckerTest extends TestCase
 
     /**
      * Data provider for [[testGetByteSize()]].
-     * @return array
      */
     public static function dataProviderGetByteSize(): array
     {
@@ -177,7 +176,6 @@ class YiiRequirementCheckerTest extends TestCase
 
     /**
      * Data provider for [[testCompareByteSize()]]
-     * @return array
      */
     public static function dataProviderCompareByteSize(): array
     {

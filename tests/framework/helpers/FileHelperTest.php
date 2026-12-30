@@ -1323,7 +1323,6 @@ class FileHelperTest extends TestCase
      * @dataProvider getExtensionsByMimeTypeProvider
      * @param string $mimeType
      * @param array $extensions
-     * @return void
      */
     public function testGetExtensionsByMimeType($mimeType, $extensions): void
     {
@@ -1370,7 +1369,6 @@ class FileHelperTest extends TestCase
      * @param string $mimeType
      * @param bool $preferShort
      * @param array $extension
-     * @return void
      */
     public function testGetExtensionByMimeType($mimeType, $preferShort, $extension): void
     {

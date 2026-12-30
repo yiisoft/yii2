@@ -614,7 +614,6 @@ SQL;
 
     /**
      * Data provider for testInsertSelectFailed.
-     * @return array
      */
     public static function invalidSelectColumns(): array
     {
