@@ -10,6 +10,7 @@ namespace yii\caching;
 
 use Yii;
 use yii\base\Component;
+use yii\base\InvalidConfigException;
 use yii\helpers\StringHelper;
 
 /**
@@ -74,6 +75,24 @@ abstract class Cache extends Component implements CacheInterface
      */
     public $serializer;
     /**
+     * @var string|null a secret key used to sign the serialized payload of every cache entry
+     * with an HMAC. When this property is set, [[get()]] and [[multiGet()]] treat entries whose
+     * payload does not match its signature as missing, so an attacker who gained write access to
+     * the cache storage cannot stage deserialization gadget chains through crafted payloads.
+     *
+     * The key must be a string of at least 32 bytes and should be random. Note that enabling this option
+     * invalidates all entries written beforehand and adds one HMAC computation per cache access.
+     * A custom [[serializer]] must return a string.
+     *
+     * The cache storage has to return the stored bytes unchanged, so that they are verified before anything
+     * unserializes them. [[ApcCache]], [[MemCache]] and [[WinCache]] rely on extensions which can unserialize
+     * a stored value by themselves and therefore do not support this option.
+     *
+     * This option has no effect when [[serializer]] is set to `false`.
+     * @since 2.0.57
+     */
+    public $integrityKey;
+    /**
      * @var int default duration in seconds before a cache entry will expire. Default value is 0, meaning infinity.
      * This value is used by [[set()]] if the duration is not explicitly given.
      * @since 2.0.11
@@ -93,6 +112,7 @@ abstract class Cache extends Component implements CacheInterface
     {
         parent::init();
         $this->_igbinaryAvailable = \extension_loaded('igbinary');
+        $this->resolveIntegrityKey();
     }
 
     /**
@@ -132,9 +152,15 @@ abstract class Cache extends Component implements CacheInterface
     public function get($key)
     {
         $key = $this->buildKey($key);
+        $integrityKey = $this->resolveIntegrityKey();
         $value = $this->getValue($key);
         if ($value === false || $this->serializer === false) {
             return $value;
+        }
+
+        $value = $this->verifyCacheValue($value, $key, $integrityKey);
+        if ($value === false) {
+            return false;
         } elseif ($this->serializer === null) {
             $value = unserialize((string)$value);
         } else {
@@ -201,6 +227,7 @@ abstract class Cache extends Component implements CacheInterface
         foreach ($keys as $key) {
             $keyMap[$key] = $this->buildKey($key);
         }
+        $integrityKey = $this->resolveIntegrityKey();
         $values = $this->getValues(array_values($keyMap));
         $results = [];
         foreach ($keyMap as $key => $newKey) {
@@ -209,11 +236,14 @@ abstract class Cache extends Component implements CacheInterface
                 if ($this->serializer === false) {
                     $results[$key] = $values[$newKey];
                 } else {
-                    $value = $this->serializer === null ? unserialize($values[$newKey])
-                        : call_user_func($this->serializer[1], $values[$newKey]);
+                    $payload = $this->verifyCacheValue($values[$newKey], $newKey, $integrityKey);
+                    if ($payload !== false) {
+                        $value = $this->serializer === null ? unserialize((string)$payload)
+                            : call_user_func($this->serializer[1], $payload);
 
-                    if (is_array($value) && !($value[1] instanceof Dependency && $value[1]->isChanged($this))) {
-                        $results[$key] = $value[0];
+                        if (is_array($value) && !($value[1] instanceof Dependency && $value[1]->isChanged($this))) {
+                            $results[$key] = $value[0];
+                        }
                     }
                 }
             }
@@ -252,6 +282,7 @@ abstract class Cache extends Component implements CacheInterface
             $value = call_user_func($this->serializer[0], [$value, $dependency]);
         }
         $key = $this->buildKey($key);
+        $value = $this->signCacheValue($value, $key);
 
         return $this->setValue($key, $value, $duration);
     }
@@ -357,12 +388,96 @@ abstract class Cache extends Component implements CacheInterface
             } elseif ($this->serializer !== false) {
                 $value = call_user_func($this->serializer[0], [$value, $dependency]);
             }
-
             $key = $this->buildKey($key);
-            $data[$key] = $value;
+            $data[$key] = $this->signCacheValue($value, $key);
         }
 
         return $data;
+    }
+
+    /**
+     * Returns the [[integrityKey]] to sign and verify cache payloads with.
+     *
+     * @return string|null the key, or `null` when payloads are neither signed nor verified.
+     * @throws InvalidConfigException if the key is not a string of at least 32 bytes, or if the cache storage
+     * can unserialize a stored value before it is verified.
+     */
+    private function resolveIntegrityKey()
+    {
+        if ($this->integrityKey === null || $this->serializer === false) {
+            return null;
+        }
+        if ($this instanceof ApcCache || $this instanceof MemCache || $this instanceof WinCache) {
+            throw new InvalidConfigException(get_class($this) . ' does not support "integrityKey".');
+        }
+        if (!is_string($this->integrityKey) || StringHelper::byteLength($this->integrityKey) < 32) {
+            throw new InvalidConfigException('"integrityKey" must be a string of at least 32 bytes.');
+        }
+
+        return $this->integrityKey;
+    }
+
+    /**
+     * Prepends an HMAC signature to a serialized cache payload when [[integrityKey]] is set.
+     * The signature covers both the payload and the normalized cache key, so a signed entry
+     * cannot be copied to a different key.
+     *
+     * @param mixed $value the serialized payload.
+     * @param string $key the normalized cache key the payload is stored under.
+     * @return mixed the signed payload, or the payload as is when it is not to be signed.
+     * @throws InvalidConfigException if the payload is to be signed and is not a string.
+     */
+    private function signCacheValue($value, $key)
+    {
+        $integrityKey = $this->resolveIntegrityKey();
+        if ($integrityKey === null) {
+            return $value;
+        }
+        if (!is_string($value)) {
+            throw new InvalidConfigException('The cache serializer must return a string when "integrityKey" is set.');
+        }
+
+        return hash_hmac('sha256', $this->signatureContext($key, $value), $integrityKey) . $value;
+    }
+
+    /**
+     * Verifies and strips the HMAC signature of a serialized cache payload. Returns `false` when
+     * the signature is missing or does not match, so that tampered payloads are handled like missing
+     * cache entries.
+     *
+     * @param mixed $value the signed payload.
+     * @param string $key the normalized cache key the payload is expected under.
+     * @param string|null $integrityKey the signing key, `null` to return the value without verification.
+     * @return mixed the unsigned payload or `false` on verification failure.
+     */
+    private function verifyCacheValue($value, $key, $integrityKey)
+    {
+        if ($integrityKey === null) {
+            return $value;
+        }
+        if (!is_string($value) || StringHelper::byteLength($value) < 64) {
+            return false;
+        }
+
+        $payload = StringHelper::byteSubstr($value, 64);
+        $signature = hash_hmac('sha256', $this->signatureContext($key, $payload), $integrityKey);
+        if (!hash_equals($signature, StringHelper::byteSubstr($value, 0, 64))) {
+            return false;
+        }
+
+        return $payload;
+    }
+
+    /**
+     * Builds an unambiguous message for the payload signature by prefixing it with the
+     * length-delimited normalized cache key.
+     * @param string $key the normalized cache key.
+     * @param string $value the serialized payload.
+     * @return string the message to sign.
+     */
+    private function signatureContext($key, $value)
+    {
+        return StringHelper::byteLength($key) . ':' . $key . ':' . $value;
     }
 
     /**
@@ -388,6 +503,7 @@ abstract class Cache extends Component implements CacheInterface
             $value = call_user_func($this->serializer[0], [$value, $dependency]);
         }
         $key = $this->buildKey($key);
+        $value = $this->signCacheValue($value, $key);
 
         return $this->addValue($key, $value, $duration);
     }
