@@ -149,7 +149,7 @@ class AssetManagerPublishOptionsTest extends TestCase
     {
         /** @var ArrayObject<int, string> $calls */
         $calls = new ArrayObject();
-        $afterCopy = isset($options['afterCopy']) ? $options['afterCopy'] : null;
+        $afterCopy = $options['afterCopy'] ?? null;
         $options['afterCopy'] = function ($from, $to) use ($calls, $afterCopy) {
             $calls[] = str_replace('\\', '/', substr($from, strlen($this->sourcePath) + 1));
             if ($afterCopy !== null) {

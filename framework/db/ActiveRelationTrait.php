@@ -294,7 +294,7 @@ trait ActiveRelationTrait
             $keys = null;
             if ($this->multiple && count($link) === 1) {
                 $primaryModelKey = reset($link);
-                $keys = isset($primaryModel[$primaryModelKey]) ? $primaryModel[$primaryModelKey] : null;
+                $keys = $primaryModel[$primaryModelKey] ?? null;
             }
             if (is_array($keys)) {
                 $value = [];
@@ -354,7 +354,7 @@ trait ActiveRelationTrait
             if ($model instanceof ActiveRecordInterface) {
                 foreach ($models as $model) {
                     $key = $this->getModelKey($model, $relation->link);
-                    $model->populateRelation($name, isset($buckets[$key]) ? $buckets[$key] : []);
+                    $model->populateRelation($name, $buckets[$key] ?? []);
                 }
             } else {
                 foreach ($primaryModels as $i => $primaryModel) {
@@ -363,7 +363,7 @@ trait ActiveRelationTrait
                             $relatedModels = $primaryModel[$primaryName];
                             foreach ($relatedModels as $j => $m) {
                                 $key = $this->getModelKey($m, $relation->link);
-                                $relatedModels[$j][$name] = isset($buckets[$key]) ? $buckets[$key] : [];
+                                $relatedModels[$j][$name] = $buckets[$key] ?? [];
                             }
                             if ($primaryModel instanceof ActiveRecordInterface) {
                                 $primaryModel->populateRelation($primaryName, $relatedModels);
@@ -374,7 +374,7 @@ trait ActiveRelationTrait
                     } elseif (!empty($primaryModel[$primaryName])) {
                         $relatedModel = $primaryModel[$primaryName];
                         $key = $this->getModelKey($relatedModel, $relation->link);
-                        $relatedModel[$name] = isset($buckets[$key]) ? $buckets[$key] : [];
+                        $relatedModel[$name] = $buckets[$key] ?? [];
                         if ($primaryModel instanceof ActiveRecordInterface) {
                             $primaryModel->populateRelation($primaryName, $relatedModel);
                         } else {

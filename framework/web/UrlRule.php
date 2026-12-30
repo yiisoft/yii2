@@ -286,7 +286,7 @@ class UrlRule extends BaseObject implements UrlRuleInterface
             $appendSlash = false;
             foreach ($matches as $match) {
                 $name = $match[1][0];
-                $pattern = isset($match[2][0]) ? $match[2][0] : '[^\/]+';
+                $pattern = $match[2][0] ?? '[^\/]+';
                 $placeholder = 'a' . hash('crc32b', $name); // placeholder must begin with a letter
                 $this->placeholders[$placeholder] = $name;
                 if (array_key_exists($name, $this->defaults)) {
@@ -388,7 +388,7 @@ class UrlRule extends BaseObject implements UrlRuleInterface
             return false;
         }
 
-        $suffix = (string) ($this->suffix === null ? $manager->suffix : $this->suffix);
+        $suffix = (string) ($this->suffix ?? $manager->suffix);
         $pathInfo = $request->getPathInfo();
         $normalized = false;
         if ($this->hasNormalizer($manager)) {
@@ -529,7 +529,7 @@ class UrlRule extends BaseObject implements UrlRuleInterface
         }
 
         if ($url !== '') {
-            $url .= ($this->suffix === null ? $manager->suffix : $this->suffix);
+            $url .= ($this->suffix ?? $manager->suffix);
         }
 
         if (!empty($params) && ($query = http_build_query($params)) !== '') {

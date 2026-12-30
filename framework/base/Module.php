@@ -180,7 +180,7 @@ class Module extends ServiceLocator
     public static function getInstance()
     {
         $class = get_called_class();
-        return isset(Yii::$app->loadedModules[$class]) ? Yii::$app->loadedModules[$class] : null;
+        return Yii::$app->loadedModules[$class] ?? null;
     }
 
     /**

@@ -123,7 +123,7 @@ class UniqueValidator extends Validator
      */
     public function validateAttribute($model, $attribute)
     {
-        $targetAttribute = $this->targetAttribute === null ? $attribute : $this->targetAttribute;
+        $targetAttribute = $this->targetAttribute ?? $attribute;
         if ($this->skipOnError) {
             foreach ((array)$targetAttribute as $k => $v) {
                 if ($model->hasErrors(is_int($k) ? $v : $k)) {
@@ -172,7 +172,7 @@ class UniqueValidator extends Validator
      */
     private function getTargetClass($model)
     {
-        return $this->targetClass === null ? get_class($model) : $this->targetClass;
+        return $this->targetClass ?? get_class($model);
     }
 
     /**

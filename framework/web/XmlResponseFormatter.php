@@ -79,7 +79,7 @@ class XmlResponseFormatter extends Component implements ResponseFormatterInterfa
      */
     public function format($response)
     {
-        $charset = $this->encoding === null ? $response->charset : $this->encoding;
+        $charset = $this->encoding ?? $response->charset;
         if (stripos($this->contentType, 'charset') === false) {
             $this->contentType .= '; charset=' . $charset;
         }

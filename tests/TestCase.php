@@ -297,9 +297,9 @@ abstract class TestCase extends \PHPUnit\Framework\TestCase
         if (isset($databases[$db])) {
             $database = $databases[$db];
             Yii::$app->db->close();
-            Yii::$app->db->dsn = isset($database['dsn']) ? $database['dsn'] : null;
-            Yii::$app->db->username = isset($database['username']) ? $database['username'] : null;
-            Yii::$app->db->password = isset($database['password']) ? $database['password'] : null;
+            Yii::$app->db->dsn = $database['dsn'] ?? null;
+            Yii::$app->db->username = $database['username'] ?? null;
+            Yii::$app->db->password = $database['password'] ?? null;
         }
     }
 }

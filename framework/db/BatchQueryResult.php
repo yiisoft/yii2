@@ -189,7 +189,7 @@ class BatchQueryResult extends Component implements \Iterator
                 }
             }
         } catch (\PDOException $e) {
-            $errorCode = isset($e->errorInfo[1]) ? $e->errorInfo[1] : null;
+            $errorCode = $e->errorInfo[1] ?? null;
             if ($this->getDbDriverName() !== 'sqlsrv' || $errorCode !== self::MSSQL_NO_MORE_ROWS_ERROR_CODE) {
                 throw $e;
             }

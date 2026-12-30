@@ -30,7 +30,7 @@ class SessionIterator implements \Iterator
 
     public function __construct()
     {
-        $this->_keys = array_keys(isset($_SESSION) ? $_SESSION : []);
+        $this->_keys = array_keys($_SESSION ?? []);
         $this->rewind();
     }
 

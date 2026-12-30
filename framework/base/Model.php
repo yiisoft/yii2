@@ -549,7 +549,7 @@ class Model extends Component implements StaticInstanceInterface, IteratorAggreg
     public function getAttributeLabel($attribute)
     {
         $labels = $this->attributeLabels();
-        return isset($labels[$attribute]) ? $labels[$attribute] : $this->generateAttributeLabel($attribute);
+        return $labels[$attribute] ?? $this->generateAttributeLabel($attribute);
     }
 
     /**
@@ -562,7 +562,7 @@ class Model extends Component implements StaticInstanceInterface, IteratorAggreg
     public function getAttributeHint($attribute)
     {
         $hints = $this->attributeHints();
-        return isset($hints[$attribute]) ? $hints[$attribute] : '';
+        return $hints[$attribute] ?? '';
     }
 
     /**
@@ -600,10 +600,10 @@ class Model extends Component implements StaticInstanceInterface, IteratorAggreg
     public function getErrors($attribute = null)
     {
         if ($attribute === null) {
-            return $this->_errors === null ? [] : $this->_errors;
+            return $this->_errors ?? [];
         }
 
-        return isset($this->_errors[$attribute]) ? $this->_errors[$attribute] : [];
+        return $this->_errors[$attribute] ?? [];
     }
 
     /**
@@ -885,7 +885,7 @@ class Model extends Component implements StaticInstanceInterface, IteratorAggreg
      */
     public function load($data, $formName = null)
     {
-        $scope = $formName === null ? $this->formName() : $formName;
+        $scope = $formName ?? $this->formName();
         if ($scope === '' && !empty($data)) {
             $this->setAttributes($data);
 

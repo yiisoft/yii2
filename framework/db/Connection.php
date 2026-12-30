@@ -508,7 +508,7 @@ class Connection extends Component
      */
     public function cache(callable $callable, $duration = null, $dependency = null)
     {
-        $this->_queryCacheInfo[] = [$duration === null ? $this->queryCacheDuration : $duration, $dependency];
+        $this->_queryCacheInfo[] = [$duration ?? $this->queryCacheDuration, $dependency];
         try {
             $result = call_user_func($callable, $this);
             array_pop($this->_queryCacheInfo);

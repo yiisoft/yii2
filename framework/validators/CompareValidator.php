@@ -157,7 +157,7 @@ class CompareValidator extends Validator
             }
             $compareLabel = $compareValue = $compareValueOrAttribute = $this->compareValue;
         } else {
-            $compareAttribute = $this->compareAttribute === null ? $attribute . '_repeat' : $this->compareAttribute;
+            $compareAttribute = $this->compareAttribute ?? $attribute . '_repeat';
             $compareValue = $model->$compareAttribute;
             $compareLabel = $compareValueOrAttribute = $model->getAttributeLabel($compareAttribute);
 
@@ -272,7 +272,7 @@ class CompareValidator extends Validator
             $options['compareValue'] = $this->compareValue;
             $compareLabel = $compareValue = $compareValueOrAttribute = $this->compareValue;
         } else {
-            $compareAttribute = $this->compareAttribute === null ? $attribute . '_repeat' : $this->compareAttribute;
+            $compareAttribute = $this->compareAttribute ?? $attribute . '_repeat';
             $compareValue = $model->getAttributeLabel($compareAttribute);
             $options['compareAttribute'] = Html::getInputId($model, $compareAttribute);
             $options['compareAttributeName'] = Html::getInputName($model, $compareAttribute);

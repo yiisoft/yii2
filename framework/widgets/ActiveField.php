@@ -863,8 +863,8 @@ class ActiveField extends Component
         $options['id'] = $inputID ?: Html::getInputId($this->model, $this->attribute);
         $options['name'] = $this->attribute;
 
-        $options['container'] = isset($this->selectors['container']) ? $this->selectors['container'] : ".field-$inputID";
-        $options['input'] = isset($this->selectors['input']) ? $this->selectors['input'] : "#$inputID";
+        $options['container'] = $this->selectors['container'] ?? ".field-$inputID";
+        $options['input'] = $this->selectors['input'] ?? "#$inputID";
         if (isset($this->selectors['error'])) {
             $options['error'] = $this->selectors['error'];
         } elseif (isset($this->errorOptions['class'])) {
@@ -875,7 +875,7 @@ class ActiveField extends Component
             $errorClasses = preg_split('/\s+/', (string) $class, -1, PREG_SPLIT_NO_EMPTY);
             $options['error'] = $errorClasses === [] ? '' : '.' . implode('.', $errorClasses);
         } else {
-            $options['error'] = isset($this->errorOptions['tag']) ? $this->errorOptions['tag'] : 'span';
+            $options['error'] = $this->errorOptions['tag'] ?? 'span';
         }
 
         $options['encodeError'] = !isset($this->errorOptions['encode']) || $this->errorOptions['encode'];
@@ -883,7 +883,7 @@ class ActiveField extends Component
             $options['enableAjaxValidation'] = true;
         }
         foreach (['validateOnChange', 'validateOnBlur', 'validateOnType', 'validationDelay'] as $name) {
-            $options[$name] = $this->$name === null ? $this->form->$name : $this->$name;
+            $options[$name] = $this->$name ?? $this->form->$name;
         }
 
         if (!empty($validators)) {

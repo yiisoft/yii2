@@ -126,7 +126,7 @@ class Command extends Component
      */
     public function cache($duration = null, $dependency = null)
     {
-        $this->queryCacheDuration = $duration === null ? $this->db->queryCacheDuration : $duration;
+        $this->queryCacheDuration = $duration ?? $this->db->queryCacheDuration;
         $this->queryCacheDependency = $dependency;
         return $this;
     }
@@ -222,12 +222,12 @@ class Command extends Component
         if (!isset($params[1])) {
             return preg_replace_callback('#(:\w+)#', function ($matches) use ($params) {
                 $m = $matches[1];
-                return isset($params[$m]) ? $params[$m] : $m;
+                return $params[$m] ?? $m;
             }, $this->_sql);
         }
         $sql = '';
         foreach (explode('?', $this->_sql) as $i => $part) {
-            $sql .= (isset($params[$i]) ? $params[$i] : '') . $part;
+            $sql .= ($params[$i] ?? '') . $part;
         }
 
         return $sql;
@@ -1149,10 +1149,10 @@ class Command extends Component
             Yii::info($rawSql, $category);
         }
         if (!$this->db->enableProfiling) {
-            return [false, isset($rawSql) ? $rawSql : null];
+            return [false, $rawSql ?? null];
         }
 
-        return [true, isset($rawSql) ? $rawSql : $this->getRawSql()];
+        return [true, $rawSql ?? $this->getRawSql()];
     }
 
     /**

@@ -688,7 +688,7 @@ class Request extends \yii\base\Request
             }
         }
 
-        return isset($params[$name]) ? $params[$name] : $defaultValue;
+        return $params[$name] ?? $defaultValue;
     }
 
     /**
@@ -765,7 +765,7 @@ class Request extends \yii\base\Request
     {
         $params = $this->getQueryParams();
 
-        return isset($params[$name]) ? $params[$name] : $defaultValue;
+        return $params[$name] ?? $defaultValue;
     }
 
     private $_hostInfo;
@@ -1144,7 +1144,7 @@ class Request extends \yii\base\Request
      */
     public function getQueryString()
     {
-        return isset($_SERVER['QUERY_STRING']) ? $_SERVER['QUERY_STRING'] : '';
+        return $_SERVER['QUERY_STRING'] ?? '';
     }
 
     /**
@@ -1180,7 +1180,7 @@ class Request extends \yii\base\Request
      */
     public function getServerName()
     {
-        return isset($_SERVER['SERVER_NAME']) ? $_SERVER['SERVER_NAME'] : null;
+        return $_SERVER['SERVER_NAME'] ?? null;
     }
 
     /**
@@ -1361,7 +1361,7 @@ class Request extends \yii\base\Request
      */
     public function getRemoteIP()
     {
-        return isset($_SERVER['REMOTE_ADDR']) ? $_SERVER['REMOTE_ADDR'] : null;
+        return $_SERVER['REMOTE_ADDR'] ?? null;
     }
 
     /**
@@ -1374,7 +1374,7 @@ class Request extends \yii\base\Request
      */
     public function getRemoteHost()
     {
-        return isset($_SERVER['REMOTE_HOST']) ? $_SERVER['REMOTE_HOST'] : null;
+        return $_SERVER['REMOTE_HOST'] ?? null;
     }
 
     /**
@@ -1405,8 +1405,8 @@ class Request extends \yii\base\Request
      */
     public function getAuthCredentials()
     {
-        $username = isset($_SERVER['PHP_AUTH_USER']) ? $_SERVER['PHP_AUTH_USER'] : null;
-        $password = isset($_SERVER['PHP_AUTH_PW']) ? $_SERVER['PHP_AUTH_PW'] : null;
+        $username = $_SERVER['PHP_AUTH_USER'] ?? null;
+        $password = $_SERVER['PHP_AUTH_PW'] ?? null;
         if ($username !== null || $password !== null) {
             return [$username, $password];
         }

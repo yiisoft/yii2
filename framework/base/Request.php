@@ -39,7 +39,7 @@ abstract class Request extends Component
      */
     public function getIsConsoleRequest()
     {
-        return $this->_isConsoleRequest !== null ? $this->_isConsoleRequest : PHP_SAPI === 'cli';
+        return $this->_isConsoleRequest ?? PHP_SAPI === 'cli';
     }
 
     /**
