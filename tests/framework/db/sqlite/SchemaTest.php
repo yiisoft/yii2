@@ -87,8 +87,6 @@ class SchemaTest extends \yiiunit\framework\db\SchemaTest
 
     /**
      * @dataProvider quoteTableNameDataProvider
-     * @param $name
-     * @param $expectedName
      * @throws NotSupportedException
      */
     public function testQuoteTableName($name, $expectedName): void

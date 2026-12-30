@@ -49,9 +49,6 @@ class GridViewTest extends TestCase
         FileHelper::createDirectory(Yii::getAlias('@webroot/assets'));
     }
 
-    /**
-     * @return array
-     */
     public static function emptyDataProvider(): array
     {
         return [

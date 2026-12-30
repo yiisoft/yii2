@@ -290,7 +290,6 @@ class Serializer extends Component
 
     /**
      * Serializes a set of models.
-     * @param array $models
      * @return array the array representation of the models
      */
     protected function serializeModels(array $models)

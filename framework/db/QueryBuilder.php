@@ -317,7 +317,6 @@ class QueryBuilder extends \yii\base\BaseObject
      * Gets object of [[ExpressionBuilderInterface]] that is suitable for $expression.
      * Uses [[expressionBuilders]] array to find a suitable builder class.
      *
-     * @param ExpressionInterface $expression
      * @return ExpressionBuilderInterface
      * @throws InvalidArgumentException when $expression building is not supported by this QueryBuilder.
      * @since 2.0.14
@@ -1805,7 +1804,6 @@ class QueryBuilder extends \yii\base\BaseObject
 
     /**
      * Extracts table alias if there is one or returns false
-     * @param $table
      * @return bool|array
      * @since 2.0.24
      */

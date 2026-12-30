@@ -523,9 +523,6 @@ abstract class ConnectionTest extends DatabaseTestCase
         $this->runExceptionTest($connection);
     }
 
-    /**
-     * @param Connection $connection
-     */
     private function runExceptionTest(Connection $connection): void
     {
         $thrown = false;

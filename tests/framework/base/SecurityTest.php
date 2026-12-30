@@ -1079,9 +1079,6 @@ TEXT;
 
     /**
      * @dataProvider dataProviderCompareStrings
-     *
-     * @param $expected
-     * @param $actual
      */
     public function testCompareStrings($expected, $actual): void
     {
@@ -1113,9 +1110,6 @@ TEXT;
         $this->security->maskToken('');
     }
 
-    /**
-     * @return array
-     */
     public static function maskProvider(): array
     {
         return [

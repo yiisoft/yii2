@@ -31,8 +31,6 @@ class CommandTest extends \yiiunit\framework\db\CommandTest
 
     /**
      * @dataProvider upsertProvider
-     * @param array $firstData
-     * @param array $secondData
      */
     public function testUpsert(array $firstData, array $secondData): void
     {
@@ -46,8 +44,6 @@ class CommandTest extends \yiiunit\framework\db\CommandTest
     /**
      * @dataProvider addPrimaryKeyProvider
      *
-     * @param string $name
-     * @param string $tableName
      * @param list<string>|string $pk
      */
     public function testAddDropPrimaryKey(string $name, string $tableName, $pk): void
@@ -63,8 +59,6 @@ class CommandTest extends \yiiunit\framework\db\CommandTest
     /**
      * @dataProvider addForeignKeyProvider
      *
-     * @param string $name
-     * @param string $tableName
      * @param list<string>|string $fkColumns
      * @param list<string>|string $refColumns
      */
@@ -81,8 +75,6 @@ class CommandTest extends \yiiunit\framework\db\CommandTest
     /**
      * @dataProvider addUniqueProvider
      *
-     * @param string $name
-     * @param string $tableName
      * @param list<string>|string $columns
      */
     public function testAddDropUnique(string $name, string $tableName, $columns): void

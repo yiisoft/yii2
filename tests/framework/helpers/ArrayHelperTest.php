@@ -144,9 +144,6 @@ class ArrayHelperTest extends TestCase
         $this->assertEquals('defaultValue', $default);
     }
 
-    /**
-     * @return void
-     */
     public function testRemoveWithFloat(): void
     {
         if (version_compare(PHP_VERSION, '8.1.0', '>=')) {
@@ -900,8 +897,6 @@ class ArrayHelperTest extends TestCase
     /**
      * @dataProvider valueProvider
      *
-     * @param $key
-     * @param $expected
      * @param null $default
      */
     public function testGetValue($key, $expected, $default = null): void
@@ -1581,8 +1576,6 @@ class ArrayHelperTest extends TestCase
 
     /**
      * @dataProvider dataProviderRecursiveSort
-     *
-     * @return void
      */
     public function testRecursiveSort($expected_result, $input_array): void
     {

@@ -96,7 +96,6 @@ class Command extends \yii\db\Command
 
     /**
      * Returns named bindings used in the specified statement token.
-     * @param SqlToken $statement
      * @param array $params
      * @return array
      */

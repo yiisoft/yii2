@@ -48,7 +48,6 @@ class JsonExpressionBuilder implements ExpressionBuilderInterface
     }
 
     /**
-     * @param JsonExpression $expression
      * @return string the typecast expression based on [[type]].
      */
     protected function getTypecast(JsonExpression $expression)

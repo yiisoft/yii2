@@ -159,9 +159,6 @@ class MigrateControllerTest extends TestCase
         return [$config, $namespace, $class];
     }
 
-    /**
-     * @return array
-     */
     public static function generateMigrationDataProvider(): array
     {
         $params = [
@@ -359,9 +356,6 @@ class MigrateControllerTest extends TestCase
         $this->assertCommandCreatedFileWithoutNamespaceInput($expectedFile, $migrationName, $table, $params);
     }
 
-    /**
-     * @return array
-     */
     public static function generateJunctionMigrationDataProvider(): array
     {
         return [

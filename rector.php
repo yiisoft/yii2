@@ -3,6 +3,9 @@
 use MSpirkov\Yii2\Rector\Rules\AddPropertyTagsRector;
 use MSpirkov\Yii2\Rector\Rules\RemoveRedundantPropertyTagsRector;
 use Rector\Config\RectorConfig;
+use Rector\DeadCode\Rector\ClassMethod\RemoveUselessParamTagRector;
+use Rector\DeadCode\Rector\ClassMethod\RemoveUselessReturnTagRector;
+use Rector\DeadCode\Rector\Property\RemoveUselessVarTagRector;
 use yii\di\Container;
 
 return RectorConfig::configure()
@@ -19,4 +22,18 @@ return RectorConfig::configure()
     ])
     ->withRules([
         RemoveRedundantPropertyTagsRector::class,
+        RemoveUselessParamTagRector::class,
+        RemoveUselessReturnTagRector::class,
+        RemoveUselessVarTagRector::class,
+    ])
+    ->withSkip([
+        RemoveUselessParamTagRector::class => [
+            // the tags name the expected implementation of the interface
+            __DIR__ . '/framework/db/conditions/InConditionBuilder.php',
+            __DIR__ . '/framework/db/pgsql/ArrayExpressionBuilder.php',
+        ],
+        RemoveUselessVarTagRector::class => [
+            // the tag adds the "sessionDb" property for PHPStan
+            __DIR__ . '/tests/framework/web/session/AbstractDbSessionTest.php',
+        ],
     ]);

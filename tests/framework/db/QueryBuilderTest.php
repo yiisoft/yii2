@@ -1314,8 +1314,6 @@ abstract class QueryBuilderTest extends DatabaseTestCase
 
     /**
      * @dataProvider buildFromDataProvider
-     * @param $table
-     * @param $expected
      * @throws Exception
      */
     public function testBuildFrom($table, $expected): void
