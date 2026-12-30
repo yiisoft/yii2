@@ -288,7 +288,7 @@ class Response extends \yii\base\Response
             throw new InvalidArgumentException("The HTTP status code is invalid: $value");
         }
         if ($text === null) {
-            $this->statusText = isset(static::$httpStatuses[$this->_statusCode]) ? static::$httpStatuses[$this->_statusCode] : '';
+            $this->statusText = static::$httpStatuses[$this->_statusCode] ?? '';
         } else {
             $this->statusText = $text;
         }

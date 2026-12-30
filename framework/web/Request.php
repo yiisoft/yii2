@@ -682,7 +682,7 @@ class Request extends \yii\base\Request
         if (is_object($params)) {
             // unable to use `ArrayHelper::getValue()` due to different dots in key logic and lack of exception handling
             try {
-                return isset($params->{$name}) ? $params->{$name} : $defaultValue;
+                return $params->{$name} ?? $defaultValue;
             } catch (\Exception $e) {
                 return $defaultValue;
             }
