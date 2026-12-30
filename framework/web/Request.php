@@ -344,7 +344,6 @@ class Request extends \yii\base\Request
 
     /**
      * Filters headers according to the [[trustedHosts]].
-     * @param HeaderCollection $headerCollection
      * @since 2.0.13
      */
     protected function filterHeaders(HeaderCollection $headerCollection)

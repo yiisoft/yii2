@@ -3,6 +3,7 @@
 use MSpirkov\Yii2\Rector\Rules\AddPropertyTagsRector;
 use MSpirkov\Yii2\Rector\Rules\RemoveRedundantPropertyTagsRector;
 use Rector\Config\RectorConfig;
+use Rector\DeadCode\Rector\ClassMethod\RemoveUselessParamTagRector;
 use yii\di\Container;
 
 return RectorConfig::configure()
@@ -19,4 +20,12 @@ return RectorConfig::configure()
     ])
     ->withRules([
         RemoveRedundantPropertyTagsRector::class,
+        RemoveUselessParamTagRector::class,
+    ])
+    ->withSkip([
+        RemoveUselessParamTagRector::class => [
+            // the tags name the expected implementation of the interface
+            __DIR__ . '/framework/db/conditions/InConditionBuilder.php',
+            __DIR__ . '/framework/db/pgsql/ArrayExpressionBuilder.php',
+        ],
     ]);

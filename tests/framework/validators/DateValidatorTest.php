@@ -1055,9 +1055,6 @@ class DateValidatorTest extends TestCase
      * Test dates that don't pass strict intl validation
      *
      * @dataProvider \yiiunit\framework\validators\providers\DateValidatorProvider::strictDateFormatIntlFail
-     * @param $format
-     * @param $date
-     * @param $strictDateFormat
      */
     public function testStrictDateFormatIntlFail(string $format, string $date, bool $strictDateFormat): void
     {
@@ -1078,9 +1075,6 @@ class DateValidatorTest extends TestCase
      * Test dates that pass strict intl validation
      *
      * @dataProvider \yiiunit\framework\validators\providers\DateValidatorProvider::strictDateFormatIntlPass
-     * @param $format
-     * @param $date
-     * @param $strictDateFormat
      */
     public function testStrictDateFormatIntlPass(string $format, string $date, bool $strictDateFormat): void
     {
@@ -1101,9 +1095,6 @@ class DateValidatorTest extends TestCase
      * Test dates that don't pass strict php validation
      *
      * @dataProvider \yiiunit\framework\validators\providers\DateValidatorProvider::strictDateFormatPhpFail
-     * @param $format
-     * @param $date
-     * @param $strictDateFormat
      */
     public function testStrictDateFormatPhpFail(string $format, string $date, bool $strictDateFormat): void
     {
@@ -1124,9 +1115,6 @@ class DateValidatorTest extends TestCase
      * Test dates that pass strict php validation
      *
      * @dataProvider \yiiunit\framework\validators\providers\DateValidatorProvider::strictDateFormatPhpPass
-     * @param $format
-     * @param $date
-     * @param $strictDateFormat
      */
     public function testStrictDateFormatPhpPass(string $format, string $date, bool $strictDateFormat): void
     {

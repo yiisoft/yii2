@@ -230,8 +230,6 @@ class SqlToken extends BaseObject implements \ArrayAccess
 
     /**
      * Tests the given token to match the specified pattern token.
-     * @param SqlToken $patternToken
-     * @param SqlToken $token
      * @param int $offset
      * @param int|null $firstMatchIndex
      * @param int|null $lastMatchIndex

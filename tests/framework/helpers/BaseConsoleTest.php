@@ -63,10 +63,6 @@ class BaseConsoleTest extends TestCase
     /**
      * @test
      * @dataProvider ansiColorizedSubstrWithColorsData
-     * @param $str
-     * @param $start
-     * @param $length
-     * @param $expected
      */
     public function ansiColorizedSubstrWithColors($str, $start, $length, $expected): void
     {

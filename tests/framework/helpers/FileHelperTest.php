@@ -596,7 +596,6 @@ class FileHelperTest extends TestCase
     /**
      * @dataProvider dataProviderFindFilesWithZeroSuffix
      *
-     * @param array $options
      * @param string[] $expected
      */
     public function testFindFilesWithZeroSuffix(array $options, array $expected): void

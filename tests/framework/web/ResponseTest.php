@@ -454,7 +454,6 @@ class ResponseTest extends TestCase
      * Tries to parse cookies set in the response headers.
      * When running PHP on the CLI headers are not available (the `headers_list()` function always returns an
      * empty array). If possible use xDebug: http://xdebug.org/docs/all_functions#xdebug_get_headers
-     * @param $name
      * @return array|false
      */
     protected function parseHeaderCookies()
