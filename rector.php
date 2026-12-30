@@ -6,6 +6,7 @@ use Rector\Config\RectorConfig;
 use Rector\DeadCode\Rector\ClassMethod\RemoveUselessParamTagRector;
 use Rector\DeadCode\Rector\ClassMethod\RemoveUselessReturnTagRector;
 use Rector\DeadCode\Rector\Property\RemoveUselessVarTagRector;
+use Rector\Php71\Rector\List_\ListToArrayDestructRector;
 use yii\di\Container;
 
 return RectorConfig::configure()
@@ -25,6 +26,7 @@ return RectorConfig::configure()
         RemoveUselessParamTagRector::class,
         RemoveUselessReturnTagRector::class,
         RemoveUselessVarTagRector::class,
+        ListToArrayDestructRector::class,
     ])
     ->withSkip([
         RemoveUselessParamTagRector::class => [

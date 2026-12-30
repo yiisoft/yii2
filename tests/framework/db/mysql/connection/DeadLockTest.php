@@ -195,7 +195,7 @@ class DeadLockTest extends ConnectionTest
                 });
             }, Transaction::REPEATABLE_READ);
         } catch (Exception $e) {
-            list($sqlError, $driverError, $driverMessage) = $e->errorInfo;
+            [$sqlError, $driverError, $driverMessage] = $e->errorInfo;
             // Deadlock found when trying to get lock; try restarting transaction
             if ('40001' === $sqlError && 1213 === $driverError) {
                 return self::CHILD_EXIT_CODE_DEADLOCK;
@@ -258,7 +258,7 @@ class DeadLockTest extends ConnectionTest
                 });
             }, Transaction::REPEATABLE_READ);
         } catch (Exception $e) {
-            list($sqlError, $driverError, $driverMessage) = $e->errorInfo;
+            [$sqlError, $driverError, $driverMessage] = $e->errorInfo;
             // Deadlock found when trying to get lock; try restarting transaction
             if ('40001' === $sqlError && 1213 === $driverError) {
                 return self::CHILD_EXIT_CODE_DEADLOCK;

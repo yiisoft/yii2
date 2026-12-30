@@ -1071,7 +1071,7 @@ abstract class QueryBuilderTest extends DatabaseTestCase
 
         foreach ($this->columnTypes() as $item) {
             /** @var ColumnSchemaBuilder $builder */
-            list($column, $builder, $expected) = $item;
+            [$column, $builder, $expected] = $item;
             if (isset($item[3][$this->driverName])) {
                 $expectedColumnSchemaBuilder = $item[3][$this->driverName];
             } elseif (isset($item[3]) && !is_array($item[3])) {
@@ -1095,7 +1095,7 @@ abstract class QueryBuilderTest extends DatabaseTestCase
         $columns = [];
         $i = 0;
         foreach ($this->columnTypes() as $item) {
-            list($column, $builder, $expected) = $item;
+            [$column, $builder, $expected] = $item;
             if (
                 !(
                     strncmp($column, Schema::TYPE_PK, 2) === 0 ||
@@ -1254,7 +1254,7 @@ abstract class QueryBuilderTest extends DatabaseTestCase
             $query = (new Query())->params([$key => 10])->groupBy([new Expression('price / :qp1')])
                 ->having(['>', 'COUNT(*)', 1]);
 
-            list($sql, $params) = $this->getQueryBuilder()->build($query);
+            [$sql, $params] = $this->getQueryBuilder()->build($query);
             $this->assertSame('SELECT * GROUP BY price / :qp1 HAVING COUNT(*) > :qp2', $sql);
             $this->assertSame([$key => 10, ':qp2' => 1], $params);
         }
@@ -1265,7 +1265,7 @@ abstract class QueryBuilderTest extends DatabaseTestCase
         $column = new Expression('id + :n', [':n' => 1]);
         $query = (new Query())->select($column)->groupBy([$column])->orderBy([$column]);
 
-        list($sql, $params) = $this->getQueryBuilder()->build($query);
+        [$sql, $params] = $this->getQueryBuilder()->build($query);
         $this->assertSame('SELECT id + :n GROUP BY id + :n ORDER BY id + :n', $sql);
         $this->assertSame([':n' => 1], $params);
     }
@@ -1343,7 +1343,7 @@ abstract class QueryBuilderTest extends DatabaseTestCase
     public function testBuildCondition($condition, $expected, $expectedParams): void
     {
         $query = (new Query())->where($condition);
-        list($sql, $params) = $this->getQueryBuilder()->build($query);
+        [$sql, $params] = $this->getQueryBuilder()->build($query);
         $this->assertEquals('SELECT *' . (empty($expected) ? '' : ' WHERE ' . $this->replaceQuotes($expected)), $sql);
         $this->assertEquals($expectedParams, $params);
     }
@@ -1357,7 +1357,7 @@ abstract class QueryBuilderTest extends DatabaseTestCase
     public function testBuildFilterCondition($condition, $expected, $expectedParams): void
     {
         $query = (new Query())->filterWhere($condition);
-        list($sql, $params) = $this->getQueryBuilder()->build($query);
+        [$sql, $params] = $this->getQueryBuilder()->build($query);
         $this->assertEquals('SELECT *' . (empty($expected) ? '' : ' WHERE ' . $this->replaceQuotes($expected)), $sql);
         $this->assertEquals($expectedParams, $params);
     }
@@ -1367,7 +1367,7 @@ abstract class QueryBuilderTest extends DatabaseTestCase
         $subQuery = Customer::findBySql('SELECT id FROM customer WHERE status = :status', [':status' => 2]);
         $query = (new Query())->from('customer')->where('status = :status')->andWhere(['exists', $subQuery]);
 
-        list($sql, $params) = $this->getQueryBuilder()->build($query);
+        [$sql, $params] = $this->getQueryBuilder()->build($query);
         $this->assertStringContainsString('WHERE (status = :status) AND', $sql);
         $this->assertStringContainsString('SELECT id FROM customer WHERE status = :status', $sql);
         $this->assertSame([':status' => 2], $params);
@@ -1377,7 +1377,7 @@ abstract class QueryBuilderTest extends DatabaseTestCase
     {
         $subQuery = Customer::findBySql('SELECT id FROM customer WHERE status = 2');
         $query = (new Query())->from('customer')->where(['id' => $subQuery]);
-        list($sql, $params) = $this->getQueryBuilder()->build($query);
+        [$sql, $params] = $this->getQueryBuilder()->build($query);
         $this->assertSame(
             $this->replaceQuotes('SELECT * FROM [[customer]] WHERE [[id]] IN (SELECT id FROM customer WHERE status = 2)'),
             $sql
@@ -1389,7 +1389,7 @@ abstract class QueryBuilderTest extends DatabaseTestCase
     {
         $subQuery = Customer::findBySql('SELECT id FROM customer WHERE status = :status', [':status' => 2]);
         $query = (new Query())->from('customer')->where(['type' => 1])->andWhere(['id' => $subQuery]);
-        list($sql, $params) = $this->getQueryBuilder()->build($query);
+        [$sql, $params] = $this->getQueryBuilder()->build($query);
         $this->assertSame(
             $this->replaceQuotes('SELECT * FROM [[customer]] WHERE ([[type]]=:qp0) AND ([[id]] IN (SELECT id FROM customer WHERE status = :status))'),
             $sql
@@ -1640,7 +1640,7 @@ abstract class QueryBuilderTest extends DatabaseTestCase
         $query = new Query();
         $query->select('id')->from('TotalExample t')->where([$cond, $subQuery]);
 
-        list($actualQuerySql, $actualQueryParams) = $this->getQueryBuilder()->build($query);
+        [$actualQuerySql, $actualQueryParams] = $this->getQueryBuilder()->build($query);
 
         $this->assertEquals($this->replaceQuotes($expectedQuerySql), $actualQuerySql);
         $this->assertEquals($expectedQueryParams, $actualQueryParams);
@@ -1665,7 +1665,7 @@ abstract class QueryBuilderTest extends DatabaseTestCase
             ->where(['exists', $subQuery])
             ->andWhere('t.some_column = :some_value', [':some_value' => 'asd']);
 
-        list($actualQuerySql, $queryParams) = $this->getQueryBuilder()->build($query);
+        [$actualQuerySql, $queryParams] = $this->getQueryBuilder()->build($query);
         $this->assertEquals($expectedQuerySql, $actualQuerySql);
         $this->assertEquals($expectedQueryParams, $queryParams);
     }
@@ -1689,7 +1689,7 @@ abstract class QueryBuilderTest extends DatabaseTestCase
             ->where(['exists', $subQuery])
             ->andWhere(['t.some_column' => 'asd']);
 
-        list($actualQuerySql, $queryParams) = $this->getQueryBuilder()->build($query);
+        [$actualQuerySql, $queryParams] = $this->getQueryBuilder()->build($query);
         $this->assertEquals($expectedQuerySql, $actualQuerySql);
         $this->assertEquals($expectedQueryParams, $queryParams);
     }
@@ -1717,7 +1717,7 @@ abstract class QueryBuilderTest extends DatabaseTestCase
             ->where(['and', 'w > 0', 'x < 2'])
             ->union($secondQuery)
             ->union($thirdQuery, true);
-        list($actualQuerySql, $queryParams) = $this->getQueryBuilder()->build($query);
+        [$actualQuerySql, $queryParams] = $this->getQueryBuilder()->build($query);
         $this->assertEquals($expectedQuerySql, $actualQuerySql);
         $this->assertEquals([], $queryParams);
     }
@@ -1748,7 +1748,7 @@ abstract class QueryBuilderTest extends DatabaseTestCase
             ->withQuery($with2Query->union($with3Query), 'a2')
             ->from('a2');
 
-        list($actualQuerySql, $queryParams) = $this->getQueryBuilder()->build($query);
+        [$actualQuerySql, $queryParams] = $this->getQueryBuilder()->build($query);
         $this->assertEquals($expectedQuerySql, $actualQuerySql);
         $this->assertEquals([], $queryParams);
     }
@@ -1767,7 +1767,7 @@ abstract class QueryBuilderTest extends DatabaseTestCase
             ->withQuery($with1Query, 'a1', true)
             ->from('a1');
 
-        list($actualQuerySql, $queryParams) = $this->getQueryBuilder()->build($query);
+        [$actualQuerySql, $queryParams] = $this->getQueryBuilder()->build($query);
         $this->assertEquals($expectedQuerySql, $actualQuerySql);
         $this->assertEquals([], $queryParams);
     }
@@ -1782,7 +1782,7 @@ abstract class QueryBuilderTest extends DatabaseTestCase
             ->select('*')
             ->from('accounts')
             ->addSelect(['operations_count' => $subquery]);
-        list($sql, $params) = $this->getQueryBuilder()->build($query);
+        [$sql, $params] = $this->getQueryBuilder()->build($query);
         $expected = $this->replaceQuotes('SELECT *, (SELECT COUNT(*) FROM [[operations]] WHERE account_id = accounts.id) AS [[operations_count]] FROM [[accounts]]');
         $this->assertEquals($expected, $sql);
         $this->assertEmpty($params);
@@ -1800,7 +1800,7 @@ abstract class QueryBuilderTest extends DatabaseTestCase
                 new Expression($this->replaceQuotes("case t.Status_Id when 1 then 'Acknowledge' when 2 then 'No Action' else 'Unknown Action' END as [[Next Action]]")),
             ])
             ->from('tablename');
-        list($sql, $params) = $this->getQueryBuilder()->build($query);
+        [$sql, $params] = $this->getQueryBuilder()->build($query);
         $expected = $this->replaceQuotes(
             'SELECT [[t]].[[id]] AS [[ID]], [[gsm]].[[username]] AS [[GSM]], [[part]].[[Part]], [[t]].[[Part_Cost]] AS [[Part Cost]], st_x(location::geometry) AS [[lon]],'
                 . ' case t.Status_Id when 1 then \'Acknowledge\' when 2 then \'No Action\' else \'Unknown Action\' END as [[Next Action]] FROM [[tablename]]'
@@ -1814,7 +1814,7 @@ abstract class QueryBuilderTest extends DatabaseTestCase
         $query = (new Query())
             ->select(new Expression('1 AS ab'))
             ->from('tablename');
-        list($sql, $params) = $this->getQueryBuilder()->build($query);
+        [$sql, $params] = $this->getQueryBuilder()->build($query);
         $expected = $this->replaceQuotes('SELECT 1 AS ab FROM [[tablename]]');
         $this->assertEquals($expected, $sql);
         $this->assertEmpty($params);
@@ -1824,7 +1824,7 @@ abstract class QueryBuilderTest extends DatabaseTestCase
             ->addSelect(new Expression('2 AS cd'))
             ->addSelect(['ef' => new Expression('3')])
             ->from('tablename');
-        list($sql, $params) = $this->getQueryBuilder()->build($query);
+        [$sql, $params] = $this->getQueryBuilder()->build($query);
         $expected = $this->replaceQuotes('SELECT 1 AS ab, 2 AS cd, 3 AS [[ef]] FROM [[tablename]]');
         $this->assertEquals($expected, $sql);
         $this->assertEmpty($params);
@@ -1832,7 +1832,7 @@ abstract class QueryBuilderTest extends DatabaseTestCase
         $query = (new Query())
             ->select(new Expression('SUBSTR(name, 0, :len)', [':len' => 4]))
             ->from('tablename');
-        list($sql, $params) = $this->getQueryBuilder()->build($query);
+        [$sql, $params] = $this->getQueryBuilder()->build($query);
         $expected = $this->replaceQuotes('SELECT SUBSTR(name, 0, :len) FROM [[tablename]]');
         $this->assertEquals($expected, $sql);
         $this->assertEquals([':len' => 4], $params);
@@ -1844,7 +1844,7 @@ abstract class QueryBuilderTest extends DatabaseTestCase
     public function testFromIndexHint(): void
     {
         $query = (new Query())->from([new Expression('{{%user}} USE INDEX (primary)')]);
-        list($sql, $params) = $this->getQueryBuilder()->build($query);
+        [$sql, $params] = $this->getQueryBuilder()->build($query);
         $expected = $this->replaceQuotes('SELECT * FROM {{%user}} USE INDEX (primary)');
         $this->assertEquals($expected, $sql);
         $this->assertEmpty($params);
@@ -1852,7 +1852,7 @@ abstract class QueryBuilderTest extends DatabaseTestCase
         $query = (new Query())
             ->from([new Expression('{{user}} {{t}} FORCE INDEX (primary) IGNORE INDEX FOR ORDER BY (i1)')])
             ->leftJoin(['p' => 'profile'], 'user.id = profile.user_id USE INDEX (i2)');
-        list($sql, $params) = $this->getQueryBuilder()->build($query);
+        [$sql, $params] = $this->getQueryBuilder()->build($query);
         $expected = $this->replaceQuotes('SELECT * FROM {{user}} {{t}} FORCE INDEX (primary) IGNORE INDEX FOR ORDER BY (i1) LEFT JOIN [[profile]] [[p]] ON user.id = profile.user_id USE INDEX (i2)');
         $this->assertEquals($expected, $sql);
         $this->assertEmpty($params);
@@ -1864,7 +1864,7 @@ abstract class QueryBuilderTest extends DatabaseTestCase
         $subquery = (new Query())->from('user')->where('account_id = accounts.id');
         $query = (new Query())->from(['activeusers' => $subquery]);
         // SELECT * FROM (SELECT * FROM [[user]] WHERE [[active]] = 1) [[activeusers]];
-        list($sql, $params) = $this->getQueryBuilder()->build($query);
+        [$sql, $params] = $this->getQueryBuilder()->build($query);
         $expected = $this->replaceQuotes('SELECT * FROM (SELECT * FROM [[user]] WHERE account_id = accounts.id) [[activeusers]]');
         $this->assertEquals($expected, $sql);
         $this->assertEmpty($params);
@@ -1873,7 +1873,7 @@ abstract class QueryBuilderTest extends DatabaseTestCase
         $subquery = (new Query())->from('user')->where('account_id = :id', ['id' => 1]);
         $query = (new Query())->from(['activeusers' => $subquery])->where('abc = :abc', ['abc' => 'abc']);
         // SELECT * FROM (SELECT * FROM [[user]] WHERE [[active]] = 1) [[activeusers]];
-        list($sql, $params) = $this->getQueryBuilder()->build($query);
+        [$sql, $params] = $this->getQueryBuilder()->build($query);
         $expected = $this->replaceQuotes('SELECT * FROM (SELECT * FROM [[user]] WHERE account_id = :id) [[activeusers]] WHERE abc = :abc');
         $this->assertEquals($expected, $sql);
         $this->assertEquals([
@@ -1885,7 +1885,7 @@ abstract class QueryBuilderTest extends DatabaseTestCase
         $subquery = '(SELECT * FROM user WHERE account_id = accounts.id)';
         $query = (new Query())->from(['activeusers' => $subquery]);
         // SELECT * FROM (SELECT * FROM [[user]] WHERE [[active]] = 1) [[activeusers]];
-        list($sql, $params) = $this->getQueryBuilder()->build($query);
+        [$sql, $params] = $this->getQueryBuilder()->build($query);
         $expected = $this->replaceQuotes('SELECT * FROM (SELECT * FROM user WHERE account_id = accounts.id) [[activeusers]]');
         $this->assertEquals($expected, $sql);
         $this->assertEmpty($params);
@@ -1898,7 +1898,7 @@ abstract class QueryBuilderTest extends DatabaseTestCase
             ->select('*')
             ->from('operations')
             ->orderBy('name ASC, date DESC');
-        list($sql, $params) = $this->getQueryBuilder()->build($query);
+        [$sql, $params] = $this->getQueryBuilder()->build($query);
         $expected = $this->replaceQuotes('SELECT * FROM [[operations]] ORDER BY [[name]], [[date]] DESC');
         $this->assertEquals($expected, $sql);
         $this->assertEmpty($params);
@@ -1908,7 +1908,7 @@ abstract class QueryBuilderTest extends DatabaseTestCase
             ->select('*')
             ->from('operations')
             ->orderBy(['name' => SORT_ASC, 'date' => SORT_DESC]);
-        list($sql, $params) = $this->getQueryBuilder()->build($query);
+        [$sql, $params] = $this->getQueryBuilder()->build($query);
         $expected = $this->replaceQuotes('SELECT * FROM [[operations]] ORDER BY [[name]], [[date]] DESC');
         $this->assertEquals($expected, $sql);
         $this->assertEmpty($params);
@@ -1919,7 +1919,7 @@ abstract class QueryBuilderTest extends DatabaseTestCase
             ->from('operations')
             ->where('account_id = accounts.id')
             ->orderBy(new Expression('SUBSTR(name, 3, 4) DESC, x ASC'));
-        list($sql, $params) = $this->getQueryBuilder()->build($query);
+        [$sql, $params] = $this->getQueryBuilder()->build($query);
         $expected = $this->replaceQuotes('SELECT * FROM [[operations]] WHERE account_id = accounts.id ORDER BY SUBSTR(name, 3, 4) DESC, x ASC');
         $this->assertEquals($expected, $sql);
         $this->assertEmpty($params);
@@ -1929,7 +1929,7 @@ abstract class QueryBuilderTest extends DatabaseTestCase
             ->select('*')
             ->from('operations')
             ->orderBy(new Expression('SUBSTR(name, 3, :to) DESC, x ASC', [':to' => 4]));
-        list($sql, $params) = $this->getQueryBuilder()->build($query);
+        [$sql, $params] = $this->getQueryBuilder()->build($query);
         $expected = $this->replaceQuotes('SELECT * FROM [[operations]] ORDER BY SUBSTR(name, 3, :to) DESC, x ASC');
         $this->assertEquals($expected, $sql);
         $this->assertEquals([':to' => 4], $params);
@@ -1942,7 +1942,7 @@ abstract class QueryBuilderTest extends DatabaseTestCase
             ->select('*')
             ->from('operations')
             ->groupBy('name, date');
-        list($sql, $params) = $this->getQueryBuilder()->build($query);
+        [$sql, $params] = $this->getQueryBuilder()->build($query);
         $expected = $this->replaceQuotes('SELECT * FROM [[operations]] GROUP BY [[name]], [[date]]');
         $this->assertEquals($expected, $sql);
         $this->assertEmpty($params);
@@ -1952,7 +1952,7 @@ abstract class QueryBuilderTest extends DatabaseTestCase
             ->select('*')
             ->from('operations')
             ->groupBy(['name', 'date']);
-        list($sql, $params) = $this->getQueryBuilder()->build($query);
+        [$sql, $params] = $this->getQueryBuilder()->build($query);
         $expected = $this->replaceQuotes('SELECT * FROM [[operations]] GROUP BY [[name]], [[date]]');
         $this->assertEquals($expected, $sql);
         $this->assertEmpty($params);
@@ -1963,7 +1963,7 @@ abstract class QueryBuilderTest extends DatabaseTestCase
             ->from('operations')
             ->where('account_id = accounts.id')
             ->groupBy(new Expression('SUBSTR(name, 0, 1), x'));
-        list($sql, $params) = $this->getQueryBuilder()->build($query);
+        [$sql, $params] = $this->getQueryBuilder()->build($query);
         $expected = $this->replaceQuotes('SELECT * FROM [[operations]] WHERE account_id = accounts.id GROUP BY SUBSTR(name, 0, 1), x');
         $this->assertEquals($expected, $sql);
         $this->assertEmpty($params);
@@ -1973,7 +1973,7 @@ abstract class QueryBuilderTest extends DatabaseTestCase
             ->select('*')
             ->from('operations')
             ->groupBy(new Expression('SUBSTR(name, 0, :to), x', [':to' => 4]));
-        list($sql, $params) = $this->getQueryBuilder()->build($query);
+        [$sql, $params] = $this->getQueryBuilder()->build($query);
         $expected = $this->replaceQuotes('SELECT * FROM [[operations]] GROUP BY SUBSTR(name, 0, :to), x');
         $this->assertEquals($expected, $sql);
         $this->assertEquals([':to' => 4], $params);
@@ -2574,7 +2574,7 @@ abstract class QueryBuilderTest extends DatabaseTestCase
         }
 
         $query = (new Query())->where($condition);
-        list($sql, $params) = $this->getQueryBuilder()->build($query);
+        [$sql, $params] = $this->getQueryBuilder()->build($query);
 
         $this->assertEquals('SELECT *' . (empty($expected) ? '' : ' WHERE ' . $this->replaceQuotes($expected)), $sql);
         $this->assertEquals($expectedParams, $params);
@@ -2593,7 +2593,7 @@ abstract class QueryBuilderTest extends DatabaseTestCase
             ->where([])
             ->andWhere(['in', 'id', ['1', '0']]);
 
-        list($sql, $params) = $this->getQueryBuilder()->build($query);
+        [$sql, $params] = $this->getQueryBuilder()->build($query);
         $this->assertSame($this->replaceQuotes('SELECT * FROM [[admin_user]] WHERE [[id]] IN (:qp0, :qp1)'), $sql);
         $this->assertSame([':qp0' => '1', ':qp1' => '0'], $params);
     }
