@@ -1125,9 +1125,6 @@ TEXT;
         $this->security->maskToken('');
     }
 
-    /**
-     * @return array
-     */
     public static function maskProvider(): array
     {
         return [

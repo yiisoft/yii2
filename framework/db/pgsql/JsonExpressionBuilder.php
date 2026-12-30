@@ -35,7 +35,7 @@ class JsonExpressionBuilder implements ExpressionBuilderInterface
         $value = $expression->getValue();
 
         if ($value instanceof Query) {
-            list($sql, $params) = $this->queryBuilder->build($value, $params);
+            [$sql, $params] = $this->queryBuilder->build($value, $params);
             return "($sql)" . $this->getTypecast($expression);
         }
         if ($value instanceof ArrayExpression) {
@@ -48,7 +48,6 @@ class JsonExpressionBuilder implements ExpressionBuilderInterface
     }
 
     /**
-     * @param JsonExpression $expression
      * @return string the typecast expression based on [[type]].
      */
     protected function getTypecast(JsonExpression $expression)

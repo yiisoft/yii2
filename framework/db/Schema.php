@@ -840,7 +840,6 @@ abstract class Schema extends BaseObject
     /**
      * Converts a DB exception to a more concrete one if possible.
      *
-     * @param \Exception $e
      * @param string $rawSql SQL that produced exception
      * @return Exception
      */

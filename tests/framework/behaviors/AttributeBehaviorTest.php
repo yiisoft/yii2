@@ -63,9 +63,6 @@ class AttributeBehaviorTest extends TestCase
 
     // Tests :
 
-    /**
-     * @return array
-     */
     public static function preserveNonEmptyValuesDataProvider(): array
     {
         return [

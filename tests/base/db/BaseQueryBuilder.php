@@ -1019,7 +1019,7 @@ abstract class BaseQueryBuilder extends DatabaseTestCase
         $columns = [];
         $i = 0;
         foreach ($this->columnTypes() as $item) {
-            list($column, $builder, $expected) = $item;
+            [$column, $builder, $expected] = $item;
             if (
                 !(
                     strncmp($column, Schema::TYPE_PK, 2) === 0 ||
@@ -1274,7 +1274,7 @@ abstract class BaseQueryBuilder extends DatabaseTestCase
     {
         $subQuery = Customer::findBySql('SELECT id FROM customer WHERE status = 2');
         $query = (new Query())->from('customer')->where(['id' => $subQuery]);
-        list($sql, $params) = $this->getQueryBuilder()->build($query);
+        [$sql, $params] = $this->getQueryBuilder()->build($query);
         $this->assertSame(
             $this->replaceQuotes('SELECT * FROM [[customer]] WHERE [[id]] IN (SELECT id FROM customer WHERE status = 2)'),
             $sql
@@ -1286,7 +1286,7 @@ abstract class BaseQueryBuilder extends DatabaseTestCase
     {
         $subQuery = Customer::findBySql('SELECT id FROM customer WHERE status = :status', [':status' => 2]);
         $query = (new Query())->from('customer')->where(['type' => 1])->andWhere(['id' => $subQuery]);
-        list($sql, $params) = $this->getQueryBuilder()->build($query);
+        [$sql, $params] = $this->getQueryBuilder()->build($query);
         $this->assertSame(
             $this->replaceQuotes('SELECT * FROM [[customer]] WHERE ([[type]]=:qp0) AND ([[id]] IN (SELECT id FROM customer WHERE status = :status))'),
             $sql
@@ -1508,7 +1508,7 @@ abstract class BaseQueryBuilder extends DatabaseTestCase
         $query = new Query();
         $query->select('id')->from('TotalExample t')->where([$cond, $subQuery]);
 
-        list($actualQuerySql, $actualQueryParams) = $this->getQueryBuilder()->build($query);
+        [$actualQuerySql, $actualQueryParams] = $this->getQueryBuilder()->build($query);
 
         $this->assertEquals($this->replaceQuotes($expectedQuerySql), $actualQuerySql);
         $this->assertEquals($expectedQueryParams, $actualQueryParams);
@@ -2153,7 +2153,7 @@ abstract class BaseQueryBuilder extends DatabaseTestCase
         }
 
         $query = (new Query())->where($condition);
-        list($sql, $params) = $this->getQueryBuilder()->build($query);
+        [$sql, $params] = $this->getQueryBuilder()->build($query);
 
         $this->assertEquals('SELECT *' . (empty($expected) ? '' : ' WHERE ' . $this->replaceQuotes($expected)), $sql);
         $this->assertEquals($expectedParams, $params);
@@ -2172,7 +2172,7 @@ abstract class BaseQueryBuilder extends DatabaseTestCase
             ->where([])
             ->andWhere(['in', 'id', ['1', '0']]);
 
-        list($sql, $params) = $this->getQueryBuilder()->build($query);
+        [$sql, $params] = $this->getQueryBuilder()->build($query);
         $this->assertSame($this->replaceQuotes('SELECT * FROM [[admin_user]] WHERE [[id]] IN (:qp0, :qp1)'), $sql);
         $this->assertSame([':qp0' => '1', ':qp1' => '0'], $params);
     }

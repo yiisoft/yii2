@@ -24,8 +24,6 @@ trait ExpressionBuilderTrait
 
     /**
      * ExpressionBuilderTrait constructor.
-     *
-     * @param QueryBuilder $queryBuilder
      */
     public function __construct(QueryBuilder $queryBuilder)
     {

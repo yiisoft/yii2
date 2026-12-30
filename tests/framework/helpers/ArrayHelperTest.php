@@ -10,6 +10,7 @@ namespace yiiunit\framework\helpers;
 
 use DateTime;
 use DateTimeZone;
+use PHPUnit\Framework\Attributes\DataProvider;
 use stdClass;
 use yii\helpers\UnsetArrayValue;
 use yii\helpers\ReplaceArrayValue;
@@ -1360,15 +1361,31 @@ class ArrayHelperTest extends TestCase
         ArrayHelper::isSubset('a', new ArrayObject(['a', 'b']));
     }
 
-    public function testIsArray(): void
+    /**
+     * @param mixed $var The variable to check.
+     * @param bool $expected The expected result.
+     */
+    #[DataProvider('dataProviderIsTraversable')]
+    public function testIsTraversable($var, bool $expected): void
     {
-        $this->assertTrue(ArrayHelper::isTraversable(['a']));
-        $this->assertTrue(ArrayHelper::isTraversable(new ArrayObject(['1'])));
-        $this->assertFalse(ArrayHelper::isTraversable(new stdClass()));
-        $this->assertFalse(ArrayHelper::isTraversable('A,B,C'));
-        $this->assertFalse(ArrayHelper::isTraversable(12));
-        $this->assertFalse(ArrayHelper::isTraversable(false));
-        $this->assertFalse(ArrayHelper::isTraversable(null));
+        self::assertSame(
+            $expected,
+            ArrayHelper::isTraversable($var),
+            'Only arrays and Traversable objects must be reported as traversable.',
+        );
+    }
+
+    public static function dataProviderIsTraversable(): array
+    {
+        return [
+            'array' => [['a'], true],
+            'Traversable object' => [new ArrayObject(['1']), true],
+            'non-Traversable object' => [new stdClass(), false],
+            'string' => ['A,B,C', false],
+            'integer' => [12, false],
+            'boolean' => [false, false],
+            'null' => [null, false],
+        ];
     }
 
     public function testFilter(): void

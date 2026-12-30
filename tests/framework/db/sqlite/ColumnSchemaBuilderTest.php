@@ -31,9 +31,6 @@ class ColumnSchemaBuilderTest extends BaseColumnSchemaBuilder
         return new ColumnSchemaBuilder($type, $length, $this->getConnection());
     }
 
-    /**
-     * @return array
-     */
     public static function typesProvider(): array
     {
         return [

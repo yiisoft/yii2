@@ -107,7 +107,6 @@ class Utf8Controller extends Controller
      *
      * https://stackoverflow.com/questions/10333098/utf-8-safe-equivalent-of-ord-or-charcodeat-in-php/10333324#10333324
      *
-     * @param $c
      * @return bool|int
      */
     private function unicodeOrd($c)

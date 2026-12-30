@@ -26,3 +26,6 @@ updates:
         patterns:
           - "*"
     versioning-strategy: increase-if-necessary
+    ignore:
+      - dependency-name: "phpunit/phpunit"
+        update-types: [ "version-update:semver-major" ]

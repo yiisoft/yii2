@@ -197,7 +197,6 @@ class ActiveRecord extends BaseActiveRecord
     /**
      * Returns table aliases which are not the same as the name of the tables.
      *
-     * @param Query $query
      * @return array
      * @throws InvalidConfigException
      * @since 2.0.17
@@ -220,7 +219,6 @@ class ActiveRecord extends BaseActiveRecord
      * This method will ensure that an array condition only filters on existing table columns.
      *
      * @param array $condition condition to filter.
-     * @param array $aliases
      * @return array filtered condition.
      * @throws InvalidArgumentException in case array contains unsafe values.
      * @throws InvalidConfigException
@@ -247,7 +245,6 @@ class ActiveRecord extends BaseActiveRecord
      * Valid column names are table column names or column names prefixed with table name or table alias
      *
      * @param Connection $db
-     * @param array $aliases
      * @return array
      * @throws InvalidConfigException
      * @since 2.0.17

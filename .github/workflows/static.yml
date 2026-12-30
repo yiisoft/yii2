@@ -38,6 +38,7 @@ jobs:
   phpstan:
     uses: yiisoft/yii2-actions/.github/workflows/phpstan.yml@master
     with:
+      composer-command: install
       concurrency-group: phpstan-${{ github.ref }}
       configuration: phpstan.dist.neon
       extensions: apcu, curl, dom, imagick, intl, mbstring, mcrypt, memcached
