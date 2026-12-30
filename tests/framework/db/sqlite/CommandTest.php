@@ -695,8 +695,6 @@ class CommandTest extends BaseCommand
     /**
      * @dataProvider addPrimaryKeyProvider
      *
-     * @param string $name
-     * @param string $tableName
      * @param list<string>|string $pk
      */
     public function testAddDropPrimaryKey(string $name, string $tableName, $pk): void
@@ -712,8 +710,6 @@ class CommandTest extends BaseCommand
     /**
      * @dataProvider addForeignKeyProvider
      *
-     * @param string $name
-     * @param string $tableName
      * @param list<string>|string $fkColumns
      * @param list<string>|string $refColumns
      */
@@ -730,8 +726,6 @@ class CommandTest extends BaseCommand
     /**
      * @dataProvider addUniqueProvider
      *
-     * @param string $name
-     * @param string $tableName
      * @param list<string>|string $columns
      */
     public function testAddDropUnique(string $name, string $tableName, $columns): void

@@ -220,14 +220,14 @@ class QueryBuilder extends \yii\db\QueryBuilder
         if (strpos($table, '.') !== false && strpos($name, '.') === false) {
             if (strpos($table, '{{') !== false) {
                 $table = preg_replace('/\\{\\{(.*?)\\}\\}/', '\1', $table);
-                list($schema, $table) = explode('.', $table);
+                [$schema, $table] = explode('.', $table);
                 if (strpos($schema, '%') === false) {
                     $name = $schema . '.' . $name;
                 } else {
                     $name = '{{' . $schema . '.' . $name . '}}';
                 }
             } else {
-                list($schema) = explode('.', $table);
+                [$schema] = explode('.', $table);
                 $name = $schema . '.' . $name;
             }
         }

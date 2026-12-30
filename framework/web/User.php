@@ -617,7 +617,7 @@ class User extends Component
         }
         $data = json_decode($value, true);
         if (is_array($data) && count($data) == 3) {
-            list($id, $authKey, $duration) = $data;
+            [$id, $authKey, $duration] = $data;
             $class = $this->identityClass;
             $identity = $class::findIdentity($id);
             if ($identity !== null) {

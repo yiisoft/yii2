@@ -635,7 +635,6 @@ SQL;
 
     /**
      * Data provider for testInsertSelectFailed.
-     * @return array
      */
     public static function invalidSelectColumns(): array
     {
@@ -850,8 +849,6 @@ SQL;
     /**
      * @dataProvider addPrimaryKeyProvider
      *
-     * @param string $name
-     * @param string $tableName
      * @param list<string>|string $pk
      */
     public function testAddDropPrimaryKey(string $name, string $tableName, $pk): void
@@ -919,8 +916,6 @@ SQL;
     /**
      * @dataProvider addForeignKeyProvider
      *
-     * @param string $name
-     * @param string $tableName
      * @param list<string>|string $fkColumns
      * @param list<string>|string $refColumns
      */
@@ -1047,8 +1042,6 @@ SQL;
     /**
      * @dataProvider addUniqueProvider
      *
-     * @param string $name
-     * @param string $tableName
      * @param list<string>|string $columns
      */
     public function testAddDropUnique(string $name, string $tableName, $columns): void

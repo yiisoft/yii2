@@ -253,7 +253,6 @@ class FileValidator extends Validator
 
     /**
      * Files filter.
-     * @param array $files
      * @return UploadedFile[]
      */
     private function filterFiles(array $files)

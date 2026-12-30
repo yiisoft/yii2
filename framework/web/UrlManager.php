@@ -487,7 +487,6 @@ class UrlManager extends Component
     /**
      * Returns the value indicating whether result of [[createUrl()]] of rule should be cached in internal cache.
      *
-     * @param UrlRuleInterface $rule
      * @return bool `true` if result should be cached, `false` if not.
      * @since 2.0.12
      * @see getUrlFromCache()
@@ -531,8 +530,6 @@ class UrlManager extends Component
 
     /**
      * Store rule (e.g. [[UrlRule]]) to internal cache.
-     * @param $cacheKey
-     * @param UrlRuleInterface $rule
      * @since 2.0.8
      */
     protected function setRuleToCache($cacheKey, UrlRuleInterface $rule)

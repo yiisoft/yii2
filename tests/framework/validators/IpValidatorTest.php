@@ -159,6 +159,25 @@ class IpValidatorTest extends TestCase
         $this->assertFalse($validator->validate('!2008:fa::0::1'));
         $this->assertFalse($validator->validate('2008:fa::0:1/64'));
 
+        // IPv6 addresses with an embedded IPv4 address, RFC 4291 section 2.2
+        $this->assertTrue($validator->validate('0:0:0:0:0:0:13.1.68.3'));
+        $this->assertTrue($validator->validate('0:0:0:0:0:FFFF:129.144.52.38'));
+        $this->assertTrue($validator->validate('::13.1.68.3'));
+        $this->assertTrue($validator->validate('::FFFF:129.144.52.38'));
+        $this->assertTrue($validator->validate('::ffff:0:192.0.2.1'));
+        $this->assertTrue($validator->validate('64:ff9b::192.0.2.33'));
+        $this->assertTrue($validator->validate('fe80::5efe:192.0.2.1'));
+        $this->assertTrue($validator->validate('2001:db8::200:5efe:192.0.2.1'));
+        $this->assertTrue($validator->validate('1:2:3:4:5::192.0.2.1'));
+        $this->assertTrue($validator->validate('1::2:3:4:5:192.0.2.1'));
+        $this->assertFalse($validator->validate('1:2:3:4:5:6:7:192.0.2.1'));
+        $this->assertFalse($validator->validate('1:2:3:4:5:6::192.0.2.1'));
+        $this->assertFalse($validator->validate('1::2:3:4:5:6:192.0.2.1'));
+        $this->assertFalse($validator->validate('1:2:3:4:5:192.0.2.1'));
+        $this->assertFalse($validator->validate('::192.0.2.256'));
+        $this->assertFalse($validator->validate('0:0:0:0:0:ffff:192.0.2.01'));
+        $this->assertFalse($validator->validate('fe80::5efe:192.0.02.1'));
+
         $validator->ipv4 = false;
         $this->assertTrue($validator->validate('2008:fa::1'));
 

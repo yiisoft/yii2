@@ -594,7 +594,6 @@ class FileHelperTest extends TestCase
     /**
      * @dataProvider dataProviderFindFilesWithZeroSuffix
      *
-     * @param array $options
      * @param string[] $expected
      */
     public function testFindFilesWithZeroSuffix(array $options, array $expected): void
@@ -1362,7 +1361,6 @@ class FileHelperTest extends TestCase
     /**
      * @dataProvider getExtensionByMimeTypeProvider
      * @param array $extension
-     * @return void
      */
     public function testGetExtensionByMimeType(string $mimeType, bool $preferShort, string $extension): void
     {

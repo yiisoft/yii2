@@ -63,9 +63,6 @@ class AttributesBehaviorTest extends TestCase
 
     // Tests :
 
-    /**
-     * @return array
-     */
     public static function preserveNonEmptyValuesDataProvider(): array
     {
         return [
@@ -119,9 +116,6 @@ class AttributesBehaviorTest extends TestCase
         $this->assertEquals($aliasExpected, $model->alias);
     }
 
-    /**
-     * @return array
-     */
     public static function orderProvider(): array
     {
         return [

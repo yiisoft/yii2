@@ -80,9 +80,8 @@
         "php-forge/foxy": "^0.2",
         "phpunit/phpunit": "^11.5",
         "xepozz/internal-mocker": "^1.4",
-        "phpstan/phpstan": "^2.1",
+        "phpstan/phpstan": "^2.4",
         "phpstan/phpstan-phpunit": "^2.0",
-        "rector/rector": "2.9.4",
         "friendsofphp/php-cs-fixer": "^3.95",
         "phpbench/phpbench": "^1.7.1",
         "phpstan/tally": "^1.0.2"
