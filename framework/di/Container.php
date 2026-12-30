@@ -390,7 +390,7 @@ class Container extends Component
     protected function build($class, $params, $config)
     {
         /** @var ReflectionClass<T> $reflection */
-        list($reflection, $dependencies) = $this->getDependencies($class);
+        [$reflection, $dependencies] = $this->getDependencies($class);
 
         $addDependencies = [];
         if (isset($config['__construct()'])) {

@@ -475,7 +475,7 @@ class ResponseTest extends TestCase
                 if (strpos($pair, '=') === false) {
                     $params[strtolower($pair)] = true;
                 } else {
-                    list($paramName, $paramValue) = explode('=', $pair, 2);
+                    [$paramName, $paramValue] = explode('=', $pair, 2);
                     if ($index === 0) {
                         $name = $paramName;
                         $params['value'] = urldecode($paramValue);

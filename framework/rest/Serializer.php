@@ -265,7 +265,7 @@ class Serializer extends Component
             return null;
         }
 
-        list($fields, $expand) = $this->getRequestedFields();
+        [$fields, $expand] = $this->getRequestedFields();
         return $model->toArray($fields, $expand);
     }
 

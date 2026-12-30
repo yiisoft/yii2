@@ -461,7 +461,7 @@ class Response extends \yii\base\Response
 
         $iterationCount = 0;
         if (is_array($this->stream)) {
-            list($handle, $begin, $end) = $this->stream;
+            [$handle, $begin, $end] = $this->stream;
 
             // only seek if stream is seekable
             if ($this->isSeekable($handle)) {
@@ -572,7 +572,7 @@ class Response extends \yii\base\Response
             throw new RangeNotSatisfiableHttpException();
         }
 
-        list($begin, $end) = $range;
+        [$begin, $end] = $range;
         if ($begin != 0 || $end != $contentLength - 1) {
             $this->setStatusCode(206);
             $headers->set('Content-Range', "bytes $begin-$end/$contentLength");
@@ -631,7 +631,7 @@ class Response extends \yii\base\Response
             throw new RangeNotSatisfiableHttpException();
         }
 
-        list($begin, $end) = $range;
+        [$begin, $end] = $range;
         if ($begin != 0 || $end != $fileSize - 1) {
             $this->setStatusCode(206);
             $headers->set('Content-Range', "bytes $begin-$end/$fileSize");

@@ -74,7 +74,7 @@ class CaptchaValidator extends Validator
     {
         $ca = Yii::$app->createController($this->captchaAction);
         if ($ca !== false) {
-            list($controller, $actionID) = $ca;
+            [$controller, $actionID] = $ca;
             /** @var CaptchaAction|null $action */
             $action = $controller->createAction($actionID);
             if ($action !== null) {

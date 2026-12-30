@@ -77,7 +77,7 @@ class MigrateControllerTest extends TestCase
     protected function assertCommandCreatedFile($expectedFile, $migrationName, $table, $params = [])
     {
         $params[0] = $migrationName;
-        list($config, $namespace, $class) = $this->prepareMigrationNameData($migrationName);
+        [$config, $namespace, $class] = $this->prepareMigrationNameData($migrationName);
 
         $this->runMigrateControllerAction('create', $params, $config);
         $this->assertFileContent($expectedFile, $class, $table, $namespace);
@@ -93,7 +93,7 @@ class MigrateControllerTest extends TestCase
     protected function assertCommandCreatedFileWithoutNamespaceInput($expectedFile, $migrationName, $table, $params = [])
     {
         $params[0] = $migrationName;
-        list($config, $namespace, $class) = $this->prepareMigrationNameData($this->migrationNamespace . '\\' . $migrationName);
+        [$config, $namespace, $class] = $this->prepareMigrationNameData($this->migrationNamespace . '\\' . $migrationName);
 
         $this->runMigrateControllerAction('create', $params, $config);
         $this->assertFileContent($expectedFile, $class, $table, $namespace);
@@ -115,7 +115,7 @@ class MigrateControllerTest extends TestCase
 
     protected function assertCommandCreatedJunctionFile($expectedFile, $migrationName, $junctionTable, $firstTable, $secondTable)
     {
-        list($config, $namespace, $class) = $this->prepareMigrationNameData($migrationName);
+        [$config, $namespace, $class] = $this->prepareMigrationNameData($migrationName);
 
         $this->runMigrateControllerAction('create', [$migrationName], $config);
         $this->assertSame(ExitCode::OK, $this->getExitCode());
@@ -132,7 +132,7 @@ class MigrateControllerTest extends TestCase
      */
     protected function assertCommandCreatedJunctionFileWithoutNamespaceInput($expectedFile, $migrationName, $junctionTable, $firstTable, $secondTable)
     {
-        list($config, $namespace, $class) = $this->prepareMigrationNameData($this->migrationNamespace . '\\' . $migrationName);
+        [$config, $namespace, $class] = $this->prepareMigrationNameData($this->migrationNamespace . '\\' . $migrationName);
 
         $this->runMigrateControllerAction('create', [$migrationName], $config);
         $this->assertSame(ExitCode::OK, $this->getExitCode());

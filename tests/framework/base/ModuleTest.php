@@ -191,27 +191,27 @@ class ModuleTest extends TestCase
             'other' => $otherController,
         ];
 
-        list($controller, $action) = $module->createController('base');
+        [$controller, $action] = $module->createController('base');
         $this->assertSame('', $action);
         $this->assertSame('app/base/default', $controller->uniqueId);
 
-        list($controller, $action) = $module->createController('base/default');
+        [$controller, $action] = $module->createController('base/default');
         $this->assertSame('', $action);
         $this->assertSame('app/base/default', $controller->uniqueId);
 
-        list($controller, $action) = $module->createController('base/other');
+        [$controller, $action] = $module->createController('base/other');
         $this->assertSame('', $action);
         $this->assertSame('app/base/other', $controller->uniqueId);
 
-        list($controller, $action) = $module->createController('base/default/index');
+        [$controller, $action] = $module->createController('base/default/index');
         $this->assertSame('index', $action);
         $this->assertSame('app/base/default', $controller->uniqueId);
 
-        list($controller, $action) = $module->createController('base/other/index');
+        [$controller, $action] = $module->createController('base/other/index');
         $this->assertSame('index', $action);
         $this->assertSame('app/base/other', $controller->uniqueId);
 
-        list($controller, $action) = $module->createController('base/other/someaction');
+        [$controller, $action] = $module->createController('base/other/someaction');
         $this->assertSame('someaction', $action);
         $this->assertSame('app/base/other', $controller->uniqueId);
 

@@ -155,7 +155,7 @@ class Query extends Component implements QueryInterface, ExpressionInterface
         if ($db === null) {
             $db = Yii::$app->getDb();
         }
-        list($sql, $params) = $db->getQueryBuilder()->build($this);
+        [$sql, $params] = $db->getQueryBuilder()->build($this);
 
         $command = $db->createCommand($sql, $params);
         $this->setCommandCache($command);
@@ -578,7 +578,7 @@ $
 PATTERN;
                 if (preg_match($pattern, $tableName, $matches)) {
                     if (isset($matches[2])) {
-                        list(, $tableName, $alias) = $matches;
+                        [, $tableName, $alias] = $matches;
                     } else {
                         $tableName = $alias = $matches[1];
                     }

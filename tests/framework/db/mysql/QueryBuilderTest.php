@@ -197,7 +197,7 @@ class QueryBuilderTest extends \yiiunit\framework\db\QueryBuilderTest
         $query = (new Query())->params([':qp1' => 10])->select([new JsonExpression([2])])
             ->groupBy([new Expression('price / :qp1')]);
 
-        list($sql, $params) = $this->getQueryBuilder()->build($query);
+        [$sql, $params] = $this->getQueryBuilder()->build($query);
         $this->assertSame('SELECT :qp2 GROUP BY price / :qp1', $sql);
         $this->assertSame([':qp1' => 10, ':qp2' => '[2]'], $params);
     }
@@ -217,7 +217,7 @@ class QueryBuilderTest extends \yiiunit\framework\db\QueryBuilderTest
         $query = (new Query())->params([':qp1' => 10])->groupBy([new Expression('price / :qp1')])
             ->having(['>', 'COUNT(*)', 1])->orderBy([new JsonExpression([2])]);
 
-        list($sql, $params) = $this->getQueryBuilder()->build($query);
+        [$sql, $params] = $this->getQueryBuilder()->build($query);
         $this->assertStringContainsString('HAVING COUNT(*) > :qp2 ORDER BY :qp3', $sql);
         $this->assertSame([':qp1' => 10, ':qp2' => 1, ':qp3' => '[2]'], $params);
     }

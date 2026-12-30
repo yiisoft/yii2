@@ -35,7 +35,7 @@ class QueryExpressionBuilder implements ExpressionBuilderInterface
             return '(' . $expression->sql . ')';
         }
 
-        list($sql, $params) = $this->queryBuilder->build($expression, $params);
+        [$sql, $params] = $this->queryBuilder->build($expression, $params);
 
         return "($sql)";
     }

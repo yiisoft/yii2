@@ -162,7 +162,7 @@ class ActiveQuery extends Query implements ActiveQueryInterface
         }
 
         if (empty($this->select) && !empty($this->join)) {
-            list(, $alias) = $this->getTableNameAndAlias();
+            [, $alias] = $this->getTableNameAndAlias();
             $this->select = ["$alias.*"];
         }
 
@@ -180,7 +180,7 @@ class ActiveQuery extends Query implements ActiveQueryInterface
             } elseif (is_array($this->via)) {
                 // via relation
                 /** @var self<ActiveRecord|array<string, mixed>> $viaQuery */
-                list($viaName, $viaQuery, $viaCallableUsed) = $this->via;
+                [$viaName, $viaQuery, $viaCallableUsed] = $this->via;
                 if ($viaQuery->multiple) {
                     if ($viaCallableUsed) {
                         $viaModels = $viaQuery->all();
@@ -335,7 +335,7 @@ class ActiveQuery extends Query implements ActiveQueryInterface
         }
 
         if ($this->sql === null) {
-            list($sql, $params) = $db->getQueryBuilder()->build($this);
+            [$sql, $params] = $db->getQueryBuilder()->build($this);
         } else {
             $sql = $this->sql;
             $params = $this->params;
@@ -438,7 +438,7 @@ class ActiveQuery extends Query implements ActiveQueryInterface
 
             if (preg_match('/^(.*?)(?:\s+AS\s+|\s+)(\w+)$/i', $name, $matches)) {
                 // relation is defined with an alias, adjust callback to apply alias
-                list(, $relation, $alias) = $matches;
+                [, $relation, $alias] = $matches;
                 $name = $relation;
                 $callback = function ($query) use ($callback, $alias) {
                     /** @var self<ActiveRecord|array<string, mixed>> $query */
@@ -468,7 +468,7 @@ class ActiveQuery extends Query implements ActiveQueryInterface
         $modelClass = $this->modelClass;
         $model = $modelClass::instance();
         foreach ($this->joinWith as $config) {
-            list($with, $eagerLoading, $joinType) = $config;
+            [$with, $eagerLoading, $joinType] = $config;
             $this->joinWithRelations($model, $with, $joinType);
 
             if (is_array($eagerLoading)) {
@@ -648,8 +648,8 @@ class ActiveQuery extends Query implements ActiveQueryInterface
             return;
         }
 
-        list($parentTable, $parentAlias) = $parent->getTableNameAndAlias();
-        list($childTable, $childAlias) = $child->getTableNameAndAlias();
+        [$parentTable, $parentAlias] = $parent->getTableNameAndAlias();
+        [$childTable, $childAlias] = $child->getTableNameAndAlias();
 
         if (!empty($child->link)) {
             if (strpos($parentAlias, '{{') === false) {
@@ -824,7 +824,7 @@ class ActiveQuery extends Query implements ActiveQueryInterface
     public function alias($alias)
     {
         if (empty($this->from) || count($this->from) < 2) {
-            list($tableName) = $this->getTableNameAndAlias();
+            [$tableName] = $this->getTableNameAndAlias();
             $this->from = [$alias => $tableName];
         } else {
             $tableName = $this->getPrimaryTableName();

@@ -1473,7 +1473,7 @@ class RequestTest extends TestCase
     public function testHttpAuthCredentialsFromServerSuperglobal(): void
     {
         $original = $_SERVER;
-        list($user, $pw) = ['foo', 'bar'];
+        [$user, $pw] = ['foo', 'bar'];
         $_SERVER['PHP_AUTH_USER'] = $user;
         $_SERVER['PHP_AUTH_PW'] = $pw;
 

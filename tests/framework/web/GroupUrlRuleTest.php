@@ -30,10 +30,10 @@ class GroupUrlRuleTest extends TestCase
         $manager = new UrlManager(['cache' => null]);
         $suites = $this->getTestsForCreateUrl();
         foreach ($suites as $i => $suite) {
-            list($name, $config, $tests) = $suite;
+            [$name, $config, $tests] = $suite;
             $rule = new GroupUrlRule($config);
             foreach ($tests as $j => $test) {
-                list($route, $params, $expected, $status) = $test;
+                [$route, $params, $expected, $status] = $test;
                 $url = $rule->createUrl($manager, $route, $params);
                 $this->assertEquals($expected, $url, "Test#$i-$j: $name");
                 $this->assertSame($status, $rule->getCreateUrlStatus(), "Test#$i-$j: $name");
@@ -47,7 +47,7 @@ class GroupUrlRuleTest extends TestCase
         $request = new Request(['hostInfo' => 'http://en.example.com']);
         $suites = $this->getTestsForParseRequest();
         foreach ($suites as $i => $suite) {
-            list($name, $config, $tests) = $suite;
+            [$name, $config, $tests] = $suite;
             $rule = new GroupUrlRule($config);
             foreach ($tests as $j => $test) {
                 $request->pathInfo = $test[0];
