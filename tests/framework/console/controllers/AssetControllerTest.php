@@ -103,7 +103,7 @@ class AssetControllerTest extends TestCase
 
     /**
      * Creates test compress config.
-     * @param array[] $bundles asset bundles config.
+     * @param string[] $bundles names of the asset bundles to be compressed.
      * @param array $config additional config.
      * @return array config array.
      */
@@ -135,7 +135,7 @@ class AssetControllerTest extends TestCase
     /**
      * Creates test compress config file.
      * @param string $fileName output file name.
-     * @param array[] $bundles asset bundles config.
+     * @param string[] $bundles names of the asset bundles to be compressed.
      * @param array $config additional config parameters.
      * @throws Exception on failure.
      */
@@ -568,11 +568,6 @@ EOL;
 
     /**
      * @dataProvider adjustCssUrlDataProvider
-     *
-     * @param $cssContent
-     * @param $inputFilePath
-     * @param $outputFilePath
-     * @param $expectedCssContent
      */
     public function testAdjustCssUrl($cssContent, $inputFilePath, $outputFilePath, $expectedCssContent): void
     {
@@ -764,6 +759,8 @@ EOL;
 
 /**
  * Mock class for [[\yii\console\controllers\AssetController]].
+ *
+ * @extends AssetController<Module>
  */
 class AssetControllerMock extends AssetController
 {

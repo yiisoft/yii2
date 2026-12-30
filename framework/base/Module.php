@@ -553,7 +553,7 @@ class Module extends ServiceLocator
     {
         $parts = $this->createController($route);
         if (is_array($parts)) {
-            list($controller, $actionID) = $parts;
+            [$controller, $actionID] = $parts;
             $oldController = Yii::$app->controller;
             Yii::$app->controller = $controller;
             $result = $controller->runAction($actionID, $params);
@@ -606,7 +606,7 @@ class Module extends ServiceLocator
         }
 
         if (strpos($route, '/') !== false) {
-            list($id, $route) = explode('/', $route, 2);
+            [$id, $route] = explode('/', $route, 2);
         } else {
             $id = $route;
             $route = '';
@@ -694,7 +694,7 @@ class Module extends ServiceLocator
      */
     private function isIncorrectClassNameOrPrefix($className, $prefix)
     {
-        if (!preg_match('%^[a-z][a-z0-9\\-_]*$%', $className)) {
+        if (!preg_match('%^[a-z][a-z0-9_]*(?:-[a-z][a-z0-9_]*)*$%', $className)) {
             return true;
         }
         if ($prefix !== '' && !preg_match('%^[a-z0-9_/]+$%i', $prefix)) {

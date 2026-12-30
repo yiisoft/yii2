@@ -39,7 +39,7 @@ use yii\console\Application as ConsoleApplication;
  * @author Qiang Xue <qiang.xue@gmail.com>
  * @since 2.0
  *
- * @template T of ConsoleApplication = ConsoleApplication
+ * @template T of Module = ConsoleApplication
  * @extends Controller<T>
  */
 class HelpController extends Controller
@@ -62,7 +62,7 @@ class HelpController extends Controller
                 throw new Exception("No help for unknown command \"$name\".");
             }
 
-            list($controller, $actionID) = $result;
+            [$controller, $actionID] = $result;
 
             $actions = $this->getActions($controller);
             if ($actionID !== '' || count($actions) === 1 && $actions[0] === $controller->defaultAction) {
@@ -86,7 +86,7 @@ class HelpController extends Controller
     {
         foreach ($this->getCommandDescriptions() as $command => $description) {
             $result = Yii::$app->createController($command);
-            list($controller, $actionID) = $result;
+            [$controller, $actionID] = $result;
             $actions = $this->getActions($controller);
             $prefix = $controller->getUniqueId();
             if ($controller->createAction($controller->defaultAction) !== null) {
@@ -113,7 +113,7 @@ class HelpController extends Controller
             return;
         }
 
-        list($controller, $actionID) = $result;
+        [$controller, $actionID] = $result;
         $action = $controller->createAction($actionID);
         if ($action === null) {
             return;
@@ -145,7 +145,7 @@ class HelpController extends Controller
             return;
         }
 
-        list($controller, $actionID) = $result;
+        [$controller, $actionID] = $result;
         $action = $controller->createAction($actionID);
         if ($action === null) {
             return;
@@ -182,7 +182,7 @@ class HelpController extends Controller
             if ($result === false || !$result[0] instanceof Controller) {
                 return false;
             }
-            list($controller, $actionID) = $result;
+            [$controller, $actionID] = $result;
             $actions = $this->getActions($controller);
             return $actions !== [];
         });
@@ -198,7 +198,7 @@ class HelpController extends Controller
         foreach ($this->getCommands() as $command) {
             $result = Yii::$app->createController($command);
             /** @var Controller<Application> $controller */
-            list($controller, $actionID) = $result;
+            [$controller, $actionID] = $result;
             $descriptions[$command] = $controller->getHelpSummary();
         }
 
@@ -306,7 +306,7 @@ class HelpController extends Controller
         $maxLength = 0;
         foreach ($commands as $command => $description) {
             $result = Yii::$app->createController($command);
-            list($controller, $actionID) = $result;
+            [$controller, $actionID] = $result;
             $actions = $this->getActions($controller);
             $prefix = $controller->getUniqueId();
             foreach ($actions as $action) {
@@ -320,7 +320,7 @@ class HelpController extends Controller
         foreach ($commands as $command => $description) {
             $result = Yii::$app->createController($command);
             /** @var Controller<Application> $controller */
-            list($controller, $actionID) = $result;
+            [$controller, $actionID] = $result;
             $actions = $this->getActions($controller);
             $this->stdout('- ' . $this->ansiFormat($command, Console::FG_YELLOW));
             $this->stdout(str_repeat(' ', $maxLength + 4 - strlen($command)));

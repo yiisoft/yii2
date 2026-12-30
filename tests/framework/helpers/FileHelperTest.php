@@ -594,6 +594,48 @@ class FileHelperTest extends TestCase
     }
 
     /**
+     * @dataProvider dataProviderFindFilesWithZeroSuffix
+     *
+     * @param string[] $expected
+     */
+    public function testFindFilesWithZeroSuffix(array $options, array $expected): void
+    {
+        $this->createFileStructure([
+            'api' => [
+                'v1' => ['index.php' => ''],
+                'v10' => ['index.php' => ''],
+            ],
+            'logs' => ['app.log.1' => '', 'app.log.10' => ''],
+        ]);
+
+        $files = array_map(
+            fn (string $path): string => str_replace(DIRECTORY_SEPARATOR, '/', substr($path, strlen($this->testFilePath) + 1)),
+            FileHelper::findFiles($this->testFilePath, $options)
+        );
+        sort($files);
+
+        $this->assertSame($expected, $files);
+    }
+
+    public static function dataProviderFindFilesWithZeroSuffix(): array
+    {
+        return [
+            'exclude directory' => [
+                ['except' => ['/api/v1/', '/logs/']],
+                ['api/v10/index.php'],
+            ],
+            'exclude file' => [
+                ['except' => ['/logs/app.log.1', '/api/']],
+                ['logs/app.log.10'],
+            ],
+            'only file' => [
+                ['only' => ['/logs/app.log.1']],
+                ['logs/app.log.1'],
+            ],
+        ];
+    }
+
+    /**
      * @depends testFindFiles
      */
     public function testFindFilesExclude(): void
@@ -879,7 +921,7 @@ class FileHelperTest extends TestCase
      */
     public function testCopyDirectoryEmptyDirectories(): void
     {
-        list($basePath, $srcDirName) = $this->setupCopyEmptyDirectoriesTest();
+        [$basePath, $srcDirName] = $this->setupCopyEmptyDirectoriesTest();
 
         // copy with empty directories
         $dstDirName = $basePath . DIRECTORY_SEPARATOR . 'test_empty_dst_dir';
@@ -904,7 +946,7 @@ class FileHelperTest extends TestCase
      */
     public function testCopyDirectoryNoEmptyDirectories(): void
     {
-        list($basePath, $srcDirName) = $this->setupCopyEmptyDirectoriesTest();
+        [$basePath, $srcDirName] = $this->setupCopyEmptyDirectoriesTest();
 
         // copy without empty directories
         $dstDirName = $basePath . DIRECTORY_SEPARATOR . 'test_empty_dst_dir2';
@@ -1281,7 +1323,6 @@ class FileHelperTest extends TestCase
      * @dataProvider getExtensionsByMimeTypeProvider
      * @param string $mimeType
      * @param array $extensions
-     * @return void
      */
     public function testGetExtensionsByMimeType($mimeType, $extensions): void
     {
@@ -1328,7 +1369,6 @@ class FileHelperTest extends TestCase
      * @param string $mimeType
      * @param bool $preferShort
      * @param array $extension
-     * @return void
      */
     public function testGetExtensionByMimeType($mimeType, $preferShort, $extension): void
     {

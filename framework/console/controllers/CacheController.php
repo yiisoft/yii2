@@ -9,6 +9,7 @@
 namespace yii\console\controllers;
 
 use Yii;
+use yii\base\Module;
 use yii\caching\ApcCache;
 use yii\caching\CacheInterface;
 use yii\console\Application;
@@ -46,7 +47,7 @@ use yii\helpers\Console;
  * @author Mark Jebri <mark.github@yandex.ru>
  * @since 2.0
  *
- * @template T of Application = Application
+ * @template T of Module = Application
  * @extends Controller<T>
  */
 class CacheController extends Controller
@@ -291,13 +292,13 @@ class CacheController extends Controller
     }
 
     /**
-     * Checks if given class is a Cache class.
-     * @param string $className class name.
+     * Checks if given class or object is a Cache class.
+     * @param object|string $objectOrClass object or class name.
      * @return bool
      */
-    private function isCacheClass($className)
+    private function isCacheClass($objectOrClass)
     {
-        return is_subclass_of($className, 'yii\caching\CacheInterface') || $className === 'yii\caching\CacheInterface';
+        return is_subclass_of($objectOrClass, 'yii\caching\CacheInterface') || $objectOrClass === 'yii\caching\CacheInterface';
     }
 
     /**

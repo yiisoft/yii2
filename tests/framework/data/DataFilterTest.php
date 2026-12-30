@@ -57,6 +57,7 @@ class DataFilterTest extends TestCase
         $this->assertTrue($model instanceof DynamicModel);
 
         $this->expectException('yii\base\InvalidConfigException');
+        // @phpstan-ignore argument.type (We intentionally pass an invalid value here to test its processing)
         $builder->setSearchModel(new stdClass());
     }
 

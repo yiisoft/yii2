@@ -495,7 +495,7 @@ class QueryBuilder extends \yii\db\QueryBuilder
 
         $version2005orLater = version_compare($this->db->getSchema()->getServerVersion(), '9', '>=');
 
-        list($names, $placeholders, $values, $params) = $this->prepareInsertValues($table, $columns, $params);
+        [$names, $placeholders, $values, $params] = $this->prepareInsertValues($table, $columns, $params);
         $cols = [];
         $outputColumns = [];
         if ($version2005orLater) {
@@ -547,7 +547,7 @@ class QueryBuilder extends \yii\db\QueryBuilder
     {
         $insertColumns = $this->normalizeTableRowData($table, $insertColumns, $params);
 
-        list($uniqueNames, $insertNames, $updateNames) = $this->prepareUpsertColumns($table, $insertColumns, $updateColumns, $constraints);
+        [$uniqueNames, $insertNames, $updateNames] = $this->prepareUpsertColumns($table, $insertColumns, $updateColumns, $constraints);
         if (empty($uniqueNames)) {
             return $this->insert($table, $insertColumns, $params);
         }
@@ -567,7 +567,7 @@ class QueryBuilder extends \yii\db\QueryBuilder
             $onCondition[] = $constraintCondition;
         }
         $on = $this->buildCondition($onCondition, $params);
-        list(, $placeholders, $values, $params) = $this->prepareInsertValues($table, $insertColumns, $params);
+        [, $placeholders, $values, $params] = $this->prepareInsertValues($table, $insertColumns, $params);
 
         /**
          * Fix number of select query params for old MSSQL version that does not support offset correctly.
@@ -607,7 +607,7 @@ class QueryBuilder extends \yii\db\QueryBuilder
         }
         $updateColumns = $this->normalizeTableRowData($table, $updateColumns, $params);
 
-        list($updates, $params) = $this->prepareUpdateSets($table, $updateColumns, $params);
+        [$updates, $params] = $this->prepareUpdateSets($table, $updateColumns, $params);
         $updateSql = 'UPDATE SET ' . implode(', ', $updates);
         return "$mergeSql WHEN MATCHED THEN $updateSql WHEN NOT MATCHED THEN $insertSql;";
     }

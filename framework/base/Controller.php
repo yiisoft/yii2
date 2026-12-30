@@ -131,7 +131,7 @@ class Controller extends Component implements ViewContextInterface
      *
      * [[\Yii::createObject()]] will be used later to create the requested action
      * using the configuration provided here.
-     * @return array<array-key, class-string|array{class: class-string, ...}>
+     * @return array<array-key, class-string|array{class?: class-string, __class?: class-string, ...}>
      */
     public function actions()
     {
@@ -259,7 +259,7 @@ class Controller extends Component implements ViewContextInterface
             return Yii::createObject($actionMap[$id], [$id, $this]);
         }
 
-        if (preg_match('/^(?:[a-z0-9_]+-)*[a-z0-9_]+$/', $id)) {
+        if (preg_match('/^[a-z0-9_]+(?:-[a-z][a-z0-9_]*)*$/', $id)) {
             $methodName = 'action' . str_replace(' ', '', ucwords(str_replace('-', ' ', $id)));
             if (method_exists($this, $methodName)) {
                 $method = new \ReflectionMethod($this, $methodName);

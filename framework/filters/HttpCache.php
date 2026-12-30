@@ -17,6 +17,9 @@ use yii\base\Component;
  *
  * It is an action filter that can be added to a controller and handles the `beforeAction` event.
  *
+ * The filter works only for `GET` and `HEAD` requests, and only if [[lastModified]] or [[etagSeed]] is set.
+ * Otherwise it sends no cache-related headers, including the `Cache-Control` header ([[cacheControlHeader]]).
+ *
  * To use HttpCache, declare it in the `behaviors()` method of your controller class.
  * In the following example the filter will be applied to the `index` action and
  * the Last-Modified header will contain the date of the last update to the user table in the database.
@@ -91,6 +94,10 @@ class HttpCache extends ActionFilter
     public $params;
     /**
      * @var string|null the value of the `Cache-Control` HTTP header. If null, the header will not be sent.
+     *
+     * The header is sent only if [[lastModified]] or [[etagSeed]] is set (for `GET` and `HEAD` requests).
+     * To send only a `Cache-Control` header, without `Last-Modified` and `ETag`, set it on the response instead,
+     * e.g. `Yii::$app->response->headers->set('Cache-Control', 'private, max-age=60')`.
      * @see https://datatracker.ietf.org/doc/html/rfc2616#section-14.9
      */
     public $cacheControlHeader = 'public, max-age=3600';

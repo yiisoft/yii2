@@ -123,6 +123,7 @@ return [
     '{delta, plural, =1{a second} other{# seconds}} ago' => '{delta, plural, =1{წამის} one{# წამის} few{# წამის} many{# წამის} other{# წამის}} უკან',
     '{delta, plural, =1{a year} other{# years}} ago' => '{delta, plural, =1{წლის} one{# წლის} few{# წლის} many{# წლის} other{# წლის}} უკან',
     '{delta, plural, =1{an hour} other{# hours}} ago' => '{delta, plural, =1{საათის} one{# საათის} few{# საათის} many{# საათის} other{# საათის}} უკან',
+    '{file} appears to be corrupted. Please check if the file extension is correct.' => '',
     '{nFormatted} B' => '{nFormatted} ბ',
     '{nFormatted} GB' => '{nFormatted} გბ',
     '{nFormatted} GiB' => '{nFormatted} გიბ',

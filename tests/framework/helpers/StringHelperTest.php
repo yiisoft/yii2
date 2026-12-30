@@ -287,8 +287,6 @@ class StringHelperTest extends TestCase
 
     /**
      * @dataProvider base64UrlEncodedStringsProvider
-     * @param $input
-     * @param $base64UrlEncoded
      */
     public function testBase64UrlEncode($input, $base64UrlEncoded): void
     {
@@ -298,8 +296,6 @@ class StringHelperTest extends TestCase
 
     /**
      * @dataProvider base64UrlEncodedStringsProvider
-     * @param $output
-     * @param $base64UrlEncoded
      */
     public function testBase64UrlDecode($output, $base64UrlEncoded): void
     {
@@ -498,6 +494,7 @@ class StringHelperTest extends TestCase
         $this->assertSame('1234****90', StringHelper::mask('1234567890', -6, 4));
 
         // type-related edge case
+        // @phpstan-ignore argument.type (We intentionally pass an invalid value here to test its processing)
         $this->assertSame('1234****90', StringHelper::mask(1234567890, -6, 4));
 
         // Multibyte characters

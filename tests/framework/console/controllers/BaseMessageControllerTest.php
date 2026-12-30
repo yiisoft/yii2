@@ -765,6 +765,9 @@ abstract class BaseMessageControllerTest extends TestCase
     }
 }
 
+/**
+ * @extends MessageController<Module>
+ */
 class MessageControllerMock extends MessageController
 {
     use StdOutBufferControllerTrait;

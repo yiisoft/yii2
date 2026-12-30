@@ -11,7 +11,7 @@ declare(strict_types=1);
 namespace yiiunit\framework\validators;
 
 use stdClass;
-use yii\base\View;
+use yii\web\View;
 use yii\base\DynamicModel;
 use yii\validators\BooleanValidator;
 use yii\validators\InlineValidator;
@@ -384,13 +384,16 @@ class ValidatorTest extends TestCase
     public function testScalarAttributeNames(): void
     {
         $model = new DynamicModel();
+        // @phpstan-ignore argument.type (We intentionally use an integer attribute name here to test its processing)
         $model->defineAttribute(1);
         $model->addRule([1], SafeValidator::class);
 
         $this->assertNull($model->{1});
+        // @phpstan-ignore argument.type (We intentionally use an integer attribute name here to test its processing)
         $this->assertTrue($model->validate([1]));
 
         $validator = SafeValidator::createValidator('safe', $model, [1]);
+        // @phpstan-ignore argument.type (We intentionally use an integer attribute name here to test its processing)
         $this->assertSame([1], $validator->getValidationAttributes(1));
     }
 
@@ -408,8 +411,7 @@ class ValidatorTest extends TestCase
 
         $validator->validateAttribute($model, 'attr');
 
-        // TODO: fix the ignore after switching to level 4.
-        // phpstan-ignore method.impossibleType (The closure is bound to the validated model)
+        // @phpstan-ignore method.impossibleType (The closure is bound to the validated model)
         $this->assertSame(
             $model,
             $boundModel,
@@ -437,8 +439,7 @@ class ValidatorTest extends TestCase
             'Closure result must be returned verbatim.',
         );
 
-        // TODO: fix the ignore after switching to level 4.
-        // phpstan-ignore method.impossibleType (The closure is bound to the validated model)
+        // @phpstan-ignore method.impossibleType (The closure is bound to the validated model)
         $this->assertSame(
             $model,
             $boundModel,

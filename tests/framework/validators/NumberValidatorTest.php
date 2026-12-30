@@ -718,4 +718,13 @@ class NumberValidatorTest extends TestCase
             'Only the element below `min` must be reported.',
         );
     }
+
+    public function testValidateValueRejectsTrailingNewline(): void
+    {
+        $validator = new NumberValidator();
+        $integerValidator = new NumberValidator(['integerOnly' => true]);
+
+        $this->assertFalse($validator->validate("5.5\n"));
+        $this->assertFalse($integerValidator->validate("5\n"));
+    }
 }

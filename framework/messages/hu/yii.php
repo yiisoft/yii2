@@ -123,6 +123,7 @@ return [
     '{delta, plural, =1{a second} other{# seconds}} ago' => '{delta} másodperccel ezelőtt',
     '{delta, plural, =1{a year} other{# years}} ago' => '{delta} évvel ezelőtt',
     '{delta, plural, =1{an hour} other{# hours}} ago' => '{delta} órával ezelőtt',
+    '{file} appears to be corrupted. Please check if the file extension is correct.' => '',
     '{nFormatted} B' => '{nFormatted} B',
     '{nFormatted} GB' => '{nFormatted} GB',
     '{nFormatted} GiB' => '',

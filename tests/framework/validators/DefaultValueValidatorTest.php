@@ -8,8 +8,8 @@
 
 namespace yiiunit\framework\validators;
 
-use stdclass;
 use yii\base\DynamicModel;
+use yii\base\Model;
 use yii\validators\DefaultValueValidator;
 use yiiunit\TestCase;
 
@@ -30,10 +30,11 @@ class DefaultValueValidatorTest extends TestCase
     {
         $val = new DefaultValueValidator();
         $val->value = 'test_value';
-        $obj = new stdclass();
-        $obj->attrA = 'attrA';
-        $obj->attrB = null;
-        $obj->attrC = '';
+        $obj = new class() extends Model {
+            public $attrA = 'attrA';
+            public $attrB;
+            public $attrC = '';
+        };
         // original values to chek which attritubes where modified
         $objB = clone $obj;
         $val->validateAttribute($obj, 'attrB');
@@ -54,9 +55,10 @@ class DefaultValueValidatorTest extends TestCase
         $val->value = function ($model, $attribute) {
             return $attribute . '_default';
         };
-        $obj = new stdclass();
-        $obj->attrA = null;
-        $obj->attrB = 'existing';
+        $obj = new class() extends Model {
+            public $attrA;
+            public $attrB = 'existing';
+        };
         $val->validateAttribute($obj, 'attrA');
         $this->assertSame('attrA_default', $obj->attrA);
         $val->validateAttribute($obj, 'attrB');

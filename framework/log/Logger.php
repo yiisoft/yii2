@@ -106,7 +106,7 @@ class Logger extends Component
      */
     public $traceLevel = 0;
     /**
-     * @var Dispatcher the message dispatcher.
+     * @var Dispatcher|null the message dispatcher.
      */
     public $dispatcher;
     /**
@@ -331,7 +331,7 @@ class Logger extends Component
         $stack = [];
 
         foreach ($messages as $i => $log) {
-            list($token, $level, $category, $timestamp, $traces) = $log;
+            [$token, $level, $category, $timestamp, $traces] = $log;
             $memory = isset($log[5]) ? $log[5] : 0;
             $log[6] = $i;
             $hash = md5(json_encode($token));

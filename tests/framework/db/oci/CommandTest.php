@@ -57,8 +57,6 @@ class CommandTest extends \yiiunit\framework\db\CommandTest
 
     /**
      * Testing the "ORA-01461: can bind a LONG value only for insert into a LONG column"
-     *
-     * @return void
      */
     public function testCLOBStringInsertion(): void
     {
@@ -249,7 +247,7 @@ class CommandTest extends \yiiunit\framework\db\CommandTest
      */
     public function testBatchInsertDataTypesLocale(): void
     {
-        $locale = setlocale(LC_NUMERIC, 0);
+        $locale = setlocale(LC_NUMERIC, '0');
         if (false === $locale) {
             $this->markTestSkipped('Your platform does not support locales.');
         }

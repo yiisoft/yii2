@@ -742,7 +742,7 @@ class Controller extends BaseController
 
     /**
      * Parses the comment block into tags.
-     * @param \ReflectionClass<object>|\ReflectionProperty|\ReflectionFunctionAbstract $reflection the comment block
+     * @param \ReflectionClass<covariant object>|\ReflectionProperty|\ReflectionFunctionAbstract $reflection the comment block
      * @return array the parsed tags
      */
     protected function parseDocCommentTags($reflection)
@@ -770,11 +770,8 @@ class Controller extends BaseController
     /**
      * Returns the first line of docblock.
      *
-     * @param \ReflectionClass<static>|\ReflectionProperty|\ReflectionFunctionAbstract $reflection
+     * @param \ReflectionClass<covariant object>|\ReflectionProperty|\ReflectionFunctionAbstract $reflection
      * @return string
-     *
-     * @phpstan-param \ReflectionClass<static>|\ReflectionProperty|\ReflectionFunctionAbstract $reflection
-     * @psalm-param \ReflectionClass<self>|\ReflectionProperty|\ReflectionFunctionAbstract $reflection
      */
     protected function parseDocCommentSummary($reflection)
     {
@@ -789,11 +786,8 @@ class Controller extends BaseController
     /**
      * Returns full description from the docblock.
      *
-     * @param \ReflectionClass<static>|\ReflectionProperty|\ReflectionFunctionAbstract $reflection
+     * @param \ReflectionClass<covariant object>|\ReflectionProperty|\ReflectionFunctionAbstract $reflection
      * @return string
-     *
-     * @phpstan-param \ReflectionClass<static>|\ReflectionProperty|\ReflectionFunctionAbstract $reflection
-     * @psalm-param \ReflectionClass<self>|\ReflectionProperty|\ReflectionFunctionAbstract $reflection
      */
     protected function parseDocCommentDetail($reflection)
     {

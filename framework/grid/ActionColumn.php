@@ -209,7 +209,7 @@ class ActionColumn extends Column
      * Creates a URL for the given action and model.
      * This method is called for each button and each row.
      * @param string $action the button name (or action ID)
-     * @param \yii\db\ActiveRecordInterface $model the data model
+     * @param mixed $model the data model, e.g. an array, an object or an active record, depending on the grid's data provider
      * @param mixed $key the key associated with the data model
      * @param int $index the current row index
      * @return string the created URL

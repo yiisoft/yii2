@@ -24,9 +24,6 @@ abstract class ColumnSchemaBuilderTest extends DatabaseTestCase
         return new ColumnSchemaBuilder($type, $length, $this->getConnection());
     }
 
-    /**
-     * @return array
-     */
     public static function typesProvider(): array
     {
         return [

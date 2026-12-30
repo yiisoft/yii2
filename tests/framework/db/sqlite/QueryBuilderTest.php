@@ -156,6 +156,15 @@ class QueryBuilderTest extends \yiiunit\framework\db\QueryBuilderTest
         $this->assertEquals('ALTER TABLE `table_from` RENAME TO `table_to`', $sql);
     }
 
+    public function testUnionOrderByRepeatedParameter(): void
+    {
+        $column = new Expression('id + :n', [':n' => 1]);
+        $member = (new Query())->select('id')->from('item')->orderBy([$column]);
+        $query = (new Query())->select($column)->from('item')->union($member);
+
+        $this->assertEquals([1, 2, 3, 4, 5, 6], $query->column($this->getConnection()));
+    }
+
     /**
      * {@inheritdoc}
      */
@@ -178,7 +187,7 @@ class QueryBuilderTest extends \yiiunit\framework\db\QueryBuilderTest
             ->where(['and', 'w > 0', 'x < 2'])
             ->union($secondQuery)
             ->union($thirdQuery, true);
-        list($actualQuerySql, $queryParams) = $this->getQueryBuilder()->build($query);
+        [$actualQuerySql, $queryParams] = $this->getQueryBuilder()->build($query);
         $this->assertEquals($expectedQuerySql, $actualQuerySql);
         $this->assertEquals([], $queryParams);
     }
@@ -209,7 +218,7 @@ class QueryBuilderTest extends \yiiunit\framework\db\QueryBuilderTest
             ->withQuery($with2Query->union($with3Query), 'a2')
             ->from('a2');
 
-        list($actualQuerySql, $queryParams) = $this->getQueryBuilder()->build($query);
+        [$actualQuerySql, $queryParams] = $this->getQueryBuilder()->build($query);
         $this->assertEquals($expectedQuerySql, $actualQuerySql);
         $this->assertEquals([], $queryParams);
     }

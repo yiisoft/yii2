@@ -82,16 +82,19 @@ Nazwa pola określana jest automatycznie z modelu [[yii\base\Model::formName()|f
 Dla przykładu, nazwą pola dla atrybutu `username` w powyższym przykładzie będzie `LoginForm[username]`. 
 Ta zasada nazewnictwa spowoduje, że tablica wszystkich atrybutów z formularza logowania będzie dostępna w zmiennej `$_POST['LoginForm']` po stronie serwera.
 
-Określanie atrybutów modelu może być wykonane w bardziej wyrafinowany sposób. 
-Dla przykładu, kiedy atrybut będzie potrzebował pobierać tablicę wartości, podczas przesyłania wielu plików lub wybrania wielu pozycji, możesz określić go jako tablicę dodając `[]` do 
-nazwy atrybutu:
+Aby przesłać wiele plików, dodaj `[]` do nazwy atrybutu.
 
 ```php
 // pozwól na przesłanie wielu plików
 echo $form->field($model, 'uploadFile[]')->fileInput(['multiple'=>'multiple']);
+```
 
+W przypadku `checkboxList()` oraz `listBox()` i `dropDownList()` z włączoną opcją `multiple` nie dodawaj `[]` do nazwy atrybutu.
+Te metody automatycznie dodają `[]` do nazwy pola HTML. Jeśli dodasz `[]` do nazwy atrybutu, Yii nie odczyta zapisanych wartości.
+
+```php
 // pozwól na zaznaczenie wielu pozycji
-echo $form->field($model, 'items[]')->checkboxList(['a' => 'Item A', 'b' => 'Item B', 'c' => 'Item C']);
+echo $form->field($model, 'items')->checkboxList(['a' => 'Item A', 'b' => 'Item B', 'c' => 'Item C']);
 ```
 
 Bądź ostrożny podczas nazywania elementów formularza takich jak przyciski wysyłania. 

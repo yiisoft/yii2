@@ -34,6 +34,7 @@ class ConnectionTest extends \yiiunit\framework\db\ConnectionTest
     public function testQuoteValue(): void
     {
         $connection = $this->getConnection(false);
+        // @phpstan-ignore argument.type (We intentionally pass a non-string value here to test that it is returned without change)
         $this->assertEquals(123, $connection->quoteValue(123));
         $this->assertEquals("'string'", $connection->quoteValue('string'));
         $this->assertEquals("'It''s interesting'", $connection->quoteValue("It's interesting"));
@@ -57,7 +58,7 @@ class ConnectionTest extends \yiiunit\framework\db\ConnectionTest
         $counts = [[0, 2], [1, 2], [2, 2]];
 
         foreach ($counts as $count) {
-            list($masterCount, $slaveCount) = $count;
+            [$masterCount, $slaveCount] = $count;
 
             $db = $this->prepareMasterSlave($masterCount, $slaveCount);
 

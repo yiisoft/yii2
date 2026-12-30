@@ -236,22 +236,24 @@ class QueryBuilder extends \yii\base\BaseObject
             $this->buildFrom($query->from, $params),
             $this->buildJoin($query->join, $params),
             $this->buildWhere($query->where, $params),
-            $this->buildGroupBy($query->groupBy),
-            $this->buildHaving($query->having, $params),
         ];
+        $groupBy = $this->prepareColumnExpressions($query->groupBy, $params);
+        $clauses[] = $this->buildGroupBy($groupBy);
+        $clauses[] = $this->buildHaving($query->having, $params);
 
         $sql = implode($this->separator, array_filter($clauses));
-        $sql = $this->buildOrderByAndLimit($sql, $query->orderBy, $query->limit, $query->offset);
+        $orderBy = $this->prepareColumnExpressions($query->orderBy, $params);
+        $sql = $this->buildOrderByAndLimit($sql, $orderBy, $query->limit, $query->offset);
 
-        if (!empty($query->orderBy)) {
-            foreach ($query->orderBy as $expression) {
+        if (!empty($orderBy)) {
+            foreach ($orderBy as $expression) {
                 if ($expression instanceof ExpressionInterface) {
                     $this->buildExpression($expression, $params);
                 }
             }
         }
-        if (!empty($query->groupBy)) {
-            foreach ($query->groupBy as $expression) {
+        if (!empty($groupBy)) {
+            foreach ($groupBy as $expression) {
                 if ($expression instanceof ExpressionInterface) {
                     $this->buildExpression($expression, $params);
                 }
@@ -269,6 +271,26 @@ class QueryBuilder extends \yii\base\BaseObject
         }
 
         return [$sql, $params];
+    }
+
+    /**
+     * Resolves subqueries and bound values before the driver formats the clause.
+     * Expressions and conditions keep their original binding order after HAVING.
+     * @param array|null $columns
+     * @param array $params query parameters
+     * @return array|null the columns with their expressions resolved
+     * @since 2.0.56
+     */
+    protected function prepareColumnExpressions($columns, &$params)
+    {
+        foreach ($columns ?? [] as $key => $column) {
+            if ($column instanceof Query || $column instanceof PdoValue
+                || $column instanceof JsonExpression || $column instanceof ArrayExpression) {
+                $columns[$key] = new Expression($this->buildExpression($column, $params));
+            }
+        }
+
+        return $columns;
     }
 
     /**
@@ -295,7 +317,6 @@ class QueryBuilder extends \yii\base\BaseObject
      * Gets object of [[ExpressionBuilderInterface]] that is suitable for $expression.
      * Uses [[expressionBuilders]] array to find a suitable builder class.
      *
-     * @param ExpressionInterface $expression
      * @return ExpressionBuilderInterface
      * @throws InvalidArgumentException when $expression building is not supported by this QueryBuilder.
      * @since 2.0.14
@@ -352,7 +373,7 @@ class QueryBuilder extends \yii\base\BaseObject
      */
     public function insert($table, $columns, &$params)
     {
-        list($names, $placeholders, $values, $params) = $this->prepareInsertValues($table, $columns, $params);
+        [$names, $placeholders, $values, $params] = $this->prepareInsertValues($table, $columns, $params);
         return 'INSERT INTO ' . $this->db->quoteTableName($table)
             . (!empty($names) ? ' (' . implode(', ', $names) . ')' : '')
             . (!empty($placeholders) ? ' VALUES (' . implode(', ', $placeholders) . ')' : $values);
@@ -378,7 +399,7 @@ class QueryBuilder extends \yii\base\BaseObject
         $placeholders = [];
         $values = ' DEFAULT VALUES';
         if ($columns instanceof Query) {
-            list($names, $values, $params) = $this->prepareInsertSelectSubQuery($columns, $schema, $params);
+            [$names, $values, $params] = $this->prepareInsertSelectSubQuery($columns, $schema, $params);
         } else {
             foreach ($columns as $name => $value) {
                 $names[] = $schema->quoteColumnName($name);
@@ -387,7 +408,7 @@ class QueryBuilder extends \yii\base\BaseObject
                 if ($value instanceof ExpressionInterface) {
                     $placeholders[] = $this->buildExpression($value, $params);
                 } elseif ($value instanceof \yii\db\Query) {
-                    list($sql, $params) = $this->build($value, $params);
+                    [$sql, $params] = $this->build($value, $params);
                     $placeholders[] = "($sql)";
                 } else {
                     $placeholders[] = $this->bindParam($value, $params);
@@ -414,7 +435,7 @@ class QueryBuilder extends \yii\base\BaseObject
             throw new InvalidArgumentException('Expected select query object with enumerated (named) parameters');
         }
 
-        list($values, $params) = $this->build($columns, $params);
+        [$values, $params] = $this->build($columns, $params);
         $names = [];
         $values = ' ' . $values;
         foreach ($columns->select as $title => $field) {
@@ -549,7 +570,7 @@ class QueryBuilder extends \yii\base\BaseObject
     protected function prepareUpsertColumns($table, $insertColumns, $updateColumns, &$constraints = [])
     {
         if ($insertColumns instanceof Query) {
-            list($insertNames) = $this->prepareInsertSelectSubQuery($insertColumns, $this->db->getSchema());
+            [$insertNames] = $this->prepareInsertSelectSubQuery($insertColumns, $this->db->getSchema());
         } else {
             $insertNames = array_map([$this->db, 'quoteColumnName'], array_keys($insertColumns));
         }
@@ -633,7 +654,7 @@ class QueryBuilder extends \yii\base\BaseObject
      */
     public function update($table, $columns, $condition, &$params)
     {
-        list($lines, $params) = $this->prepareUpdateSets($table, $columns, $params);
+        [$lines, $params] = $this->prepareUpdateSets($table, $columns, $params);
         $sql = 'UPDATE ' . $this->db->quoteTableName($table) . ' SET ' . implode(', ', $lines);
         $where = $this->buildWhere($condition, $params);
         return $where === '' ? $sql : $sql . ' ' . $where;
@@ -1041,7 +1062,7 @@ class QueryBuilder extends \yii\base\BaseObject
      * The sequence will be reset such that the primary key of the next new row inserted
      * will have the specified value or the maximum existing value +1.
      * @param string $tableName the name of the table whose primary key sequence will be reset
-     * @param array|string|null $value the value for the primary key of the next new row inserted. If this is not set,
+     * @param int|string|null $value the value for the primary key of the next new row inserted. If this is not set,
      * the next new row's primary key will have the maximum existing value +1.
      * @return string the SQL statement for resetting sequence
      * @throws NotSupportedException if this is not supported by the underlying DBMS
@@ -1057,7 +1078,7 @@ class QueryBuilder extends \yii\base\BaseObject
      * The sequence is reset such that the primary key of the next new row inserted
      * will have the specified value or the maximum existing value +1.
      * @param string $table the name of the table whose primary key sequence is reset
-     * @param array|string|null $value the value for the primary key of the next new row inserted. If this is not set,
+     * @param int|string|null $value the value for the primary key of the next new row inserted. If this is not set,
      * the next new row's primary key will have the maximum existing value +1.
      * @throws NotSupportedException if this is not supported by the underlying DBMS
      * @since 2.0.16
@@ -1144,7 +1165,7 @@ class QueryBuilder extends \yii\base\BaseObject
     public function createView($viewName, $subQuery)
     {
         if ($subQuery instanceof Query) {
-            list($rawQuery, $params) = $this->build($subQuery);
+            [$rawQuery, $params] = $this->build($subQuery);
             array_walk(
                 $params,
                 function (&$param) {
@@ -1256,7 +1277,7 @@ class QueryBuilder extends \yii\base\BaseObject
                     $columns[$i] = $this->buildExpression($column, $params) . ' AS ' . $this->db->quoteColumnName($i);
                 }
             } elseif ($column instanceof Query) {
-                list($sql, $params) = $this->build($column, $params);
+                [$sql, $params] = $this->build($column, $params);
                 $columns[$i] = "($sql) AS " . $this->db->quoteColumnName($i);
             } elseif (is_string($i) && $i !== $column) {
                 if (strpos($column, '(') === false) {
@@ -1308,7 +1329,7 @@ class QueryBuilder extends \yii\base\BaseObject
                 throw new Exception('A join clause must be specified as an array of join type, join table, and optionally join condition.');
             }
             // 0:join type, 1:join table, 2:on-condition (optional)
-            list($joinType, $table) = $join;
+            [$joinType, $table] = $join;
             $tables = $this->quoteTableNames((array)$table, $params);
             $table = reset($tables);
             $joins[$i] = "$joinType $table";
@@ -1334,7 +1355,7 @@ class QueryBuilder extends \yii\base\BaseObject
     {
         foreach ($tables as $i => $table) {
             if ($table instanceof Query) {
-                list($sql, $params) = $this->build($table, $params);
+                [$sql, $params] = $this->build($table, $params);
                 $tables[$i] = "($sql) " . $this->db->quoteTableName($i);
             } elseif (is_string($i)) {
                 if (strpos($table, '(') === false) {
@@ -1494,7 +1515,7 @@ class QueryBuilder extends \yii\base\BaseObject
         foreach ($unions as $i => $union) {
             $query = $union['query'];
             if ($query instanceof Query) {
-                list($unions[$i]['query'], $params) = $this->build($query, $params);
+                [$unions[$i]['query'], $params] = $this->build($query, $params);
             }
 
             $result .= 'UNION ' . ($union['all'] ? 'ALL ' : '') . '( ' . $unions[$i]['query'] . ' ) ';
@@ -1526,7 +1547,7 @@ class QueryBuilder extends \yii\base\BaseObject
 
             $query = $with['query'];
             if ($query instanceof Query) {
-                list($with['query'], $params) = $this->build($query, $params);
+                [$with['query'], $params] = $this->build($query, $params);
             }
 
             $result[] = $with['alias'] . ' AS (' . $with['query'] . ')';
@@ -1771,7 +1792,11 @@ class QueryBuilder extends \yii\base\BaseObject
      */
     public function bindParam($value, &$params)
     {
-        $phName = self::PARAM_PREFIX . count($params);
+        $index = count($params);
+        do {
+            $phName = self::PARAM_PREFIX . $index++;
+        } while (array_key_exists($phName, $params) || array_key_exists(substr($phName, 1), $params));
+
         $params[$phName] = $value;
 
         return $phName;
@@ -1779,7 +1804,6 @@ class QueryBuilder extends \yii\base\BaseObject
 
     /**
      * Extracts table alias if there is one or returns false
-     * @param $table
      * @return bool|array
      * @since 2.0.24
      */

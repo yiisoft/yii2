@@ -15,7 +15,7 @@ describe('yii.activeForm', function () {
     function registerYii() {
         var code = fs.readFileSync(yiiPath);
         var script = new vm.Script(code);
-        var sandbox = {window: window, jQuery: $};
+        var sandbox = {window: window, document: window.document, jQuery: $};
         var context = new vm.createContext(sandbox);
         script.runInContext(context);
         return sandbox.window.yii;
@@ -53,10 +53,13 @@ describe('yii.activeForm', function () {
         url: "http://foo.bar"
     });
 
-    before(function () {
+    before(function (done) {
         $ = window.$;
         registerTestableCode();
         sinon = require('sinon');
+        $(function () {
+            done();
+        });
     });
 
     describe('validate method', function () {
@@ -156,6 +159,9 @@ describe('yii.activeForm', function () {
                     function fakeAjax(object) {
                         const request = {
                             jqXHR: {
+                                getResponseHeader: function () {
+                                    return null;
+                                },
                                 abort: function () {
                                     request.aborted = true;
                                 }
@@ -187,6 +193,16 @@ describe('yii.activeForm', function () {
                 });
             });
         })
+    });
+
+    it('should ignore blur after the form is destroyed', function () {
+        var $form = $('<form><input id="field"></form>');
+        $form.yiiActiveForm([{id: 'field', input: '#field', status: 3}]);
+        $form.yiiActiveForm('destroy');
+
+        assert.doesNotThrow(function () {
+            $form.find('input').triggerHandler('blur');
+        });
     });
 
     describe('resetForm method', function () {
@@ -384,6 +400,195 @@ describe('yii.activeForm', function () {
             $input.val('manually validated value');
             $activeForm.yiiActiveForm('validateAttribute', inputId);
             assert.deepEqual([0], delays);
+        });
+
+        it('should leave pending validation alone while submitting', function () {
+            var data = $activeForm.data('yiiActiveForm');
+            var attribute = $activeForm.yiiActiveForm('find', inputId);
+            var status = attribute.status;
+            data.submitting = true;
+            [0, 1, 2].forEach(function (state) {
+                attribute.status = state;
+                $input.trigger('blur');
+            });
+            data.submitting = false;
+            attribute.status = status;
+            assert.deepEqual(delays, []);
+        });
+
+        it('should flush a pending typing delay on blur', function () {
+            windowSetTimeoutStub.restore();
+            windowSetTimeoutStub = sinon.stub(window, 'setTimeout');
+            $input.val('pending typed value').trigger('keyup').trigger('blur');
+            assert.equal(windowSetTimeoutStub.firstCall.args[1], 500);
+            assert.equal(windowSetTimeoutStub.secondCall.args[1], 0);
+        });
+    });
+
+    describe('submission through yii.js while a validation triggered by a change is pending', function () {
+        var original = {method: 'post', params: 0};
+        var windowSetTimeoutStub;
+        var ajaxStub;
+        var requests;
+        var submitted;
+        var $form;
+
+        function fakeAjax(options) {
+            var request = {
+                jqXHR: {
+                    getResponseHeader: function () {
+                        return null;
+                    },
+                    abort: function () {
+                    }
+                },
+                respond: function (response) {
+                    options.success(response);
+                    options.complete(this.jqXHR, 'success');
+                },
+                fail: function () {
+                    options.error(this.jqXHR, 'error');
+                    options.complete(this.jqXHR, 'error');
+                }
+            };
+            requests.push(request);
+            options.beforeSend(request.jqXHR, options);
+        }
+
+        function formState() {
+            return {method: $form.prop('method'), params: $form.find('input[name="redirect"]').length};
+        }
+
+        function submitThroughYii(buttonData) {
+            $form = $(
+                '<form method="post" action="/save">' +
+                '<div class="field-email"><input id="email" name="email"><div class="help-block"></div></div>' +
+                '<button type="submit"></button>' +
+                '</form>'
+            ).appendTo('body');
+            $form.find('button').attr(buttonData);
+            $form.yiiActiveForm([{
+                id: 'email',
+                input: '#email',
+                container: '.field-email',
+                enableAjaxValidation: true
+            }]).on('submit', function (event) {
+                if ($form.data('yiiActiveForm').validated) {
+                    submitted.push(formState());
+                }
+                event.preventDefault();
+            });
+
+            $form.find('#email').val('user@example.com').trigger('change');
+            window.yii.handleAction($form.find('button'));
+        }
+
+        beforeEach(function () {
+            requests = [];
+            submitted = [];
+            windowSetTimeoutStub = sinon.stub(window, 'setTimeout', function (callback) {
+                callback();
+            });
+            ajaxStub = sinon.stub($, 'ajax', fakeAjax);
+        });
+
+        afterEach(function () {
+            windowSetTimeoutStub.restore();
+            ajaxStub.restore();
+            $form.remove();
+        });
+
+        var buttons = {
+            'data-params': {
+                data: {'data-method': 'post', 'data-params': '{"redirect":"index"}'},
+                applied: {method: 'post', params: 1}
+            },
+            'data-method': {
+                data: {'data-method': 'get'},
+                applied: {method: 'get', params: 0}
+            }
+        };
+
+        Object.keys(buttons).forEach(function (name) {
+            var button = buttons[name];
+
+            it('should keep the ' + name + ' of the clicked button until the validated form is submitted', function () {
+                submitThroughYii(button.data);
+
+                assert.strictEqual(
+                    requests.length,
+                    2,
+                    'The change and the submission must each send a validation request.'
+                );
+
+                requests[0].respond({});
+
+                assert.deepEqual(
+                    formState(),
+                    button.applied,
+                    'The response to the change validation must not undo the form changes made by yii.js.'
+                );
+
+                requests[1].respond({});
+
+                assert.deepEqual(
+                    submitted,
+                    [button.applied],
+                    'The validated form must be submitted once with the form changes made by yii.js.'
+                );
+                assert.deepEqual(formState(), original, 'The form must be restored after the submission.');
+                assert.isUndefined(
+                    $form.data('yiiSubmitFinalizePromise'),
+                    'The submission promise must be resolved after the submission.'
+                );
+            });
+        });
+
+        it('should keep the changes made by yii.js when the validation request of the change fails', function () {
+            var applied = {method: 'get', params: 1};
+            submitThroughYii({'data-method': 'get', 'data-params': '{"redirect":"index"}'});
+
+            requests[0].fail();
+
+            assert.deepEqual(
+                formState(),
+                applied,
+                'A failed change validation must not undo the form changes made by yii.js.'
+            );
+            assert.isTrue(
+                $form.data('yiiActiveForm').submitting,
+                'A failed change validation must not end the submission in progress.'
+            );
+
+            requests[1].respond({});
+
+            assert.deepEqual(
+                submitted,
+                [applied],
+                'The validated form must be submitted once with the form changes made by yii.js.'
+            );
+            assert.deepEqual(formState(), original, 'The form must be restored after the submission.');
+        });
+
+        it('should restore the form once the submission fails validation', function () {
+            submitThroughYii({'data-method': 'get', 'data-params': '{"redirect":"index"}'});
+
+            requests[0].respond({});
+
+            assert.deepEqual(
+                formState(),
+                {method: 'get', params: 1},
+                'The response to the change validation must not undo the form changes made by yii.js.'
+            );
+
+            requests[1].respond({email: ['Email is already taken.']});
+
+            assert.deepEqual(submitted, [], 'An invalid form must not be submitted.');
+            assert.deepEqual(formState(), original, 'The form must be restored once validation fails.');
+            assert.isUndefined(
+                $form.data('yiiSubmitFinalizePromise'),
+                'The submission promise must be resolved once validation fails.'
+            );
         });
     });
 });

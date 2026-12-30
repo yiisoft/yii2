@@ -21,8 +21,6 @@ class IpHelperTest extends TestCase
 {
     /**
      * @dataProvider getIpVersionProvider
-     * @param $value
-     * @param $expected
      */
     public function testGetIpVersion($value, $expected, $message = ''): void
     {
@@ -61,6 +59,7 @@ class IpHelperTest extends TestCase
     public function testIpv6ExpandingWithInvalidValue(): void
     {
         try {
+            // @phpstan-ignore staticMethod.resultUnused (The call is only needed to trigger the PHP warning, which is converted to an exception)
             IpHelper::expandIPv6('fa01::1/64');
             $this->addToAssertionCount(1);
         } catch (Exception $exception) {
@@ -69,8 +68,6 @@ class IpHelperTest extends TestCase
     }
 
     /**
-     * @param        $value
-     * @param        $expected
      * @param string $message
      *
      * @dataProvider ip2binProvider
@@ -93,10 +90,6 @@ class IpHelperTest extends TestCase
     }
 
     /**
-     * @param $value
-     * @param $range
-     * @param $expected
-     *
      * @dataProvider inRangeProvider
      */
     public function testInRange($value, $range, $expected): void

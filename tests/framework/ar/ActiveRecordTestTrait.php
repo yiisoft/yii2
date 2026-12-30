@@ -172,15 +172,21 @@ trait ActiveRecordTestTrait
         $customer = new $customerClass();
         $this->assertTrue($customer->hasAttribute('id'));
         $this->assertTrue($customer->hasAttribute('email'));
+        // @phpstan-ignore argument.type (We intentionally pass an invalid attribute name here to test its processing)
         $this->assertFalse($customer->hasAttribute(0));
+        // @phpstan-ignore argument.type (We intentionally pass an invalid attribute name here to test its processing)
         $this->assertFalse($customer->hasAttribute(null));
+        // @phpstan-ignore argument.type (We intentionally pass an invalid attribute name here to test its processing)
         $this->assertFalse($customer->hasAttribute(42));
 
         $customer = $customerClass::findOne(1);
         $this->assertTrue($customer->hasAttribute('id'));
         $this->assertTrue($customer->hasAttribute('email'));
+        // @phpstan-ignore argument.type (We intentionally pass an invalid attribute name here to test its processing)
         $this->assertFalse($customer->hasAttribute(0));
+        // @phpstan-ignore argument.type (We intentionally pass an invalid attribute name here to test its processing)
         $this->assertFalse($customer->hasAttribute(null));
+        // @phpstan-ignore argument.type (We intentionally pass an invalid attribute name here to test its processing)
         $this->assertFalse($customer->hasAttribute(42));
     }
 

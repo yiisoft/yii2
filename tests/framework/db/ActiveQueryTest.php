@@ -264,7 +264,7 @@ abstract class ActiveQueryTest extends DatabaseTestCase
 
     protected function createQuery()
     {
-        return new ActiveQuery(null);
+        return new ActiveQuery(Customer::class);
     }
 
     public function testGetTableNamesNotFilledFrom(): void

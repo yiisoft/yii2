@@ -322,6 +322,8 @@ class Validator extends Component
      * @return bool whether the data is valid.
      *
      * @param-out string|null $error
+     *
+     * @phpstan-impure
      */
     public function validate($value, &$error = null)
     {
@@ -330,7 +332,7 @@ class Validator extends Component
             return true;
         }
 
-        list($message, $params) = $result;
+        [$message, $params] = $result;
         $params['attribute'] = Yii::t('yii', 'the input value');
         if (is_array($value)) {
             $params['value'] = 'array()';

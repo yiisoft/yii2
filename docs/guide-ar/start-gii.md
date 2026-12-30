@@ -33,7 +33,7 @@ if (YII_ENV_DEV) {
 ```
 
 <p dir="rtl">
-    في الإعدادت الموجودة في الأعلى، فإن التطبيق سيقوم بتضمين وتفعيل ال gii في حال كانت الحالة الخاصة بالتطبيق هي <a href="../guide/concept-configurations.md#environment-constants">development enviroment</a>، بالإضافة الى ذلك، فإنه يجب تضمين واستخدام ال module <code>gii</code>، والموجود ضمن ال class التالي [[yii\gii\Module]]. 
+    في الإعدادت الموجودة في الأعلى، فإن التطبيق سيقوم بتضمين وتفعيل ال gii في حال كانت الحالة الخاصة بالتطبيق هي <a href="../guide/concept-configurations.md#environment-constants">development environment</a>، بالإضافة الى ذلك، فإنه يجب تضمين واستخدام ال module <code>gii</code>، والموجود ضمن ال class التالي [[yii\gii\Module]]. 
 </p>
 
 
@@ -91,7 +91,7 @@ https://hostname/index.php?r=gii
 ![Model Generator Preview](../guide/images/start-gii-model-preview.png)
 
 <p dir="rtl">
-    عند قيامك بعمل overwriting على ملف موجود، قم بالضغط على ال ckeckbox الموجودة بجانب كلمة overwrite، ومن ثم قم بالنقر على زر "Generate", اذا كان هذا الملف جديد، وغير موجود مسبقا، فيمكنك النقر مباشرة على "Generate"، بعد ذلك ستشاهد صفحة ال confirmation والتي تبين الشيفرات البرمجية التي تم إنشائها بنجاح.
+    عند قيامك بعمل overwriting على ملف موجود، قم بالضغط على ال checkbox الموجودة بجانب كلمة overwrite، ومن ثم قم بالنقر على زر "Generate", اذا كان هذا الملف جديد، وغير موجود مسبقا، فيمكنك النقر مباشرة على "Generate"، بعد ذلك ستشاهد صفحة ال confirmation والتي تبين الشيفرات البرمجية التي تم إنشائها بنجاح.
 </p>
 
 <p dir="rtl">
@@ -111,7 +111,7 @@ https://hostname/index.php?r=gii
 ![CRUD Generator](../guide/images/start-gii-crud.png)
 
 <p dir="rtl">
-    بعد ذلك، قم بالنقر على زر ال "Preivew"، وستشاهد قائمة بالملفات التي سيتم إنشائها كما في الصورة أدناه.
+    بعد ذلك، قم بالنقر على زر ال "Preview"، وستشاهد قائمة بالملفات التي سيتم إنشائها كما في الصورة أدناه.
 </p>
 
 ![CRUD Generator Preview](../guide/images/start-gii-crud-preview.png)

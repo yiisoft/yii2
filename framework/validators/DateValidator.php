@@ -358,6 +358,18 @@ class DateValidator extends Validator
         }
         if (strncmp($format, 'php:', 4) === 0) {
             $format = substr($format, 4);
+            $timestamp = $this->parseDateValuePHP($value, $format);
+            if ($timestamp === false && extension_loaded('intl')) {
+                // Only retry localized names (#17085) if ICU preserves the required PHP fields.
+                $tokens = preg_replace('/\\\\./s', '', $format);
+                if (strpbrk($tokens, 'DlFM') === false || strpbrk($tokens, 'NSwztLBuIvZU') !== false) {
+                    return false;
+                }
+
+                return $this->parseDateValueIntl($value, FormatConverter::convertDatePhpToIcu($format), true);
+            }
+
+            return $timestamp;
         } else {
             if (extension_loaded('intl')) {
                 return $this->parseDateValueIntl($value, $format);
@@ -374,10 +386,12 @@ class DateValidator extends Validator
      * Parses a date value using the IntlDateFormatter::parse().
      * @param string $value string representing date
      * @param string $format the expected date format
+     * @param bool|null $strictDateFormat whether the re-formatted parsed date must exactly match the input.
+     * Defaults to [[strictDateFormat]].
      * @return int|bool a UNIX timestamp or `false` on failure.
      * @throws InvalidConfigException
      */
-    private function parseDateValueIntl($value, $format)
+    private function parseDateValueIntl($value, $format, $strictDateFormat = null)
     {
         $formatter = $this->getIntlDateFormatter($format);
         // enable strict parsing to avoid getting invalid date values
@@ -393,7 +407,8 @@ class DateValidator extends Validator
         } else {
             $valueLength = mb_strlen($value, Yii::$app ? Yii::$app->charset : 'UTF-8');
         }
-        if ($parsedDate === false || $parsePos !== $valueLength || ($this->strictDateFormat && $formatter->format($parsedDate) !== $value)) {
+        $strictDateFormat = $strictDateFormat ?? $this->strictDateFormat;
+        if ($parsedDate === false || $parsePos !== $valueLength || ($strictDateFormat && $formatter->format($parsedDate) !== $value)) {
             return false;
         }
 

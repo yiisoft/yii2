@@ -9,6 +9,7 @@
 namespace yii\console\controllers;
 
 use Yii;
+use yii\base\Module;
 use yii\console\Application;
 use yii\console\Controller;
 use yii\console\Exception;
@@ -41,7 +42,7 @@ use yii\i18n\GettextPoFile;
  * @author Qiang Xue <qiang.xue@gmail.com>
  * @since 2.0
  *
- * @template T of Application = Application
+ * @template T of Module = Application
  * @extends Controller<T>
  */
 class MessageController extends Controller

@@ -55,12 +55,12 @@ class NumberValidator extends Validator
     /**
      * @var string the regular expression for matching integers.
      */
-    public $integerPattern = '/^[+-]?\d+$/';
+    public $integerPattern = '/^[+-]?\d+$/D';
     /**
      * @var string the regular expression for matching numbers. It defaults to a pattern
      * that matches floating numbers with optional exponential part (e.g. -1.23e-10).
      */
-    public $numberPattern = '/^[-+]?[0-9]*\.?[0-9]+([eE][-+]?[0-9]+)?$/';
+    public $numberPattern = '/^[-+]?[0-9]*\.?[0-9]+([eE][-+]?[0-9]+)?$/D';
 
 
     /**
@@ -167,7 +167,7 @@ class NumberValidator extends Validator
         $label = $model->getAttributeLabel($attribute);
 
         $options = [
-            'pattern' => new JsExpression($this->integerOnly ? $this->integerPattern : $this->numberPattern),
+            'pattern' => new JsExpression(preg_replace('/D(?=[a-zA-Z]*$)/', '', $this->integerOnly ? $this->integerPattern : $this->numberPattern)),
             'message' => $this->formatMessage($this->message, [
                 'attribute' => $label,
             ]),

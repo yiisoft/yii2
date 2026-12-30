@@ -16,7 +16,9 @@ updates:
 
   # Maintain dependencies for Composer
   - package-ecosystem: "composer"
-    directory: "/"
+    directories:
+      - "/"
+      - "/tools/rector"
     schedule:
       interval: "daily"
     cooldown:
@@ -26,3 +28,6 @@ updates:
         patterns:
           - "*"
     versioning-strategy: increase-if-necessary
+    ignore:
+      - dependency-name: "phpunit/phpunit"
+        update-types: [ "version-update:semver-major" ]

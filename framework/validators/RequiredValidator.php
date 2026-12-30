@@ -100,25 +100,34 @@ class RequiredValidator extends Validator
 
     /**
      * {@inheritdoc}
+     * When the label or required value contains literal `{value}` text, the client joins `messageParts` with the submitted value.
      */
     public function getClientOptions($model, $attribute)
     {
-        $options = [];
+        $label = $model->getAttributeLabel($attribute);
+        $params = ['attribute' => $label];
         if ($this->requiredValue !== null) {
-            $options['message'] = $this->formatMessage($this->message, [
-                'requiredValue' => $this->requiredValue,
-            ]);
+            $params['requiredValue'] = $this->requiredValue;
+        }
+
+        // Distinguish the message's {value} placeholders from literal text in the label or required value.
+        if (strpos($label, '{value}') !== false
+            || (is_string($this->requiredValue) && strpos($this->requiredValue, '{value}') !== false)
+        ) {
+            $params['value'] = bin2hex(random_bytes(16));
+        }
+
+        $options = ['message' => $this->formatMessage($this->message, $params)];
+        if (isset($params['value'])) {
+            $options['messageParts'] = explode($params['value'], $options['message']);
+            $options['message'] = implode('{value}', $options['messageParts']);
+        }
+        if ($this->requiredValue !== null) {
             $options['requiredValue'] = $this->requiredValue;
-        } else {
-            $options['message'] = $this->message;
         }
         if ($this->strict) {
             $options['strict'] = 1;
         }
-
-        $options['message'] = $this->formatMessage($options['message'], [
-            'attribute' => $model->getAttributeLabel($attribute),
-        ]);
 
         return $options;
     }

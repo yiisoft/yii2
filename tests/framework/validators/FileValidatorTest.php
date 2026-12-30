@@ -48,7 +48,7 @@ class FileValidatorTest extends TestCase
     public function testAssureMessagesSetOnInit(): void
     {
         $val = new FileValidator();
-        foreach (['message', 'uploadRequired', 'tooMany', 'wrongExtension', 'tooBig', 'tooSmall', 'wrongMimeType'] as $attr) {
+        foreach (['message', 'uploadRequired', 'tooMany', 'wrongExtension', 'tooBig', 'tooSmall', 'wrongMimeType', 'mimeTypeMismatch'] as $attr) {
             $this->assertNotEmpty($val->$attr);
         }
     }
@@ -407,7 +407,6 @@ class FileValidatorTest extends TestCase
     }
 
     /**
-     * @param $fileName
      * @return UploadedFile
      */
     protected function getRealTestFile($fileName)
@@ -581,8 +580,6 @@ class FileValidatorTest extends TestCase
     }
 
     /**
-     * @param string $_
-     * @param string $allowedExtensions
      * @dataProvider \yiiunit\framework\validators\providers\FileValidatorProvider::invalidMimeTypes
      */
     public function testValidateFileByExtensionUsingMimeTypeInvalid(string $fileName, string $_, string $allowedExtensions): void
@@ -590,6 +587,68 @@ class FileValidatorTest extends TestCase
         $validator = new FileValidator(['extensions' => (array) $allowedExtensions]);
         $file = $this->getRealTestFile($fileName);
         $this->assertFalse($validator->validate($file));
+    }
+
+    public function testDefaultCheckExtensionByMimeType(): void
+    {
+        $file = $this->getRealTestFile('jpgLabelledTxt.txt');
+        $this->assertTrue((new FileValidator())->validate($file));
+        $this->assertFalse((new FileValidator(['extensions' => 'txt']))->validate($file));
+    }
+
+    public function testDefaultMimeCheckFollowsExtensionChanges(): void
+    {
+        $file = $this->getRealTestFile('jpgLabelledTxt.txt');
+        $validator = new FileValidator();
+        foreach (['txt', ['txt']] as $extensions) {
+            $validator->extensions = $extensions;
+            $this->assertFalse($validator->validate($file));
+        }
+
+        $validator = new FileValidator(['extensions' => ['txt']]);
+        $validator->extensions = [];
+        $this->assertTrue($validator->validate($file));
+    }
+
+    public function casesForCheckExtensionByMimeType(): array
+    {
+        return [
+            ['jpgLabelledTxt.txt', null, true],
+            ['odtLabelledJpg.jpg', null, true],
+            ['test.txt', null, false],
+            ['test.jpg', null, false],
+            ['jpgLabelledTxt.txt', ['txt', 'odt'], true],
+            ['odtLabelledJpg.jpg', 'jpg, gif, odt', true],
+            ['test.txt', 'txt, odt', false],
+            ['test.jpg', ['jpg', 'gif', 'odt'], false],
+        ];
+    }
+
+    /**
+     * @param string $fileName
+     * @param array|string|null $allowedExtensions
+     * @param bool $expectFailure
+     * @dataProvider casesForCheckExtensionByMimeType
+     */
+    public function testCheckExtensionByMimeType($fileName, $allowedExtensions, $expectFailure): void
+    {
+        $m = FakedValidationModel::createWithAttributes(
+            [
+                'attr_files' => [$this->getRealTestFile($fileName)],
+            ]
+        );
+        $validator = new FileValidator(['extensions' => $allowedExtensions, 'checkExtensionByMimeType' => true]);
+        $validator->validateAttribute($m, 'attr_files');
+        $this->assertEquals($expectFailure, $m->hasErrors('attr_files'));
+        if ($expectFailure) {
+            $expectedErrorMessage = $allowedExtensions !== null ? $validator->wrongExtension : $validator->mimeTypeMismatch;
+            $expectedErrorMessage = str_replace(
+                ['{file}', '{extensions}'],
+                [$fileName, is_array($allowedExtensions) ? implode(', ', $allowedExtensions) : $allowedExtensions],
+                $expectedErrorMessage
+            );
+            $this->assertSame($expectedErrorMessage, current($m->getErrors('attr_files')));
+        }
     }
 
     protected function createModelForAttributeTest()

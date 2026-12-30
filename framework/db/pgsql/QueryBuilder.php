@@ -143,14 +143,14 @@ class QueryBuilder extends \yii\db\QueryBuilder
         if (strpos($table, '.') !== false && strpos($name, '.') === false) {
             if (strpos($table, '{{') !== false) {
                 $table = preg_replace('/\\{\\{(.*?)\\}\\}/', '\1', $table);
-                list($schema, $table) = explode('.', $table);
+                [$schema, $table] = explode('.', $table);
                 if (strpos($schema, '%') === false) {
                     $name = $schema . '.' . $name;
                 } else {
                     $name = '{{' . $schema . '.' . $name . '}}';
                 }
             } else {
-                list($schema) = explode('.', $table);
+                [$schema] = explode('.', $table);
                 $name = $schema . '.' . $name;
             }
         }
@@ -337,7 +337,7 @@ class QueryBuilder extends \yii\db\QueryBuilder
     private function newUpsert($table, $insertColumns, $updateColumns, &$params)
     {
         $insertSql = $this->insert($table, $insertColumns, $params);
-        list($uniqueNames, , $updateNames) = $this->prepareUpsertColumns($table, $insertColumns, $updateColumns);
+        [$uniqueNames, , $updateNames] = $this->prepareUpsertColumns($table, $insertColumns, $updateColumns);
         if (empty($uniqueNames)) {
             return $insertSql;
         }
@@ -356,7 +356,7 @@ class QueryBuilder extends \yii\db\QueryBuilder
                 $updateColumns[$name] = new Expression('EXCLUDED.' . $this->db->quoteColumnName($name));
             }
         }
-        list($updates, $params) = $this->prepareUpdateSets($table, $updateColumns, $params);
+        [$updates, $params] = $this->prepareUpdateSets($table, $updateColumns, $params);
         return $insertSql . ' ON CONFLICT (' . implode(', ', $uniqueNames) . ') DO UPDATE SET ' . implode(', ', $updates);
     }
 
@@ -370,7 +370,7 @@ class QueryBuilder extends \yii\db\QueryBuilder
      */
     private function oldUpsert($table, $insertColumns, $updateColumns, &$params)
     {
-        list($uniqueNames, $insertNames, $updateNames) = $this->prepareUpsertColumns($table, $insertColumns, $updateColumns, $constraints);
+        [$uniqueNames, $insertNames, $updateNames] = $this->prepareUpsertColumns($table, $insertColumns, $updateColumns, $constraints);
         if (empty($uniqueNames)) {
             return $this->insert($table, $insertColumns, $params);
         }
@@ -388,13 +388,12 @@ class QueryBuilder extends \yii\db\QueryBuilder
                 // NULLs and numeric values must be type hinted in order to be used in SET assigments
                 // NVM, let's cast them all
                 if (isset($columnSchemas[$name])) {
-                    $phName = self::PARAM_PREFIX . count($params);
-                    $params[$phName] = $value;
+                    $phName = $this->bindParam($value, $params);
                     $insertColumns[$name] = new Expression("CAST($phName AS {$columnSchemas[$name]->dbType})");
                 }
             }
         }
-        list(, $placeholders, $values, $params) = $this->prepareInsertValues($table, $insertColumns, $params);
+        [, $placeholders, $values, $params] = $this->prepareInsertValues($table, $insertColumns, $params);
         $updateCondition = ['or'];
         $insertCondition = ['or'];
         $quotedTableName = $schema->quoteTableName($table);
@@ -434,7 +433,7 @@ class QueryBuilder extends \yii\db\QueryBuilder
                 $updateColumns[$name] = new Expression($quotedName);
             }
         }
-        list($updates, $params) = $this->prepareUpdateSets($table, $updateColumns, $params);
+        [$updates, $params] = $this->prepareUpdateSets($table, $updateColumns, $params);
         $updateSql = 'UPDATE ' . $this->db->quoteTableName($table) . ' SET ' . implode(', ', $updates)
             . ' FROM "EXCLUDED" ' . $this->buildWhere($updateCondition, $params)
             . ' RETURNING ' . $this->db->quoteTableName($table) . '.*';

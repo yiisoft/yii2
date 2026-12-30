@@ -32,7 +32,11 @@ yii.validation = (function ($) {
             }
 
             if (!valid) {
-                pub.addMessage(messages, options.message, value);
+                if (options.messageParts !== undefined) {
+                    messages.push(options.messageParts.join(String(value)));
+                } else {
+                    pub.addMessage(messages, options.message, value);
+                }
             }
         },
 

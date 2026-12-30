@@ -97,7 +97,7 @@ class BaseYii
      */
     public static function getVersion()
     {
-        return '2.0.56-dev';
+        return '2.0.57-dev';
     }
 
     /**
@@ -330,7 +330,7 @@ class BaseYii
      * Using [[\yii\di\Container|dependency injection container]], this method can also identify
      * dependent objects, instantiate them and inject them into the newly created object.
      *
-     * @template T
+     * @template T of object = object
      *
      * @param class-string<T>|array{class?: class-string<T>, __class?: class-string<T>, ...}|callable(): T $type the object type. This can be specified in one of the following forms:
      *
@@ -553,6 +553,11 @@ class BaseYii
 
     /**
      * Configures an object with the initial property values.
+     *
+     * For security, never pass untrusted input (such as request data) as `$properties`: values are assigned through the
+     * object's setters and magic `__set()`, so the `on <event>` and `as <behavior>` syntax can attach event handlers
+     * and behaviors that reach arbitrary callables. Pass only configuration from trusted sources.
+     *
      * @param object $object the object to be configured
      * @param array $properties the property initial values given in terms of name-value pairs.
      * @return object the object itself

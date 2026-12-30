@@ -13,6 +13,9 @@ use yii\helpers\ArrayHelper;
 use yii\web\Link;
 use yii\web\Linkable;
 
+use function strlen;
+use function substr;
+
 /**
  * ArrayableTrait provides a common implementation of the [[Arrayable]] interface.
  *
@@ -124,7 +127,30 @@ trait ArrayableTrait
     {
         $data = [];
         foreach ($this->resolveFields($fields, $expand) as $field => $definition) {
-            $attribute = is_string($definition) ? ($this->$definition ?? null) : $definition($this, $field);
+            if (!is_string($definition)) {
+                $attribute = $definition($this, $field);
+            } else {
+                try {
+                    // `??` would call `__isset()`, which hides getter exceptions.
+                    $line = __LINE__ + 2;
+                    /** @throws \Error */
+                    $attribute = $this->$definition;
+                } catch (\Error $e) {
+                    // Only PHP's own error for this uninitialized typed property, raised by the read above, is exported
+                    // as `null`; any other error propagates.
+                    $suffix = "::\$$definition must not be accessed before initialization";
+
+                    if (
+                        $e->getFile() !== __FILE__
+                        || $e->getLine() !== $line
+                        || substr($e->getMessage(), -strlen($suffix)) !== $suffix
+                    ) {
+                        throw $e;
+                    }
+
+                    $attribute = null;
+                }
+            }
 
             if ($recursive) {
                 $nestedFields = $this->extractFieldsFor($fields, $field);

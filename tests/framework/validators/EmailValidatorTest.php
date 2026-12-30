@@ -352,4 +352,13 @@ class EmailValidatorTest extends TestCase
 
         $this->assertArrayNotHasKey('skipOnEmpty', $options);
     }
+
+    public function testValidateValueRejectsTrailingNewline(): void
+    {
+        $validator = new EmailValidator();
+        $validator->allowName = true;
+
+        $this->assertFalse($validator->validate("sam@rmcreative.ru\n"));
+        $this->assertFalse($validator->validate("Carsten Brandt <mail@cebe.cc>\n"));
+    }
 }

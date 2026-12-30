@@ -191,6 +191,7 @@ class ModelTest extends TestCase
             ]
         ];
 
+        // @phpstan-ignore argument.type (We intentionally use an integer attribute name here to test its processing)
         $this->assertTrue($model->isAttributeSafe(123456));
     }
 

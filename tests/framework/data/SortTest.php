@@ -102,6 +102,36 @@ class SortTest extends TestCase
         $this->assertNull($sort->getAttributeOrder('xyz'));
     }
 
+    /**
+     * @see https://github.com/yiisoft/yii2/issues/20071
+     */
+    public function testGetAttributeOrdersWithEmptySortParamUsesDefaultOrder(): void
+    {
+        $sort = new Sort([
+            'attributes' => ['age', 'name'],
+            'params' => ['sort' => ''],
+            'defaultOrder' => ['name' => SORT_DESC],
+        ]);
+
+        $this->assertSame(['name' => SORT_DESC], $sort->getAttributeOrders());
+    }
+
+    /**
+     * In multi-sort mode an empty sort parameter means all sorting was switched off.
+     * @see https://github.com/yiisoft/yii2/issues/19731
+     */
+    public function testGetAttributeOrdersWithEmptySortParamInMultiSortIgnoresDefaultOrder(): void
+    {
+        $sort = new Sort([
+            'attributes' => ['age', 'name'],
+            'params' => ['sort' => ''],
+            'defaultOrder' => ['name' => SORT_DESC],
+            'enableMultiSort' => true,
+        ]);
+
+        $this->assertSame([], $sort->getAttributeOrders());
+    }
+
     public function testSetAttributeOrders(): void
     {
         $sort = new Sort([
