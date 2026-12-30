@@ -877,8 +877,8 @@ parameters:
 			path: framework/helpers/BaseConsole.php
 
 		-
-			message: '#^Variable \$error in isset\(\) always exists and is always null\.$#'
-			identifier: isset.variable
+			message: '#^Variable \$error on left side of \?\? always exists and is always null\.$#'
+			identifier: nullCoalesce.variable
 			count: 1
 			path: framework/helpers/BaseConsole.php
 
@@ -913,8 +913,8 @@ parameters:
 			path: framework/helpers/BaseJson.php
 
 		-
-			message: '#^Offset ''decimal_point'' on array\{decimal_point\: string, thousands_sep\: string, int_curr_symbol\: string, currency_symbol\: string, mon_decimal_point\: string, mon_thousands_sep\: string, positive_sign\: string, negative_sign\: string, \.\.\.\} in isset\(\) always exists and is not nullable\.$#'
-			identifier: isset.offset
+			message: '#^Offset ''decimal_point'' on array\{decimal_point\: string, thousands_sep\: string, int_curr_symbol\: string, currency_symbol\: string, mon_decimal_point\: string, mon_thousands_sep\: string, positive_sign\: string, negative_sign\: string, \.\.\.\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
 			count: 1
 			path: framework/helpers/BaseStringHelper.php
 

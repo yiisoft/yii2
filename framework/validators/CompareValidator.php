@@ -48,7 +48,7 @@ class CompareValidator extends Validator
      */
     public const TYPE_NUMBER = 'number';
     /**
-     * @var string the name of the attribute to be compared with. When both this property
+     * @var string|null the name of the attribute to be compared with. When both this property
      * and [[compareValue]] are set, the latter takes precedence. If neither is set,
      * it assumes the comparison is against another attribute whose name is formed by
      * appending '_repeat' to the attribute being validated. For example, if 'password' is
