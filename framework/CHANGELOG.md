@@ -6,6 +6,7 @@ Yii Framework 2 Change Log
 
 - Bug #21231: Fix `yii\validators\IpValidator` rejecting IPv6 addresses with an embedded IPv4 address such as `0:0:0:0:0:ffff:129.144.52.38` and `fe80::5efe:192.0.2.1` (codemaster844)
 - Bug #21248: Fix `@var` annotation for `yii\filters\auth\HttpHeaderAuth::$pattern` to allow `null` (mspirkov)
+- Bug #21270: Fix `yii\helpers\StringHelper::mask()` appending unmasked characters when `$start` is negative and the masked section reaches the end of the string (iskhakovzak)
 - Enh #21261: Translate the remaining Brazilian Portuguese (`pt-BR`) framework messages (AstralunaProject)
 - Enh #21263: Add a conditional type in the `@return` annotation of `yii\helpers\BaseArrayHelper::isTraversable()` (mspirkov)
 

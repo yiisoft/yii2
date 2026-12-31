@@ -492,6 +492,12 @@ class StringHelperTest extends TestCase
         // Negative values for start
         $this->assertSame('1234****90', StringHelper::mask('1234567890', -6, 4));
 
+        // Negative start position with a masked section that reaches the end of the string
+        $this->assertSame('123456****', StringHelper::mask('1234567890', -4, 4));
+        $this->assertSame('**********', StringHelper::mask('1234567890', -10, 10));
+        $this->assertSame('123456******', StringHelper::mask('1234567890', -4, 6));
+        $this->assertSame('你**', StringHelper::mask('你好吗', -2, 2));
+
         // type-related edge case
         // @phpstan-ignore argument.type (We intentionally pass an invalid value here to test its processing)
         $this->assertSame('1234****90', StringHelper::mask(1234567890, -6, 4));

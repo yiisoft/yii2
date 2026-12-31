@@ -554,6 +554,11 @@ class BaseStringHelper
             return $string;
         }
 
+        // Convert a negative start position to a position from the beginning of the string
+        if ($start < 0) {
+            $start += $strLength;
+        }
+
         $masked = mb_substr($string, 0, $start, 'UTF-8');
         $masked .= str_repeat($mask, abs($length));
         $masked .= mb_substr($string, $start + abs($length), null, 'UTF-8');
