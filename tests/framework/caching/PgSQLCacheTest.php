@@ -8,6 +8,7 @@
 
 namespace yiiunit\framework\caching;
 
+use yii\caching\DbCache;
 use yii\db\Connection;
 
 /**
@@ -39,6 +40,22 @@ CREATE TABLE IF NOT EXISTS "cache"
     primary key ("id")
 );
         ')->execute();
+    }
+
+    public function testFailedSetKeepsTheTransactionUsable(): void
+    {
+        $db = $this->getConnection();
+        $db->createCommand('DROP TABLE IF EXISTS "cache_limited"')->execute();
+        $db->createCommand('CREATE TABLE "cache_limited" ("id" varchar(128) NOT NULL PRIMARY KEY, "expire" integer, "data" bytea CHECK (length("data") < 20))')->execute();
+        $limitedCache = new DbCache(['db' => $db, 'cacheTable' => 'cache_limited']);
+        $cache = $this->getCacheInstance();
+
+        $db->transaction(function () use ($limitedCache, $cache) {
+            $this->assertFalse($limitedCache->set('too_long', str_repeat('x', 100)));
+            $this->assertTrue($cache->set('written_after_set', 'value'));
+        });
+
+        $this->assertSame('value', $cache->get('written_after_set'));
     }
 
     /**

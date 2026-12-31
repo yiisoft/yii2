@@ -205,11 +205,13 @@ class DbCache extends Cache
     {
         try {
             $this->db->noCache(function (Connection $db) use ($key, $value, $duration) {
-                $db->createCommand()->upsert($this->cacheTable, [
-                    'id' => $key,
-                    'expire' => $duration > 0 ? $duration + time() : 0,
-                    'data' => $this->getDataFieldValue($value),
-                ])->execute();
+                $this->executeCommand($db, function (Connection $db) use ($key, $value, $duration) {
+                    return $db->createCommand()->upsert($this->cacheTable, [
+                        'id' => $key,
+                        'expire' => $duration > 0 ? $duration + time() : 0,
+                        'data' => $this->getDataFieldValue($value),
+                    ]);
+                });
             });
 
             $this->gc();
@@ -237,12 +239,13 @@ class DbCache extends Cache
 
         try {
             $this->db->noCache(function (Connection $db) use ($key, $value, $duration) {
-                $db->createCommand()
-                    ->insert($this->cacheTable, [
+                $this->executeCommand($db, function (Connection $db) use ($key, $value, $duration) {
+                    return $db->createCommand()->insert($this->cacheTable, [
                         'id' => $key,
                         'expire' => $duration > 0 ? $duration + time() : 0,
                         'data' => $this->getDataFieldValue($value),
-                    ])->execute();
+                    ]);
+                });
             });
 
             return true;
@@ -251,6 +254,32 @@ class DbCache extends Cache
 
             return false;
         }
+    }
+
+    /**
+     * Builds and executes a command that may fail, such as the insertion of a key that exists already.
+     * Inside a transaction on PostgreSQL, the command is built and executed in a savepoint: a failed
+     * query would otherwise abort the transaction of the application, and its commit roll it back.
+     * Building the command is included, as it may query the schema of the cache table.
+     * The other databases keep their transaction usable after a failed command.
+     * @param Connection $db the DB connection
+     * @param callable $createCommand a function that gets the DB connection and returns the command to execute
+     * @return int number of rows affected by the execution
+     * @throws \Exception if the execution failed
+     */
+    private function executeCommand(Connection $db, callable $createCommand)
+    {
+        if (
+            $db->getDriverName() !== 'pgsql'
+            || $db->getTransaction() === null
+            || !$db->getSchema()->supportsSavepoint()
+        ) {
+            return $createCommand($db)->execute();
+        }
+
+        return $db->transaction(static function (Connection $db) use ($createCommand) {
+            return $createCommand($db)->execute();
+        });
     }
 
     /**

@@ -81,6 +81,20 @@ class DbCacheTest extends CacheTestCase
         return $this->_cacheInstance;
     }
 
+    public function testAddOfAnExistingKeyKeepsTheTransactionUsable(): void
+    {
+        $cache = $this->getCacheInstance();
+        $this->assertTrue($cache->set('existing', 'value'));
+
+        $this->getConnection()->transaction(function () use ($cache) {
+            $this->assertFalse($cache->add('existing', 'other value'));
+            $this->assertTrue($cache->set('written_after_add', 'value'));
+        });
+
+        $this->assertSame('value', $cache->get('existing'));
+        $this->assertSame('value', $cache->get('written_after_add'));
+    }
+
     public function testExpire(): void
     {
         $cache = $this->getCacheInstance();
