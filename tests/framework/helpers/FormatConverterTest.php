@@ -497,6 +497,29 @@ class FormatConverterTest extends TestCase
         $this->assertEquals('dd-mm-yy', FormatConverter::convertDatePhpToJui('d-m-Y'));
     }
 
+    /**
+     * @dataProvider providerForPhpToJuiLiteralText
+     */
+    public function testPhpToJuiLiteralText(string $pattern, string $expected): void
+    {
+        $this->assertSame($expected, FormatConverter::convertDatePhpToJui($pattern));
+    }
+
+    public static function providerForPhpToJuiLiteralText(): array
+    {
+        return [
+            'escaped word' => ['j \\d\\e F \\d\\e Y', "d 'de' MM 'de' yy"],
+            'escaped word with ordinal suffix' => ['jS \\o\\f F Y', "d 'of' MM yy"],
+            'escaped multibyte character' => ['j F Y \\г.', "d MM yy 'г'."],
+            'escaped backslash' => ['Y\\\\m', "yy'\\'mm"],
+            'single quote' => ["j F 'y", "d MM ''y"],
+            'single quotes around a format' => ["'d'", "''dd''"],
+            'single quote in escaped text' => ["\\o'\\c\\l\\o\\c\\k d", "'o''clock' dd"],
+            'single quote before escaped text' => ["y'\\d", "y'''d'"],
+            'characters with a meaning in jQuery UI only' => ['d @ m!', "dd '@' mm'!'"],
+        ];
+    }
+
     public static function providerForPHP2JUIPatterns(): array
     {
         return [
@@ -534,7 +557,7 @@ class FormatConverterTest extends TestCase
             'Difference to Greenwich time (GMT) with colon between hours and minutes, Example: +02:00' => ['P', ''],
             'Timezone abbreviation, Examples: EST, MDT ...' => ['T', ''],
             'Timezone offset in seconds. The offset for timezones west of UTC is always negative, and for those east of UTC is always positive. -43200 through 50400' => ['Z', ''],
-            'ISO 8601 date, e.g. 2004-02-12T15:19:21+00:00, skipping the time here because it is not supported' => ['c', 'yyyy-MM-dd'],
+            'ISO 8601 date, e.g. 2004-02-12T15:19:21+00:00, skipping the time here because it is not supported' => ['c', 'yy-mm-dd'],
             'RFC 2822 formatted date, Example: Thu, 21 Dec 2000 16:01:07 +0200, skipping the time here because it is not supported' => ['r', 'D, d M yy'],
             'Seconds since the Unix Epoch (January 1 1970 00:00:00 GMT)' => ['U', '@'],
         ];
