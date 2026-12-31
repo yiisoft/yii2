@@ -114,9 +114,8 @@ abstract class CacheTestCase extends TestCase
 
     /**
      * @dataProvider multiSetExpiry
-     * @param int $expiry
      */
-    public function testMultiset($expiry): void
+    public function testMultiset(int $expiry): void
     {
         $cache = $this->getCacheInstance();
         $cache->flush();

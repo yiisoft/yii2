@@ -51,9 +51,8 @@ abstract class SchemaTest extends DatabaseTestCase
 
     /**
      * @dataProvider pdoAttributesProvider
-     * @param array $pdoAttributes
      */
-    public function testGetTableNames($pdoAttributes): void
+    public function testGetTableNames(array $pdoAttributes): void
     {
         $connection = $this->getConnection();
         foreach ($pdoAttributes as $name => $value) {
@@ -84,9 +83,8 @@ abstract class SchemaTest extends DatabaseTestCase
 
     /**
      * @dataProvider pdoAttributesProvider
-     * @param array $pdoAttributes
      */
-    public function testGetTableSchemas($pdoAttributes): void
+    public function testGetTableSchemas(array $pdoAttributes): void
     {
         $connection = $this->getConnection();
         foreach ($pdoAttributes as $name => $value) {
@@ -546,9 +544,8 @@ abstract class SchemaTest extends DatabaseTestCase
     /**
      * @dataProvider columnSchemaDbTypecastBooleanPhpTypeProvider
      * @param mixed $value
-     * @param bool $expected
      */
-    public function testColumnSchemaDbTypecastBooleanPhpType($value, $expected): void
+    public function testColumnSchemaDbTypecastBooleanPhpType($value, bool $expected): void
     {
         $columnSchema = new ColumnSchema(['phpType' => Schema::TYPE_BOOLEAN]);
         $this->assertSame($expected, $columnSchema->dbTypecast($value));
@@ -761,11 +758,9 @@ abstract class SchemaTest extends DatabaseTestCase
 
     /**
      * @dataProvider constraintsProvider
-     * @param string $tableName
-     * @param string $type
      * @param mixed $expected
      */
-    public function testTableSchemaConstraints($tableName, $type, $expected): void
+    public function testTableSchemaConstraints(string $tableName, string $type, $expected): void
     {
         if ($expected === false) {
             $this->expectException('yii\base\NotSupportedException');

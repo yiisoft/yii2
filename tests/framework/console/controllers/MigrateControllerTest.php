@@ -336,10 +336,9 @@ class MigrateControllerTest extends TestCase
     }
 
     /**
-     * @param array $params
      * @dataProvider generateMigrationDataProvider
      */
-    public function testGenerateMigration(string $expectedFile, string $migrationName, string $table, $params): void
+    public function testGenerateMigration(string $expectedFile, string $migrationName, string $table, array $params): void
     {
         $this->migrationNamespace = 'yiiunit\runtime\test_migrations';
 

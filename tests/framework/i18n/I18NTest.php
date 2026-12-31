@@ -246,7 +246,7 @@ class I18NTest extends TestCase
     /**
      * @dataProvider sourceLanguageDataProvider
      */
-    public function testIssue11429($sourceLanguage): void
+    public function testIssue11429(string $sourceLanguage): void
     {
         $this->mockApplication();
         $this->setI18N();

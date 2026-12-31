@@ -1037,15 +1037,9 @@ TEXT;
     /**
      * @dataProvider dataProviderDeriveKey
      *
-     * @param string $hash
-     * @param string $ikm
      * @param string $salt
-     * @param string $info
-     * @param int $l
-     * @param string $prk
-     * @param string $okm
      */
-    public function testHkdf($hash, $ikm, $salt, $info, $l, $prk, $okm): void
+    public function testHkdf(string $hash, string $ikm, ?string $salt, string $info, int $l, string $prk, string $okm): void
     {
         $dk = $this->security->hkdf(
             (string)$hash,
