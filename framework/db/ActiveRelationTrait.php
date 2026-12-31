@@ -586,9 +586,12 @@ trait ActiveRelationTrait
                 foreach ($prefixedLink as $attribute => $link) {
                     $v[$attribute] = $model[$link];
                 }
-                $values[] = $v;
                 if (empty($v)) {
                     $this->emulateExecution();
+                }
+                // like with a single key, a model with `null` in any of the keys has no related records
+                if (!in_array(null, $v, true)) {
+                    $values[] = $v;
                 }
             }
         }
