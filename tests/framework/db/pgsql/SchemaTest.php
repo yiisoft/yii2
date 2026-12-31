@@ -171,7 +171,7 @@ class SchemaTest extends \yiiunit\framework\db\SchemaTest
         $table = $schema->getTableSchema('composite_fk');
 
         $this->assertCount(1, $table->foreignKeys);
-        $this->assertTrue(isset($table->foreignKeys['fk_composite_fk_order_item']));
+        $this->assertArrayHasKey('fk_composite_fk_order_item', $table->foreignKeys);
         $this->assertEquals('order_item', $table->foreignKeys['fk_composite_fk_order_item'][0]);
         $this->assertEquals('order_id', $table->foreignKeys['fk_composite_fk_order_item']['order_id']);
         $this->assertEquals('item_id', $table->foreignKeys['fk_composite_fk_order_item']['item_id']);

@@ -1442,19 +1442,19 @@ SQL;
 
         $sql = 'SELECT [[customer_id]], [[total]] FROM {{order}}';
         $rows = $db->createCommand($sql)->queryAll();
-        $this->assertTrue(isset($rows[0]));
+        $this->assertArrayHasKey(0, $rows);
         $this->assertTrue(isset($rows[0]['customer_id']));
         $this->assertTrue(isset($rows[0]['total']));
 
         $db->slavePdo->setAttribute(PDO::ATTR_CASE, PDO::CASE_LOWER);
         $rows = $db->createCommand($sql)->queryAll();
-        $this->assertTrue(isset($rows[0]));
+        $this->assertArrayHasKey(0, $rows);
         $this->assertTrue(isset($rows[0]['customer_id']));
         $this->assertTrue(isset($rows[0]['total']));
 
         $db->slavePdo->setAttribute(PDO::ATTR_CASE, PDO::CASE_UPPER);
         $rows = $db->createCommand($sql)->queryAll();
-        $this->assertTrue(isset($rows[0]));
+        $this->assertArrayHasKey(0, $rows);
         $this->assertTrue(isset($rows[0]['CUSTOMER_ID']));
         $this->assertTrue(isset($rows[0]['TOTAL']));
     }

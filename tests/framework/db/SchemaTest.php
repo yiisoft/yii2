@@ -234,7 +234,7 @@ abstract class SchemaTest extends DatabaseTestCase
         $table = $schema->getTableSchema('composite_fk');
 
         $this->assertCount(1, $table->foreignKeys);
-        $this->assertTrue(isset($table->foreignKeys['FK_composite_fk_order_item']));
+        $this->assertArrayHasKey('FK_composite_fk_order_item', $table->foreignKeys);
         $this->assertEquals('order_item', $table->foreignKeys['FK_composite_fk_order_item'][0]);
         $this->assertEquals('order_id', $table->foreignKeys['FK_composite_fk_order_item']['order_id']);
         $this->assertEquals('item_id', $table->foreignKeys['FK_composite_fk_order_item']['item_id']);

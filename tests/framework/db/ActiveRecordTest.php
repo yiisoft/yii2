@@ -1760,7 +1760,7 @@ abstract class ActiveRecordTest extends DatabaseTestCase
             'subtotal' => 10.0,
         ]);
         $order->link('orderItems2', $orderItem);
-        $this->assertTrue(isset($order->orderItems2['3']));
+        $this->assertArrayHasKey('3', $order->orderItems2);
     }
 
     public function testLinkWhenRelationIsIndexed3(): void
@@ -1776,7 +1776,7 @@ abstract class ActiveRecordTest extends DatabaseTestCase
             'subtotal' => 10.0,
         ]);
         $order->link('orderItems3', $orderItem);
-        $this->assertTrue(isset($order->orderItems3['1_3']));
+        $this->assertArrayHasKey('1_3', $order->orderItems3);
     }
 
     public function testUpdateAttributes(): void
@@ -2339,11 +2339,11 @@ abstract class ActiveRecordTest extends DatabaseTestCase
             $query->asArray(false);
         }], true);
         foreach ($customers as $customer) {
-            $this->assertTrue(isset($customer['orders']));
+            $this->assertArrayHasKey('orders', $customer);
             $this->assertIsArray($customer['orders']);
             foreach ($customer['orders'] as $order) {
                 $this->assertIsArray($order);
-                $this->assertTrue(isset($order['items']));
+                $this->assertArrayHasKey('items', $order);
                 $this->assertIsArray($order['items']);
                 foreach ($order['items'] as $item) {
                     $this->assertIsNotArray($item);

@@ -198,7 +198,7 @@ abstract class DbManagerTestCase extends ManagerTestCase
         $permissions = $this->auth->getPermissionsByUser($searchUserId);
 
         if ($isValid) {
-            $this->assertTrue(isset($permissions['createPost']));
+            $this->assertArrayHasKey('createPost', $permissions);
         } else {
             $this->assertEmpty($permissions);
         }
@@ -216,7 +216,7 @@ abstract class DbManagerTestCase extends ManagerTestCase
         $roles = $this->auth->getRolesByUser($searchUserId);
 
         if ($isValid) {
-            $this->assertTrue(isset($roles['Author']));
+            $this->assertArrayHasKey('Author', $roles);
         } else {
             $this->assertEmpty($roles);
         }
