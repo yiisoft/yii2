@@ -196,8 +196,9 @@ final class CompareValidatorTest extends TestCase
         foreach ($operators as $operator) {
             $validator = new CompareValidator(['operator' => $operator]);
 
-            self::assertTrue(
-                strlen($validator->message) > 1,
+            self::assertGreaterThan(
+                1,
+                strlen($validator->message),
                 "Message should be set on 'init' for operator '{$operator}'.",
             );
         }

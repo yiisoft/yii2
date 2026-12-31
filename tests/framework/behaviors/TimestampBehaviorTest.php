@@ -82,8 +82,8 @@ class TimestampBehaviorTest extends TestCase
         $model = new ActiveRecordTimestamp();
         $model->save(false);
 
-        $this->assertTrue($model->created_at >= $currentTime);
-        $this->assertTrue($model->updated_at >= $currentTime);
+        $this->assertGreaterThanOrEqual($currentTime, $model->created_at);
+        $this->assertGreaterThanOrEqual($currentTime, $model->updated_at);
     }
 
     /**
@@ -106,7 +106,7 @@ class TimestampBehaviorTest extends TestCase
         $model->save(false);
 
         $this->assertEquals($enforcedTime, $model->created_at, 'Create time has been set on update!');
-        $this->assertTrue($model->updated_at >= $currentTime, 'Update time has NOT been set on update!');
+        $this->assertGreaterThanOrEqual($currentTime, $model->updated_at, 'Update time has NOT been set on update!');
     }
 
     /**

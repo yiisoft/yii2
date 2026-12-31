@@ -153,7 +153,7 @@ class GridViewTest extends TestCase
         $html = GridView::widget($config);
         $html = preg_replace("/\r|\n/", '', $html);
 
-        $this->assertTrue(preg_match('/<\/tfoot><tbody>/', $html) === 1);
+        $this->assertSame(1, preg_match('/<\/tfoot><tbody>/', $html));
 
         // Place footer after body
         $config['placeFooterAfterBody'] = true;
@@ -161,7 +161,7 @@ class GridViewTest extends TestCase
         $html = GridView::widget($config);
         $html = preg_replace("/\r|\n/", '', $html);
 
-        $this->assertTrue(preg_match('/<\/tbody><tfoot>/', $html) === 1);
+        $this->assertSame(1, preg_match('/<\/tbody><tfoot>/', $html));
     }
 
     public function testHeaderLabels(): void

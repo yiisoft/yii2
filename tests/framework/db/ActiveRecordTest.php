@@ -2365,11 +2365,11 @@ abstract class ActiveRecordTest extends DatabaseTestCase
         $customer = Customer::find()->where(['id' => 2])->with(['orders' => function ($query) {
             $query->orderBy(['id' => SORT_ASC]);
         }])->one();
-        $this->assertTrue($customer->orders[0]->id < $customer->orders[1]->id, 'Related models should be sorted by ID in ascending order.');
+        $this->assertLessThan($customer->orders[1]->id, $customer->orders[0]->id, 'Related models should be sorted by ID in ascending order.');
         $customer->loadRelations(['orders' => function ($query) {
             $query->orderBy(['id' => SORT_DESC]);
         }]);
-        $this->assertTrue($customer->orders[0]->id > $customer->orders[1]->id, 'Related models should be sorted by ID in descending order.');
+        $this->assertGreaterThan($customer->orders[1]->id, $customer->orders[0]->id, 'Related models should be sorted by ID in descending order.');
     }
 
     public function testThrowExceptionWhenToArrayExpandsRelationWithFailingQuery(): void
