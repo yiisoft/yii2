@@ -15,8 +15,6 @@ use yii\mutex\MysqlMutex;
 use yiiunit\framework\db\DatabaseTestCase;
 
 /**
- * Class MysqlMutexTest.
- *
  * @group mutex
  * @group db
  * @group mysql

@@ -31,7 +31,6 @@ class LinkPagerTest extends TestCase
     }
 
     /**
-     * Get pagination.
      * @param int $page
      * @return Pagination
      */

@@ -12,8 +12,6 @@ use yii\mutex\Mutex;
 use yii\mutex\RetryAcquireTrait;
 
 /**
- * Class DumbMutex.
- *
  * @author Robert Korulczyk <robert@korulczyk.pl>
  */
 class DumbMutex extends Mutex

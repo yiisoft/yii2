@@ -41,8 +41,6 @@ class InCondition implements ConditionInterface
 
 
     /**
-     * SimpleCondition constructor
-     *
      * @param string|string[] $column the column name. If it is an array, a composite `IN` condition
      * will be generated.
      * @param string $operator the operator to use (e.g. `IN` or `NOT IN`)

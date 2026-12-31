@@ -9,8 +9,6 @@
 namespace yiiunit\data\ar;
 
 /**
- * DefaultPk.
- *
  * @author Jan Waś <janek.jan@gmail.com>
  * @property int $id
  * @property string $type

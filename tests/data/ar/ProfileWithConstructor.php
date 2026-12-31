@@ -13,8 +13,6 @@ namespace yiiunit\data\ar;
 use ReflectionClass;
 
 /**
- * ProfileWithConstructor.
- *
  * @property int $id
  * @property string $description
  */

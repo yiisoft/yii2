@@ -5,8 +5,6 @@ namespace yiiunit\data\ar;
 use yii\db\ArrayExpression;
 
 /**
- * Class EnumTypeInCustomSchema
- *
  * @property int $id
  * @property ArrayExpression $test_type
  */

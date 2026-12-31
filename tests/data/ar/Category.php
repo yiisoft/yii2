@@ -9,8 +9,6 @@
 namespace yiiunit\data\ar;
 
 /**
- * Class Category.
- *
  * @property int $id
  * @property string $name
  *

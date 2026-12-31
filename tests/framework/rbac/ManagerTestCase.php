@@ -17,8 +17,6 @@ use yii\rbac\Role;
 use yiiunit\TestCase;
 
 /**
- * ManagerTestCase.
- *
  * @template TManager of BaseManager
  */
 abstract class ManagerTestCase extends TestCase

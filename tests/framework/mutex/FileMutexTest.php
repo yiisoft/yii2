@@ -14,8 +14,6 @@ use yii\mutex\FileMutex;
 use yiiunit\TestCase;
 
 /**
- * Class FileMutexTest.
- *
  * @group mutex
  */
 class FileMutexTest extends TestCase

@@ -52,8 +52,6 @@ class ArrayExpression implements ExpressionInterface, \ArrayAccess, \Countable, 
 
 
     /**
-     * ArrayExpression constructor.
-     *
      * @param array|QueryInterface|mixed $value the array content. Either represented as an array of values or a Query that
      * returns these values. A single value will be considered as an array containing one element.
      * @param string|null $type the type of the array elements. Defaults to `null` which means the type is

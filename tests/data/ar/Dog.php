@@ -11,8 +11,6 @@ declare(strict_types=1);
 namespace yiiunit\data\ar;
 
 /**
- * Class Dog.
- *
  * @author Jose Lorente <jose.lorente.martin@gmail.com>
  * @since 2.0
  */

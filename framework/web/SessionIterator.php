@@ -28,9 +28,6 @@ class SessionIterator implements \Iterator
     private $_key;
 
 
-    /**
-     * Constructor.
-     */
     public function __construct()
     {
         $this->_keys = array_keys(isset($_SESSION) ? $_SESSION : []);

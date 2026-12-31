@@ -24,7 +24,6 @@ namespace yii\web;
 class RangeNotSatisfiableHttpException extends HttpException
 {
     /**
-     * Constructor.
      * @param string|null $message error message
      * @param int $code error code
      * @param \Throwable|null $previous The previous exception used for the exception chaining.

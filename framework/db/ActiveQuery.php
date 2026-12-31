@@ -110,7 +110,6 @@ class ActiveQuery extends Query implements ActiveQueryInterface
 
 
     /**
-     * Constructor.
      * @param class-string<ActiveRecordInterface> $modelClass the model class associated with this query
      * @param array $config configurations to be applied to the newly created query object
      */

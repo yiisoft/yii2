@@ -37,9 +37,6 @@ final class PdoValue implements ExpressionInterface
     private $type;
 
 
-    /**
-     * PdoValue constructor.
-     */
     public function __construct($value, $type)
     {
         $this->value = $value;

@@ -27,8 +27,6 @@ class DeadLockTest extends ConnectionTest
     public const CHILD_EXIT_CODE_DEADLOCK = 15;
 
     /**
-     * Test deadlock exception.
-     *
      * Accident deadlock exception lost while rolling back a transaction or savepoint
      * @link https://github.com/yiisoft/yii2/issues/12715
      * @link https://github.com/yiisoft/yii2/pull/13346

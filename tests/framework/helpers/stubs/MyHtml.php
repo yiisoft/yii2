@@ -12,7 +12,6 @@ use yii\base\Model;
 use yii\helpers\Html;
 
 /**
- * Class MyHtml
  * @package yiiunit\framework\helpers
  */
 class MyHtml extends Html

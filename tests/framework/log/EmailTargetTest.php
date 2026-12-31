@@ -16,7 +16,6 @@ use yii\mail\BaseMessage;
 use yiiunit\TestCase;
 
 /**
- * Class EmailTargetTest.
  * @group log
  */
 class EmailTargetTest extends TestCase

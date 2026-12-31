@@ -13,8 +13,6 @@ use yii\helpers\IpHelper;
 use yiiunit\TestCase;
 
 /**
- * Class IpHelperTest
- *
  * @author Dmytro Naumenko <d.naumenko.a@gmail.com>
  */
 class IpHelperTest extends TestCase

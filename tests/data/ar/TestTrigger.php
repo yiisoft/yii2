@@ -9,8 +9,6 @@
 namespace yiiunit\data\ar;
 
 /**
- * Class TestTrigger.
- *
  * @property int $id
  * @property string $stringcol
  * @property mixed $RV

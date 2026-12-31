@@ -44,7 +44,6 @@ class Expression extends \yii\base\BaseObject implements ExpressionInterface
 
 
     /**
-     * Constructor.
      * @param string $expression the DB expression
      * @param array $params parameters
      * @param array $config name-value pairs that will be used to initialize the object properties

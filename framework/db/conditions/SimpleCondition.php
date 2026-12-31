@@ -34,8 +34,6 @@ class SimpleCondition implements ConditionInterface
 
 
     /**
-     * SimpleCondition constructor
-     *
      * @param mixed $column the literal to the left of $operator
      * @param string $operator the operator to use. Anything could be used e.g. `>`, `<=`, etc.
      * @param mixed $value the literal to the right of $operator

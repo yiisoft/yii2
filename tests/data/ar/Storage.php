@@ -9,8 +9,6 @@
 namespace yiiunit\data\ar;
 
 /**
- * Class Storage
- *
  * @author Dmytro Naumenko <d.naumenko.a@gmail.com>
  * @property int|null $id
  * @property array $data

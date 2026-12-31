@@ -11,8 +11,6 @@ namespace yiiunit\data\ar;
 use yii\db\ActiveQuery;
 
 /**
- * Class Employee
- *
  * @property int $id
  * @property int $department_id
  * @property string $first_name

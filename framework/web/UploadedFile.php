@@ -76,8 +76,6 @@ class UploadedFile extends BaseObject
 
 
     /**
-     * UploadedFile constructor.
-     *
      * @param array $config name-value pairs that will be used to initialize the object properties
      */
     public function __construct($config = [])

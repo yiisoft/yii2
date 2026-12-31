@@ -9,8 +9,6 @@
 namespace yiiunit\data\ar;
 
 /**
- * Class Profile.
- *
  * @property int $id
  * @property string $description
  */

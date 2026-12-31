@@ -9,7 +9,6 @@
 namespace yiiunit\framework\rbac;
 
 /**
- * SqliteManagerTest.
  * @group db
  * @group rbac
  * @group sqlite

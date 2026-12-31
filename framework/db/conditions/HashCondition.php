@@ -24,8 +24,6 @@ class HashCondition implements ConditionInterface
 
 
     /**
-     * HashCondition constructor.
-     *
      * @param array|null $hash
      */
     public function __construct($hash)

@@ -11,9 +11,6 @@ namespace yiiunit\framework\mutex;
 use yii\base\InvalidConfigException;
 use yii\mutex\Mutex;
 
-/**
- * Class MutexTestTrait.
- */
 trait MutexTestTrait
 {
     /**

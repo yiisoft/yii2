@@ -9,8 +9,6 @@
 namespace yiiunit\data\ar;
 
 /**
- * Class NullValues.
- *
  * @property int $id
  * @property int|null $var1
  * @property int|null $var2

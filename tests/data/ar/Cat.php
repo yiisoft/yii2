@@ -13,8 +13,6 @@ namespace yiiunit\data\ar;
 use Exception;
 
 /**
- * Class Cat.
- *
  * @property-read float|int $exception
  * @property-read float|int $throwable
  *

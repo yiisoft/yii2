@@ -31,8 +31,6 @@ namespace yiiunit\framework\log {
     use yiiunit\TestCase;
 
     /**
-     * Class SyslogTargetTest.
-     *
      * @group log
      *
      * @method static mixed openlog($arguments)
