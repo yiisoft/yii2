@@ -19,6 +19,8 @@ use yii\db\Connection;
 use yii\log\Logger;
 use yii\rbac\Assignment;
 use yii\rbac\DbManager;
+use yii\rbac\Permission;
+use yii\rbac\Role;
 use yiiunit\data\rbac\UserID;
 use yiiunit\framework\console\controllers\EchoMigrateController;
 use yiiunit\framework\log\ArrayTarget;
@@ -198,7 +200,7 @@ abstract class DbManagerTestCase extends ManagerTestCase
         $permissions = $this->auth->getPermissionsByUser($searchUserId);
 
         if ($isValid) {
-            $this->assertArrayHasKey('createPost', $permissions);
+            $this->assertInstanceOf(Permission::class, $permissions['createPost']);
         } else {
             $this->assertEmpty($permissions);
         }
@@ -216,7 +218,7 @@ abstract class DbManagerTestCase extends ManagerTestCase
         $roles = $this->auth->getRolesByUser($searchUserId);
 
         if ($isValid) {
-            $this->assertArrayHasKey('Author', $roles);
+            $this->assertInstanceOf(Role::class, $roles['Author']);
         } else {
             $this->assertEmpty($roles);
         }

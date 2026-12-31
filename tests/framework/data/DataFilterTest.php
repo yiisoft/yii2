@@ -466,7 +466,7 @@ class DataFilterTest extends TestCase
 
         $errorMessages = $builder->getErrorMessages();
         $this->assertEquals('Test message', $errorMessages['unsupportedOperatorType']);
-        $this->assertArrayHasKey('unknownAttribute', $errorMessages);
+        $this->assertIsString($errorMessages['unknownAttribute']);
 
         $builder->setErrorMessages(function () {
             return [
@@ -475,6 +475,6 @@ class DataFilterTest extends TestCase
         });
         $errorMessages = $builder->getErrorMessages();
         $this->assertEquals('Test message callback', $errorMessages['unsupportedOperatorType']);
-        $this->assertArrayHasKey('unknownAttribute', $errorMessages);
+        $this->assertIsString($errorMessages['unknownAttribute']);
     }
 }
