@@ -425,6 +425,634 @@ describe('yii.activeForm', function () {
         });
     });
 
+    describe('submission with a native submitter', function () {
+        var $form;
+        var $button;
+        var $alternative;
+        var windowSetTimeoutStub;
+        var callbacks;
+        var submitted;
+
+        beforeEach(function () {
+            callbacks = [];
+            submitted = [];
+            windowSetTimeoutStub = sinon.stub(window, 'setTimeout', function (callback) {
+                callbacks.push(callback);
+            });
+            $form = $('<form id="external-submit-form" method="post" action="/save">' +
+                '<button type="submit" name="operation" value="save">Save</button></form>').appendTo('body');
+            $button = $('<button type="submit" form="external-submit-form" name="operation" value="publish" ' +
+                'formaction="/publish" formmethod="get">Publish</button>').appendTo('body');
+            $alternative = $('<button type="submit" form="external-submit-form" name="other" value="preview" ' +
+                'formaction="/preview">Preview</button>').appendTo('body');
+        });
+
+        afterEach(function () {
+            windowSetTimeoutStub.restore();
+            $form.remove();
+            $button.remove();
+            $alternative.remove();
+        });
+
+        function initForm(attributes) {
+            $form.yiiActiveForm(attributes || []).on('submit', function (event) {
+                if ($form.data('yiiActiveForm').validated) {
+                    submitted.push({
+                        action: $form.attr('action'),
+                        method: $form.attr('method'),
+                        data: $form.serializeArray()
+                    });
+                }
+                event.preventDefault();
+            });
+        }
+
+        function nativeSubmit(submitter) {
+            var event;
+            if (typeof window.SubmitEvent === 'function') {
+                event = new window.SubmitEvent('submit', {
+                    bubbles: true,
+                    cancelable: true,
+                    submitter: submitter
+                });
+            } else {
+                // Fall back for DOM implementations without SubmitEvent.
+                event = document.createEvent('Event');
+                event.initEvent('submit', true, true);
+                event.submitter = submitter;
+            }
+            $form[0].dispatchEvent(event);
+        }
+
+        function completeValidation() {
+            assert.lengthOf(callbacks, 1);
+            callbacks.shift()();
+        }
+
+        function publishSubmission() {
+            return {
+                action: '/publish',
+                method: 'get',
+                data: [{name: 'operation', value: 'publish'}]
+            };
+        }
+
+        it('should capture a native submitter after overlapping synthetic submissions finish', function () {
+            var $otherForm = $('<form method="post" action="/other"></form>').appendTo('body');
+            $otherForm.yiiActiveForm([]).on('submit', function (event) {
+                event.preventDefault();
+            });
+
+            try {
+                initForm();
+                $otherForm.trigger('submit');
+                $form.trigger('submit');
+                assert.lengthOf(callbacks, 2);
+                callbacks.shift()();
+                completeValidation();
+                assert.deepEqual(submitted, [{
+                    action: '/save',
+                    method: 'post',
+                    data: [{name: 'operation', value: 'save'}]
+                }]);
+
+                nativeSubmit($button[0]);
+                completeValidation();
+                assert.deepEqual(submitted[1], publishSubmission());
+            } finally {
+                $otherForm.remove();
+            }
+        });
+
+        it('should preserve the name, value and form options of a submitter outside the form', function () {
+            initForm();
+            nativeSubmit($button[0]);
+            completeValidation();
+
+            assert.deepEqual(submitted, [publishSubmission()]);
+            assert.strictEqual($form.attr('action'), '/save');
+            assert.strictEqual($form.attr('method'), 'post');
+        });
+
+        it('should preserve the value of a button without an explicit type', function () {
+            $button.removeAttr('type');
+            initForm();
+            nativeSubmit($button[0]);
+            completeValidation();
+
+            assert.deepEqual(submitted, [publishSubmission()]);
+        });
+
+        it('should not reuse a canceled external submitter for a later synthetic submission', function () {
+            initForm();
+            $form.one('beforeValidate', function () {
+                return false;
+            });
+            nativeSubmit($button[0]);
+            assert.lengthOf(callbacks, 0);
+
+            $form.trigger('submit');
+            completeValidation();
+
+            assert.deepEqual(submitted, [{
+                action: '/save',
+                method: 'post',
+                data: [{name: 'operation', value: 'save'}]
+            }]);
+        });
+
+        it('should restore the native overrides if beforeSubmit cancels the validated replay', function () {
+            initForm();
+            $form.one('beforeSubmit', function () {
+                return false;
+            });
+            nativeSubmit($button[0]);
+            completeValidation();
+            assert.deepEqual(submitted, []);
+            assert.strictEqual($form.attr('action'), '/save');
+
+            $form.trigger('submit');
+            completeValidation();
+            assert.deepEqual(submitted, [{
+                action: '/save',
+                method: 'post',
+                data: [{name: 'operation', value: 'save'}]
+            }]);
+        });
+
+        it('should preserve an existing hidden field that has the native submitter name', function () {
+            $form.append('<input type="hidden" name="operation" value="existing">');
+            initForm();
+            nativeSubmit($button[0]);
+            completeValidation();
+
+            var expected = publishSubmission();
+            expected.data.unshift({name: 'operation', value: 'existing'});
+            assert.deepEqual(submitted, [expected]);
+            assert.deepEqual($form.serializeArray(), [{name: 'operation', value: 'existing'}]);
+        });
+
+        it('should not retain the first external submitter or its hidden input on a later native submission', function () {
+            initForm();
+            nativeSubmit($button[0]);
+            completeValidation();
+            nativeSubmit($alternative[0]);
+            completeValidation();
+
+            assert.deepEqual(submitted, [publishSubmission(), {
+                action: '/preview',
+                method: 'post',
+                data: [{name: 'other', value: 'preview'}]
+            }]);
+            assert.lengthOf($form.find('input[type="hidden"]'), 0);
+        });
+
+        it('should not let a second native submit overwrite the one being validated', function () {
+            initForm();
+            nativeSubmit($button[0]);
+            nativeSubmit($alternative[0]);
+            completeValidation();
+
+            assert.deepEqual(submitted, [publishSubmission()]);
+        });
+
+        it('should not serialize the first in-form button for a native submission without a submitter', function () {
+            initForm();
+            nativeSubmit(null);
+            completeValidation();
+
+            assert.deepEqual(submitted, [{
+                action: '/save',
+                method: 'post',
+                data: []
+            }]);
+        });
+
+        it('should preserve explicit empty native action overrides', function () {
+            $button.attr('formaction', '');
+            initForm();
+            nativeSubmit($button[0]);
+            completeValidation();
+
+            var expected = publishSubmission();
+            expected.action = '';
+            assert.deepEqual(submitted, [expected]);
+            assert.strictEqual($form.attr('action'), '/save');
+        });
+
+        it('should leave a pending native submission unchanged when yii.js handles a second action', function () {
+            var $link = $('<a href="/other" data-method="get">Other</a>').data('params', {redirect: 'other'})
+                .appendTo($form);
+            initForm();
+            nativeSubmit($alternative[0]);
+            window.yii.handleAction($link);
+
+            assert.strictEqual($form.attr('action'), '/save');
+            assert.strictEqual($form.attr('method'), 'post');
+            assert.lengthOf($form.find('input[name="redirect"]'), 0);
+            completeValidation();
+
+            assert.deepEqual(submitted, [{
+                action: '/preview',
+                method: 'post',
+                data: [{name: 'other', value: 'preview'}]
+            }]);
+        });
+
+        it('should restore the live form options after a canceled native submission', function () {
+            initForm();
+            $form.attr({action: '/save/123', target: ''}).removeAttr('method');
+            $button.attr({formtarget: 'preview', formenctype: 'multipart/form-data'});
+            $form.one('beforeSubmit', function () {
+                return false;
+            });
+
+            nativeSubmit($button[0]);
+            completeValidation();
+
+            assert.deepEqual(submitted, []);
+            assert.strictEqual($form.attr('action'), '/save/123');
+            assert.strictEqual($form.attr('target'), '');
+            assert.isUndefined($form.attr('method'));
+            assert.isUndefined($form.attr('enctype'));
+        });
+
+        ['directly', 'in a fieldset'].forEach(function (mode) {
+            function disableButton() {
+                if (mode === 'directly') {
+                    $button.prop('disabled', true);
+                } else {
+                    $button.wrap('<fieldset disabled></fieldset>');
+                }
+                assert.isTrue($button.is(':disabled'));
+            }
+
+            function unwrapButton() {
+                if (mode === 'in a fieldset') {
+                    $button.unwrap();
+                }
+            }
+
+            it('should omit a native submitter disabled ' + mode + ' from the replay data', function () {
+                disableButton();
+                try {
+                    initForm();
+                    nativeSubmit($button[0]);
+                    completeValidation();
+
+                    var expected = publishSubmission();
+                    expected.data = [];
+                    assert.deepEqual(submitted, [expected]);
+                } finally {
+                    unwrapButton();
+                }
+            });
+
+            it('should omit a native submitter disabled ' + mode + ' from AJAX validation data', function () {
+                $form.append('<div class="field-native-email"><input name="email" id="native-email"></div>');
+                disableButton();
+                initForm([{
+                    id: 'native-email',
+                    input: '#native-email',
+                    container: '.field-native-email',
+                    enableAjaxValidation: true
+                }]);
+                var ajaxStub = sinon.stub($, 'ajax');
+                try {
+                    nativeSubmit($button[0]);
+                    assert.isTrue(ajaxStub.calledOnce);
+                    var options = ajaxStub.firstCall.args[0];
+                    options.error();
+                    assert.notInclude(options.data, 'operation=');
+                } finally {
+                    ajaxStub.restore();
+                    unwrapButton();
+                }
+            });
+        });
+
+        it('should allow a new submit after an exception in native validation', function () {
+            initForm();
+            $form.one('beforeValidate', function () {
+                throw new Error('validation failed');
+            });
+
+            assert.throws(function () {
+                $form.yiiActiveForm('submitForm', $.Event('submit', {originalEvent: {submitter: $button[0]}}));
+            }, /validation failed/);
+
+            nativeSubmit($alternative[0]);
+            completeValidation();
+
+            assert.deepEqual(submitted, [{
+                action: '/preview',
+                method: 'post',
+                data: [{name: 'other', value: 'preview'}]
+            }]);
+        });
+
+        describe('native submission after a legacy synthetic submission', function () {
+            var $preview;
+            beforeEach(function () {
+                $form.find('button').attr('name', 'operation[]');
+                $preview = $('<button type="submit" name="operation[]" value="preview">Preview</button>')
+                    .appendTo($form);
+            });
+
+            function submitPreview() {
+                $preview.trigger('mouseup');
+                nativeSubmit($preview[0]);
+            }
+
+            it('should replace only the previous generated submitter value', function () {
+                initForm();
+                $form.trigger('submit');
+                completeValidation();
+                assert.deepEqual(submitted[0].data, [{name: 'operation[]', value: 'save'}]);
+                assert.lengthOf($form.find('input[type="hidden"]'), 1);
+
+                $button.attr('name', 'operation[]');
+                nativeSubmit($button[0]);
+                completeValidation();
+
+                assert.deepEqual(submitted[1], {
+                    action: '/publish',
+                    method: 'get',
+                    data: [{name: 'operation[]', value: 'publish'}]
+                });
+            });
+
+            it('should keep staged validate-only behavior when the form is subsequently submitted', function () {
+                initForm();
+                $form.data('yiiActiveForm').validate_only = true;
+                $form.yiiActiveForm('validate', true);
+                completeValidation();
+                assert.lengthOf(submitted, 0);
+
+                nativeSubmit($form.find('button')[0]);
+
+                assert.lengthOf(callbacks, 0);
+                assert.deepEqual(submitted[0].data, [{name: 'operation[]', value: 'save'}]);
+            });
+
+            it('should exclude the stale generated value from native AJAX validation, retaining user fields', function () {
+                $form.append('<input type="hidden" name="retained" value="user">' +
+                    '<div class="field-native-email"><input name="email" id="native-email"></div>');
+                initForm([{
+                    id: 'native-email',
+                    input: '#native-email',
+                    container: '.field-native-email',
+                    enableAjaxValidation: true
+                }]);
+
+                var ajaxStub = sinon.stub($, 'ajax');
+                try {
+                    $form.trigger('submit');
+                    assert.isTrue(ajaxStub.calledOnce);
+                    ajaxStub.firstCall.args[0].success({});
+                    assert.deepEqual(submitted[0].data, [
+                        {name: 'retained', value: 'user'},
+                        {name: 'email', value: ''},
+                        {name: 'operation[]', value: 'save'}
+                    ]);
+
+                    submitPreview();
+                    assert.isTrue(ajaxStub.calledTwice);
+                    var options = ajaxStub.secondCall.args[0];
+                    var params = new URLSearchParams(options.data);
+                    assert.deepEqual(params.getAll('operation[]'), ['preview']);
+                    assert.deepEqual(params.getAll('retained'), ['user']);
+                    options.success({});
+
+                    assert.deepEqual(submitted[1].data, [
+                        {name: 'retained', value: 'user'},
+                        {name: 'email', value: ''},
+                        {name: 'operation[]', value: 'preview'}
+                    ]);
+                    assert.strictEqual($form.find('input[name="retained"]').val(), 'user');
+                } finally {
+                    ajaxStub.restore();
+                }
+            });
+        });
+
+        describe('failed submissions', function () {
+            it('should allow a native retry after a synchronous synthetic validation exception', function () {
+                initForm();
+                $form.one('beforeValidate', function () {
+                    throw new Error('synthetic validation failed');
+                });
+
+                assert.throws(function () {
+                    $form.yiiActiveForm('submitForm');
+                }, /synthetic validation failed/);
+
+                nativeSubmit($button[0]);
+                completeValidation();
+                assert.deepEqual(submitted, [publishSubmission()]);
+            });
+
+            it('should allow a native retry after a timer-based validation completion throws', function () {
+                initForm();
+                $form.one('afterValidate', function () {
+                    throw new Error('validation completion failed');
+                });
+
+                nativeSubmit($button[0]);
+                assert.throws(completeValidation, /validation completion failed/);
+
+                nativeSubmit($alternative[0]);
+                completeValidation();
+                assert.deepEqual(submitted, [{
+                    action: '/preview',
+                    method: 'post',
+                    data: [{name: 'other', value: 'preview'}]
+                }]);
+            });
+
+            it('should finalize only the failing action while another form validates', function () {
+                var $otherForm = $('<form method="post" action="/original"></form>').appendTo('body');
+                var $firstLink = $('<a href="/first" data-method="get">First</a>').data('params', {first: 'one'})
+                    .appendTo($form);
+                var $otherLink = $('<a href="/second" data-method="get">Second</a>').data('params', {second: 'two'})
+                    .appendTo($otherForm);
+                $otherForm.yiiActiveForm([]).on('submit', function (event) {
+                    event.preventDefault();
+                });
+
+                try {
+                    initForm();
+                    $form.one('afterValidate', function () {
+                        throw new Error('first validation failed');
+                    });
+                    window.yii.handleAction($firstLink);
+                    window.yii.handleAction($otherLink);
+                    assert.lengthOf(callbacks, 2);
+
+                    var completeFirst = callbacks.shift();
+                    var completeOther = callbacks.shift();
+                    assert.throws(completeFirst, /first validation failed/);
+                    // jQuery can schedule the $.when() restoration callback.
+                    for (var i = 0; callbacks.length && i < 5; i++) {
+                        callbacks.shift()();
+                    }
+                    assert.lengthOf(callbacks, 0);
+                    assert.strictEqual($form.attr('action'), '/save');
+                    assert.strictEqual($form.attr('method'), 'post');
+                    assert.lengthOf($form.find('input[name="first"]'), 0);
+                    assert.strictEqual($otherForm.attr('action'), '/second');
+                    assert.strictEqual($otherForm.attr('method'), 'get');
+                    assert.lengthOf($otherForm.find('input[name="second"]'), 1);
+
+                    completeOther();
+                    for (var j = 0; callbacks.length && j < 5; j++) {
+                        callbacks.shift()();
+                    }
+                    assert.lengthOf(callbacks, 0);
+                    assert.strictEqual($otherForm.attr('action'), '/original');
+                    assert.strictEqual($otherForm.attr('method'), 'post');
+                    assert.lengthOf($otherForm.find('input[name="second"]'), 0);
+                } finally {
+                    $otherForm.remove();
+                }
+            });
+
+            it('should not finalize another form when a native validation completion throws', function () {
+                var $otherForm = $('<form method="post" action="/original"></form>').appendTo('body');
+                var $link = $('<a href="/other" data-method="get">Other</a>').data('params', {redirect: 'other'})
+                    .appendTo($otherForm);
+                var otherSubmitted = [];
+                $otherForm.yiiActiveForm([]).on('submit', function (event) {
+                    if ($otherForm.data('yiiActiveForm').validated) {
+                        otherSubmitted.push({
+                            action: $otherForm.attr('action'),
+                            method: $otherForm.attr('method'),
+                            data: $otherForm.serializeArray()
+                        });
+                    }
+                    event.preventDefault();
+                });
+
+                try {
+                    initForm();
+                    $form.one('afterValidate', function () {
+                        throw new Error('validation completion failed');
+                    });
+                    nativeSubmit($button[0]);
+                    window.yii.handleAction($link);
+                    assert.lengthOf(callbacks, 2);
+
+                    assert.throws(callbacks.shift(), /validation completion failed/);
+                    assert.strictEqual($otherForm.attr('action'), '/other');
+                    assert.strictEqual($otherForm.attr('method'), 'get');
+                    assert.lengthOf($otherForm.find('input[name="redirect"]'), 1);
+                    completeValidation();
+                    // jQuery may schedule a Deferred continuation to restore yii.js parameters.
+                    for (var i = 0; callbacks.length && i < 5; i++) {
+                        callbacks.shift()();
+                    }
+                    assert.lengthOf(callbacks, 0);
+
+                    assert.deepEqual(otherSubmitted, [{
+                        action: '/other',
+                        method: 'get',
+                        data: [{name: 'redirect', value: 'other'}]
+                    }]);
+                    assert.strictEqual($otherForm.attr('action'), '/original');
+                    assert.strictEqual($otherForm.attr('method'), 'post');
+                    assert.lengthOf($otherForm.find('input[name="redirect"]'), 0);
+                } finally {
+                    $otherForm.remove();
+                }
+            });
+
+            it('should allow a native retry after an AJAX validation completion throws', function () {
+                $form.append('<div class="field-native-email"><input name="email" id="native-email"></div>');
+                initForm([{
+                    id: 'native-email',
+                    input: '#native-email',
+                    container: '.field-native-email',
+                    enableAjaxValidation: true
+                }]);
+                $form.one('afterValidate', function () {
+                    throw new Error('AJAX validation completion failed');
+                });
+
+                var ajaxStub = sinon.stub($, 'ajax');
+                try {
+                    nativeSubmit($button[0]);
+                    assert.isTrue(ajaxStub.calledOnce);
+                    assert.throws(function () {
+                        ajaxStub.firstCall.args[0].success({});
+                    }, /AJAX validation completion failed/);
+
+                    nativeSubmit($alternative[0]);
+                    assert.isTrue(ajaxStub.calledTwice);
+                    ajaxStub.secondCall.args[0].success({});
+
+                    assert.deepEqual(submitted, [{
+                        action: '/preview',
+                        method: 'post',
+                        data: [{name: 'email', value: ''}, {name: 'other', value: 'preview'}]
+                    }]);
+                } finally {
+                    ajaxStub.restore();
+                }
+            });
+
+            it('should restore native form overrides and allow a retry after validated replay throws', function () {
+                initForm();
+                $form.attr({action: '/save/123', target: ''});
+                $button.attr('formtarget', 'preview');
+                $form.one('beforeSubmit', function () {
+                    throw new Error('beforeSubmit failed');
+                });
+
+                nativeSubmit($button[0]);
+                assert.throws(completeValidation, /beforeSubmit failed/);
+                assert.strictEqual($form.attr('action'), '/save/123');
+                assert.strictEqual($form.attr('method'), 'post');
+                assert.strictEqual($form.attr('target'), '');
+
+                nativeSubmit($alternative[0]);
+                completeValidation();
+                assert.deepEqual(submitted, [{
+                    action: '/preview',
+                    method: 'post',
+                    data: [{name: 'other', value: 'preview'}]
+                }]);
+            });
+        });
+
+        it('should encode an external submitter name and value in AJAX validation', function () {
+            $form.append('<div class="field-native-email"><input name="email" id="native-email"></div>');
+            $button.attr({name: 'op&key', value: 'a=b+c'});
+            initForm([{
+                id: 'native-email',
+                input: '#native-email',
+                container: '.field-native-email',
+                enableAjaxValidation: true
+            }]);
+            var ajaxStub = sinon.stub($, 'ajax');
+            try {
+                nativeSubmit($button[0]);
+                assert.isTrue(ajaxStub.calledOnce);
+                var options = ajaxStub.firstCall.args[0];
+                assert.include(options.data, '&op%26key=a%3Db%2Bc');
+                options.error();
+
+                $form.trigger('submit');
+                assert.isTrue(ajaxStub.calledTwice);
+                var nextOptions = ajaxStub.secondCall.args[0];
+                assert.notInclude(nextOptions.data, 'op%26key');
+                assert.notInclude(nextOptions.data, 'op&key');
+                nextOptions.error();
+            } finally {
+                ajaxStub.restore();
+            }
+        });
+    });
+
     describe('submission through yii.js while a validation triggered by a change is pending', function () {
         var original = {method: 'post', params: 0};
         var windowSetTimeoutStub;

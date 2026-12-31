@@ -162,7 +162,15 @@ window.yii = (function ($) {
                 pjaxContainer,
                 pjaxOptions = {},
                 conflictParams = ['submit', 'reset', 'elements', 'length', 'name', 'acceptCharset',
-                    'action', 'enctype', 'method', 'target'];
+                    'action', 'enctype', 'method', 'target'],
+                activeFormData = $form.data('yiiActiveForm');
+
+            // ActiveForm will replay the pending native submission after validation.
+            // Do not mutate that form for a second action that ActiveForm would reject.
+            if (activeFormData && activeFormData.nativeSubmitObject &&
+                (method !== undefined || (!isValidAction && $e.is(':submit')))) {
+                return;
+            }
 
             // Forms and their child elements should not use input names or ids that conflict with properties of a form,
             // such as submit, length, or method.
@@ -244,7 +252,6 @@ window.yii = (function ($) {
                 $form.hide().appendTo('body');
             }
 
-            var activeFormData = $form.data('yiiActiveForm');
             if (activeFormData) {
                 // Remember the element triggered the form submission. This is used by yii.activeForm.js.
                 activeFormData.submitObject = $e;
