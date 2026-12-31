@@ -6,6 +6,7 @@ use Rector\Config\RectorConfig;
 use Rector\DeadCode\Rector\ClassMethod\RemoveUselessParamTagRector;
 use Rector\DeadCode\Rector\ClassMethod\RemoveUselessReturnTagRector;
 use Rector\DeadCode\Rector\Property\RemoveUselessVarTagRector;
+use Rector\PHPUnit\CodeQuality\Rector\MethodCall\AssertCompareOnCountableWithMethodToAssertCountRector;
 use Rector\PHPUnit\CodeQuality\Rector\MethodCall\AssertEqualsToSameRector;
 use Rector\Php71\Rector\List_\ListToArrayDestructRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\AddParamTypeBasedOnPHPUnitDataProviderRector;
@@ -31,6 +32,7 @@ return RectorConfig::configure()
         ListToArrayDestructRector::class,
         AddParamTypeBasedOnPHPUnitDataProviderRector::class,
         AssertEqualsToSameRector::class,
+        AssertCompareOnCountableWithMethodToAssertCountRector::class,
     ])
     ->withSkip([
         AddParamTypeBasedOnPHPUnitDataProviderRector::class => [

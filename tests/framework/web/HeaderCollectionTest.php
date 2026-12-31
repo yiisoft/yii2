@@ -93,24 +93,24 @@ class HeaderCollectionTest extends TestCase
     {
         $headerCollection = new HeaderCollection();
         $headerCollection->add('X-Header', '1');
-        $this->assertSame(1, $headerCollection->count());
+        $this->assertCount(1, $headerCollection);
         $this->assertSame(1, $headerCollection->getCount());
         $headerCollection->remove('X-Header');
-        $this->assertSame(0, $headerCollection->count());
+        $this->assertCount(0, $headerCollection);
 
         $headerCollection->add('X-Header', '1');
-        $this->assertSame(1, $headerCollection->count());
+        $this->assertCount(1, $headerCollection);
         $headerCollection->remove('x-header');
-        $this->assertSame(0, $headerCollection->count());
+        $this->assertCount(0, $headerCollection);
 
         $headerCollection->add('X-Header', '1');
         $headerCollection->offsetUnset('X-HEADER');
-        $this->assertSame(0, $headerCollection->count());
+        $this->assertCount(0, $headerCollection);
 
         $headerCollection->add('X-Header-1', '1');
         $headerCollection->add('X-Header-2', '1');
-        $this->assertSame(2, $headerCollection->count());
+        $this->assertCount(2, $headerCollection);
         $headerCollection->removeAll();
-        $this->assertSame(0, $headerCollection->count());
+        $this->assertCount(0, $headerCollection);
     }
 }

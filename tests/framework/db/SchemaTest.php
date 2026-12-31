@@ -97,17 +97,17 @@ abstract class SchemaTest extends DatabaseTestCase
         $schema = $connection->schema;
 
         $tables = $schema->getTableSchemas();
-        $this->assertSame(\count($schema->getTableNames()), \count($tables));
+        $this->assertCount(\count($schema->getTableNames()), $tables);
     }
 
     public function testGetTableSchemasWithAttrCase(): void
     {
         $db = $this->getConnection(false);
         $db->slavePdo->setAttribute(PDO::ATTR_CASE, PDO::CASE_LOWER);
-        $this->assertSame(\count($db->schema->getTableNames()), \count($db->schema->getTableSchemas()));
+        $this->assertCount(\count($db->schema->getTableNames()), $db->schema->getTableSchemas());
 
         $db->slavePdo->setAttribute(PDO::ATTR_CASE, PDO::CASE_UPPER);
-        $this->assertSame(\count($db->schema->getTableNames()), \count($db->schema->getTableSchemas()));
+        $this->assertCount(\count($db->schema->getTableNames()), $db->schema->getTableSchemas());
     }
 
     public function testGetNonExistingTableSchema(): void

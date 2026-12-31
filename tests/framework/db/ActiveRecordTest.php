@@ -2195,7 +2195,7 @@ abstract class ActiveRecordTest extends DatabaseTestCase
         $order->populateRelation('orderItems', [$orderItem]);
         $order->save();
 
-        $this->assertSame(1, sizeof($order->orderItems));
+        $this->assertCount(1, $order->orderItems);
     }
 
     public function testIssetThrowable(): void
