@@ -1163,6 +1163,8 @@ abstract class QueryBuilderTest extends DatabaseTestCase
                 '([[id]], [[name]]) IN ((:qp0, :qp1))',
                 [':qp0' => 1, ':qp1' => 'oy'],
             ],
+            'composite in with empty values' => [['in', ['id', 'name'], []], '0=1', []],
+            'composite not in with empty values' => [['not in', ['id', 'name'], []], '', []],
             'composite in (just one column)' => [
                 ['in', ['id'], [['id' => 1, 'name' => 'Name1'], ['id' => 2, 'name' => 'Name2']]],
                 '[[id]] IN (:qp0, :qp1)',
