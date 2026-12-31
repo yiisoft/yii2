@@ -168,7 +168,8 @@ abstract class UniqueValidatorTest extends DatabaseTestCase
 
         $storedCustomer = Customer::findOne(1);
 
-        $this->assertNotNull(
+        $this->assertInstanceOf(
+            Customer::class,
             $storedCustomer,
             'Fixture row must exist.',
         );

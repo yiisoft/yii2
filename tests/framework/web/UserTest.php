@@ -26,6 +26,7 @@ use yii\rbac\PhpManager;
 use yii\web\Cookie;
 use yii\web\CookieCollection;
 use yii\web\ForbiddenHttpException;
+use yii\web\IdentityInterface;
 use yiiunit\framework\web\stubs\TokenObjectIdentity;
 use yiiunit\TestCase;
 
@@ -513,7 +514,7 @@ class UserTest extends TestCase
         Yii::$app->session->set('__id', 'user1');
         $id = Yii::$app->session->id;
 
-        $this->assertNotNull(Yii::$app->user->getIdentity());
+        $this->assertInstanceOf(IdentityInterface::class, Yii::$app->user->getIdentity());
         $this->assertSame($id, Yii::$app->session->id);
     }
 
@@ -553,7 +554,7 @@ class UserTest extends TestCase
         Yii::$app->session->set('__id', 'user1');
         Yii::$app->session->set('__authKey', 'ABCD1234');
 
-        $this->assertNotNull(Yii::$app->user->getIdentity());
+        $this->assertInstanceOf(IdentityInterface::class, Yii::$app->user->getIdentity());
         $this->assertSame($id, Yii::$app->session->id);
     }
 

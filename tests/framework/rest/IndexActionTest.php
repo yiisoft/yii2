@@ -69,7 +69,7 @@ class IndexActionTest extends TestCase
         );
         Yii::$app->controller->run('index');
 
-        $this->assertEquals(
+        $this->assertSame(
             'SELECT * FROM `' . IndexActionModel::tableName() . '`',
             $sql
         );

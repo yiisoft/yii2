@@ -79,7 +79,7 @@ class BaseObjectTest extends TestCase
     {
         $value = 'new value';
         $this->object->Text = $value;
-        $this->assertEquals($value, $this->object->Text);
+        $this->assertSame($value, $this->object->Text);
         $this->expectException('yii\base\UnknownPropertyException');
         // @phpstan-ignore property.notFound (We intentionally access a non-existent property to test that an exception is thrown)
         $this->object->NewMember = $value;
@@ -143,7 +143,7 @@ class BaseObjectTest extends TestCase
     {
         $this->assertEquals('object text', $this->object->object->text);
         $this->object->object->text = 'new text';
-        $this->assertEquals('new text', $this->object->object->text);
+        $this->assertSame('new text', $this->object->object->text);
     }
 
     public function testConstruct(): void

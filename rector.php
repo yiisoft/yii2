@@ -62,4 +62,14 @@ return RectorConfig::configure()
             // the tag adds the "sessionDb" property for PHPStan
             __DIR__ . '/tests/framework/web/session/AbstractDbSessionTest.php',
         ],
+        AssertEmptyNullableObjectToAssertInstanceofRector::class => [
+            // PHPStan does not see that the property is changed by the call before the assert
+            __DIR__ . '/tests/framework/base/ControllerTest.php',
+            __DIR__ . '/tests/framework/db/CommandTest.php',
+            __DIR__ . '/tests/framework/db/ConnectionTest.php',
+        ],
+        AssertEqualsToSameRector::class => [
+            // PHPStan does not see that the cookie is changed by the login before the assert
+            __DIR__ . '/tests/framework/web/UserTest.php',
+        ],
     ]);

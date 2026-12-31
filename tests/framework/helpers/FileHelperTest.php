@@ -1094,7 +1094,7 @@ class FileHelperTest extends TestCase
         $ownership = $currentUserName;
         FileHelper::changeOwnership($testFile, $ownership);
         clearstatcache(true, $testFile);
-        $this->assertEquals($ownership, posix_getpwuid(fileowner($testFile))['name'], 'Expected created test file owner to be changed.');
+        $this->assertSame($ownership, posix_getpwuid(fileowner($testFile))['name'], 'Expected created test file owner to be changed.');
         $this->assertEquals($currentGroupId, filegroup($testFile), 'Expected file group to be unchanged.');
         $this->assertSame('0' . decoct($fileMode), substr(decoct(fileperms($testFile)), -4), 'Expected file mode to be unchanged.');
 
@@ -1134,7 +1134,7 @@ class FileHelperTest extends TestCase
         $ownership = ['user' => $currentUserName];
         FileHelper::changeOwnership($testFile, $ownership);
         clearstatcache(true, $testFile);
-        $this->assertEquals($ownership['user'], posix_getpwuid(fileowner($testFile))['name'], 'Expected created test file owner to be changed.');
+        $this->assertSame($ownership['user'], posix_getpwuid(fileowner($testFile))['name'], 'Expected created test file owner to be changed.');
         $this->assertEquals($currentGroupId, filegroup($testFile), 'Expected file group to be unchanged.');
         $this->assertSame('0' . decoct($fileMode), substr(decoct(fileperms($testFile)), -4), 'Expected file mode to be unchanged.');
 
@@ -1179,7 +1179,7 @@ class FileHelperTest extends TestCase
         FileHelper::changeOwnership($testFile, $ownership);
         clearstatcache(true, $testFile);
         $this->assertEquals($currentUserId, fileowner($testFile), 'Expected file owner to be unchanged.');
-        $this->assertEquals($ownership['group'], posix_getgrgid(filegroup($testFile))['name'], 'Expected created test file group to be changed.');
+        $this->assertSame($ownership['group'], posix_getgrgid(filegroup($testFile))['name'], 'Expected created test file group to be changed.');
         $this->assertSame('0' . decoct($fileMode), substr(decoct(fileperms($testFile)), -4), 'Expected file mode to be unchanged.');
 
         /////////////////////////////////
@@ -1198,8 +1198,8 @@ class FileHelperTest extends TestCase
         $ownership = $currentUserName . ':' . $currentGroupName;
         FileHelper::changeOwnership($testFile, $ownership);
         clearstatcache(true, $testFile);
-        $this->assertEquals(explode(':', $ownership)[0], posix_getpwuid(fileowner($testFile))['name'], 'Expected file owner to be changed.');
-        $this->assertEquals(explode(':', $ownership)[1], posix_getgrgid(filegroup($testFile))['name'], 'Expected created test file group to be changed.');
+        $this->assertSame(explode(':', $ownership)[0], posix_getpwuid(fileowner($testFile))['name'], 'Expected file owner to be changed.');
+        $this->assertSame(explode(':', $ownership)[1], posix_getgrgid(filegroup($testFile))['name'], 'Expected created test file group to be changed.');
         $this->assertSame('0' . decoct($fileMode), substr(decoct(fileperms($testFile)), -4), 'Expected file mode to be unchanged.');
 
         // Test user and group ownership as indexed array (integer values)
@@ -1222,8 +1222,8 @@ class FileHelperTest extends TestCase
         $ownership = [$currentUserName, $currentGroupName];
         FileHelper::changeOwnership($testFile, $ownership);
         clearstatcache(true, $testFile);
-        $this->assertEquals($ownership[0], posix_getpwuid(fileowner($testFile))['name'], 'Expected file owner to be changed.');
-        $this->assertEquals($ownership[1], posix_getgrgid(filegroup($testFile))['name'], 'Expected created test file group to be changed.');
+        $this->assertSame($ownership[0], posix_getpwuid(fileowner($testFile))['name'], 'Expected file owner to be changed.');
+        $this->assertSame($ownership[1], posix_getgrgid(filegroup($testFile))['name'], 'Expected created test file group to be changed.');
         $this->assertSame('0' . decoct($fileMode), substr(decoct(fileperms($testFile)), -4), 'Expected file mode to be unchanged.');
 
         // Test user and group ownership as associative array (integer values)
@@ -1246,8 +1246,8 @@ class FileHelperTest extends TestCase
         $ownership = ['group' => $currentGroupName, 'user' => $currentUserName]; // user/group reversed on purpose
         FileHelper::changeOwnership($testFile, $ownership);
         clearstatcache(true, $testFile);
-        $this->assertEquals($ownership['user'], posix_getpwuid(fileowner($testFile))['name'], 'Expected file owner to be changed.');
-        $this->assertEquals($ownership['group'], posix_getgrgid(filegroup($testFile))['name'], 'Expected created test file group to be changed.');
+        $this->assertSame($ownership['user'], posix_getpwuid(fileowner($testFile))['name'], 'Expected file owner to be changed.');
+        $this->assertSame($ownership['group'], posix_getgrgid(filegroup($testFile))['name'], 'Expected created test file group to be changed.');
         $this->assertSame('0' . decoct($fileMode), substr(decoct(fileperms($testFile)), -4), 'Expected file mode to be unchanged.');
 
         ///////////////////////////////////////

@@ -30,6 +30,7 @@ use yii\db\sqlite\QueryBuilder as SqliteQueryBuilder;
 use yii\helpers\ArrayHelper;
 use yiiunit\data\ar\Customer;
 use yiiunit\data\base\TraversableObject;
+use yii\db\TableSchema;
 
 abstract class QueryBuilderTest extends DatabaseTestCase
 {
@@ -1109,7 +1110,7 @@ abstract class QueryBuilderTest extends DatabaseTestCase
             }
         }
         $this->getConnection(false)->createCommand($qb->createTable('column_type_table', $columns))->execute();
-        $this->assertNotEmpty($qb->db->getTableSchema('column_type_table', true));
+        $this->assertInstanceOf(TableSchema::class, $qb->db->getTableSchema('column_type_table', true));
     }
 
     public static function conditionProvider(): array

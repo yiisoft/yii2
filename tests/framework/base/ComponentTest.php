@@ -125,7 +125,7 @@ class ComponentTest extends TestCase
     {
         $value = 'new value';
         $this->component->Text = $value;
-        $this->assertEquals($value, $this->component->Text);
+        $this->assertSame($value, $this->component->Text);
         $this->expectException('yii\base\UnknownPropertyException');
         // @phpstan-ignore property.notFound (We intentionally access a non-existent property to test that an exception is thrown)
         $this->component->NewMember = $value;

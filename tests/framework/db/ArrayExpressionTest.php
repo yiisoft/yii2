@@ -227,7 +227,7 @@ class ArrayExpressionTest extends TestCase
         $iterator = $expression->getIterator();
 
         $this->assertInstanceOf(\ArrayIterator::class, $iterator);
-        $this->assertSame(0, $iterator->count());
+        $this->assertCount(0, $iterator);
     }
 
 

@@ -265,7 +265,8 @@ abstract class ExistValidatorTest extends DatabaseTestCase
 
         $model = ValidatorTestMainModel::findOne(2);
 
-        $this->assertNotNull(
+        $this->assertInstanceOf(
+            ValidatorTestMainModel::class,
             $model,
             'Fixture row must exist.'
         );
@@ -281,7 +282,8 @@ abstract class ExistValidatorTest extends DatabaseTestCase
 
         $model = ValidatorTestMainModel::findOne(2);
 
-        $this->assertNotNull(
+        $this->assertInstanceOf(
+            ValidatorTestMainModel::class,
             $model,
             'Fixture row must exist.'
         );
@@ -306,7 +308,8 @@ abstract class ExistValidatorTest extends DatabaseTestCase
 
         $model = ValidatorTestMainModel::findOne(2);
 
-        $this->assertNotNull(
+        $this->assertInstanceOf(
+            ValidatorTestMainModel::class,
             $model,
             'Fixture row must exist.'
         );
@@ -328,7 +331,8 @@ abstract class ExistValidatorTest extends DatabaseTestCase
 
         $model = ValidatorTestMainModel::findOne(2);
 
-        $this->assertNotNull(
+        $this->assertInstanceOf(
+            ValidatorTestMainModel::class,
             $model,
             'Fixture row must exist.'
         );
@@ -351,7 +355,8 @@ abstract class ExistValidatorTest extends DatabaseTestCase
 
         $model = ValidatorTestMainModel::findOne(2);
 
-        $this->assertNotNull(
+        $this->assertInstanceOf(
+            ValidatorTestMainModel::class,
             $model,
             'Fixture row must exist.'
         );
@@ -371,7 +376,8 @@ abstract class ExistValidatorTest extends DatabaseTestCase
 
         $model = ValidatorTestMainModel::findOne(2);
 
-        $this->assertNotNull(
+        $this->assertInstanceOf(
+            ValidatorTestMainModel::class,
             $model,
             'Fixture row must exist.'
         );
@@ -422,7 +428,8 @@ abstract class ExistValidatorTest extends DatabaseTestCase
             $model = ValidatorTestMainModel::findOne(2);
         });
 
-        $this->assertNotNull(
+        $this->assertInstanceOf(
+            ValidatorTestMainModel::class,
             $model,
             'Fixture row must exist.'
         );

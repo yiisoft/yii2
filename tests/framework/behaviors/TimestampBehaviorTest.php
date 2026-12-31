@@ -204,7 +204,7 @@ class TimestampBehaviorTest extends TestCase
         $this->assertInstanceOf(Expression::class, $model->updated_at);
         $model->refresh();
         $this->assertEquals($enforcedTime, $model->created_at, 'Create time has been set on update!');
-        $this->assertEquals(date('Y'), $model->updated_at);
+        $this->assertSame(date('Y'), $model->updated_at);
     }
 
     public function testTouchingNewRecordGeneratesException(): void

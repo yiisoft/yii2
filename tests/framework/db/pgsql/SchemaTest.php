@@ -13,6 +13,8 @@ use yii\db\Expression;
 use yiiunit\data\ar\ActiveRecord;
 use yiiunit\data\ar\EnumTypeInCustomSchema;
 use yiiunit\data\ar\Type;
+use yii\db\ColumnSchema;
+use yii\db\TableSchema;
 
 /**
  * @group db
@@ -251,7 +253,7 @@ class SchemaTest extends \yiiunit\framework\db\SchemaTest
         unset($config['fixture']);
         $this->prepareDatabase($config, realpath(__DIR__ . '/../../../data') . '/postgres10.sql');
 
-        $this->assertNotNull($this->getConnection(false)->schema->getTableSchema('partitioned'));
+        $this->assertInstanceOf(TableSchema::class, $this->getConnection(false)->schema->getTableSchema('partitioned'));
     }
 
     public function testFindSchemaNames(): void
@@ -314,9 +316,9 @@ class SchemaTest extends \yiiunit\framework\db\SchemaTest
 
         $db->schema->refreshTableSchema('test_default_parenthesis');
         $tableSchema = $db->schema->getTableSchema('test_default_parenthesis');
-        $this->assertNotNull($tableSchema);
+        $this->assertInstanceOf(TableSchema::class, $tableSchema);
         $column = $tableSchema->getColumn('user_timezone');
-        $this->assertNotNull($column);
+        $this->assertInstanceOf(ColumnSchema::class, $column);
         $this->assertFalse($column->allowNull);
         $this->assertEquals('numeric', $column->dbType);
         $this->assertEquals(0, $column->defaultValue);
