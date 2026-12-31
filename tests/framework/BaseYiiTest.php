@@ -22,7 +22,6 @@ use yiiunit\framework\di\stubs\FooDependentSubclass;
 use yiiunit\framework\di\stubs\Qux;
 
 /**
- * BaseYiiTest.
  * @group base
  */
 class BaseYiiTest extends TestCase

@@ -13,7 +13,6 @@ namespace yiiunit\data\ar;
 use yii\db\ActiveQuery;
 
 /**
- * CustomerQuery.
  * @template TModel of Customer = Customer
  * @extends ActiveQuery<TModel>
  */

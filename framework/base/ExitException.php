@@ -25,7 +25,6 @@ class ExitException extends \Exception
 
 
     /**
-     * Constructor.
      * @param int $status the exit status code
      * @param string $message error message
      * @param int $code error code

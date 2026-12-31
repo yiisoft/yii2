@@ -12,8 +12,6 @@ use yiiunit\framework\web\session\AbstractDbSessionTest;
 use Yii;
 
 /**
- * Class DbSessionTest.
- *
  * @author Dmytro Naumenko <d.naumenko.a@gmail.com>
  *
  * @group db

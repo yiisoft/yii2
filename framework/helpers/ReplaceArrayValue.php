@@ -66,7 +66,6 @@ class ReplaceArrayValue
 
 
     /**
-     * Constructor.
      * @param mixed $value value used as replacement.
      */
     public function __construct($value)

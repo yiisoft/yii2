@@ -16,7 +16,6 @@ use ReturnTypeWillChange;
 use Exception;
 
 /**
- * TraversableObject
  * Object that implements `\Traversable` and `\Countable`, but counting throws an exception;
  * Used for testing support for traversable objects instead of arrays.
  * @author Sam Mousa <sam@mousa.nl>

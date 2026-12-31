@@ -37,7 +37,6 @@ class ActionEvent extends Event
 
 
     /**
-     * Constructor.
      * @param T $action the action associated with this action event.
      * @param array<string, mixed> $config name-value pairs that will be used to initialize the object properties
      */

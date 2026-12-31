@@ -11,8 +11,6 @@ namespace yiiunit\data\ar;
 use yii\db\ActiveQuery;
 
 /**
- * Class Dossier
- *
  * @property int $id
  * @property int $department_id
  * @property int $employee_id

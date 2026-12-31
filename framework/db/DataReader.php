@@ -63,7 +63,6 @@ class DataReader extends \yii\base\BaseObject implements \Iterator, \Countable
 
 
     /**
-     * Constructor.
      * @param Command $command the command generating the query result
      * @param array $config name-value pairs that will be used to initialize the object properties
      */

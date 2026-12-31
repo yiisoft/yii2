@@ -68,7 +68,6 @@ abstract class SqlTokenizer extends Component
 
 
     /**
-     * Constructor.
      * @param string $sql SQL code to be tokenized.
      * @param array $config name-value pairs that will be used to initialize the object properties
      */

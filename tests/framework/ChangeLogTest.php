@@ -13,7 +13,6 @@ namespace yiiunit\framework;
 use yiiunit\TestCase;
 
 /**
- * ChangeLogTest.
  * @group base
  */
 class ChangeLogTest extends TestCase

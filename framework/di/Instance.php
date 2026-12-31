@@ -67,7 +67,6 @@ class Instance
 
 
     /**
-     * Constructor.
      * @param string $id the component ID
      * @param bool $optional if null should be returned instead of throwing an exception
      */

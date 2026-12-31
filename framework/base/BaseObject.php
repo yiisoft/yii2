@@ -88,8 +88,6 @@ class BaseObject implements Configurable
     }
 
     /**
-     * Constructor.
-     *
      * The default implementation does two things:
      *
      * - Initializes the object with the given configuration `$config`.

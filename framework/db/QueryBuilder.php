@@ -109,7 +109,6 @@ class QueryBuilder extends \yii\base\BaseObject
 
 
     /**
-     * Constructor.
      * @param Connection $connection the database connection.
      * @param array $config name-value pairs that will be used to initialize the object properties
      */

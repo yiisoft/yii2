@@ -18,7 +18,6 @@ use yiiunit\framework\filters\stubs\UserIdentity;
 use yiiunit\TestCase;
 
 /**
- * UrlTest.
  * @group helpers
  */
 class UrlTest extends TestCase

@@ -12,7 +12,6 @@ use yii\helpers\StringHelper;
 use yiiunit\TestCase;
 
 /**
- * StringHelperTest.
  * @group helpers
  */
 class StringHelperTest extends TestCase

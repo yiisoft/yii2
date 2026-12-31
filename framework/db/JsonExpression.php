@@ -41,8 +41,6 @@ class JsonExpression implements ExpressionInterface, \JsonSerializable
 
 
     /**
-     * JsonExpression constructor.
-     *
      * @param mixed $value the value to be encoded to JSON.
      * The value must be compatible with [\yii\helpers\Json::encode()|Json::encode()]] requirements.
      * @param string|null $type the type of the JSON. See [[JsonExpression::type]]

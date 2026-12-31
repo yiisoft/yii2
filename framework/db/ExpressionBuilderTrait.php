@@ -22,9 +22,6 @@ trait ExpressionBuilderTrait
      */
     protected $queryBuilder;
 
-    /**
-     * ExpressionBuilderTrait constructor.
-     */
     public function __construct(QueryBuilder $queryBuilder)
     {
         $this->queryBuilder = $queryBuilder;

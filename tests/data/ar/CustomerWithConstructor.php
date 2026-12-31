@@ -13,8 +13,6 @@ namespace yiiunit\data\ar;
 use ReflectionClass;
 
 /**
- * CustomerWithConstructor.
- *
  * @property int $id
  * @property string $name
  * @property string $email

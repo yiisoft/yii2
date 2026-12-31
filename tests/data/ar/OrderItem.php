@@ -11,8 +11,6 @@ namespace yiiunit\data\ar;
 use yii\behaviors\AttributeTypecastBehavior;
 
 /**
- * Class OrderItem.
- *
  * @property int $order_id
  * @property int $item_id
  * @property int $quantity

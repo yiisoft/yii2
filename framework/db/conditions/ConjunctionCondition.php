@@ -9,8 +9,6 @@
 namespace yii\db\conditions;
 
 /**
- * Class ConjunctionCondition
- *
  * @author Dmytro Naumenko <d.naumenko.a@gmail.com>
  * @since 2.0.14
  */

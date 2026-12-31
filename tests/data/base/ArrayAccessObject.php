@@ -14,7 +14,6 @@ use ArrayAccess;
 use ReturnTypeWillChange;
 
 /**
- * ArrayAccessObject
  * Object that extends [[TraversableObject]] and implements `\ArrayAccess`
  * Used for testing support for ArrayAccess object instead of arrays.
  * @author Dmytro Naumenko <d.naumenko.a@gmail.com>
@@ -57,8 +56,6 @@ class ArrayAccessObject extends TraversableObject implements ArrayAccess
     }
 
     /**
-     * Offset to set
-     *
      * @link https://www.php.net/manual/en/arrayaccess.offsetset.php
      * @param mixed $offset <p>
      * The offset to assign the value to.
@@ -74,11 +71,8 @@ class ArrayAccessObject extends TraversableObject implements ArrayAccess
     }
 
     /**
-     * Offset to unset
-     *
      * @link https://www.php.net/manual/en/arrayaccess.offsetunset.php
      * @param mixed $offset <p>
-     * The offset to unset.
      * </p>
      * @since 2.0.14.1
      */

@@ -10,9 +10,6 @@ namespace yiiunit\data\base;
 
 use yii\base\Model;
 
-/**
- * Singer.
- */
 class Singer extends Model
 {
     public static $tableName;

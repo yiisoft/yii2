@@ -160,7 +160,6 @@ class Module extends ServiceLocator
 
 
     /**
-     * Constructor.
      * @param string $id the ID of this module.
      * @param Module|null $parent the parent module (if any).
      * @param array<string, mixed> $config name-value pairs that will be used to initialize the object properties.

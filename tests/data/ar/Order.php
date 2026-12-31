@@ -11,8 +11,6 @@ namespace yiiunit\data\ar;
 use yii\db\ActiveQuery;
 
 /**
- * Class Order.
- *
  * @property int $id
  * @property int $customer_id
  * @property int $created_at

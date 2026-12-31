@@ -13,7 +13,6 @@ class AnyCaseValue extends CompareValue
     public $value;
 
     /**
-     * Constructor.
      * @param string|string[] $value
      * @param array $config
      */

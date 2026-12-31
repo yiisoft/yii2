@@ -24,7 +24,6 @@ class Exception extends \yii\base\Exception
 
 
     /**
-     * Constructor.
      * @param string $message PDO error message
      * @param array|null $errorInfo PDO error info
      * @param int|string $code PDO error code

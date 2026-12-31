@@ -26,8 +26,6 @@ class NotCondition implements ConditionInterface
 
 
     /**
-     * NotCondition constructor.
-     *
      * @param mixed $condition the condition to be negated
      */
     public function __construct($condition)

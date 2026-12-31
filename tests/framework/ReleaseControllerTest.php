@@ -18,7 +18,6 @@ use yii\helpers\FileHelper;
 use yiiunit\TestCase;
 
 /**
- * ReleaseControllerTest.
  * @group base
  */
 class ReleaseControllerTest extends TestCase

@@ -18,7 +18,6 @@ use yii\web\Request;
 use yiiunit\TestCase;
 
 /**
- * Class RadiobuttonColumnTest.
  * @group grid
  * @since 2.0.11
  */

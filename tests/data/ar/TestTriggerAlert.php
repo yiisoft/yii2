@@ -9,8 +9,6 @@
 namespace yiiunit\data\ar;
 
 /**
- * Class TestTriggerAlert.
- *
  * @property int $id
  * @property string $stringcol
  */

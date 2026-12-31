@@ -11,8 +11,6 @@ namespace yii\mutex;
 use Closure;
 
 /**
- * Trait RetryAcquireTrait.
- *
  * @author Robert Korulczyk <robert@korulczyk.pl>
  * @internal
  * @since 2.0.16

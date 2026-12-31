@@ -13,8 +13,6 @@ namespace yiiunit\data\ar;
 use ReflectionClass;
 
 /**
- * OrderItemWithConstructor.
- *
  * @property int $order_id
  * @property int $item_id
  * @property int $quantity

@@ -13,7 +13,6 @@ use yii\caching\FileCache;
 use yii\rbac\DbManager;
 
 /**
- * MySQLManagerCacheTest.
  * @group rbac
  * @group db
  * @group mysql

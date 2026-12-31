@@ -35,9 +35,6 @@ class BaseDataProviderTest extends TestCase
     }
 }
 
-/**
- * ConcreteDataProvider.
- */
 class ConcreteDataProvider extends BaseDataProvider
 {
     /**

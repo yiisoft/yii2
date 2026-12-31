@@ -28,7 +28,6 @@ class JsExpression extends BaseObject
 
 
     /**
-     * Constructor.
      * @param string $expression the JavaScript expression represented by this object
      * @param array $config additional configurations for this object
      */

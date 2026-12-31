@@ -115,16 +115,12 @@ abstract class BaseMessageControllerTest extends TestCase
     }
 
     /**
-     * Saves messages.
-     *
      * @param array $messages
      * @param string $category
      */
     abstract protected function saveMessages($messages, $category);
 
     /**
-     * Loads messages.
-     *
      * @param string $category
      * @return array
      */

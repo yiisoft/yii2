@@ -31,8 +31,6 @@ class ExistsCondition implements ConditionInterface
 
 
     /**
-     * ExistsCondition constructor.
-     *
      * @param string $operator the operator to use (e.g. `EXISTS` or `NOT EXISTS`)
      * @param Query $query the [[Query]] object representing the sub-query.
      */

@@ -185,7 +185,6 @@ abstract class Application extends Module
 
 
     /**
-     * Constructor.
      * @param array<array-key, mixed> $config name-value pairs that will be used to initialize the object properties.
      * Note that the configuration must contain both [[id]] and [[basePath]].
      * @throws InvalidConfigException if either [[id]] or [[basePath]] configuration is missing.

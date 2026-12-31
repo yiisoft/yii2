@@ -24,7 +24,6 @@ use yiiunit\framework\console\controllers\EchoMigrateController;
 use yiiunit\framework\log\ArrayTarget;
 
 /**
- * DbManagerTestCase.
  * @group db
  * @group rbac
  * @extends ManagerTestCase<DbManager>

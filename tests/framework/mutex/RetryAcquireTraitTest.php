@@ -14,8 +14,6 @@ use yiiunit\framework\mutex\mocks\DumbMutex;
 use yiiunit\TestCase;
 
 /**
- * Class RetryAcquireTraitTest.
- *
  * @group mutex
  *
  * @author Robert Korulczyk <robert@korulczyk.pl>

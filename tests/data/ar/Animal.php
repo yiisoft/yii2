@@ -11,8 +11,6 @@ declare(strict_types=1);
 namespace yiiunit\data\ar;
 
 /**
- * Class Animal.
- *
  * @author Jose Lorente <jose.lorente.martin@gmail.com>
  * @property int $id
  * @property string $type

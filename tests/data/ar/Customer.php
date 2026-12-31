@@ -14,8 +14,6 @@ use yii\db\ActiveQuery;
 use yiiunit\framework\db\ActiveRecordTest;
 
 /**
- * Class Customer.
- *
  * @property int|null $id
  * @property string|null $name
  * @property string $email

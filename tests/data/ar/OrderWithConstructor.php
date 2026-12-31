@@ -13,8 +13,6 @@ namespace yiiunit\data\ar;
 use ReflectionClass;
 
 /**
- * OrderWithConstructor.
- *
  * @property int $id
  * @property int $customer_id
  * @property int $created_at

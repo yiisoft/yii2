@@ -11,8 +11,6 @@ namespace yiiunit\framework\web\session\mssql;
 use yiiunit\framework\web\session\AbstractDbSessionTest;
 
 /**
- * Class DbSessionTest.
- *
  * @author Dmytro Naumenko <d.naumenko.a@gmail.com>
  *
  * @group db

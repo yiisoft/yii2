@@ -11,8 +11,6 @@ namespace yii\db;
 use yii\base\StaticInstanceInterface;
 
 /**
- * ActiveRecordInterface.
- *
  * @author Qiang Xue <qiang.xue@gmail.com>
  * @author Carsten Brandt <mail@cebe.cc>
  * @since 2.0
