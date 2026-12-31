@@ -8,6 +8,7 @@ Yii Framework 2 Change Log
 - Bug #21248: Fix `@var` annotation for `yii\filters\auth\HttpHeaderAuth::$pattern` to allow `null` (mspirkov)
 - Enh #21261: Translate the remaining Brazilian Portuguese (`pt-BR`) framework messages (AstralunaProject)
 - Enh #21263: Add a conditional type in the `@return` annotation of `yii\helpers\BaseArrayHelper::isTraversable()` (mspirkov)
+- Enh #17620: Add `yii\web\AssetManager::$hashSourceContents` to publish asset directories under a new hash and convert their assets again when any source file changes (terabytesoftw)
 
 
 2.0.56 December 18, 2026
