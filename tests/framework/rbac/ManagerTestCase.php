@@ -477,9 +477,8 @@ abstract class ManagerTestCase extends TestCase
 
     /**
      * @dataProvider RBACItemsProvider
-     * @param mixed $RBACItemType
      */
-    public function testAssignRule($RBACItemType): void
+    public function testAssignRule(int $RBACItemType): void
     {
         $auth = $this->auth;
         $userId = 3;
@@ -545,9 +544,8 @@ abstract class ManagerTestCase extends TestCase
 
     /**
      * @dataProvider RBACItemsProvider
-     * @param mixed $RBACItemType
      */
-    public function testRevokeRule($RBACItemType): void
+    public function testRevokeRule(int $RBACItemType): void
     {
         $userId = 3;
         $auth = $this->auth;

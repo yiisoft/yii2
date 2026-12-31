@@ -356,10 +356,8 @@ class UrlRuleTest extends TestCase
 
     /**
      * @dataProvider createUrlDataProvider
-     * @param array $ruleConfig
-     * @param array $tests
      */
-    public function testCreateUrl($ruleConfig, $tests): void
+    public function testCreateUrl(array $ruleConfig, array $tests): void
     {
         foreach ($tests as $test) {
             [$params, $expected] = $test;
@@ -378,11 +376,8 @@ class UrlRuleTest extends TestCase
 
     /**
      * @dataProvider getCreateUrlStatusProvider
-     *
-     * @param array $ruleConfig
-     * @param array $tests
      */
-    public function testGetCreateUrlStatus($ruleConfig, $tests): void
+    public function testGetCreateUrlStatus(array $ruleConfig, array $tests): void
     {
         foreach ($tests as $test) {
             [$params, $expected, $status] = $test;

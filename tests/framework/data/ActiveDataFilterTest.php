@@ -163,11 +163,8 @@ class ActiveDataFilterTest extends TestCase
 
     /**
      * @dataProvider dataProviderBuild
-     *
-     * @param array $filter
-     * @param array $expectedResult
      */
-    public function testBuild($filter, $expectedResult): void
+    public function testBuild(array $filter, array $expectedResult): void
     {
         $builder = new ActiveDataFilter();
         $searchModel = (new DynamicModel(['name' => null, 'number' => null, 'price' => null, 'tags' => null]))

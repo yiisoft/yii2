@@ -66,7 +66,7 @@ class SqlDataProviderTest extends DatabaseTestCase
      * @dataProvider providerForOrderByColumn
      * @see https://github.com/yiisoft/yii2/issues/18552
      */
-    public function testRemovingOrderBy($column): void
+    public function testRemovingOrderBy(string $column): void
     {
         $dataProvider = new SqlDataProvider([
             'sql' => 'select * from `customer` order by ' . $column . ' desc',

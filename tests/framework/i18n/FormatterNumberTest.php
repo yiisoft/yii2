@@ -81,9 +81,8 @@ class FormatterNumberTest extends TestCase
 
     /**
      * @dataProvider differentConfigProvider
-     * @param array $config
      */
-    public function testIntlAsInteger($config): void
+    public function testIntlAsInteger(array $config): void
     {
         // configure formatter with different configs that should not affect integer format
         Yii::configure($this->formatter, $config);
@@ -865,7 +864,7 @@ class FormatterNumberTest extends TestCase
     /**
      * @dataProvider providerForDirectWrongTypeAttributes
      */
-    public function testIntlAsIntegerDirectWrongTypeAttributes($intOptions, $textOptions, $message): void
+    public function testIntlAsIntegerDirectWrongTypeAttributes(array $intOptions, array $textOptions, string $message): void
     {
         $this->expectException('yii\base\InvalidArgumentException');
         $this->expectExceptionMessage($message);
@@ -929,7 +928,7 @@ class FormatterNumberTest extends TestCase
     /**
      * @dataProvider providerForConfiguredWrongTypeAttributes
      */
-    public function testIntlAsIntegerConfiguredWrongTypeAttributes($intOptions, $textOptions, $symbols, $message): void
+    public function testIntlAsIntegerConfiguredWrongTypeAttributes(array $intOptions, array $textOptions, array $symbols, string $message): void
     {
         $this->expectException('yii\base\InvalidArgumentException');
         $this->expectExceptionMessage($message);

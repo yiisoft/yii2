@@ -277,10 +277,8 @@ EOF;
 
     /**
      * @dataProvider positionProvider
-     * @param int $pos
-     * @param bool $jqAlreadyRegistered
      */
-    public function testPositionDependency($pos, $jqAlreadyRegistered): void
+    public function testPositionDependency(int $pos, bool $jqAlreadyRegistered): void
     {
         $view = $this->getView();
 
@@ -348,10 +346,8 @@ EOF;
 
     /**
      * @dataProvider positionProvider
-     * @param int $pos
-     * @param bool $jqAlreadyRegistered
      */
-    public function testPositionDependencyConflict($pos, $jqAlreadyRegistered): void
+    public function testPositionDependencyConflict(int $pos, bool $jqAlreadyRegistered): void
     {
         $view = $this->getView();
 
@@ -520,12 +516,8 @@ EOF;
     /**
      * @dataProvider registerFileDataProvider
      * @param string $type either `js` or `css`
-     * @param string $path
-     * @param string|bool $appendTimestamp
-     * @param string $expected
-     * @param string|null $webAlias
      */
-    public function testRegisterFileAppendTimestamp($type, $path, $appendTimestamp, $expected, $webAlias = null): void
+    public function testRegisterFileAppendTimestamp(string $type, string $path, bool $appendTimestamp, string $expected, ?string $webAlias = null): void
     {
         $originalAlias = Yii::getAlias('@web');
         if ($webAlias === null) {

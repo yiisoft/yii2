@@ -20,7 +20,7 @@ class IpHelperTest extends TestCase
     /**
      * @dataProvider getIpVersionProvider
      */
-    public function testGetIpVersion($value, $expected, $message = ''): void
+    public function testGetIpVersion(string $value, int $expected, string $message = ''): void
     {
         $version = IpHelper::getIpVersion($value);
         $this->assertSame($expected, $version, $message);
@@ -40,7 +40,7 @@ class IpHelperTest extends TestCase
     /**
      * @dataProvider expandIpv6Provider
      */
-    public function testExpandIpv6($value, $expected, $message = ''): void
+    public function testExpandIpv6(string $value, string $expected, $message = ''): void
     {
         $expanded = IpHelper::expandIPv6($value);
         $this->assertSame($expected, $expanded, $message);
@@ -70,7 +70,7 @@ class IpHelperTest extends TestCase
      *
      * @dataProvider ip2binProvider
      */
-    public function testIp2bin($value, $expected, $message = ''): void
+    public function testIp2bin(string $value, string $expected, $message = ''): void
     {
         $result = IpHelper::ip2bin($value);
         $this->assertSame($expected, $result, $message);
@@ -90,7 +90,7 @@ class IpHelperTest extends TestCase
     /**
      * @dataProvider inRangeProvider
      */
-    public function testInRange($value, $range, $expected): void
+    public function testInRange(string $value, string $range, bool $expected): void
     {
         $result = IpHelper::inRange($value, $range);
         $this->assertSame($expected, $result);

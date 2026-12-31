@@ -46,7 +46,7 @@ class TableTest extends TestCase
     /**
      * @dataProvider getTableData
      */
-    public function testTable($headers, $rows): void
+    public function testTable(array $headers, array $rows): void
     {
         $table = new Table();
 
@@ -110,7 +110,7 @@ EXPECTED;
     /**
      * @dataProvider getMultiLineTableData
      */
-    public function testMultiLineTable($headers, $rows): void
+    public function testMultiLineTable(array $headers, array $rows): void
     {
         $table = new Table();
 
@@ -161,7 +161,7 @@ EXPECTED;
     /**
      * @dataProvider getNumericTableData
      */
-    public function testNumericTable($headers, $rows): void
+    public function testNumericTable(array $headers, array $rows): void
     {
         $table = new Table();
 

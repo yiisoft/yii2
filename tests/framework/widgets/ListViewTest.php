@@ -164,9 +164,8 @@ HTML,
     /**
      * @dataProvider itemViewOptions
      * @param mixed $itemView
-     * @param string $expected
      */
-    public function testItemViewOptions($itemView, $expected): void
+    public function testItemViewOptions($itemView, string $expected): void
     {
         ob_start();
         $this->getListView(['itemView' => $itemView])->run();
@@ -209,10 +208,8 @@ HTML,
 
     /**
      * @dataProvider itemOptions
-     * @param mixed $itemOptions
-     * @param string $expected
      */
-    public function testItemOptions($itemOptions, $expected): void
+    public function testItemOptions(?\Closure $itemOptions, string $expected): void
     {
         ob_start();
         $this->getListView(['itemOptions' => $itemOptions])->run();
@@ -292,7 +289,7 @@ HTML,
     /**
      * @dataProvider providerForNoSorter
      */
-    public function testRenderNoSorter($additionalConfig): void
+    public function testRenderNoSorter(array $additionalConfig): void
     {
         $config = array_merge(['layout' => '{sorter}'], $additionalConfig);
 
@@ -367,7 +364,7 @@ HTML,
     /**
      * @dataProvider providerForSummary
      */
-    public function testRenderSummaryWhenSummaryIsCustom($summary, $result): void
+    public function testRenderSummaryWhenSummaryIsCustom(string $summary, string $result): void
     {
         ob_start();
         $this->getListView(['summary' => $summary])->run();

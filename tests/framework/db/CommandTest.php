@@ -258,9 +258,8 @@ SQL;
     /**
      * Test whether param binding works in other places than WHERE.
      * @dataProvider paramsNonWhereProvider
-     * @param string $sql
      */
-    public function testBindParamsNonWhere($sql): void
+    public function testBindParamsNonWhere(string $sql): void
     {
         $db = $this->getConnection();
 
@@ -428,12 +427,9 @@ SQL;
      * https://github.com/yiisoft/yii2/issues/11242.
      *
      * @dataProvider batchInsertSqlProvider
-     * @param mixed $table
-     * @param mixed $columns
      * @param mixed $values
-     * @param mixed $expected
      */
-    public function testBatchInsertSQL($table, $columns, $values, $expected, array $expectedParams = []): void
+    public function testBatchInsertSQL(string $table, array $columns, $values, string $expected, array $expectedParams = []): void
     {
         $command = $this->getConnection()->createCommand();
         $command->batchInsert($table, $columns, $values);
@@ -1522,11 +1518,8 @@ SQL;
      * @see https://github.com/yiisoft/yii2/issues/8592
      *
      * @dataProvider dataProviderGetRawSql
-     *
-     * @param string $sql
-     * @param string $expectedRawSql
      */
-    public function testGetRawSql($sql, array $params, $expectedRawSql): void
+    public function testGetRawSql(string $sql, array $params, string $expectedRawSql): void
     {
         $db = $this->getConnection(false);
         $command = $db->createCommand($sql, $params);

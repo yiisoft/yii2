@@ -375,11 +375,8 @@ class HtmlTest extends TestCase
 
     /**
      * @dataProvider dataProviderBeginFormSimulateViaPost
-     *
-     * @param string $expected
-     * @param string $method
      */
-    public function testBeginFormSimulateViaPost($expected, $method): void
+    public function testBeginFormSimulateViaPost(string $expected, string $method): void
     {
         $actual = Html::beginForm('/foo', $method);
         $this->assertStringMatchesFormat($expected, $actual);
@@ -521,11 +518,8 @@ class HtmlTest extends TestCase
 
     /**
      * @dataProvider imgDataProvider
-     * @param string $expected
-     * @param string $src
-     * @param array $options
      */
-    public function testImg($expected, $src, $options): void
+    public function testImg(string $expected, string $src, array $options): void
     {
         $this->assertEquals($expected, Html::img($src, $options));
     }
@@ -636,12 +630,9 @@ class HtmlTest extends TestCase
 
     /**
      * @dataProvider textareaDataProvider
-     * @param string $expected
-     * @param string $name
      * @param string $value
-     * @param array $options
      */
-    public function testTextarea($expected, $name, $value, $options): void
+    public function testTextarea(string $expected, string $name, ?string $value, array $options): void
     {
         $this->assertEquals($expected, Html::textarea($name, $value, $options));
     }
@@ -813,7 +804,7 @@ EOD;
     /**
      * @dataProvider providerForNonStrictBooleanDropDownList
      */
-    public function testNonStrictBooleanDropDownList($selection, $selectedEmpty, $selectedYes, $selectedNo): void
+    public function testNonStrictBooleanDropDownList($selection, bool $selectedEmpty, bool $selectedYes, bool $selectedNo): void
     {
         $selectedEmpty = $selectedEmpty ? ' selected' : '';
         $selectedYes = $selectedYes ? ' selected' : '';
@@ -848,7 +839,7 @@ HTML;
     /**
      * @dataProvider providerForStrictBooleanDropDownList
      */
-    public function testStrictBooleanDropDownList($selection, $selectedEmpty, $selectedYes, $selectedNo): void
+    public function testStrictBooleanDropDownList($selection, bool $selectedEmpty, bool $selectedYes, bool $selectedNo): void
     {
         $selectedEmpty = $selectedEmpty ? ' selected' : '';
         $selectedYes = $selectedYes ? ' selected' : '';
@@ -1824,11 +1815,8 @@ EOD;
 
     /**
      * @dataProvider dataProviderActiveTextInput
-     *
-     * @param string $value
-     * @param string $expectedHtml
      */
-    public function testActiveTextInput($value, array $options, $expectedHtml): void
+    public function testActiveTextInput(string $value, array $options, string $expectedHtml): void
     {
         $model = new HtmlTestModel();
         $model->name = $value;
@@ -1847,7 +1835,7 @@ EOD;
     /**
      * @dataProvider dataProviderActiveInputArrayValue
      */
-    public function testActiveInputRendersEmptyForArrayValue($method, $expectedHtml): void
+    public function testActiveInputRendersEmptyForArrayValue(string $method, string $expectedHtml): void
     {
         $model = new HtmlTestModel();
         $model->setAttributes(['name' => ['tampered@example.com']], false);
@@ -1896,12 +1884,8 @@ EOD;
 
     /**
      * @dataProvider dataProviderActiveTextInputMaxLength
-     *
-     * @param string $value
-     * @param string $expectedHtmlForTitle
-     * @param string $expectedHtmlForAlias
      */
-    public function testActiveTextInputMaxLength($value, array $options, $expectedHtmlForTitle, $expectedHtmlForAlias): void
+    public function testActiveTextInputMaxLength(string $value, array $options, string $expectedHtmlForTitle, string $expectedHtmlForAlias): void
     {
         $model = new HtmlTestModel();
         $model->title = $value;
@@ -1941,11 +1925,8 @@ EOD;
 
     /**
      * @dataProvider dataProviderActivePasswordInput
-     *
-     * @param string $value
-     * @param string $expectedHtml
      */
-    public function testActivePasswordInput($value, array $options, $expectedHtml): void
+    public function testActivePasswordInput(string $value, array $options, string $expectedHtml): void
     {
         $model = new HtmlTestModel();
         $model->name = $value;
@@ -1983,11 +1964,8 @@ EOD;
 
     /**
      * @dataProvider dataProviderActiveInputTypeText
-     *
-     * @param string $value
-     * @param string $expectedHtml
      */
-    public function testActiveInputTypeText($value, array $options, $expectedHtml): void
+    public function testActiveInputTypeText(string $value, array $options, string $expectedHtml): void
     {
         $model = new HtmlTestModel();
         $model->name = $value;
@@ -2057,11 +2035,9 @@ EOD;
     /**
      * @dataProvider errorSummaryDataProvider
      *
-     * @param string $value
-     * @param string $expectedHtml
      * @param Closure $beforeValidate
      */
-    public function testErrorSummary($value, array $options, $expectedHtml, $beforeValidate = null): void
+    public function testErrorSummary(string $value, array $options, string $expectedHtml, ?\Closure $beforeValidate = null): void
     {
         $model = new HtmlTestModel();
         $model->name = $value;
@@ -2172,11 +2148,8 @@ EOD;
 
     /**
      * @dataProvider dataProviderActiveTextArea
-     *
-     * @param string $value
-     * @param string $expectedHtml
      */
-    public function testActiveTextArea($value, array $options, $expectedHtml): void
+    public function testActiveTextArea(string $value, array $options, string $expectedHtml): void
     {
         $model = new HtmlTestModel();
         $model->description = $value;
@@ -2234,11 +2207,8 @@ EOD;
 
     /**
      * @dataProvider dataProviderActiveRadio
-     *
-     * @param bool $value
-     * @param string $expectedHtml
      */
-    public function testActiveRadio($value, array $options, $expectedHtml): void
+    public function testActiveRadio(bool $value, array $options, string $expectedHtml): void
     {
         $model = new HtmlTestModel();
         $model->radio = $value;
@@ -2277,11 +2247,8 @@ EOD;
 
     /**
      * @dataProvider dataProviderActiveCheckbox
-     *
-     * @param bool $value
-     * @param string $expectedHtml
      */
-    public function testActiveCheckbox($value, array $options, $expectedHtml): void
+    public function testActiveCheckbox(bool $value, array $options, string $expectedHtml): void
     {
         $model = new HtmlTestModel();
         $model->checkbox = $value;
@@ -2340,10 +2307,8 @@ EOD;
 
     /**
      * @dataProvider invalidAttributeNamesProvider
-     *
-     * @param string $name
      */
-    public function testAttributeNameException($name): void
+    public function testAttributeNameException(string $name): void
     {
         $this->expectException('yii\base\InvalidArgumentException');
 
@@ -2368,12 +2333,8 @@ EOD;
 
     /**
      * @dataProvider attributeErrorKeyProvider
-     *
-     * @param string $attribute
-     * @param string|null $errorKey
-     * @param string $expected
      */
-    public function testGetAttributeErrorKey($attribute, $errorKey, $expected): void
+    public function testGetAttributeErrorKey(string $attribute, ?string $errorKey, string $expected): void
     {
         $model = new HtmlTestModel();
         if ($errorKey !== null) {
@@ -2385,10 +2346,8 @@ EOD;
 
     /**
      * @dataProvider invalidAttributeNamesProvider
-     *
-     * @param string $attribute
      */
-    public function testGetAttributeErrorKeyException($attribute): void
+    public function testGetAttributeErrorKeyException(string $attribute): void
     {
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Attribute name must contain word characters only.');
@@ -2496,7 +2455,7 @@ EOD;
     /**
      * @dataProvider getInputIdDataProvider
      */
-    public function testGetInputId($attributeName, $inputIdExpected): void
+    public function testGetInputId(string $attributeName, string $inputIdExpected): void
     {
         $model = new DynamicModel();
         $model->defineAttribute($attributeName);
@@ -2509,7 +2468,7 @@ EOD;
     /**
      * @dataProvider getInputIdByNameDataProvider
      */
-    public function testGetInputIdByName($attributeName, $inputIdExpected): void
+    public function testGetInputIdByName(string $attributeName, string $inputIdExpected): void
     {
         $model = new DynamicModel();
         $model->defineAttribute($attributeName);

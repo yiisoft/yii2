@@ -1037,15 +1037,9 @@ TEXT;
     /**
      * @dataProvider dataProviderDeriveKey
      *
-     * @param string $hash
-     * @param string $ikm
      * @param string $salt
-     * @param string $info
-     * @param int $l
-     * @param string $prk
-     * @param string $okm
      */
-    public function testHkdf($hash, $ikm, $salt, $info, $l, $prk, $okm): void
+    public function testHkdf(string $hash, string $ikm, ?string $salt, string $info, int $l, string $prk, string $okm): void
     {
         $dk = $this->security->hkdf(
             (string)$hash,
@@ -1080,16 +1074,15 @@ TEXT;
     /**
      * @dataProvider dataProviderCompareStrings
      */
-    public function testCompareStrings($expected, $actual): void
+    public function testCompareStrings(string $expected, string $actual): void
     {
         $this->assertEquals(strcmp($expected, $actual) === 0, $this->security->compareString($expected, $actual));
     }
 
     /**
      * @dataProvider maskProvider
-     * @param mixed $unmaskedToken
      */
-    public function testMasking($unmaskedToken): void
+    public function testMasking(string $unmaskedToken): void
     {
         $maskedToken = $this->security->maskToken($unmaskedToken);
         $this->assertGreaterThan(mb_strlen($unmaskedToken, '8bit') * 2, mb_strlen($maskedToken, '8bit'));

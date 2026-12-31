@@ -59,10 +59,8 @@ class UnknownCommandExceptionTest extends TestCase
 
     /**
      * @dataProvider suggestedCommandsProvider
-     * @param string $command
-     * @param array $expectedSuggestion
      */
-    public function testSuggestCommand($command, $expectedSuggestion): void
+    public function testSuggestCommand(string $command, array $expectedSuggestion): void
     {
         $exception = new UnknownCommandException($command, Yii::$app);
         $this->assertEquals($expectedSuggestion, $exception->getSuggestedAlternatives());

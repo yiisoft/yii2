@@ -1072,10 +1072,8 @@ abstract class ActiveRecordTest extends DatabaseTestCase
      * Test whether conditions are quoted correctly in conditions where joinWith is used.
      * @see https://github.com/yiisoft/yii2/issues/11088
      * @dataProvider tableNameProvider
-     * @param string $orderTableName
-     * @param string $orderItemTableName
      */
-    public function testRelationWhereParams($orderTableName, $orderItemTableName): void
+    public function testRelationWhereParams(string $orderTableName, string $orderItemTableName): void
     {
         Order::$tableName = $orderTableName;
         OrderItem::$tableName = $orderItemTableName;
@@ -2001,7 +1999,7 @@ abstract class ActiveRecordTest extends DatabaseTestCase
      * @dataProvider filterTableNamesFromAliasesProvider
      * @throws InvalidConfigException
      */
-    public function testFilterTableNamesFromAliases($fromParams, $expectedAliases): void
+    public function testFilterTableNamesFromAliases($fromParams, array $expectedAliases): void
     {
         $query = Customer::find()->from($fromParams);
         $aliases = $this->invokeMethod(Yii::createObject(Customer::class), 'filterValidAliases', [$query]);
@@ -2043,7 +2041,7 @@ abstract class ActiveRecordTest extends DatabaseTestCase
     /**
      * @dataProvider legalValuesForFindByCondition
      */
-    public function testLegalValuesForFindByCondition($modelClassName, $validFilter): void
+    public function testLegalValuesForFindByCondition(string $modelClassName, array $validFilter): void
     {
         $this->expectNotToPerformAssertions();
 
@@ -2084,7 +2082,7 @@ abstract class ActiveRecordTest extends DatabaseTestCase
     /**
      * @dataProvider illegalValuesForFindByCondition
      */
-    public function testValueEscapingInFindByCondition($modelClassName, $filterWithInjection): void
+    public function testValueEscapingInFindByCondition(string $modelClassName, array $filterWithInjection): void
     {
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessageMatches('/^Key "(.+)?" is not a column name and can not be used as a filter$/');
@@ -2257,7 +2255,7 @@ abstract class ActiveRecordTest extends DatabaseTestCase
      * @dataProvider providerForUnlinkDelete
      * @see https://github.com/yiisoft/yii2/issues/17174
      */
-    public function testUnlinkWithViaOnCondition($delete, $count): void
+    public function testUnlinkWithViaOnCondition(bool $delete, int $count): void
     {
         $orderClass = $this->getOrderClass();
 

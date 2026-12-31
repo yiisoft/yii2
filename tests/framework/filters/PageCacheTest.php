@@ -149,9 +149,8 @@ class PageCacheTest extends TestCase
 
     /**
      * @dataProvider cacheTestCaseProvider
-     * @param array $testCase
      */
-    public function testCache($testCase): void
+    public function testCache(array $testCase): void
     {
         $testCase = ArrayHelper::merge([
             'properties' => [],

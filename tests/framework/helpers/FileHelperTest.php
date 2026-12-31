@@ -1288,11 +1288,9 @@ class FileHelperTest extends TestCase
 
     /**
      * @dataProvider changeOwnershipInvalidArgumentsProvider
-     * @param bool $useFile
      * @param mixed $ownership
-     * @param mixed $mode
      */
-    public function testChangeOwnershipInvalidArguments($useFile, $ownership, $mode): void
+    public function testChangeOwnershipInvalidArguments(bool $useFile, $ownership, ?string $mode): void
     {
         $dirName = 'change_ownership_invalid_arguments';
         $fileName = 'file_1.txt';
@@ -1305,6 +1303,7 @@ class FileHelperTest extends TestCase
         ]);
 
         $this->expectException('yii\base\InvalidArgumentException');
+        // @phpstan-ignore argument.type (We intentionally pass an invalid mode here)
         FileHelper::changeOwnership($useFile ? $file : null, $ownership, $mode);
     }
 
@@ -1321,10 +1320,8 @@ class FileHelperTest extends TestCase
 
     /**
      * @dataProvider getExtensionsByMimeTypeProvider
-     * @param string $mimeType
-     * @param array $extensions
      */
-    public function testGetExtensionsByMimeType($mimeType, $extensions): void
+    public function testGetExtensionsByMimeType(string $mimeType, array $extensions): void
     {
         $this->assertEquals($extensions, FileHelper::getExtensionsByMimeType($mimeType));
     }
@@ -1366,11 +1363,8 @@ class FileHelperTest extends TestCase
 
     /**
      * @dataProvider getExtensionByMimeTypeProvider
-     * @param string $mimeType
-     * @param bool $preferShort
-     * @param array $extension
      */
-    public function testGetExtensionByMimeType($mimeType, $preferShort, $extension): void
+    public function testGetExtensionByMimeType(string $mimeType, bool $preferShort, string $extension): void
     {
         $this->assertEquals($extension, FileHelper::getExtensionByMimeType($mimeType, $preferShort));
     }

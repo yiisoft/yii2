@@ -607,10 +607,8 @@ class ContainerTest extends TestCase
      * @dataProvider dataNotInstantiableException
      *
      * @see https://github.com/yiisoft/yii2/pull/18379
-     *
-     * @param string $class
      */
-    public function testNotInstantiableException($class): void
+    public function testNotInstantiableException(string $class): void
     {
         $this->expectException('yii\di\NotInstantiableException');
         (new Container())->get($class);

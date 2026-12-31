@@ -557,10 +557,8 @@ class FormatterDateTest extends TestCase
     /**
      * @dataProvider dateInputs
      * @param mixed $expected
-     * @param mixed $value
-     * @param mixed|null $expectedException
      */
-    public function testIntlDateInput($expected, $value, $expectedException = null): void
+    public function testIntlDateInput($expected, string $value, ?string $expectedException = null): void
     {
         $this->testDateInput($expected, $value, $expectedException);
     }
@@ -568,10 +566,8 @@ class FormatterDateTest extends TestCase
     /**
      * @dataProvider dateInputs
      * @param mixed $expected
-     * @param mixed $value
-     * @param mixed|null $expectedException
      */
-    public function testDateInput($expected, $value, $expectedException = null): void
+    public function testDateInput($expected, string $value, ?string $expectedException = null): void
     {
         if ($expectedException !== null) {
             $this->expectException($expectedException);
@@ -810,9 +806,8 @@ class FormatterDateTest extends TestCase
      * Fixed in PHP >5.4.26 and >5.5.10. https://3v4l.org/mlZX7
      *
      * @dataProvider provideTimezones
-     * @param string $dtz
      */
-    public function testIssue6263($dtz): void
+    public function testIssue6263(string $dtz): void
     {
         $this->formatter->defaultTimeZone = $dtz;
 

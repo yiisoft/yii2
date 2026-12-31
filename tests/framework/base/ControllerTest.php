@@ -51,11 +51,8 @@ class ControllerTest extends TestCase
 
     /**
      * @dataProvider createInlineActionProvider
-     * @param string $controllerClass
-     * @param string $actionId
-     * @param string|null $expectedActionMethod
      */
-    public function testCreateInlineAction($controllerClass, $actionId, $expectedActionMethod): void
+    public function testCreateInlineAction(string $controllerClass, string $actionId, ?string $expectedActionMethod): void
     {
         $this->mockApplication();
         /** @var Controller $controller */

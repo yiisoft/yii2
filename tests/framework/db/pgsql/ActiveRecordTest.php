@@ -177,7 +177,7 @@ class ActiveRecordTest extends \yiiunit\framework\db\ActiveRecordTest
     /**
      * @dataProvider arrayValuesProvider $attributes
      */
-    public function testArrayValues($attributes): void
+    public function testArrayValues(array $attributes): void
     {
         $type = new ArrayAndJsonTypes();
         foreach ($attributes as $attribute => $expected) {

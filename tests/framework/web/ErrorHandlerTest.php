@@ -243,7 +243,7 @@ Exception: yii\web\NotFoundHttpException', $out);
     /**
      * @dataProvider dataHtmlEncode
      */
-    public function testHtmlEncode($text, $expected): void
+    public function testHtmlEncode(string $text, string $expected): void
     {
         $handler = Yii::$app->getErrorHandler();
 

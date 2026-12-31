@@ -116,9 +116,8 @@ class UrlManagerParseUrlTest extends TestCase
 
     /**
      * @dataProvider suffixProvider
-     * @param string $suffix
      */
-    public function testWithoutRulesWithSuffix($suffix): void
+    public function testWithoutRulesWithSuffix(string $suffix): void
     {
         $manager = $this->getUrlManager(['suffix' => $suffix]);
 
@@ -203,9 +202,8 @@ class UrlManagerParseUrlTest extends TestCase
 
     /**
      * @dataProvider suffixProvider
-     * @param string $suffix
      */
-    public function testSimpleRulesWithSuffix($suffix): void
+    public function testSimpleRulesWithSuffix(string $suffix): void
     {
         $config = [
             'rules' => [
@@ -248,9 +246,8 @@ class UrlManagerParseUrlTest extends TestCase
 
     /**
      * @dataProvider suffixProvider
-     * @param string $suffix
      */
-    public function testSimpleRulesWithSuffixStrict($suffix): void
+    public function testSimpleRulesWithSuffixStrict(string $suffix): void
     {
         $config = [
             'rules' => [

@@ -255,11 +255,8 @@ TEXT
 
     /**
      * @dataProvider htmlAndPlainProvider
-     * @param int $i
-     * @param string $htmlViewFileContent
-     * @param string $expectedTextRendering
      */
-    public function testComposePlainTextFallback($i, $htmlViewFileContent, $expectedTextRendering): void
+    public function testComposePlainTextFallback(int $i, string $htmlViewFileContent, string $expectedTextRendering): void
     {
         $mailer = $this->getTestMailComponent();
         $mailer->htmlLayout = false;

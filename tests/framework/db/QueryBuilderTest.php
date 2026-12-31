@@ -1316,7 +1316,7 @@ abstract class QueryBuilderTest extends DatabaseTestCase
      * @dataProvider buildFromDataProvider
      * @throws Exception
      */
-    public function testBuildFrom($table, $expected): void
+    public function testBuildFrom(string $table, string $expected): void
     {
         $params = [];
         $sql = $this->getQueryBuilder()->buildFrom([$table], $params);
@@ -1336,11 +1336,9 @@ abstract class QueryBuilderTest extends DatabaseTestCase
     /**
      * @dataProvider conditionProvider
      * @param array $condition
-     * @param string $expected
-     * @param array $expectedParams
      * @throws Exception
      */
-    public function testBuildCondition($condition, $expected, $expectedParams): void
+    public function testBuildCondition($condition, string $expected, array $expectedParams): void
     {
         $query = (new Query())->where($condition);
         [$sql, $params] = $this->getQueryBuilder()->build($query);
@@ -1350,11 +1348,8 @@ abstract class QueryBuilderTest extends DatabaseTestCase
 
     /**
      * @dataProvider filterConditionProvider
-     * @param array $condition
-     * @param string $expected
-     * @param array $expectedParams
      */
-    public function testBuildFilterCondition($condition, $expected, $expectedParams): void
+    public function testBuildFilterCondition(array $condition, string $expected, array $expectedParams): void
     {
         $query = (new Query())->filterWhere($condition);
         [$sql, $params] = $this->getQueryBuilder()->build($query);
@@ -1425,9 +1420,8 @@ abstract class QueryBuilderTest extends DatabaseTestCase
 
     /**
      * @dataProvider primaryKeysProvider
-     * @param string $sql
      */
-    public function testAddDropPrimaryKey($sql, Closure $builder): void
+    public function testAddDropPrimaryKey(string $sql, Closure $builder): void
     {
         $this->assertSame($this->getConnection(false)->quoteSql($sql), $builder($this->getQueryBuilder(false)));
     }
@@ -1461,9 +1455,8 @@ abstract class QueryBuilderTest extends DatabaseTestCase
 
     /**
      * @dataProvider foreignKeysProvider
-     * @param string $sql
      */
-    public function testAddDropForeignKey($sql, Closure $builder): void
+    public function testAddDropForeignKey(string $sql, Closure $builder): void
     {
         $this->assertSame($this->getConnection(false)->quoteSql($sql), $builder($this->getQueryBuilder(false)));
     }
@@ -1509,9 +1502,8 @@ abstract class QueryBuilderTest extends DatabaseTestCase
 
     /**
      * @dataProvider indexesProvider
-     * @param string $sql
      */
-    public function testCreateDropIndex($sql, Closure $builder): void
+    public function testCreateDropIndex(string $sql, Closure $builder): void
     {
         $this->assertSame($this->getConnection(false)->quoteSql($sql), $builder($this->getQueryBuilder(false)));
     }
@@ -1546,9 +1538,8 @@ abstract class QueryBuilderTest extends DatabaseTestCase
 
     /**
      * @dataProvider uniquesProvider
-     * @param string $sql
      */
-    public function testAddDropUnique($sql, Closure $builder): void
+    public function testAddDropUnique(string $sql, Closure $builder): void
     {
         $this->assertSame($this->getConnection(false)->quoteSql($sql), $builder($this->getQueryBuilder(false)));
     }
@@ -1575,9 +1566,8 @@ abstract class QueryBuilderTest extends DatabaseTestCase
 
     /**
      * @dataProvider checksProvider
-     * @param string $sql
      */
-    public function testAddDropCheck($sql, Closure $builder): void
+    public function testAddDropCheck(string $sql, Closure $builder): void
     {
         $this->assertSame($this->getConnection(false)->quoteSql($sql), $builder($this->getQueryBuilder(false)));
     }
@@ -1604,9 +1594,8 @@ abstract class QueryBuilderTest extends DatabaseTestCase
 
     /**
      * @dataProvider defaultValuesProvider
-     * @param string $sql
      */
-    public function testAddDropDefaultValue($sql, Closure $builder): void
+    public function testAddDropDefaultValue(string $sql, Closure $builder): void
     {
         $this->assertSame($this->getConnection(false)->quoteSql($sql), $builder($this->getQueryBuilder(false)));
     }
@@ -1627,10 +1616,8 @@ abstract class QueryBuilderTest extends DatabaseTestCase
 
     /**
      * @dataProvider existsParamsProvider
-     * @param string $cond
-     * @param string $expectedQuerySql
      */
-    public function testBuildWhereExists($cond, $expectedQuerySql): void
+    public function testBuildWhereExists(string $cond, string $expectedQuerySql): void
     {
         $expectedQueryParams = [];
 
@@ -2071,14 +2058,9 @@ abstract class QueryBuilderTest extends DatabaseTestCase
 
     /**
      * @dataProvider insertProvider
-     * @param string $table
      * @param array $columns
-     * @param array $params
-     * @param string $expectedSQL
-     * @param array $expectedParams
-     * @param bool $replaceQuotes
      */
-    public function testInsert($table, $columns, $params, $expectedSQL, $expectedParams, $replaceQuotes = true): void
+    public function testInsert(string $table, $columns, array $params, string $expectedSQL, array $expectedParams, bool $replaceQuotes = true): void
     {
         $actualParams = $params;
         $actualSQL = $this->getQueryBuilder()->insert($table, $columns, $actualParams);
@@ -2304,15 +2286,13 @@ abstract class QueryBuilderTest extends DatabaseTestCase
     /**
      * @depends      testInitFixtures
      * @dataProvider upsertProvider
-     * @param string $table
      * @param array $insertColumns
      * @param array|null $updateColumns
      * @param string|string[] $expectedSQL
-     * @param array $expectedParams
      * @throws NotSupportedException
      * @throws Exception
      */
-    public function testUpsert($table, $insertColumns, $updateColumns, $expectedSQL, $expectedParams): void
+    public function testUpsert(string $table, $insertColumns, $updateColumns, $expectedSQL, array $expectedParams): void
     {
         $actualParams = [];
         $actualSQL = $this->getQueryBuilder(true, $this->driverName === 'sqlite')->upsert($table, $insertColumns, $updateColumns, $actualParams);
@@ -2381,14 +2361,9 @@ abstract class QueryBuilderTest extends DatabaseTestCase
 
     /**
      * @dataProvider batchInsertProvider
-     * @param string $table
-     * @param array $columns
-     * @param array $value
-     * @param string $expected
-     * @param bool $replaceQuotes
      * @throws Exception
      */
-    public function testBatchInsert($table, $columns, $value, $expected, $replaceQuotes = true): void
+    public function testBatchInsert(string $table, array $columns, array $value, string $expected, bool $replaceQuotes = true): void
     {
         $queryBuilder = $this->getQueryBuilder();
 
@@ -2424,13 +2399,8 @@ abstract class QueryBuilderTest extends DatabaseTestCase
 
     /**
      * @dataProvider updateProvider
-     * @param string $table
-     * @param array $columns
-     * @param array|string $condition
-     * @param string $expectedSQL
-     * @param array $expectedParams
      */
-    public function testUpdate($table, $columns, $condition, $expectedSQL, $expectedParams): void
+    public function testUpdate(string $table, array $columns, array $condition, string $expectedSQL, array $expectedParams): void
     {
         $actualParams = [];
         $actualSQL = $this->getQueryBuilder()->update($table, $columns, $condition, $actualParams);
@@ -2457,12 +2427,8 @@ abstract class QueryBuilderTest extends DatabaseTestCase
 
     /**
      * @dataProvider deleteProvider
-     * @param string $table
-     * @param array|string $condition
-     * @param string $expectedSQL
-     * @param array $expectedParams
      */
-    public function testDelete($table, $condition, $expectedSQL, $expectedParams): void
+    public function testDelete(string $table, array $condition, string $expectedSQL, array $expectedParams): void
     {
         $actualParams = [];
         $actualSQL = $this->getQueryBuilder()->delete($table, $condition, $actualParams);
@@ -2549,10 +2515,8 @@ abstract class QueryBuilderTest extends DatabaseTestCase
     /**
      * @dataProvider likeConditionProvider
      * @param array $condition
-     * @param string $expected
-     * @param array $expectedParams
      */
-    public function testBuildLikeCondition($condition, $expected, $expectedParams): void
+    public function testBuildLikeCondition($condition, string $expected, array $expectedParams): void
     {
         $expected = $this->replaceQuotes($expected);
 

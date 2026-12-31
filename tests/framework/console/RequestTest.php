@@ -193,11 +193,8 @@ class RequestTest extends TestCase
 
     /**
      * @dataProvider provider
-     * @param array $params
-     * @param array $expected
-     * @param array|null $expectedException
      */
-    public function testResolve($params, $expected, $expectedException = null): void
+    public function testResolve(array $params, array $expected, ?array $expectedException = null): void
     {
         if (isset($expectedException)) {
             $this->expectException($expectedException[0]);

@@ -7,6 +7,7 @@ use Rector\DeadCode\Rector\ClassMethod\RemoveUselessParamTagRector;
 use Rector\DeadCode\Rector\ClassMethod\RemoveUselessReturnTagRector;
 use Rector\DeadCode\Rector\Property\RemoveUselessVarTagRector;
 use Rector\Php71\Rector\List_\ListToArrayDestructRector;
+use Rector\TypeDeclaration\Rector\ClassMethod\AddParamTypeBasedOnPHPUnitDataProviderRector;
 use yii\di\Container;
 
 return RectorConfig::configure()
@@ -27,8 +28,13 @@ return RectorConfig::configure()
         RemoveUselessReturnTagRector::class,
         RemoveUselessVarTagRector::class,
         ListToArrayDestructRector::class,
+        AddParamTypeBasedOnPHPUnitDataProviderRector::class,
     ])
     ->withSkip([
+        AddParamTypeBasedOnPHPUnitDataProviderRector::class => [
+            // the expected byte sizes over 2 GB are floats on 32-bit PHP
+            __DIR__ . '/tests/framework/requirements/YiiRequirementCheckerTest.php',
+        ],
         RemoveUselessParamTagRector::class => [
             // the tags name the expected implementation of the interface
             __DIR__ . '/framework/db/conditions/InConditionBuilder.php',

@@ -140,7 +140,7 @@ class GettextPoFileTest extends TestCase
     /**
      * @dataProvider longStringsProvider
      */
-    public function testSaveLoadRoundTripWithLongStrings($context, $id, $translation): void
+    public function testSaveLoadRoundTripWithLongStrings(string $context, string $id, string $translation): void
     {
         $poFile = new GettextPoFile();
         $filePath = Yii::getAlias('@yiiunit/runtime') . '/po-long-' . getmypid() . '.po';

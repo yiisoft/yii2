@@ -73,13 +73,10 @@ class PaginationTest extends TestCase
     /**
      * @dataProvider dataProviderCreateUrl
      *
-     * @param int $page
      * @param int $pageSize
-     * @param string $expectedUrl
      * @param array $params
-     * @param bool $absolute
      */
-    public function testCreateUrl($page, $pageSize, $expectedUrl, $params, $absolute = false): void
+    public function testCreateUrl(int $page, ?int $pageSize, string $expectedUrl, ?array $params, bool $absolute = false): void
     {
         $pagination = new Pagination();
         $pagination->route = 'item/list';
@@ -134,12 +131,8 @@ class PaginationTest extends TestCase
 
     /**
      * @dataProvider dataProviderPageCount
-     *
-     * @param int $pageSize
-     * @param int $totalCount
-     * @param int $pageCount
      */
-    public function testPageCount($pageSize, $totalCount, $pageCount): void
+    public function testPageCount(int $pageSize, int $totalCount, int $pageCount): void
     {
         $pagination = new Pagination();
         $pagination->setPageSize($pageSize);
@@ -174,12 +167,9 @@ class PaginationTest extends TestCase
     /**
      * @dataProvider dataProviderSetPage
      *
-     * @param int|null $value
-     * @param bool $validate
-     * @param int $totalCount
      * @param int $page
      */
-    public function testSetPage($value, $validate, $totalCount, $page): void
+    public function testSetPage(?int $value, bool $validate, int $totalCount, ?int $page): void
     {
         $pagination = new Pagination();
         $pagination->totalCount = $totalCount;
@@ -203,11 +193,8 @@ class PaginationTest extends TestCase
 
     /**
      * @dataProvider dataProviderGetPageSize
-     *
-     * @param array|bool $pageSizeLimit
-     * @param int $pageSize
      */
-    public function testGetPageSize($pageSizeLimit, $pageSize): void
+    public function testGetPageSize(array $pageSizeLimit, int $pageSize): void
     {
         $pagination = new Pagination();
         $pagination->pageSizeLimit = $pageSizeLimit;
@@ -236,12 +223,9 @@ class PaginationTest extends TestCase
     /**
      * @dataProvider dataProviderSetPageSize
      *
-     * @param int|null $value
-     * @param bool $validate
      * @param array|false $pageSizeLimit
-     * @param int $pageSize
      */
-    public function testSetPageSize($value, $validate, $pageSizeLimit, $pageSize): void
+    public function testSetPageSize(?int $value, bool $validate, $pageSizeLimit, int $pageSize): void
     {
         $pagination = new Pagination();
         $pagination->pageSizeLimit = $pageSizeLimit;
@@ -263,12 +247,8 @@ class PaginationTest extends TestCase
 
     /**
      * @dataProvider dataProviderGetOffset
-     *
-     * @param int $pageSize
-     * @param int $page
-     * @param int $offset
      */
-    public function testGetOffset($pageSize, $page, $offset): void
+    public function testGetOffset(int $pageSize, int $page, int $offset): void
     {
         $pagination = new Pagination();
         $pagination->setPageSize($pageSize);
@@ -288,11 +268,8 @@ class PaginationTest extends TestCase
 
     /**
      * @dataProvider dataProviderGetLimit
-     *
-     * @param int $pageSize
-     * @param int $limit
      */
-    public function testGetLimit($pageSize, $limit): void
+    public function testGetLimit(int $pageSize, int $limit): void
     {
         $pagination = new Pagination();
         $pagination->setPageSize($pageSize);
@@ -380,17 +357,8 @@ class PaginationTest extends TestCase
 
     /**
      * @dataProvider dataProviderGetLinks
-     *
-     * @param int $page
-     * @param int $pageSize
-     * @param int $totalCount
-     * @param string $self
-     * @param string|null $first
-     * @param string|null $last
-     * @param string|null $prev
-     * @param string|null $next
      */
-    public function testGetLinks($page, $pageSize, $totalCount, $self, $first, $last, $prev, $next): void
+    public function testGetLinks(int $page, int $pageSize, int $totalCount, string $self, ?string $first, ?string $last, ?string $prev, ?string $next): void
     {
         $pagination = new Pagination();
         $pagination->totalCount = $totalCount;

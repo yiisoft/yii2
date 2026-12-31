@@ -252,7 +252,7 @@ class SortTest extends TestCase
     /**
      * @dataProvider providerForLinkWithParams
      */
-    public function testLinkWithParams($enableMultiSort, $defaultOrder, $link): void
+    public function testLinkWithParams(bool $enableMultiSort, ?array $defaultOrder, string $link): void
     {
         $this->mockApplication();
         $manager = new UrlManager([
@@ -293,7 +293,7 @@ class SortTest extends TestCase
     /**
      * @dataProvider providerForLinkWithParamsAndPassedButEmptySort
      */
-    public function testLinkWithParamsAndPassedButEmptySort($defaultOrder): void
+    public function testLinkWithParamsAndPassedButEmptySort(?array $defaultOrder): void
     {
         $this->mockApplication();
         $manager = new UrlManager([
@@ -340,7 +340,7 @@ class SortTest extends TestCase
     /**
      * @dataProvider providerForLinkWithoutParams
      */
-    public function testLinkWithoutParams($enableMultiSort, $defaultOrder, $link): void
+    public function testLinkWithoutParams(bool $enableMultiSort, ?array $defaultOrder, string $link): void
     {
         $this->mockApplication();
         $manager = new UrlManager([

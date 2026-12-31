@@ -47,12 +47,8 @@ abstract class ColumnSchemaBuilderTest extends DatabaseTestCase
 
     /**
      * @dataProvider typesProvider
-     * @param string $expected
-     * @param string $type
-     * @param int|null $length
-     * @param mixed $calls
      */
-    public function testCustomTypes($expected, $type, $length, $calls): void
+    public function testCustomTypes(string $expected, string $type, ?int $length, array $calls): void
     {
         $this->checkBuildString($expected, $type, $length, $calls);
     }

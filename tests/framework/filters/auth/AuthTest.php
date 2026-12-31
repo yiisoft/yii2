@@ -102,10 +102,8 @@ class AuthTest extends TestCase
 
     /**
      * @dataProvider tokenProvider
-     * @param string|null $token
-     * @param string|null $login
      */
-    public function testQueryParamAuth($token, $login): void
+    public function testQueryParamAuth(?string $token, ?string $login): void
     {
         $_GET['access-token'] = $token;
         $filter = ['class' => QueryParamAuth::class];
@@ -114,10 +112,8 @@ class AuthTest extends TestCase
 
     /**
      * @dataProvider tokenProvider
-     * @param string|null $token
-     * @param string|null $login
      */
-    public function testHttpHeaderAuth($token, $login): void
+    public function testHttpHeaderAuth(?string $token, ?string $login): void
     {
         Yii::$app->request->headers->set('X-Api-Key', $token);
         $filter = ['class' => HttpHeaderAuth::class];
@@ -126,10 +122,8 @@ class AuthTest extends TestCase
 
     /**
      * @dataProvider tokenProvider
-     * @param string|null $token
-     * @param string|null $login
      */
-    public function testHttpBearerAuth($token, $login): void
+    public function testHttpBearerAuth(?string $token, ?string $login): void
     {
         Yii::$app->request->headers->set('Authorization', "Bearer $token");
         $filter = ['class' => HttpBearerAuth::class];
@@ -148,9 +142,8 @@ class AuthTest extends TestCase
 
     /**
      * @dataProvider authMethodProvider
-     * @param string $authClass
      */
-    public function testActive($authClass): void
+    public function testActive(string $authClass): void
     {
         /** @var AuthMethod $filter */
         $filter = new $authClass();

@@ -1294,11 +1294,8 @@ class UrlRuleTest extends TestCase
 
     /**
      * @dataProvider getCreateUrlStatusProvider
-     *
-     * @param array $config
-     * @param array $tests
      */
-    public function testGetCreateUrlStatus($config, $tests): void
+    public function testGetCreateUrlStatus(array $config, array $tests): void
     {
         foreach ($tests as $test) {
             [$route, $params, $expected, $status] = $test;

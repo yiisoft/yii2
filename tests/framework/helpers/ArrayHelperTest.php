@@ -899,7 +899,7 @@ class ArrayHelperTest extends TestCase
      *
      * @param null $default
      */
-    public function testGetValue($key, $expected, $default = null): void
+    public function testGetValue($key, $expected, ?string $default = null): void
     {
         $array = [
             'name' => 'test',
@@ -1221,12 +1221,11 @@ class ArrayHelperTest extends TestCase
     /**
      * @dataProvider dataProviderSetValue
      *
-     * @param array $array_input
      * @param string|array|null $key
      * @param mixed $value
      * @param mixed $expected
      */
-    public function testSetValue($array_input, $key, $value, $expected): void
+    public function testSetValue(array $array_input, $key, $value, $expected): void
     {
         ArrayHelper::setValue($array_input, $key, $value);
         $this->assertEquals($expected, $array_input);
@@ -1577,7 +1576,7 @@ class ArrayHelperTest extends TestCase
     /**
      * @dataProvider dataProviderRecursiveSort
      */
-    public function testRecursiveSort($expected_result, $input_array): void
+    public function testRecursiveSort(array $expected_result, array $input_array): void
     {
         $actual = ArrayHelper::recursiveSort($input_array);
         $this->assertEquals($expected_result, $actual);

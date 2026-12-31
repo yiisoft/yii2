@@ -341,11 +341,9 @@ _MSG_
 
     /**
      * @dataProvider patterns
-     * @param string $pattern
      * @param string $expected
-     * @param array $args
      */
-    public function testNamedArguments($pattern, $expected, $args): void
+    public function testNamedArguments(string $pattern, $expected, array $args): void
     {
         $formatter = new MessageFormatter();
         $result = $formatter->format($pattern, $args, 'en-US');
@@ -354,12 +352,8 @@ _MSG_
 
     /**
      * @dataProvider parsePatterns
-     * @param string $pattern
-     * @param string $expected
-     * @param array $args
-     * @param string $locale
      */
-    public function testParseNamedArguments($pattern, $expected, $args, $locale = 'en-US'): void
+    public function testParseNamedArguments(string $pattern, string $expected, array $args, string $locale = 'en-US'): void
     {
         if (!extension_loaded('intl')) {
             $this->markTestSkipped('intl not installed. Skipping.');

@@ -190,9 +190,8 @@ abstract class DbManagerTestCase extends ManagerTestCase
      * @dataProvider emptyValuesProvider
      * @param mixed $userId
      * @param mixed $searchUserId
-     * @param mixed $isValid
      */
-    public function testGetPermissionsByUserWithEmptyValue($userId, $searchUserId, $isValid): void
+    public function testGetPermissionsByUserWithEmptyValue($userId, $searchUserId, bool $isValid): void
     {
         $this->prepareRoles($userId);
 
@@ -209,9 +208,8 @@ abstract class DbManagerTestCase extends ManagerTestCase
      * @dataProvider emptyValuesProvider
      * @param mixed $userId
      * @param mixed $searchUserId
-     * @param mixed $isValid
      */
-    public function testGetRolesByUserWithEmptyValue($userId, $searchUserId, $isValid): void
+    public function testGetRolesByUserWithEmptyValue($userId, $searchUserId, bool $isValid): void
     {
         $this->prepareRoles($userId);
 
@@ -260,9 +258,8 @@ abstract class DbManagerTestCase extends ManagerTestCase
      * @dataProvider emptyValuesProvider
      * @param mixed $userId
      * @param mixed $searchUserId
-     * @param mixed $isValid
      */
-    public function testGetAssignmentWithEmptyValue($userId, $searchUserId, $isValid): void
+    public function testGetAssignmentWithEmptyValue($userId, $searchUserId, bool $isValid): void
     {
         $this->prepareRoles($userId);
 
@@ -280,9 +277,8 @@ abstract class DbManagerTestCase extends ManagerTestCase
      * @dataProvider emptyValuesProvider
      * @param mixed $userId
      * @param mixed $searchUserId
-     * @param mixed $isValid
      */
-    public function testGetAssignmentsWithEmptyValue($userId, $searchUserId, $isValid): void
+    public function testGetAssignmentsWithEmptyValue($userId, $searchUserId, bool $isValid): void
     {
         $this->prepareRoles($userId);
 
@@ -301,9 +297,8 @@ abstract class DbManagerTestCase extends ManagerTestCase
      * @dataProvider emptyValuesProvider
      * @param mixed $userId
      * @param mixed $searchUserId
-     * @param mixed $isValid
      */
-    public function testRevokeWithEmptyValue($userId, $searchUserId, $isValid): void
+    public function testRevokeWithEmptyValue($userId, $searchUserId, bool $isValid): void
     {
         $this->prepareRoles($userId);
         $role = $this->auth->getRole('Author');
@@ -321,9 +316,8 @@ abstract class DbManagerTestCase extends ManagerTestCase
      * @dataProvider emptyValuesProvider
      * @param mixed $userId
      * @param mixed $searchUserId
-     * @param mixed $isValid
      */
-    public function testRevokeAllWithEmptyValue($userId, $searchUserId, $isValid): void
+    public function testRevokeAllWithEmptyValue($userId, $searchUserId, bool $isValid): void
     {
         $this->prepareRoles($userId);
 

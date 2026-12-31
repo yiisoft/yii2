@@ -74,10 +74,8 @@ class UrlManagerTest extends TestCase
 
     /**
      * @dataProvider ignoredOptionsProvider
-     * @param bool $showScriptName
-     * @param bool $enableStrictParsing
      */
-    public function testCreateUrlSimple($showScriptName, $enableStrictParsing): void
+    public function testCreateUrlSimple(bool $showScriptName, bool $enableStrictParsing): void
     {
         // default setting with '/' as base url
         $manager = $this->getUrlManager([], $showScriptName, $enableStrictParsing);
@@ -99,10 +97,8 @@ class UrlManagerTest extends TestCase
 
     /**
      * @dataProvider ignoredOptionsProvider
-     * @param bool $showScriptName
-     * @param bool $enableStrictParsing
      */
-    public function testCreateUrlWithParams($showScriptName, $enableStrictParsing): void
+    public function testCreateUrlWithParams(bool $showScriptName, bool $enableStrictParsing): void
     {
         // default setting with '/' as base url
         $manager = $this->getUrlManager([], $showScriptName, $enableStrictParsing);
@@ -122,10 +118,8 @@ class UrlManagerTest extends TestCase
      * @dataProvider ignoredOptionsProvider
      *
      * @see https://github.com/yiisoft/yii2/pull/9596
-     * @param bool $showScriptName
-     * @param bool $enableStrictParsing
      */
-    public function testCreateUrlWithAnchor($showScriptName, $enableStrictParsing): void
+    public function testCreateUrlWithAnchor(bool $showScriptName, bool $enableStrictParsing): void
     {
         // default setting with '/' as base url
         $manager = $this->getUrlManager([], $showScriptName, $enableStrictParsing);
@@ -147,10 +141,8 @@ class UrlManagerTest extends TestCase
 
     /**
      * @dataProvider ignoredOptionsProvider
-     * @param bool $showScriptName
-     * @param bool $enableStrictParsing
      */
-    public function testCreateAbsoluteUrl($showScriptName, $enableStrictParsing): void
+    public function testCreateAbsoluteUrl(bool $showScriptName, bool $enableStrictParsing): void
     {
         $manager = $this->getUrlManager([], $showScriptName, $enableStrictParsing);
         $url = $manager->createAbsoluteUrl('post/view');
@@ -195,10 +187,8 @@ class UrlManagerTest extends TestCase
     /**
      * Test normalisation of different routes.
      * @dataProvider ignoredOptionsProvider
-     * @param bool $showScriptName
-     * @param bool $enableStrictParsing
      */
-    public function testCreateUrlRouteVariants($showScriptName, $enableStrictParsing): void
+    public function testCreateUrlRouteVariants(bool $showScriptName, bool $enableStrictParsing): void
     {
         // default setting with '/' as base url
         $manager = $this->getUrlManager([], $showScriptName, $enableStrictParsing);
@@ -226,9 +216,8 @@ class UrlManagerTest extends TestCase
 
     /**
      * @dataProvider routeParamProvider
-     * @param string $routeParam
      */
-    public function testParseRequest($routeParam): void
+    public function testParseRequest(string $routeParam): void
     {
         $manager = $this->getUrlManager(['routeParam' => $routeParam]);
         $request = new Request();

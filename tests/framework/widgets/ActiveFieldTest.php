@@ -298,10 +298,8 @@ EOT;
 
     /**
      * @dataProvider arrayAttributeErrorsProvider
-     * @param string $prefix
-     * @param string $expectedId
      */
-    public function testArrayAttributeErrors($prefix, $expectedId): void
+    public function testArrayAttributeErrors(string $prefix, string $expectedId): void
     {
         $this->helperModel->{$this->attributeName} = [5 => ['data' => [3 => 'Field value']]];
         $attribute = $this->attributeName . '[5][data][3]';
@@ -326,10 +324,8 @@ EOT;
 
     /**
      * @dataProvider arrayAttributeBaseErrorsProvider
-     * @param string $attribute
-     * @param string $expectedId
      */
-    public function testArrayAttributeBaseErrors($attribute, $expectedId): void
+    public function testArrayAttributeBaseErrors(string $attribute, string $expectedId): void
     {
         $this->activeField->attribute = $attribute;
         $this->helperModel->addError($this->attributeName, 'Invalid base value');
@@ -353,9 +349,8 @@ EOT;
     /**
      * @dataProvider hintDataProvider
      * @param mixed $hint
-     * @param string $expectedHtml
      */
-    public function testHint($hint, $expectedHtml): void
+    public function testHint($hint, string $expectedHtml): void
     {
         $this->activeField->hint($hint);
 
