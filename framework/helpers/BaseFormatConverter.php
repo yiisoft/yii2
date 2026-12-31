@@ -469,9 +469,7 @@ class BaseFormatConverter
      * Converts a date format pattern from [PHP `date()` function format](https://www.php.net/manual/en/function.date)
      * to [jQuery UI date format](https://api.jqueryui.com/datepicker/#utility-formatDate).
      *
-     * The conversion is limited to date patterns that do not use escaped characters.
-     * Patterns like `jS \o\f F Y` which will result in a date like `1st of December 2014` may not be converted correctly
-     * because of the use of escaped characters.
+     * Escaped characters are converted to quoted text, for example `j \d\e F` becomes `d 'de' MM`.
      *
      * Pattern constructs that are not supported by the jQuery UI format will be removed.
      *
@@ -481,7 +479,7 @@ class BaseFormatConverter
     public static function convertDatePhpToJui($pattern)
     {
         // https://www.php.net/manual/en/function.date
-        return strtr($pattern, [
+        $formats = [
             // Day
             'd' => 'dd',    // Day of the month, 2 digits with leading zeros — 01 to 31
             'D' => 'D',     // A textual representation of a day, three letters — Mon through Sun
@@ -523,10 +521,26 @@ class BaseFormatConverter
             'T' => '',      // Timezone abbreviation, Examples: EST, MDT ...
             'Z' => '',      // Timezone offset in seconds. The offset for timezones west of UTC is always negative, and for those east of UTC is always positive. -43200 through 50400
             // Full Date/Time
-            'c' => 'yyyy-MM-dd', // ISO 8601 date, e.g. 2004-02-12T15:19:21+00:00, skipping the time here because it is not supported
+            'c' => 'yy-mm-dd', // ISO 8601 date, e.g. 2004-02-12T15:19:21+00:00, skipping the time here because it is not supported
             'r' => 'D, d M yy', // RFC 2822 formatted date, Example: Thu, 21 Dec 2000 16:01:07 +0200, skipping the time here because it is not supported
             'U' => '@',     // Seconds since the Unix Epoch (January 1 1970 00:00:00 GMT)
-        ]);
+        ];
+
+        $unsupported = implode('', array_keys($formats, '', true));
+
+        // Escaped characters, single quotes and the characters that only have a meaning in jQuery UI formats are literal text.
+        // Unsupported formats inside it are dropped here, since `'a''b'` is a single quoted text in jQuery UI.
+        return preg_replace_callback("/((?:\\\\.[\x80-\xBF]*|['@!])(?:\\\\.[\x80-\xBF]*|['@!$unsupported])*+)|[a-zA-Z]/s", static function ($matches) use ($formats, $unsupported) {
+            if (!isset($matches[1])) {
+                return isset($formats[$matches[0]]) ? $formats[$matches[0]] : $matches[0];
+            }
+            $text = preg_replace("/\\\\(.)|[$unsupported]/s", '$1', $matches[1]);
+            // `''` is a single quote, inside and outside of quoted text. Quoted text can not start with it.
+            $quotes = strspn($text, "'");
+            $text = substr($text, $quotes);
+
+            return str_repeat("''", $quotes) . ($text === '' ? '' : "'" . str_replace("'", "''", $text) . "'");
+        }, $pattern);
     }
 
     /**
