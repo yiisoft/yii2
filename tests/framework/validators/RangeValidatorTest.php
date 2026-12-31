@@ -128,7 +128,7 @@ class RangeValidatorTest extends TestCase
         $val->validateAttribute($m, 'attr_r2');
         $this->assertTrue($m->hasErrors('attr_r2'));
         $err = $m->getErrors('attr_r2');
-        $this->assertNotFalse(stripos((string) $err[0], 'attr_r2'));
+        $this->assertStringContainsStringIgnoringCase('attr_r2', (string) $err[0]);
     }
 
     public function testValidateSubsetArrayable(): void

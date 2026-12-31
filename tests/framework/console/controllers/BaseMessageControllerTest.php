@@ -197,8 +197,9 @@ abstract class BaseMessageControllerTest extends TestCase
         $out = $this->runMessageControllerAction('extract', [$this->configFileName]);
         $out .= $this->runMessageControllerAction('extract', [$this->configFileName]);
 
-        $this->assertNotFalse(
-            strpos($out, 'Nothing to save'),
+        $this->assertStringContainsString(
+            'Nothing to save',
+            $out,
             "Controller should respond with \"Nothing to save\" if there's nothing to update. Command output:\n\n" . $out
         );
     }

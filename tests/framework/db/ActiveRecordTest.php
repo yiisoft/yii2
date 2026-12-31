@@ -45,6 +45,9 @@ use yiiunit\data\ar\Type;
 use yiiunit\data\ar\CroppedType;
 use yiiunit\framework\ar\ActiveRecordTestTrait;
 use yiiunit\framework\db\cubrid\ActiveRecordTest as CubridActiveRecordTest;
+use yiiunit\data\ar\Alpha;
+use yiiunit\data\ar\CustomerWithConstructor;
+use yiiunit\data\ar\ProfileWithConstructor;
 
 abstract class ActiveRecordTest extends DatabaseTestCase
 {
@@ -257,7 +260,7 @@ abstract class ActiveRecordTest extends DatabaseTestCase
     public function testDeeplyNestedTableRelation(): void
     {
         $customer = Customer::findOne(1);
-        $this->assertNotNull($customer);
+        $this->assertInstanceOf(Customer::class, $customer);
 
         $items = $customer->orderItems;
 
@@ -275,7 +278,7 @@ abstract class ActiveRecordTest extends DatabaseTestCase
     public function testDeeplyNestedTableRelation2(): void
     {
         $category = Category::findOne(1);
-        $this->assertNotNull($category);
+        $this->assertInstanceOf(Category::class, $category);
         $orders = $category->orders;
         $this->assertCount(2, $orders);
         $ids = [$orders[0]->id, $orders[1]->id];
@@ -283,7 +286,7 @@ abstract class ActiveRecordTest extends DatabaseTestCase
         $this->assertEquals([1, 3], $ids);
 
         $category = Category::findOne(2);
-        $this->assertNotNull($category);
+        $this->assertInstanceOf(Category::class, $category);
         $orders = $category->orders;
         $this->assertCount(1, $orders);
         $this->assertEquals(2, $orders[0]->id);
@@ -820,7 +823,7 @@ abstract class ActiveRecordTest extends DatabaseTestCase
             $lazyItemsCount += count($customer->items);
         }
 
-        $this->assertEquals($eagerItemsCount, $lazyItemsCount);
+        $this->assertSame($eagerItemsCount, $lazyItemsCount);
     }
 
     /**
@@ -1553,8 +1556,8 @@ abstract class ActiveRecordTest extends DatabaseTestCase
         $this->assertSame('test123', $model->char_col3);
         $this->assertSame(3.742, $model->float_col);
         $this->assertSame(42.1337, $model->float_col2);
-        $this->assertSame(true, $model->bool_col);
-        $this->assertSame(false, $model->bool_col2);
+        $this->assertTrue($model->bool_col);
+        $this->assertFalse($model->bool_col2);
     }
 
     public function testIssues(): void
@@ -1760,7 +1763,7 @@ abstract class ActiveRecordTest extends DatabaseTestCase
             'subtotal' => 10.0,
         ]);
         $order->link('orderItems2', $orderItem);
-        $this->assertTrue(isset($order->orderItems2['3']));
+        $this->assertArrayHasKey('3', $order->orderItems2);
     }
 
     public function testLinkWhenRelationIsIndexed3(): void
@@ -1776,7 +1779,7 @@ abstract class ActiveRecordTest extends DatabaseTestCase
             'subtotal' => 10.0,
         ]);
         $order->link('orderItems3', $orderItem);
-        $this->assertTrue(isset($order->orderItems3['1_3']));
+        $this->assertArrayHasKey('1_3', $order->orderItems3);
     }
 
     public function testUpdateAttributes(): void
@@ -1948,15 +1951,15 @@ abstract class ActiveRecordTest extends DatabaseTestCase
         $customer->insert(false);
         $customer->refresh();
 
-        $this->assertEquals('Some {{weird}} name', $customer->name);
-        $this->assertEquals('Some {{%weird}} address', $customer->address);
+        $this->assertSame('Some {{weird}} name', $customer->name);
+        $this->assertSame('Some {{%weird}} address', $customer->address);
 
         $customer->name = 'Some {{updated}} name';
         $customer->address = 'Some {{%updated}} address';
         $customer->update(false);
 
-        $this->assertEquals('Some {{updated}} name', $customer->name);
-        $this->assertEquals('Some {{%updated}} address', $customer->address);
+        $this->assertSame('Some {{updated}} name', $customer->name);
+        $this->assertSame('Some {{%updated}} address', $customer->address);
     }
 
     public function testEagerLoadingWithNullForeignKeyDoesNotMatchZeroLinkValue(): void
@@ -2137,18 +2140,18 @@ abstract class ActiveRecordTest extends DatabaseTestCase
         $order = $orders[0];
         $this->assertEquals(1, $order->id);
 
-        $this->assertNotNull($order->customer);
+        $this->assertInstanceOf(CustomerWithConstructor::class, $order->customer);
         $this->assertEquals(1, $order->customer->id);
 
-        $this->assertNotNull($order->customer->profile);
+        $this->assertInstanceOf(ProfileWithConstructor::class, $order->customer->profile);
         $this->assertEquals(1, $order->customer->profile->id);
 
         $customerWithProfile = $order->customerJoinedWithProfile;
-        $this->assertNotNull($customerWithProfile);
+        $this->assertInstanceOf(CustomerWithConstructor::class, $customerWithProfile);
         $this->assertEquals(1, $customerWithProfile->id);
 
         $customerProfile = $customerWithProfile->profile;
-        $this->assertNotNull($customerProfile);
+        $this->assertInstanceOf(ProfileWithConstructor::class, $customerProfile);
         $this->assertEquals(1, $customerProfile->id);
 
         $this->assertCount(2, $order->orderItems);
@@ -2179,7 +2182,7 @@ abstract class ActiveRecordTest extends DatabaseTestCase
 
         $customer->refresh();
 
-        $this->assertEquals(1, $customer->id);
+        $this->assertSame(1, $customer->id);
     }
 
     public function testResetNotSavedRelation(): void
@@ -2195,7 +2198,7 @@ abstract class ActiveRecordTest extends DatabaseTestCase
         $order->populateRelation('orderItems', [$orderItem]);
         $order->save();
 
-        $this->assertEquals(1, sizeof($order->orderItems));
+        $this->assertCount(1, $order->orderItems);
     }
 
     public function testIssetThrowable(): void
@@ -2220,7 +2223,7 @@ abstract class ActiveRecordTest extends DatabaseTestCase
 
         /** @var Beta[] $betas */
         foreach ($betas as $beta) {
-            $this->assertNotNull($beta->alpha);
+            $this->assertInstanceOf(Alpha::class, $beta->alpha);
             $this->assertEquals($beta->alpha_string_identifier, $beta->alpha->string_identifier);
             $alphaIdentifiers[] = $beta->alpha->string_identifier;
         }
@@ -2284,7 +2287,7 @@ abstract class ActiveRecordTest extends DatabaseTestCase
         $order = $orderClass::findOne(2);
         $order->virtualCustomerId = $order->customer_id;
 
-        $this->assertNotNull($order->virtualCustomer);
+        $this->assertInstanceOf(Customer::class, $order->virtualCustomer);
     }
 
     public static function labelTestModelProvider(): array
@@ -2339,14 +2342,14 @@ abstract class ActiveRecordTest extends DatabaseTestCase
             $query->asArray(false);
         }], true);
         foreach ($customers as $customer) {
-            $this->assertTrue(isset($customer['orders']));
-            $this->assertTrue(is_array($customer['orders']));
+            $this->assertArrayHasKey('orders', $customer);
+            $this->assertIsArray($customer['orders']);
             foreach ($customer['orders'] as $order) {
-                $this->assertTrue(is_array($order));
-                $this->assertTrue(isset($order['items']));
-                $this->assertTrue(is_array($order['items']));
+                $this->assertIsArray($order);
+                $this->assertArrayHasKey('items', $order);
+                $this->assertIsArray($order['items']);
                 foreach ($order['items'] as $item) {
-                    $this->assertFalse(is_array($item));
+                    $this->assertIsNotArray($item);
                 }
             }
         }
@@ -2365,11 +2368,11 @@ abstract class ActiveRecordTest extends DatabaseTestCase
         $customer = Customer::find()->where(['id' => 2])->with(['orders' => function ($query) {
             $query->orderBy(['id' => SORT_ASC]);
         }])->one();
-        $this->assertTrue($customer->orders[0]->id < $customer->orders[1]->id, 'Related models should be sorted by ID in ascending order.');
+        $this->assertLessThan($customer->orders[1]->id, $customer->orders[0]->id, 'Related models should be sorted by ID in ascending order.');
         $customer->loadRelations(['orders' => function ($query) {
             $query->orderBy(['id' => SORT_DESC]);
         }]);
-        $this->assertTrue($customer->orders[0]->id > $customer->orders[1]->id, 'Related models should be sorted by ID in descending order.');
+        $this->assertGreaterThan($customer->orders[1]->id, $customer->orders[0]->id, 'Related models should be sorted by ID in descending order.');
     }
 
     public function testThrowExceptionWhenToArrayExpandsRelationWithFailingQuery(): void

@@ -107,8 +107,8 @@ class BehaviorTest extends TestCase
         $bar = new BarClass();
         $behavior = new BarBehavior();
         $bar->attachBehavior('bar', $behavior);
-        $this->assertEquals(1, BarBehavior::$attachCount);
-        $this->assertEquals(0, BarBehavior::$detachCount);
+        $this->assertSame(1, BarBehavior::$attachCount);
+        $this->assertSame(0, BarBehavior::$detachCount);
         $this->assertEquals('behavior property', $bar->behaviorProperty);
         $this->assertEquals('behavior method', $bar->behaviorMethod());
 
@@ -119,8 +119,8 @@ class BehaviorTest extends TestCase
 
         $behavior = new BarBehavior(['behaviorProperty' => 'reattached']);
         $bar->attachBehavior('bar', $behavior);
-        $this->assertEquals(2, BarBehavior::$attachCount);
-        $this->assertEquals(1, BarBehavior::$detachCount);
+        $this->assertSame(2, BarBehavior::$attachCount);
+        $this->assertSame(1, BarBehavior::$detachCount);
         $this->assertEquals('reattached', $bar->behaviorProperty);
     }
 
@@ -132,8 +132,8 @@ class BehaviorTest extends TestCase
         $bar = new BarClass();
         $behavior = new BarBehavior();
         $bar->attachBehaviors([$behavior]);
-        $this->assertEquals(1, BarBehavior::$attachCount);
-        $this->assertEquals(0, BarBehavior::$detachCount);
+        $this->assertSame(1, BarBehavior::$attachCount);
+        $this->assertSame(0, BarBehavior::$detachCount);
         $this->assertEquals('behavior property', $bar->behaviorProperty);
         $this->assertEquals('behavior method', $bar->behaviorMethod());
     }
@@ -144,12 +144,12 @@ class BehaviorTest extends TestCase
         BarBehavior::$detachCount = 0;
 
         $foo = new FooClass();
-        $this->assertEquals(0, BarBehavior::$attachCount);
-        $this->assertEquals(0, BarBehavior::$detachCount);
+        $this->assertSame(0, BarBehavior::$attachCount);
+        $this->assertSame(0, BarBehavior::$detachCount);
         $this->assertEquals('behavior property', $foo->behaviorProperty);
         $this->assertEquals('behavior method', $foo->behaviorMethod());
-        $this->assertEquals(1, BarBehavior::$attachCount);
-        $this->assertEquals(0, BarBehavior::$detachCount);
+        $this->assertSame(1, BarBehavior::$attachCount);
+        $this->assertSame(0, BarBehavior::$detachCount);
     }
 
     public function testMagicMethods(): void

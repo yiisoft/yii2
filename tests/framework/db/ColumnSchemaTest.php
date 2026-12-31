@@ -283,7 +283,7 @@ class ColumnSchemaTest extends TestCase
     public function testCastToBooleanTruthy($value): void
     {
         $column = $this->createBooleanColumn();
-        $this->assertSame(true, $column->phpTypecast($value));
+        $this->assertTrue($column->phpTypecast($value));
     }
 
     public static function booleanTruthyProvider(): array
@@ -302,7 +302,7 @@ class ColumnSchemaTest extends TestCase
     public function testCastToBooleanFalsy($value): void
     {
         $column = $this->createBooleanColumn();
-        $this->assertSame(false, $column->phpTypecast($value));
+        $this->assertFalse($column->phpTypecast($value));
     }
 
     public static function booleanFalsyProvider(): array

@@ -58,7 +58,7 @@ class IndexActionTest extends TestCase
                         'class' => IndexAction::class,
                         'modelClass' => IndexActionModel::class,
                         'prepareSearchQuery' => function ($query, $requestParams) use (&$sql) {
-                            $this->assertTrue($query instanceof Query);
+                            $this->assertInstanceOf(Query::class, $query);
                             $sql = $query->createCommand()->getRawSql();
 
                             return $query;
@@ -69,7 +69,7 @@ class IndexActionTest extends TestCase
         );
         Yii::$app->controller->run('index');
 
-        $this->assertEquals(
+        $this->assertSame(
             'SELECT * FROM `' . IndexActionModel::tableName() . '`',
             $sql
         );

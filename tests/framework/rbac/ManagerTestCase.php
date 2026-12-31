@@ -279,7 +279,7 @@ abstract class ManagerTestCase extends TestCase
         $this->prepareData();
         $permissions = $this->auth->getPermissionsByRole('admin');
         $expectedPermissions = ['createPost', 'updatePost', 'readPost', 'updateAnyPost'];
-        $this->assertEquals(count($expectedPermissions), count($permissions));
+        $this->assertCount(count($expectedPermissions), $permissions);
         foreach ($expectedPermissions as $permissionName) {
             $this->assertArrayHasKey($permissionName, $permissions);
         }
@@ -290,7 +290,7 @@ abstract class ManagerTestCase extends TestCase
         $this->prepareData();
         $permissions = $this->auth->getPermissionsByUser('author B');
         $expectedPermissions = ['deletePost', 'createPost', 'updatePost', 'readPost'];
-        $this->assertEquals(count($expectedPermissions), count($permissions));
+        $this->assertCount(count($expectedPermissions), $permissions);
         foreach ($expectedPermissions as $permissionName) {
             $this->assertArrayHasKey($permissionName, $permissions);
         }

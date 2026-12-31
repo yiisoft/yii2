@@ -161,7 +161,7 @@ class FileTargetTest extends TestCase
         $logger->export();
 
         $test = file($logFile);
-        $this->assertEquals("xxx\n", $test[0]);
+        $this->assertSame("xxx\n", $test[0]);
 
         $this->clearLogFile($logFile);
 
@@ -171,9 +171,9 @@ class FileTargetTest extends TestCase
         $logger->export();
 
         $test = file($logFile);
-        $this->assertEquals("xxx\n", $test[0]);
-        $this->assertEquals("xxx\n", $test[1]);
-        $this->assertEquals("xxx\n", $test[2]);
+        $this->assertSame("xxx\n", $test[0]);
+        $this->assertSame("xxx\n", $test[1]);
+        $this->assertSame("xxx\n", $test[2]);
 
         $this->clearLogFile($logFile);
 

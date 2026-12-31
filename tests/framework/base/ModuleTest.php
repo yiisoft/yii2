@@ -46,7 +46,7 @@ class ModuleTest extends TestCase
         $controllerPath = __DIR__ . DIRECTORY_SEPARATOR . 'controllers';
 
         $this->assertEquals('yiiunit\framework\base\controllers', $module->controllerNamespace);
-        $this->assertEquals($controllerPath, str_replace(['/', '\\'], DIRECTORY_SEPARATOR, $module->getControllerPath()));
+        $this->assertSame($controllerPath, str_replace(['/', '\\'], DIRECTORY_SEPARATOR, $module->getControllerPath()));
     }
 
     public function testSetControllerPath(): void

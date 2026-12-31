@@ -831,9 +831,9 @@ TEXT;
         // test various string lengths
         for ($length = 1; $length < 64; $length++) {
             $key1 = $this->security->generateRandomKey($length);
-            $this->assertEquals($length, strlen($key1));
+            $this->assertSame($length, strlen($key1));
             $key2 = $this->security->generateRandomKey($length);
-            $this->assertEquals($length, strlen($key2));
+            $this->assertSame($length, strlen($key2));
             if ($length >= 7) { // avoid random test failure, short strings are likely to collide
                 $this->assertNotEquals($key1, $key2);
             }
@@ -842,9 +842,9 @@ TEXT;
         // test for /dev/urandom, reading larger data to see if loop works properly
         $length = 1024 * 1024;
         $key1 = $this->security->generateRandomKey($length);
-        $this->assertEquals($length, strlen($key1));
+        $this->assertSame($length, strlen($key1));
         $key2 = $this->security->generateRandomKey($length);
-        $this->assertEquals($length, strlen($key2));
+        $this->assertSame($length, strlen($key2));
         $this->assertNotEquals($key1, $key2);
     }
 
@@ -865,7 +865,7 @@ TEXT;
     {
         $length = 21;
         $key = $this->security->generateRandomString($length);
-        $this->assertEquals($length, strlen($key));
+        $this->assertSame($length, strlen($key));
         $this->assertEquals(1, preg_match('/[A-Za-z0-9_-]+/', $key));
     }
 
@@ -1048,7 +1048,7 @@ TEXT;
             hex2bin((string)$info),
             $l
         );
-        $this->assertEquals($okm, bin2hex($dk));
+        $this->assertSame($okm, bin2hex($dk));
     }
 
     public static function dataProviderCompareStrings(): array

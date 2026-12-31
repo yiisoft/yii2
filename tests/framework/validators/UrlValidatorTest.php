@@ -133,7 +133,7 @@ class UrlValidatorTest extends TestCase
         $obj->attr_url = 'google.de';
         $val->validateAttribute($obj, 'attr_url');
         $this->assertFalse($obj->hasErrors('attr_url'));
-        $this->assertNotFalse(stripos($obj->attr_url, 'http'));
+        $this->assertStringContainsStringIgnoringCase('http', $obj->attr_url);
         $obj = new FakedValidationModel();
         $obj->attr_url = 'gttp;/invalid string';
         $val->validateAttribute($obj, 'attr_url');

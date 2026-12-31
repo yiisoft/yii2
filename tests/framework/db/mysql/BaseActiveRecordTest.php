@@ -35,7 +35,7 @@ class BaseActiveRecordTest extends \yiiunit\framework\db\BaseActiveRecordTest
 
         $foundStorage = Storage::find()->limit(1)->one();
 
-        $this->assertNotNull($foundStorage);
+        $this->assertInstanceOf(Storage::class, $foundStorage);
 
         $foundStorage->data = $modified;
 

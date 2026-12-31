@@ -207,7 +207,7 @@ class JsonResponseFormatterTest extends FormatterTest
         $this->response->data = null;
         $this->response->content = $content;
         $this->formatter->format($this->response);
-        $this->assertEquals($content, $this->response->content);
+        $this->assertSame($content, $this->response->content);
     }
 
     /**

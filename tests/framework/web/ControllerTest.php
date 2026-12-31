@@ -254,16 +254,16 @@ class ControllerTest extends TestCase
         $params = ['foo' => '100', 'bar' => null, 'true' => 'on', 'false' => 'false', 'string' => 'strong'];
         [$foo, $bar, $true, $false, $string] = $this->controller->bindActionParams($aksi1, $params);
         $this->assertSame(100, $foo);
-        $this->assertSame(null, $bar);
-        $this->assertSame(true, $true);
-        $this->assertSame(false, $false);
+        $this->assertNull($bar);
+        $this->assertTrue($true);
+        $this->assertFalse($false);
         $this->assertSame('strong', $string);
 
         // allow nullable argument to be set to empty string (as null)
         // https://github.com/yiisoft/yii2/issues/18450
         $params = ['foo' => 100, 'bar' => '', 'true' => true, 'false' => true, 'string' => 'strong'];
         [, $bar] = $this->controller->bindActionParams($aksi1, $params);
-        $this->assertSame(null, $bar);
+        $this->assertNull($bar);
 
         // make sure nullable string argument is not set to null when empty string is passed
         $stringy = new InlineAction('stringy', $this->controller, 'actionStringy');

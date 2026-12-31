@@ -97,17 +97,17 @@ abstract class SchemaTest extends DatabaseTestCase
         $schema = $connection->schema;
 
         $tables = $schema->getTableSchemas();
-        $this->assertEquals(\count($schema->getTableNames()), \count($tables));
+        $this->assertCount(\count($schema->getTableNames()), $tables);
     }
 
     public function testGetTableSchemasWithAttrCase(): void
     {
         $db = $this->getConnection(false);
         $db->slavePdo->setAttribute(PDO::ATTR_CASE, PDO::CASE_LOWER);
-        $this->assertEquals(\count($db->schema->getTableNames()), \count($db->schema->getTableSchemas()));
+        $this->assertCount(\count($db->schema->getTableNames()), $db->schema->getTableSchemas());
 
         $db->slavePdo->setAttribute(PDO::ATTR_CASE, PDO::CASE_UPPER);
-        $this->assertEquals(\count($db->schema->getTableNames()), \count($db->schema->getTableSchemas()));
+        $this->assertCount(\count($db->schema->getTableNames()), $db->schema->getTableSchemas());
     }
 
     public function testGetNonExistingTableSchema(): void
@@ -234,7 +234,7 @@ abstract class SchemaTest extends DatabaseTestCase
         $table = $schema->getTableSchema('composite_fk');
 
         $this->assertCount(1, $table->foreignKeys);
-        $this->assertTrue(isset($table->foreignKeys['FK_composite_fk_order_item']));
+        $this->assertArrayHasKey('FK_composite_fk_order_item', $table->foreignKeys);
         $this->assertEquals('order_item', $table->foreignKeys['FK_composite_fk_order_item'][0]);
         $this->assertEquals('order_id', $table->foreignKeys['FK_composite_fk_order_item']['order_id']);
         $this->assertEquals('item_id', $table->foreignKeys['FK_composite_fk_order_item']['item_id']);
@@ -524,7 +524,7 @@ abstract class SchemaTest extends DatabaseTestCase
             $this->assertSame($expected['scale'], $column->scale, "scale of column $name does not match.");
             if (\is_object($expected['defaultValue'])) {
                 $this->assertIsObject($column->defaultValue, "defaultValue of column $name is expected to be an object but it is not.");
-                $this->assertEquals((string)$expected['defaultValue'], (string)$column->defaultValue, "defaultValue of column $name does not match.");
+                $this->assertSame((string)$expected['defaultValue'], (string)$column->defaultValue, "defaultValue of column $name does not match.");
             } else {
                 $this->assertEquals($expected['defaultValue'], $column->defaultValue, "defaultValue of column $name does not match.");
             }

@@ -38,14 +38,14 @@ class DataFilterTest extends TestCase
 
         $builder->setSearchModel(Singer::class);
         $model = $builder->getSearchModel();
-        $this->assertTrue($model instanceof Singer);
+        $this->assertInstanceOf(Singer::class, $model);
 
         $builder->setSearchModel([
             'class' => Singer::class,
             'scenario' => 'search',
         ]);
         $model = $builder->getSearchModel();
-        $this->assertTrue($model instanceof Singer);
+        $this->assertInstanceOf(Singer::class, $model);
         $this->assertEquals('search', $model->getScenario());
 
         $builder->setSearchModel(function () {
@@ -54,7 +54,7 @@ class DataFilterTest extends TestCase
                 ->addRule(['price'], 'number');
         });
         $model = $builder->getSearchModel();
-        $this->assertTrue($model instanceof DynamicModel);
+        $this->assertInstanceOf(DynamicModel::class, $model);
 
         $this->expectException('yii\base\InvalidConfigException');
         // @phpstan-ignore argument.type (We intentionally pass an invalid value here to test its processing)
@@ -466,7 +466,7 @@ class DataFilterTest extends TestCase
 
         $errorMessages = $builder->getErrorMessages();
         $this->assertEquals('Test message', $errorMessages['unsupportedOperatorType']);
-        $this->assertTrue(isset($errorMessages['unknownAttribute']));
+        $this->assertIsString($errorMessages['unknownAttribute']);
 
         $builder->setErrorMessages(function () {
             return [
@@ -475,6 +475,6 @@ class DataFilterTest extends TestCase
         });
         $errorMessages = $builder->getErrorMessages();
         $this->assertEquals('Test message callback', $errorMessages['unsupportedOperatorType']);
-        $this->assertTrue(isset($errorMessages['unknownAttribute']));
+        $this->assertIsString($errorMessages['unknownAttribute']);
     }
 }

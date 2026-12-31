@@ -73,7 +73,7 @@ class CommandTest extends \yiiunit\framework\db\CommandTest
         $row = $db->createCommand($sql)->queryOne();
 
         $this->assertEquals($intCol, $row['int_col']);
-        $this->assertEquals($charCol, trim($row['char_col']));
+        $this->assertSame($charCol, trim($row['char_col']));
         $this->assertEquals($floatCol, (float) $row['float_col']);
         $this->assertEquals($blobCol, $row['blob_col']);
         $this->assertEquals($numericCol, $row['numeric_col']);

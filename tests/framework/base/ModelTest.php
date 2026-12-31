@@ -399,7 +399,7 @@ class ModelTest extends TestCase
         // set
         $speaker['firstName'] = 'Qiang';
 
-        $this->assertEquals('Qiang', $speaker['firstName']);
+        $this->assertSame('Qiang', $speaker['firstName']);
         $this->assertTrue(isset($speaker['firstName']));
 
         // iteration

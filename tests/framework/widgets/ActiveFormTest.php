@@ -102,7 +102,7 @@ EOF,
 
         $content = ob_get_clean();
 
-        $this->assertEquals($obLevel, ob_get_level(), 'Output buffers not closed correctly.');
+        $this->assertSame($obLevel, ob_get_level(), 'Output buffers not closed correctly.');
 
         $this->assertEqualsWithoutLE(
             <<<'HTML'

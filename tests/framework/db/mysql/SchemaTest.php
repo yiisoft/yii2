@@ -43,7 +43,7 @@ SQL;
         $dt = $schema->columns['dt'];
 
         $this->assertInstanceOf(Expression::class, $dt->defaultValue);
-        $this->assertEquals('CURRENT_TIMESTAMP', (string)$dt->defaultValue);
+        $this->assertSame('CURRENT_TIMESTAMP', (string)$dt->defaultValue);
     }
 
     public function testDefaultDatetimeColumnWithMicrosecs(): void
@@ -64,11 +64,11 @@ SQL;
 
         $dt = $schema->columns['dt'];
         $this->assertInstanceOf(Expression::class, $dt->defaultValue);
-        $this->assertEquals('CURRENT_TIMESTAMP(2)', (string)$dt->defaultValue);
+        $this->assertSame('CURRENT_TIMESTAMP(2)', (string)$dt->defaultValue);
 
         $ts = $schema->columns['ts'];
         $this->assertInstanceOf(Expression::class, $ts->defaultValue);
-        $this->assertEquals('CURRENT_TIMESTAMP(3)', (string)$ts->defaultValue);
+        $this->assertSame('CURRENT_TIMESTAMP(3)', (string)$ts->defaultValue);
     }
 
     public function testGetSchemaNames(): void

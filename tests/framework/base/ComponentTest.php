@@ -125,7 +125,7 @@ class ComponentTest extends TestCase
     {
         $value = 'new value';
         $this->component->Text = $value;
-        $this->assertEquals($value, $this->component->Text);
+        $this->assertSame($value, $this->component->Text);
         $this->expectException('yii\base\UnknownPropertyException');
         // @phpstan-ignore property.notFound (We intentionally access a non-existent property to test that an exception is thrown)
         $this->component->NewMember = $value;
@@ -370,7 +370,7 @@ class ComponentTest extends TestCase
 
         // @phpstan-ignore property.notFound (Since the property contains a space in its name, the error cannot be resolved using PHPDoc.)
         $component->{'as c'} = ['__class' => NewBehavior::class];
-        $this->assertNotNull($component->getBehavior('c'));
+        $this->assertInstanceOf(Behavior::class, $component->getBehavior('c'));
 
         // @phpstan-ignore property.notFound (Since the property contains a space in its name, the error cannot be resolved using PHPDoc.)
         $component->{'as d'} = [
@@ -396,7 +396,7 @@ class ComponentTest extends TestCase
         $component->{'as f'} = function () {
             return new NewBehavior();
         };
-        $this->assertNotNull($component->getBehavior('f'));
+        $this->assertInstanceOf(Behavior::class, $component->getBehavior('f'));
     }
 
     public function testAttachBehaviors(): void

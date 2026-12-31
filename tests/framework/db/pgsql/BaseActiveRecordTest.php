@@ -34,7 +34,7 @@ class BaseActiveRecordTest extends \yiiunit\framework\db\BaseActiveRecordTest
 
         $foundStorage = ArrayAndJsonType::find()->limit(1)->one();
 
-        $this->assertNotNull($foundStorage);
+        $this->assertInstanceOf(ArrayAndJsonType::class, $foundStorage);
 
         $foundStorage->json_col = $modified;
 

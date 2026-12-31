@@ -131,7 +131,7 @@ class ArrayExpressionTest extends TestCase
 
         $expression[] = 2;
 
-        $this->assertSame(2, $expression->count());
+        $this->assertCount(2, $expression);
         $this->assertSame(2, $expression[0]);
         $this->assertSame(['a' => 1, 0 => 2], $expression->getValue());
     }
@@ -143,7 +143,7 @@ class ArrayExpressionTest extends TestCase
         $expression[] = 3;
         $expression[] = 4;
 
-        $this->assertSame(4, $expression->count());
+        $this->assertCount(4, $expression);
         $this->assertSame([1, 2, 3, 4], $expression->getValue());
     }
 
@@ -153,14 +153,14 @@ class ArrayExpressionTest extends TestCase
 
         unset($expression['b']);
         $this->assertFalse(isset($expression['b']));
-        $this->assertSame(2, $expression->count());
+        $this->assertCount(2, $expression);
     }
 
     public function testCount()
     {
-        $this->assertSame(0, (new ArrayExpression([]))->count());
-        $this->assertSame(3, (new ArrayExpression([1, 2, 3]))->count());
-        $this->assertSame(1, (new ArrayExpression(['only']))->count());
+        $this->assertCount(0, (new ArrayExpression([])));
+        $this->assertCount(3, (new ArrayExpression([1, 2, 3])));
+        $this->assertCount(1, (new ArrayExpression(['only'])));
     }
 
     public function testCountable()
@@ -227,7 +227,7 @@ class ArrayExpressionTest extends TestCase
         $iterator = $expression->getIterator();
 
         $this->assertInstanceOf(\ArrayIterator::class, $iterator);
-        $this->assertSame(0, $iterator->count());
+        $this->assertCount(0, $iterator);
     }
 
 
@@ -237,18 +237,18 @@ class ArrayExpressionTest extends TestCase
 
         $expression['a'] = 'new';
         $this->assertSame('new', $expression['a']);
-        $this->assertSame(1, $expression->count());
+        $this->assertCount(1, $expression);
     }
 
     public function testMutationsReflectInCount()
     {
         $expression = new ArrayExpression([1, 2]);
 
-        $this->assertSame(2, $expression->count());
+        $this->assertCount(2, $expression);
         $expression[] = 3;
-        $this->assertSame(3, $expression->count());
+        $this->assertCount(3, $expression);
         unset($expression[0]);
-        $this->assertSame(2, $expression->count());
+        $this->assertCount(2, $expression);
     }
 
     public function testMutationsReflectInIteration()
@@ -272,7 +272,7 @@ class ArrayExpressionTest extends TestCase
         $outer = new ArrayExpression($inner);
 
         $outer[] = 4;
-        $this->assertSame(3, $inner->count());
-        $this->assertSame(4, $outer->count());
+        $this->assertCount(3, $inner);
+        $this->assertCount(4, $outer);
     }
 }

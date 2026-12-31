@@ -20,6 +20,7 @@ use yii\log\DbTarget;
 use yii\log\Logger;
 use yiiunit\framework\console\controllers\EchoMigrateController;
 use yiiunit\TestCase;
+use yii\db\Transaction;
 
 /**
  * @group db
@@ -168,7 +169,7 @@ abstract class DbTargetTest extends TestCase
         $logger->flush(true);
 
         // current db connection should still have a transaction
-        $this->assertNotNull($db->transaction);
+        $this->assertInstanceOf(Transaction::class, $db->transaction);
         // log db connection should not have transaction
 
         $dbTarget = Yii::$app->log->targets['db'];
