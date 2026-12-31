@@ -18,6 +18,7 @@ use yii\db\Connection;
 use yii\db\Query;
 use yii\log\DbTarget;
 use yii\log\Logger;
+use yii\log\Target;
 use yiiunit\framework\console\controllers\EchoMigrateController;
 use yiiunit\TestCase;
 
@@ -147,6 +148,51 @@ abstract class DbTargetTest extends TestCase
         $query = (new Query())->select('log_time')->from(self::$logTable)->where(['category' => 'test']);
         $loggedTime = $query->createCommand(self::getConnection())->queryScalar();
         static::assertEquals($time, $loggedTime);
+    }
+
+    /**
+     * @see https://github.com/yiisoft/yii2/issues/12171
+     */
+    public function testLastInsertIdWhenMessagesAreFlushedDuringInsert(): void
+    {
+        $db = self::getConnection();
+        $logger = Yii::getLogger();
+        $target = new class extends Target {
+            public $db;
+            public $table;
+            public $exportInterval = 1;
+
+            public function export()
+            {
+                $this->db->pdo->exec("INSERT INTO {$this->table} (category) VALUES ('flushed')");
+            }
+        };
+        $target->db = $db;
+        $target->table = $db->quoteTableName($db->getSchema()->getRawTableName(self::$logTable));
+
+        $logger->flush(true);
+        $flushInterval = $logger->flushInterval;
+        $logger->flushInterval = 1;
+        Yii::$app->log->targets['flushed'] = $target;
+
+        try {
+            foreach (['first', 'second'] as $category) {
+                $result = $db->getSchema()->insert(self::$logTable, ['category' => $category]);
+                $ids[$category] = $result['id'];
+
+                $this->assertSame(1, $logger->flushInterval);
+                $this->assertSame([], $logger->messages);
+            }
+        } finally {
+            unset(Yii::$app->log->targets['flushed']);
+            $logger->flushInterval = $flushInterval;
+        }
+
+        $query = (new Query())->select('id')->from(self::$logTable);
+        foreach ($ids as $category => $id) {
+            $this->assertEquals($query->where(['category' => $category])->scalar($db), $id);
+        }
+        $this->assertNotFalse($query->where(['category' => 'flushed'])->scalar($db));
     }
 
     public function testTransactionRollBack(): void
