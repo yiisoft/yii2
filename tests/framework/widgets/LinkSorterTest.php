@@ -49,14 +49,14 @@ class LinkSorterTest extends DatabaseTestCase
         ]);
         $actualHtml = ob_get_clean();
 
-        $this->assertNotFalse(strpos(
-            $actualHtml,
-            '<a href="/index.php?r=site%2Findex&amp;sort=customer_id" data-sort="customer_id">Customer</a>'
-        ));
-        $this->assertNotFalse(strpos(
-            $actualHtml,
-            '<a href="/index.php?r=site%2Findex&amp;sort=total" data-sort="total">Invoice Total</a>'
-        ));
+        $this->assertStringContainsString(
+            '<a href="/index.php?r=site%2Findex&amp;sort=customer_id" data-sort="customer_id">Customer</a>',
+            $actualHtml
+        );
+        $this->assertStringContainsString(
+            '<a href="/index.php?r=site%2Findex&amp;sort=total" data-sort="total">Invoice Total</a>',
+            $actualHtml
+        );
     }
 
     public function testLabelsExplicit(): void
@@ -78,14 +78,14 @@ class LinkSorterTest extends DatabaseTestCase
         ]);
         $actualHtml = ob_get_clean();
 
-        $this->assertFalse(strpos(
-            $actualHtml,
-            '<a href="/index.php?r=site%2Findex&amp;sort=customer_id" data-sort="customer_id">Customer</a>'
-        ));
-        $this->assertNotFalse(strpos(
-            $actualHtml,
-            '<a href="/index.php?r=site%2Findex&amp;sort=total" data-sort="total">Invoice Total</a>'
-        ));
+        $this->assertStringNotContainsString(
+            '<a href="/index.php?r=site%2Findex&amp;sort=customer_id" data-sort="customer_id">Customer</a>',
+            $actualHtml
+        );
+        $this->assertStringContainsString(
+            '<a href="/index.php?r=site%2Findex&amp;sort=total" data-sort="total">Invoice Total</a>',
+            $actualHtml
+        );
     }
 
     /**

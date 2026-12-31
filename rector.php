@@ -8,6 +8,7 @@ use Rector\DeadCode\Rector\ClassMethod\RemoveUselessReturnTagRector;
 use Rector\DeadCode\Rector\Property\RemoveUselessVarTagRector;
 use Rector\PHPUnit\CodeQuality\Rector\MethodCall\AssertCompareOnCountableWithMethodToAssertCountRector;
 use Rector\PHPUnit\CodeQuality\Rector\MethodCall\AssertEqualsToSameRector;
+use Rector\PHPUnit\CodeQuality\Rector\MethodCall\AssertFalseStrposToContainsRector;
 use Rector\PHPUnit\CodeQuality\Rector\MethodCall\AssertIssetToSpecificMethodRector;
 use Rector\PHPUnit\CodeQuality\Rector\MethodCall\AssertTrueFalseToSpecificMethodRector;
 use Rector\Php71\Rector\List_\ListToArrayDestructRector;
@@ -37,6 +38,7 @@ return RectorConfig::configure()
         AssertCompareOnCountableWithMethodToAssertCountRector::class,
         AssertTrueFalseToSpecificMethodRector::class,
         AssertIssetToSpecificMethodRector::class,
+        AssertFalseStrposToContainsRector::class,
     ])
     ->withSkip([
         AddParamTypeBasedOnPHPUnitDataProviderRector::class => [

@@ -74,12 +74,12 @@ class RequiredValidatorTest extends TestCase
         $m = FakedValidationModel::createWithAttributes(['attr_val' => null]);
         $val->validateAttribute($m, 'attr_val');
         $this->assertTrue($m->hasErrors('attr_val'));
-        $this->assertNotFalse(stripos((string) current($m->getErrors('attr_val')), 'blank'));
+        $this->assertStringContainsStringIgnoringCase('blank', (string) current($m->getErrors('attr_val')));
         $val = new RequiredValidator(['requiredValue' => 55]);
         $m = FakedValidationModel::createWithAttributes(['attr_val' => 56]);
         $val->validateAttribute($m, 'attr_val');
         $this->assertTrue($m->hasErrors('attr_val'));
-        $this->assertNotFalse(stripos((string) current($m->getErrors('attr_val')), 'must be'));
+        $this->assertStringContainsStringIgnoringCase('must be', (string) current($m->getErrors('attr_val')));
         $val = new RequiredValidator(['requiredValue' => 55]);
         $m = FakedValidationModel::createWithAttributes(['attr_val' => 55]);
         $val->validateAttribute($m, 'attr_val');

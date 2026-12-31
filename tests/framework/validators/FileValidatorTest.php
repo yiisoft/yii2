@@ -151,7 +151,7 @@ class FileValidatorTest extends TestCase
         ]);
         $val->validateAttribute($m, 'attr_files');
         $this->assertTrue($m->hasErrors());
-        $this->assertNotFalse(stripos((string) current($m->getErrors('attr_files')), 'you can upload at most'));
+        $this->assertStringContainsStringIgnoringCase('you can upload at most', (string) current($m->getErrors('attr_files')));
 
         $files = [
             'file_1' => [
@@ -203,10 +203,7 @@ class FileValidatorTest extends TestCase
         );
         $m->setScenario('validateMultipleFiles');
         $this->assertFalse($m->validate());
-        $this->assertNotFalse(stripos(
-            current($m->getErrors('attr_images')),
-            'Only files with these extensions are allowed'
-        ));
+        $this->assertStringContainsStringIgnoringCase('Only files with these extensions are allowed', current($m->getErrors('attr_images')));
 
         $m = FakedValidationModel::createWithAttributes(
             [
@@ -447,19 +444,19 @@ class FileValidatorTest extends TestCase
         $val = new FileValidator(['maxSize' => 128]);
         $val->validateAttribute($m, 'attr_files');
         $this->assertTrue($m->hasErrors('attr_files'));
-        $this->assertNotFalse(stripos((string) current($m->getErrors('attr_files')), 'too big'));
+        $this->assertStringContainsStringIgnoringCase('too big', (string) current($m->getErrors('attr_files')));
         // to Small
         $m = $this->createModelForAttributeTest();
         $val = new FileValidator(['minSize' => 2048]);
         $val->validateAttribute($m, 'attr_files');
         $this->assertTrue($m->hasErrors('attr_files'));
-        $this->assertNotFalse(stripos((string) current($m->getErrors('attr_files')), 'too small'));
+        $this->assertStringContainsStringIgnoringCase('too small', (string) current($m->getErrors('attr_files')));
         // UPLOAD_ERR_INI_SIZE/UPLOAD_ERR_FORM_SIZE
         $m = $this->createModelForAttributeTest();
         $val = new FileValidator();
         $val->validateAttribute($m, 'attr_err_ini');
         $this->assertTrue($m->hasErrors('attr_err_ini'));
-        $this->assertNotFalse(stripos((string) current($m->getErrors('attr_err_ini')), 'too big'));
+        $this->assertStringContainsStringIgnoringCase('too big', (string) current($m->getErrors('attr_err_ini')));
         // UPLOAD_ERR_PARTIAL
         $m = $this->createModelForAttributeTest();
         $val = new FileValidator();
@@ -484,7 +481,7 @@ class FileValidatorTest extends TestCase
         $this->assertFalse($m->hasErrors('attr_jpg'));
         $val->validateAttribute($m, 'attr_exe');
         $this->assertTrue($m->hasErrors('attr_exe'));
-        $this->assertNotFalse(stripos((string) current($m->getErrors('attr_exe')), 'Only files with these extensions '));
+        $this->assertStringContainsStringIgnoringCase('Only files with these extensions ', (string) current($m->getErrors('attr_exe')));
     }
 
     public function testValidateEmptyExtension(): void
@@ -527,11 +524,11 @@ class FileValidatorTest extends TestCase
 
         $val->validateAttribute($m, 'attr_bar');
         $this->assertTrue($m->hasErrors('attr_bar'));
-        $this->assertNotFalse(stripos((string) current($m->getErrors('attr_bar')), 'Only files with these extensions '));
+        $this->assertStringContainsStringIgnoringCase('Only files with these extensions ', (string) current($m->getErrors('attr_bar')));
 
         $val->validateAttribute($m, 'attr_badtar');
         $this->assertTrue($m->hasErrors('attr_badtar'));
-        $this->assertNotFalse(stripos((string) current($m->getErrors('attr_badtar')), 'Only files with these extensions '));
+        $this->assertStringContainsStringIgnoringCase('Only files with these extensions ', (string) current($m->getErrors('attr_badtar')));
     }
 
     public function testIssue11012(): void
