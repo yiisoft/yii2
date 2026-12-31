@@ -454,6 +454,10 @@ class BaseStringHelper
             '\\\\\\\\' => '\\\\',
             '\\\\\\*'  => '[*]',
             '\\\\\\?'  => '[?]',
+            '\\\\\\['  => '\[',
+            '\\\\\\]'  => '\]',
+            '\\\\\\!'  => '\!',
+            '\\\\\\-'  => '\-',
             '\*'       => '.*',
             '\?'       => '.',
             '\[\!'     => '[^',
@@ -466,6 +470,10 @@ class BaseStringHelper
             unset($replacements['\\\\\\\\']);
             unset($replacements['\\\\\\*']);
             unset($replacements['\\\\\\?']);
+            unset($replacements['\\\\\\[']);
+            unset($replacements['\\\\\\]']);
+            unset($replacements['\\\\\\!']);
+            unset($replacements['\\\\\\-']);
         }
 
         if (!empty($options['filePath'])) {
