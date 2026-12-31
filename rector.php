@@ -8,6 +8,7 @@ use Rector\DeadCode\Rector\ClassMethod\RemoveUselessReturnTagRector;
 use Rector\DeadCode\Rector\Property\RemoveUselessVarTagRector;
 use Rector\PHPUnit\CodeQuality\Rector\MethodCall\AssertCompareOnCountableWithMethodToAssertCountRector;
 use Rector\PHPUnit\CodeQuality\Rector\MethodCall\AssertEqualsToSameRector;
+use Rector\PHPUnit\CodeQuality\Rector\MethodCall\AssertTrueFalseToSpecificMethodRector;
 use Rector\Php71\Rector\List_\ListToArrayDestructRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\AddParamTypeBasedOnPHPUnitDataProviderRector;
 use yii\di\Container;
@@ -33,6 +34,7 @@ return RectorConfig::configure()
         AddParamTypeBasedOnPHPUnitDataProviderRector::class,
         AssertEqualsToSameRector::class,
         AssertCompareOnCountableWithMethodToAssertCountRector::class,
+        AssertTrueFalseToSpecificMethodRector::class,
     ])
     ->withSkip([
         AddParamTypeBasedOnPHPUnitDataProviderRector::class => [

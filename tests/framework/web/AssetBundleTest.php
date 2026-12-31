@@ -79,7 +79,7 @@ class AssetBundleTest extends TestCase
         $bundle = TestSourceAsset::register($view);
         $bundle->publish($am);
 
-        $this->assertTrue(is_dir($bundle->basePath));
+        $this->assertDirectoryExists($bundle->basePath);
         $this->sourcesPublishVerifyFiles('css', $bundle);
         $this->sourcesPublishVerifyFiles('js', $bundle);
     }
@@ -92,7 +92,7 @@ class AssetBundleTest extends TestCase
             $this->assertFileExists($publishedFile);
             $this->assertFileEquals($publishedFile, $sourceFile);
         }
-        $this->assertTrue(is_dir($bundle->basePath . DIRECTORY_SEPARATOR . $type));
+        $this->assertDirectoryExists($bundle->basePath . DIRECTORY_SEPARATOR . $type);
     }
 
     public function testSourcesPublishedBySymlink(): void
@@ -110,7 +110,7 @@ class AssetBundleTest extends TestCase
             },
         ]);
         $bundle = $this->verifySourcesPublishedBySymlink($view);
-        $this->assertTrue(is_dir(dirname($bundle->basePath)));
+        $this->assertDirectoryExists(dirname($bundle->basePath));
     }
 
     public function testSourcesPublishAssetManagerBeforeCopy(): void
@@ -125,7 +125,7 @@ class AssetBundleTest extends TestCase
         $bundle = TestSourceAsset::register($view);
         $bundle->publish($am);
 
-        $this->assertFalse(is_dir($bundle->basePath));
+        $this->assertDirectoryDoesNotExist($bundle->basePath);
         foreach ($bundle->js as $filename) {
             $publishedFile = $bundle->basePath . DIRECTORY_SEPARATOR . $filename;
             $this->assertFileDoesNotExist($publishedFile);
@@ -145,7 +145,7 @@ class AssetBundleTest extends TestCase
         ];
         $bundle->publish($am);
 
-        $this->assertFalse(is_dir($bundle->basePath));
+        $this->assertDirectoryDoesNotExist($bundle->basePath);
         foreach ($bundle->js as $filename) {
             $publishedFile = $bundle->basePath . DIRECTORY_SEPARATOR . $filename;
             $this->assertFileDoesNotExist($publishedFile);
@@ -173,8 +173,8 @@ class AssetBundleTest extends TestCase
             $publishedFile = $bundle->basePath . DIRECTORY_SEPARATOR . $filename;
             $this->assertFileExists($publishedFile);
         }
-        $this->assertTrue(is_dir(dirname($bundle->basePath . DIRECTORY_SEPARATOR . $bundle->js[0])));
-        $this->assertTrue(is_dir($bundle->basePath));
+        $this->assertDirectoryExists(dirname($bundle->basePath . DIRECTORY_SEPARATOR . $bundle->js[0]));
+        $this->assertDirectoryExists($bundle->basePath);
     }
 
     public function testBasePathIsWritableOnPublish(): void
@@ -212,7 +212,7 @@ class AssetBundleTest extends TestCase
         $bundle = TestSourceAsset::register($view);
         $bundle->publish($am);
 
-        $this->assertTrue(is_dir($bundle->basePath));
+        $this->assertDirectoryExists($bundle->basePath);
         foreach ($bundle->js as $filename) {
             $publishedFile = $bundle->basePath . DIRECTORY_SEPARATOR . $filename;
             $sourceFile = $bundle->basePath . DIRECTORY_SEPARATOR . $filename;

@@ -45,13 +45,13 @@ class GettextPoFileTest extends TestCase
         $this->assertArrayHasKey("test1\\ntest2\n\\\ntest3", $context2);
 
         // translated messages
-        $this->assertTrue(in_array('', $context1));
-        $this->assertTrue(in_array("Олицетворение однократно. Представленный лексико-семантический анализ является\nпсихолингвистическим в своей основе, но механизм сочленений полидисперсен. Впечатление\nоднократно. Различное расположение выбирает сюжетный механизм сочленений.", $context1));
-        $this->assertTrue(in_array('Строка номер два.', $context1));
-        $this->assertTrue(in_array('Короткий перевод.', $context1));
+        $this->assertContainsEquals('', $context1);
+        $this->assertContainsEquals("Олицетворение однократно. Представленный лексико-семантический анализ является\nпсихолингвистическим в своей основе, но механизм сочленений полидисперсен. Впечатление\nоднократно. Различное расположение выбирает сюжетный механизм сочленений.", $context1);
+        $this->assertContainsEquals('Строка номер два.', $context1);
+        $this->assertContainsEquals('Короткий перевод.', $context1);
 
-        $this->assertTrue(in_array("Другой\n\nконтекст.\n", $context2));
-        $this->assertTrue(in_array("тест1\\nтест2\n\\\nтест3", $context2));
+        $this->assertContainsEquals("Другой\n\nконтекст.\n", $context2);
+        $this->assertContainsEquals("тест1\\nтест2\n\\\nтест3", $context2);
     }
 
     public function testSave(): void
@@ -89,25 +89,25 @@ class GettextPoFileTest extends TestCase
         $this->assertCount(2, $context1);
 
         $this->assertArrayHasKey('Hello?', $context1);
-        $this->assertTrue(in_array('Привет?', $context1));
+        $this->assertContainsEquals('Привет?', $context1);
 
         $this->assertArrayHasKey('Hello!?!', $context1);
-        $this->assertTrue(in_array('', $context1));
+        $this->assertContainsEquals('', $context1);
 
         // context2
         $this->assertCount(4, $context2);
 
         $this->assertArrayHasKey('"Quotes"', $context2);
-        $this->assertTrue(in_array('"Кавычки"', $context2));
+        $this->assertContainsEquals('"Кавычки"', $context2);
 
         $this->assertArrayHasKey("\nNew lines\n", $context2);
-        $this->assertTrue(in_array("\nПереносы строк\n", $context2));
+        $this->assertContainsEquals("\nПереносы строк\n", $context2);
 
         $this->assertArrayHasKey("\tTabs\t", $context2);
-        $this->assertTrue(in_array("\tТабы\t", $context2));
+        $this->assertContainsEquals("\tТабы\t", $context2);
 
         $this->assertArrayHasKey("\rCarriage returns\r", $context2);
-        $this->assertTrue(in_array("\rВозвраты кареток\r", $context2));
+        $this->assertContainsEquals("\rВозвраты кареток\r", $context2);
     }
 
     public function testSaveLoadRoundTripWithSpecialCharacters(): void

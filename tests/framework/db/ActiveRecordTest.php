@@ -2340,13 +2340,13 @@ abstract class ActiveRecordTest extends DatabaseTestCase
         }], true);
         foreach ($customers as $customer) {
             $this->assertTrue(isset($customer['orders']));
-            $this->assertTrue(is_array($customer['orders']));
+            $this->assertIsArray($customer['orders']);
             foreach ($customer['orders'] as $order) {
-                $this->assertTrue(is_array($order));
+                $this->assertIsArray($order);
                 $this->assertTrue(isset($order['items']));
-                $this->assertTrue(is_array($order['items']));
+                $this->assertIsArray($order['items']);
                 foreach ($order['items'] as $item) {
-                    $this->assertFalse(is_array($item));
+                    $this->assertIsNotArray($item);
                 }
             }
         }

@@ -1732,7 +1732,7 @@ EOD;
 
         $options = [];
         Html::removeCssStyle($options, ['color', 'background']);
-        $this->assertNotTrue(array_key_exists('style', $options));
+        $this->assertArrayNotHasKey('style', $options);
         $options = [
             'style' => [
                 'color' => 'red',
