@@ -61,7 +61,7 @@ class FilterValidatorTest extends TestCase
         $val->skipOnEmpty = true;
         $val->validateAttribute($m, 'attr_empty2');
         $this->assertNotNull($m->attr_empty2);
-        $val->filter = fn ($value) => implode(',', $value);
+        $val->filter = fn ($value): string => implode(',', $value);
         $val->skipOnArray = false;
         $val->validateAttribute($m, 'attr_array');
         $this->assertSame('Maria,Anna,Elizabeth', $m->attr_array);

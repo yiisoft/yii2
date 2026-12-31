@@ -712,7 +712,7 @@ HTML, $grid->renderTableBody());
                 'options' => [
                     'dataProvider'   => new ArrayDataProvider(['allModels' => []]),
                     'id'             => 'test_grid_view',
-                    'filterSelector' => static fn ($widgetId, $filterId) => "$widgetId foo $filterId bar",
+                    'filterSelector' => static fn ($widgetId, $filterId): string => "$widgetId foo $filterId bar",
                 ]
             ]
         );
@@ -726,7 +726,7 @@ HTML, $grid->renderTableBody());
                 'options' => [
                     'dataProvider'           => new ArrayDataProvider(['allModels' => []]),
                     'id'                     => 'test_grid_view',
-                    'filterSelector'         => static fn ($widgetId, $filterId) => "$widgetId foo $filterId bar",
+                    'filterSelector'         => static fn ($widgetId, $filterId): string => "$widgetId foo $filterId bar",
                     'overrideFilterSelector' => true
                 ]
             ]
