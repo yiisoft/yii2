@@ -15,6 +15,7 @@ use yii\caching\ArrayCache;
 use yii\db\conditions\AndCondition;
 use yii\db\conditions\OrCondition;
 use yii\db\Connection;
+use yii\db\TableSchema;
 use yii\db\Transaction;
 use yii\log\Logger;
 
@@ -245,7 +246,7 @@ abstract class ConnectionTest extends DatabaseTestCase
             $thrown = $e;
         }
 
-        $this->assertNotNull($thrown, 'transaction() should rethrow the exception from the callback');
+        $this->assertInstanceOf(\Exception::class, $thrown, 'transaction() should rethrow the exception from the callback');
         $this->assertSame('Exception in transaction shortcut', $thrown->getMessage());
         $this->assertSame($original, $thrown, 'transaction() should rethrow the same exception object');
 
@@ -449,7 +450,7 @@ abstract class ConnectionTest extends DatabaseTestCase
         Yii::getLogger()->messages = [];
         $connection->createCommand()->createTable('qlog1', ['id' => 'pk'])->execute();
         $this->assertCount(3, $this->getLoggerMessages());
-        $this->assertNotNull($connection->getTableSchema('qlog1', true));
+        $this->assertInstanceOf(TableSchema::class, $connection->getTableSchema('qlog1', true));
 
         Yii::getLogger()->messages = [];
         $connection->createCommand('SELECT * FROM {{qlog1}}')->queryAll();
@@ -462,7 +463,7 @@ abstract class ConnectionTest extends DatabaseTestCase
         Yii::getLogger()->messages = [];
         $connection->createCommand()->createTable('qlog2', ['id' => 'pk'])->execute();
         $this->assertCount(2, $this->getLoggerMessages());
-        $this->assertNotNull($connection->getTableSchema('qlog2', true));
+        $this->assertInstanceOf(TableSchema::class, $connection->getTableSchema('qlog2', true));
 
         Yii::getLogger()->messages = [];
         $connection->createCommand('SELECT * FROM {{qlog2}}')->queryAll();
@@ -475,7 +476,7 @@ abstract class ConnectionTest extends DatabaseTestCase
         Yii::getLogger()->messages = [];
         $connection->createCommand()->createTable('qlog3', ['id' => 'pk'])->execute();
         $this->assertCount(1, $this->getLoggerMessages());
-        $this->assertNotNull($connection->getTableSchema('qlog3', true));
+        $this->assertInstanceOf(TableSchema::class, $connection->getTableSchema('qlog3', true));
 
         Yii::getLogger()->messages = [];
         $connection->createCommand('SELECT * FROM {{qlog3}}')->queryAll();
@@ -487,7 +488,7 @@ abstract class ConnectionTest extends DatabaseTestCase
 
         Yii::getLogger()->messages = [];
         $connection->createCommand()->createTable('qlog4', ['id' => 'pk'])->execute();
-        $this->assertNotNull($connection->getTableSchema('qlog4', true));
+        $this->assertInstanceOf(TableSchema::class, $connection->getTableSchema('qlog4', true));
         $this->assertCount(0, $this->getLoggerMessages());
         $connection->createCommand('SELECT * FROM {{qlog4}}')->queryAll();
         $this->assertCount(0, $this->getLoggerMessages());
@@ -631,13 +632,13 @@ abstract class ConnectionTest extends DatabaseTestCase
             'username' => $connection->username,
             'password' => $connection->password,
         ];
-        $this->assertNotNull($connection->getSlavePdo(false));
+        $this->assertInstanceOf(\PDO::class, $connection->getSlavePdo(false));
         $connection->close();
 
         $masterPdo = $connection->getMasterPdo();
 
         $slavePdo = $connection->getSlavePdo(false);
-        $this->assertNotNull($slavePdo);
+        $this->assertInstanceOf(\PDO::class, $slavePdo);
         $this->assertNotSame($masterPdo, $slavePdo);
     }
 

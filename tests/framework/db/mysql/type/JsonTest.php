@@ -10,6 +10,7 @@ namespace yiiunit\framework\db\mysql\type;
 
 use yii\db\JsonExpression;
 use yii\db\mysql\Schema;
+use yii\db\TableSchema;
 use yiiunit\framework\db\DatabaseTestCase;
 
 /**
@@ -31,7 +32,7 @@ class JsonTest extends DatabaseTestCase
         $command = $db->createCommand();
         $command->createTable('json', ['id' => Schema::TYPE_PK, 'data' => Schema::TYPE_JSON])->execute();
 
-        $this->assertNotNull($db->getTableSchema('json'));
+        $this->assertInstanceOf(TableSchema::class, $db->getTableSchema('json'));
         $this->assertSame('data', $db->getTableSchema('json')->getColumn('data')->name);
         $this->assertSame('json', $db->getTableSchema('json')->getColumn('data')->type);
     }

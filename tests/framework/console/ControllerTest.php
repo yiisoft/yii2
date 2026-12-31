@@ -23,6 +23,7 @@ use yiiunit\framework\console\stubs\FakeHelpController;
 use yiiunit\framework\console\stubs\FakeHelpControllerWithoutOutput;
 use yiiunit\framework\console\stubs\FakePhp71Controller;
 use yiiunit\TestCase;
+use yii\base\Action;
 
 /**
  * @group console
@@ -285,7 +286,7 @@ class ControllerTest extends TestCase
     {
         $controller = new FakeController('fake', Yii::$app);
         $action = $controller->createAction('aksi2');
-        $this->assertNotNull($action);
+        $this->assertInstanceOf(Action::class, $action);
 
         // @phpstan-ignore argument.type (`createAction()` returns `Action<covariant static>`, while `getActionArgsHelp()` expects `Action<static>`)
         $help = $controller->getActionArgsHelp($action);
