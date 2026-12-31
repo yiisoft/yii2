@@ -165,9 +165,9 @@ class YiiRequirementCheckerTest extends TestCase
      * @dataProvider dataProviderGetByteSize
      *
      * @param string  $verboseValue     verbose value.
-     * @param int $expectedByteSize expected byte size.
+     * @param int|float $expectedByteSize expected byte size, float on 32-bit PHP when over `PHP_INT_MAX`.
      */
-    public function testGetByteSize(string $verboseValue, int $expectedByteSize): void
+    public function testGetByteSize(string $verboseValue, $expectedByteSize): void
     {
         $requirementsChecker = new YiiRequirementChecker();
 

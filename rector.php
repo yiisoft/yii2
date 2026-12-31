@@ -31,6 +31,10 @@ return RectorConfig::configure()
         AddParamTypeBasedOnPHPUnitDataProviderRector::class,
     ])
     ->withSkip([
+        AddParamTypeBasedOnPHPUnitDataProviderRector::class => [
+            // the expected byte sizes over 2 GB are floats on 32-bit PHP
+            __DIR__ . '/tests/framework/requirements/YiiRequirementCheckerTest.php',
+        ],
         RemoveUselessParamTagRector::class => [
             // the tags name the expected implementation of the interface
             __DIR__ . '/framework/db/conditions/InConditionBuilder.php',
