@@ -38,14 +38,14 @@ class DataFilterTest extends TestCase
 
         $builder->setSearchModel(Singer::class);
         $model = $builder->getSearchModel();
-        $this->assertTrue($model instanceof Singer);
+        $this->assertInstanceOf(Singer::class, $model);
 
         $builder->setSearchModel([
             'class' => Singer::class,
             'scenario' => 'search',
         ]);
         $model = $builder->getSearchModel();
-        $this->assertTrue($model instanceof Singer);
+        $this->assertInstanceOf(Singer::class, $model);
         $this->assertEquals('search', $model->getScenario());
 
         $builder->setSearchModel(function () {
@@ -54,7 +54,7 @@ class DataFilterTest extends TestCase
                 ->addRule(['price'], 'number');
         });
         $model = $builder->getSearchModel();
-        $this->assertTrue($model instanceof DynamicModel);
+        $this->assertInstanceOf(DynamicModel::class, $model);
 
         $this->expectException('yii\base\InvalidConfigException');
         // @phpstan-ignore argument.type (We intentionally pass an invalid value here to test its processing)
