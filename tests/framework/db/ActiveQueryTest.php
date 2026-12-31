@@ -46,7 +46,7 @@ abstract class ActiveQueryTest extends DatabaseTestCase
     public function testTriggerInitEvent(): void
     {
         $where = '1==1';
-        $callback = function (Event $event) use ($where) {
+        $callback = function (Event $event) use ($where): void {
             $event->sender->where = $where;
         };
         Event::on(ActiveQuery::class, ActiveQuery::EVENT_INIT, $callback);

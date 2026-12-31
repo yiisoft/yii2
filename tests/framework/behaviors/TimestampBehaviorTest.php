@@ -122,7 +122,7 @@ class TimestampBehaviorTest extends TestCase
 
         $model->on(
             ActiveRecordTimestamp::EVENT_AFTER_UPDATE,
-            function ($event) {
+            function ($event): void {
                 $this->assertEmpty($event->changedAttributes);
             }
         );

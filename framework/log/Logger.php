@@ -131,7 +131,7 @@ class Logger extends Component
     public function init()
     {
         parent::init();
-        register_shutdown_function(function () {
+        register_shutdown_function(function (): void {
             // make regular flush before other shutdown functions, which allows session data collection and so on
             $this->flush();
             // make sure log entries written by shutdown functions are also flushed

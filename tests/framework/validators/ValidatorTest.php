@@ -404,7 +404,7 @@ class ValidatorTest extends TestCase
         $boundModel = null;
 
         $validator = new InlineValidator([
-            'method' => function ($attribute, $params, $validator, $current) use (&$boundModel) {
+            'method' => function ($attribute, $params, $validator, $current) use (&$boundModel): void {
                 $boundModel = $this;
             },
         ]);

@@ -298,7 +298,7 @@ class ErrorHandler extends \yii\base\ErrorHandler
     {
         $_params_['handler'] = $this;
         if ($this->exception instanceof ErrorException || !Yii::$app->has('view')) {
-            $_renderer_ = function () {
+            $_renderer_ = function (): void {
                 extract(func_get_arg(1), EXTR_OVERWRITE);
                 require Yii::getAlias(func_get_arg(0));
             };

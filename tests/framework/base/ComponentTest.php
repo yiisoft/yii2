@@ -232,7 +232,7 @@ class ComponentTest extends TestCase
         $this->assertFalse($this->component->event->handled);
 
         $eventRaised = false;
-        $this->component->on('click', function ($event) use (&$eventRaised) {
+        $this->component->on('click', function ($event) use (&$eventRaised): void {
             $eventRaised = true;
         });
         $this->component->raiseEvent();
@@ -240,7 +240,7 @@ class ComponentTest extends TestCase
 
         // raise event w/o parameters
         $eventRaised = false;
-        $this->component->on('test', function ($event) use (&$eventRaised) {
+        $this->component->on('test', function ($event) use (&$eventRaised): void {
             $eventRaised = true;
         });
         $this->component->trigger('test');
@@ -301,7 +301,7 @@ class ComponentTest extends TestCase
         $this->assertFalse($this->component->event->handled);
 
         $eventRaised = false;
-        $this->component->on('cli*', function ($event) use (&$eventRaised) {
+        $this->component->on('cli*', function ($event) use (&$eventRaised): void {
             $eventRaised = true;
         });
         $this->component->raiseEvent();
@@ -309,7 +309,7 @@ class ComponentTest extends TestCase
 
         // raise event w/o parameters
         $eventRaised = false;
-        $this->component->on('group.*', function ($event) use (&$eventRaised) {
+        $this->component->on('group.*', function ($event) use (&$eventRaised): void {
             $eventRaised = true;
         });
         $this->component->trigger('group.test');
@@ -543,10 +543,10 @@ class ComponentTest extends TestCase
     public function testOnPrependPlainHandler(): void
     {
         $order = [];
-        $this->component->on('click', function () use (&$order) {
+        $this->component->on('click', function () use (&$order): void {
             $order[] = 'first';
         });
-        $this->component->on('click', function () use (&$order) {
+        $this->component->on('click', function () use (&$order): void {
             $order[] = 'prepended';
         }, null, false);
 
@@ -557,10 +557,10 @@ class ComponentTest extends TestCase
     public function testOnPrependWildcardHandler(): void
     {
         $order = [];
-        $this->component->on('click.*', function () use (&$order) {
+        $this->component->on('click.*', function () use (&$order): void {
             $order[] = 'first';
         });
-        $this->component->on('click.*', function () use (&$order) {
+        $this->component->on('click.*', function () use (&$order): void {
             $order[] = 'prepended';
         }, null, false);
 

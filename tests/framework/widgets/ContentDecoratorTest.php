@@ -33,7 +33,7 @@ class ContentDecoratorTest extends TestCase
         $contentDecorator = new ContentDecorator(
             [
                 'viewFile' => '@app/views/layouts/base.php',
-                'on init' => function () use (&$initTriggered) {
+                'on init' => function () use (&$initTriggered): void {
                     $initTriggered = true;
                 }
             ]

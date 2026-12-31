@@ -358,7 +358,7 @@ class AccessRuleTest extends TestCase
 
         $rule = new AccessRule();
         $rule->allow = true;
-        $rule->roleParams = function () {
+        $rule->roleParams = function (): void {
             $this->fail('Should not be executed');
         };
 

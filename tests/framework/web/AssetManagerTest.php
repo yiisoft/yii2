@@ -461,7 +461,7 @@ class AssetManagerTest extends TestCase
     {
         $called = false;
         $am = $this->createManager([
-            'afterCopy' => function ($from, $to) use (&$called) {
+            'afterCopy' => function ($from, $to) use (&$called): void {
                 $called = true;
             },
         ]);
@@ -476,13 +476,13 @@ class AssetManagerTest extends TestCase
         $classCalled = false;
         $optionsCalled = false;
         $am = $this->createManager([
-            'afterCopy' => function ($from, $to) use (&$classCalled) {
+            'afterCopy' => function ($from, $to) use (&$classCalled): void {
                 $classCalled = true;
             },
         ]);
 
         $am->publish(Yii::getAlias('@testSourcePath'), [
-            'afterCopy' => function ($from, $to) use (&$optionsCalled) {
+            'afterCopy' => function ($from, $to) use (&$optionsCalled): void {
                 $optionsCalled = true;
             },
         ]);

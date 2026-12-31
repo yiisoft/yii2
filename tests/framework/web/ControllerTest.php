@@ -141,7 +141,7 @@ class ControllerTest extends TestCase
 
         $injectionAction = new InlineAction('injection', $this->controller, 'actionInjection');
         $params = ['between' => 'test', 'after' => 'another', 'before' => 'test'];
-        Yii::$container->set(VendorImage::class, function () {
+        Yii::$container->set(VendorImage::class, function (): void {
             throw new RuntimeException('uh oh');
         });
 

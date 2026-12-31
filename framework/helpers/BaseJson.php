@@ -74,7 +74,7 @@ class BaseJson
     {
         $expressions = [];
         $value = static::processData($value, $expressions, uniqid('', true));
-        set_error_handler(function () {
+        set_error_handler(function (): void {
             static::handleJsonError(JSON_ERROR_SYNTAX);
         }, E_WARNING);
 

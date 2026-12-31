@@ -628,7 +628,7 @@ class AssetManager extends Component
         } elseif ($linkEachFile || $files !== null) {
             // a symlink in place of the target was created without the options and exposes the whole directory
             if ($forceCopy || !is_dir($dstDir) || is_link($dstDir)) {
-                $this->buildPublishedDirectory($src, $dstDir, $forceCopy, function ($tmpDir) use ($src, $options, $files, $linkEachFile) {
+                $this->buildPublishedDirectory($src, $dstDir, $forceCopy, function ($tmpDir) use ($src, $options, $files, $linkEachFile): void {
                     if ($linkEachFile) {
                         $this->linkDirectoryFiles($src, $tmpDir, $options);
                     } else {

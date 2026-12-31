@@ -1167,7 +1167,7 @@ class QueryBuilder extends \yii\base\BaseObject
             [$rawQuery, $params] = $this->build($subQuery);
             array_walk(
                 $params,
-                function (&$param) {
+                function (&$param): void {
                     $param = $this->db->quoteValue($param);
                 }
             );

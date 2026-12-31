@@ -123,13 +123,13 @@ class WidgetTest extends TestCase
     {
         $output = TestWidget::widget([
             'id' => 'test',
-            'on init' => function ($event) {
+            'on init' => function ($event): void {
                 echo '<init>';
             },
-            'on beforeRun' => function (WidgetEvent $event) {
+            'on beforeRun' => function (WidgetEvent $event): void {
                 echo '<before-run>';
             },
-            'on afterRun' => function (WidgetEvent $event) {
+            'on afterRun' => function (WidgetEvent $event): void {
                 $event->result .= '<after-run>';
             },
         ]);
@@ -143,7 +143,7 @@ class WidgetTest extends TestCase
     {
         $output = TestWidget::widget([
             'id' => 'test',
-            'on beforeRun' => function (WidgetEvent $event) {
+            'on beforeRun' => function (WidgetEvent $event): void {
                 $event->isValid = false;
             },
         ]);

@@ -54,7 +54,7 @@ class SpacelessTest extends TestCase
         $initTriggered = false;
         $spaceless = Spaceless::begin(
             [
-                'on init' => function () use (&$initTriggered) {
+                'on init' => function () use (&$initTriggered): void {
                     $initTriggered = true;
                 }
             ]

@@ -148,7 +148,7 @@ class ProfileFixture extends ActiveFixture
         $data = parent::getData();
 
         if ($this->db->driverName === 'sqlsrv') {
-            array_walk($data, static function (&$item) {
+            array_walk($data, static function (&$item): void {
                 unset($item['id']);
             });
         }

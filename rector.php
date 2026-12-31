@@ -8,6 +8,7 @@ use Rector\DeadCode\Rector\ClassMethod\RemoveUselessReturnTagRector;
 use Rector\DeadCode\Rector\Property\RemoveUselessVarTagRector;
 use Rector\Php71\Rector\List_\ListToArrayDestructRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\AddParamTypeBasedOnPHPUnitDataProviderRector;
+use Rector\TypeDeclaration\Rector\Closure\AddClosureVoidReturnTypeWhereNoReturnRector;
 use yii\di\Container;
 
 return RectorConfig::configure()
@@ -29,6 +30,7 @@ return RectorConfig::configure()
         RemoveUselessVarTagRector::class,
         ListToArrayDestructRector::class,
         AddParamTypeBasedOnPHPUnitDataProviderRector::class,
+        AddClosureVoidReturnTypeWhereNoReturnRector::class,
     ])
     ->withSkip([
         AddParamTypeBasedOnPHPUnitDataProviderRector::class => [

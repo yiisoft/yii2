@@ -166,8 +166,8 @@ class DeadLockTest extends ConnectionTest
                 ->execute();
 
             $this->log('child 1: transaction');
-            $first->transaction(function (Connection $first) use ($pidSecond) {
-                $first->transaction(function (Connection $first) use ($pidSecond) {
+            $first->transaction(function (Connection $first) use ($pidSecond): void {
+                $first->transaction(function (Connection $first) use ($pidSecond): void {
                     $this->log('child 1: select');
                     // SELECT with shared lock
                     $first->createCommand('SELECT id FROM {{customer}} WHERE id = 97 LOCK IN SHARE MODE')
@@ -223,7 +223,7 @@ class DeadLockTest extends ConnectionTest
     {
         // install no-op signal handler to prevent termination
         if (
-            !pcntl_signal(SIGUSR1, function () {
+            !pcntl_signal(SIGUSR1, function (): void {
             }, false)
         ) {
             $this->log('child 2: cannot install signal handler');
@@ -244,8 +244,8 @@ class DeadLockTest extends ConnectionTest
             $second->open();
             //sleep(1);
             $this->log('child 2: transaction');
-            $second->transaction(function (Connection $second) {
-                $second->transaction(function (Connection $second) {
+            $second->transaction(function (Connection $second): void {
+                $second->transaction(function (Connection $second): void {
                     $this->log('child 2: update');
                     // do the 2nd update
                     $second->createCommand()

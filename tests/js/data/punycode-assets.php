@@ -21,7 +21,7 @@ return [
             'js' => 'validation-{hash}.js',
         ],
     ],
-    'jsCompressor' => static function (AssetController $controller, $files, $output) {
+    'jsCompressor' => static function (AssetController $controller, $files, $output): void {
         $controller->combineJsFiles($files, $output);
     },
 ];

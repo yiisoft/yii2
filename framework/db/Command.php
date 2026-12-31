@@ -1317,7 +1317,7 @@ class Command extends Component
                     && $this->_isolationLevel !== false
                     && $this->db->getTransaction() === null
                 ) {
-                    $this->db->transaction(function () use ($rawSql) {
+                    $this->db->transaction(function () use ($rawSql): void {
                         $this->internalExecute($rawSql);
                     }, $this->_isolationLevel);
                 } else {

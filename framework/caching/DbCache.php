@@ -204,7 +204,7 @@ class DbCache extends Cache
     protected function setValue($key, $value, $duration)
     {
         try {
-            $this->db->noCache(function (Connection $db) use ($key, $value, $duration) {
+            $this->db->noCache(function (Connection $db) use ($key, $value, $duration): void {
                 $db->createCommand()->upsert($this->cacheTable, [
                     'id' => $key,
                     'expire' => $duration > 0 ? $duration + time() : 0,
@@ -236,7 +236,7 @@ class DbCache extends Cache
         $this->gc();
 
         try {
-            $this->db->noCache(function (Connection $db) use ($key, $value, $duration) {
+            $this->db->noCache(function (Connection $db) use ($key, $value, $duration): void {
                 $db->createCommand()
                     ->insert($this->cacheTable, [
                         'id' => $key,
@@ -261,7 +261,7 @@ class DbCache extends Cache
      */
     protected function deleteValue($key)
     {
-        $this->db->noCache(function (Connection $db) use ($key) {
+        $this->db->noCache(function (Connection $db) use ($key): void {
             $db->createCommand()
                 ->delete($this->cacheTable, ['id' => $key])
                 ->execute();

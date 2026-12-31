@@ -574,7 +574,7 @@ class FormatterTest extends TestCase
 
     protected function ensureIntlUnitDataIsAvailable()
     {
-        $skip = function () {
+        $skip = function (): void {
             $this->markTestSkipped('ICU data does not contain measure units information.');
         };
 

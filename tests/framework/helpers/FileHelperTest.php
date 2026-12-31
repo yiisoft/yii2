@@ -218,7 +218,7 @@ class FileHelperTest extends TestCase
 
         $this->assertFileExists($dstDirName, 'Destination directory does not exist!');
 
-        $checker = function ($structure, $dstDirName) use (&$checker) {
+        $checker = function ($structure, $dstDirName) use (&$checker): void {
             foreach ($structure as $name => $content) {
                 if (is_array($content)) {
                     $checker($content, $dstDirName . DIRECTORY_SEPARATOR . $name);
