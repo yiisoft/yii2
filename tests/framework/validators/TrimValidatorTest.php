@@ -154,9 +154,9 @@ class TrimValidatorTest extends TestCase
         $this->assertArrayHasKey('skipOnArray', $options);
         $this->assertArrayHasKey('skipOnEmpty', $options);
         $this->assertArrayHasKey('chars', $options);
-        $this->assertSame(false, $options['skipOnArray']);
-        $this->assertSame(false, $options['skipOnEmpty']);
-        $this->assertSame(false, $options['chars']);
+        $this->assertFalse($options['skipOnArray']);
+        $this->assertFalse($options['skipOnEmpty']);
+        $this->assertFalse($options['chars']);
     }
 
     public function testClientOptionsWithCustomChars(): void

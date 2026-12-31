@@ -255,8 +255,8 @@ class ControllerTest extends TestCase
         [$foo, $bar, $true, $false, $string] = $this->controller->bindActionParams($aksi1, $params);
         $this->assertSame(100, $foo);
         $this->assertSame(null, $bar);
-        $this->assertSame(true, $true);
-        $this->assertSame(false, $false);
+        $this->assertTrue($true);
+        $this->assertFalse($false);
         $this->assertSame('strong', $string);
 
         // allow nullable argument to be set to empty string (as null)
