@@ -288,13 +288,13 @@ abstract class CacheTestCase extends TestCase
         $dependency = new TagDependency(['tags' => 'test']);
 
         $expected = 'SilverFire';
-        $loginClosure = function ($cache) {
+        $loginClosure = function ($cache): string {
             return 'SilverFire';
         };
         $this->assertEquals($expected, $cache->getOrSet('some-login', $loginClosure, null, $dependency));
 
         // Call again with another login to make sure that value is cached
-        $loginClosure = function ($cache) {
+        $loginClosure = function ($cache): string {
             return 'SamDark';
         };
         $this->assertEquals($expected, $cache->getOrSet('some-login', $loginClosure, null, $dependency));

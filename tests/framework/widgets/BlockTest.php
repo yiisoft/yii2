@@ -32,7 +32,7 @@ class BlockTest extends TestCase
 
         $block = new Block(
             [
-                'on init' => function () use (&$initTriggered) {
+                'on init' => function () use (&$initTriggered): void {
                     $initTriggered = true;
                 }
             ]

@@ -105,7 +105,7 @@ class UrlNormalizerTest extends TestCase
         $this->assertEquals($expected, $normalizer->normalizeRoute($route));
 
         // custom callback which throw custom 404 error
-        $normalizer->action = function ($route, $normalizer) {
+        $normalizer->action = function ($route, $normalizer): void {
             throw new NotFoundHttpException('Custom error message.');
         };
         $expected = new NotFoundHttpException('Custom error message.');

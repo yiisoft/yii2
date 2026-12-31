@@ -150,7 +150,7 @@ class AssetManagerPublishOptionsTest extends TestCase
         /** @var ArrayObject<int, string> $calls */
         $calls = new ArrayObject();
         $afterCopy = isset($options['afterCopy']) ? $options['afterCopy'] : null;
-        $options['afterCopy'] = function ($from, $to) use ($calls, $afterCopy) {
+        $options['afterCopy'] = function ($from, $to) use ($calls, $afterCopy): void {
             $calls[] = str_replace('\\', '/', substr($from, strlen($this->sourcePath) + 1));
             if ($afterCopy !== null) {
                 $afterCopy($from, $to);
@@ -183,13 +183,13 @@ class AssetManagerPublishOptionsTest extends TestCase
             'except directory' => [['except' => ['i18n/', 'php/']]],
             'only and except' => [['only' => ['*.js'], 'except' => ['i18n/']]],
             'case insensitive' => [['only' => ['*.JS'], 'caseSensitive' => false]],
-            'not recursive' => [['recursive' => false, 'beforeCopy' => static function ($from) {
+            'not recursive' => [['recursive' => false, 'beforeCopy' => static function ($from): bool {
                 return true;
             }]],
-            'files with beforeCopy' => [['files' => ['js/i18n', 'css/app.css', 'php'], 'beforeCopy' => static function ($from) {
+            'files with beforeCopy' => [['files' => ['js/i18n', 'css/app.css', 'php'], 'beforeCopy' => static function ($from): bool {
                 return substr($from, -4) !== '.php';
             }]],
-            'files with afterCopy' => [['files' => ['js', 'img/logo.png'], 'afterCopy' => static function () {
+            'files with afterCopy' => [['files' => ['js', 'img/logo.png'], 'afterCopy' => static function (): void {
             }]],
         ];
     }
@@ -199,7 +199,7 @@ class AssetManagerPublishOptionsTest extends TestCase
         $am = $this->createManager(['linkAssets' => true]);
 
         [$path] = $am->publish($this->sourcePath, [
-            'beforeCopy' => static function ($from, $to) {
+            'beforeCopy' => static function ($from, $to): bool {
                 return basename($from) !== 'php';
             },
         ]);
@@ -216,7 +216,7 @@ class AssetManagerPublishOptionsTest extends TestCase
     {
         $am = $this->createManager([
             'linkAssets' => true,
-            'beforeCopy' => static function ($from, $to) {
+            'beforeCopy' => static function ($from, $to): bool {
                 return substr($from, -4) !== '.php';
             },
         ]);
@@ -237,7 +237,7 @@ class AssetManagerPublishOptionsTest extends TestCase
         $calls = [];
         $am = $this->createManager([
             'linkAssets' => true,
-            'afterCopy' => static function ($from, $to) use (&$calls) {
+            'afterCopy' => static function ($from, $to) use (&$calls): void {
                 if (is_file($from)) {
                     $calls[] = [$from, is_link($to)];
                 }
@@ -389,7 +389,7 @@ class AssetManagerPublishOptionsTest extends TestCase
     {
         $calls = [];
         $am = $this->createManager([
-            'beforeCopy' => static function ($from) use (&$calls) {
+            'beforeCopy' => static function ($from) use (&$calls): bool {
                 $calls[] = basename($from);
 
                 return basename($from) !== 'en.js';
@@ -408,7 +408,7 @@ class AssetManagerPublishOptionsTest extends TestCase
     {
         $am = $this->createManager([
             'linkAssets' => true,
-            'beforeCopy' => static function ($from) {
+            'beforeCopy' => static function ($from): bool {
                 return basename($from) !== 'en.js';
             },
         ]);
@@ -489,7 +489,7 @@ class AssetManagerPublishOptionsTest extends TestCase
             'with only' => [['files' => ['js'], 'only' => ['*.js']], 'cannot be combined with "only"'],
             'with except' => [['files' => ['js'], 'except' => ['*.php']], 'cannot be combined with "except"'],
             'with filter' => [
-                ['files' => ['js'], 'filter' => static function () {
+                ['files' => ['js'], 'filter' => static function (): bool {
                     return true;
                 }],
                 'cannot be combined with "filter"',

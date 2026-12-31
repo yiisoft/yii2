@@ -221,10 +221,10 @@ class ActiveRecordTest extends \yiiunit\framework\db\ActiveRecordTest
 
         // joining sub relations
         $query = Order::find()->innerJoinWith([
-            'items i' => function (ActiveQuery $q) {
+            'items i' => function (ActiveQuery $q): void {
                 $q->orderBy('{{i}}.id');
             },
-            'items.category c' => function (ActiveQuery $q) {
+            'items.category c' => function (ActiveQuery $q): void {
                 $q->where('{{c}}.[[id]] = 2');
             },
         ]);

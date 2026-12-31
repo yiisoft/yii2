@@ -462,7 +462,7 @@ class BaseConsole
         $tags = 0;
         $result = preg_replace_callback(
             '/\033\[([\d;]+)m/',
-            function ($ansi) use (&$tags, $styleMap) {
+            function ($ansi) use (&$tags, $styleMap): string {
                 $style = [];
                 $reset = false;
                 $negative = false;

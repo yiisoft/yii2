@@ -326,7 +326,7 @@ class DetailViewTest extends TestCase
 
         $detailView = new DetailView([
             'model' => $model,
-            'on init' => function () use (&$initTriggered) {
+            'on init' => function () use (&$initTriggered): void {
                 $initTriggered = true;
             }
         ]);

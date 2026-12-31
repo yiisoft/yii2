@@ -184,7 +184,7 @@ HTML;
                     'label' => 'item1',
                     'url' => '#',
                     'template' => 'label: {label}; url: {url}',
-                    'active' => function ($item, $hasActiveChild, $isItemActive, $widget) {
+                    'active' => function ($item, $hasActiveChild, $isItemActive, $widget): bool {
                         return isset($item, $hasActiveChild, $isItemActive, $widget);
                     },
                 ],
@@ -221,7 +221,7 @@ HTML;
                     'label' => 'logic item',
                     'url' => 'test/logic',
                     'template' => 'label: {label}; url: {url}',
-                    'active' => function ($item, $hasActiveChild, $isItemActive, $widget) {
+                    'active' => function ($item, $hasActiveChild, $isItemActive, $widget): bool {
                         return $widget->route === 'test/logic';
                     },
                 ],
@@ -267,7 +267,7 @@ HTML;
                             'label' => 'logic item',
                             'url' => 'test/logic',
                             'template' => 'label: {label}; url: {url}',
-                            'active' => function ($item, $hasActiveChild, $isItemActive, $widget) {
+                            'active' => function ($item, $hasActiveChild, $isItemActive, $widget): bool {
                                 return $widget->route === 'test/logic';
                             },
                         ],
@@ -328,7 +328,7 @@ HTML;
                             'label' => 'logic item',
                             'url' => 'test/logic',
                             'template' => 'label: {label}; url: {url}',
-                            'active' => function ($item, $hasActiveChild, $isItemActive, $widget) {
+                            'active' => function ($item, $hasActiveChild, $isItemActive, $widget): bool {
                                 return $widget->route === 'test/logic';
                             },
                         ],

@@ -231,7 +231,7 @@ class PjaxAssetTest extends TestCase
             ],
             'filter' => [
                 [
-                    'filter' => static function ($path) {
+                    'filter' => static function ($path): bool {
                         return basename($path) !== 'README.md';
                     },
                 ],

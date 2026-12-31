@@ -85,12 +85,12 @@ class FormatterTest extends TestCase
     public function testClosureFormat(): void
     {
         $value = time();
-        $this->assertSame(date('Y-m-d', $value), $this->formatter->format($value, function ($value) {
+        $this->assertSame(date('Y-m-d', $value), $this->formatter->format($value, function ($value): string {
             return date('Y-m-d', $value);
         }));
         $this->assertSame(
             'from: ' . date('Y-m-d', $value),
-            $this->formatter->format($value, function ($value, Formatter $formatter) {
+            $this->formatter->format($value, function ($value, Formatter $formatter): string {
                 return 'from: ' . $formatter->asDate($value, 'php:Y-m-d');
             })
         );
@@ -574,7 +574,7 @@ class FormatterTest extends TestCase
 
     protected function ensureIntlUnitDataIsAvailable()
     {
-        $skip = function () {
+        $skip = function (): void {
             $this->markTestSkipped('ICU data does not contain measure units information.');
         };
 

@@ -237,7 +237,7 @@ abstract class ConnectionTest extends DatabaseTestCase
         $original = new Exception('Exception in transaction shortcut');
 
         try {
-            $connection->transaction(function () use ($connection, $original) {
+            $connection->transaction(function () use ($connection, $original): void {
                 $connection->createCommand()->insert('profile', ['description' => 'test transaction shortcut'])->execute();
                 throw $original;
             });
@@ -263,7 +263,7 @@ abstract class ConnectionTest extends DatabaseTestCase
     {
         $connection = $this->getConnection(true);
 
-        $result = $connection->transaction(function () use ($connection) {
+        $result = $connection->transaction(function () use ($connection): bool {
             $connection->createCommand()->insert('profile', ['description' => 'test transaction shortcut'])->execute();
             return true;
         });
@@ -281,7 +281,7 @@ abstract class ConnectionTest extends DatabaseTestCase
     {
         $connection = $this->getConnection(true);
 
-        $result = $connection->transaction(function (Connection $db) {
+        $result = $connection->transaction(function (Connection $db): bool {
             $db->createCommand()->insert('profile', ['description' => 'test transaction shortcut'])->execute();
             return true;
         }, Transaction::READ_UNCOMMITTED);
@@ -300,9 +300,9 @@ abstract class ConnectionTest extends DatabaseTestCase
     {
         /** @var Connection $connection */
         $connection = $this->getConnection(true);
-        $connection->transaction(function (Connection $db) {
+        $connection->transaction(function (Connection $db): void {
             $this->assertNotNull($db->transaction);
-            $db->transaction(function (Connection $db) {
+            $db->transaction(function (Connection $db): void {
                 $this->assertNotNull($db->transaction);
                 $db->transaction->rollBack();
             });
@@ -314,7 +314,7 @@ abstract class ConnectionTest extends DatabaseTestCase
     {
         $connection = $this->getConnection();
         $connection->enableSavepoint = false;
-        $connection->transaction(function (Connection $db) {
+        $connection->transaction(function (Connection $db): void {
             $this->assertNotNull($db->transaction);
             $this->expectException('yii\base\NotSupportedException');
             $db->beginTransaction();

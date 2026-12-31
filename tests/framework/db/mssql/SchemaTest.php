@@ -163,17 +163,17 @@ class SchemaTest extends \yiiunit\framework\db\SchemaTest
         $columns['bool_col']['dbType'] = 'tinyint';
         $columns['bool_col2']['dbType'] = 'tinyint';
 
-        array_walk($columns, static function (&$item) {
+        array_walk($columns, static function (&$item): void {
             $item['enumValues'] = [];
         });
 
-        array_walk($columns, static function (&$item, $name) {
+        array_walk($columns, static function (&$item, $name): void {
             if (!in_array($name, ['char_col', 'char_col2', 'char_col3'])) {
                 $item['size'] = null;
             }
         });
 
-        array_walk($columns, static function (&$item, $name) {
+        array_walk($columns, static function (&$item, $name): void {
             if (!in_array($name, ['char_col', 'char_col2', 'char_col3'])) {
                 $item['precision'] = null;
             }

@@ -333,7 +333,7 @@ class ResponseTest extends TestCase
 
     public function testSettingContentToNullOn204(): void
     {
-        $this->assertEmptyContentOn(204, function (Response $response) {
+        $this->assertEmptyContentOn(204, function (Response $response): void {
             $this->assertSame($response->content, '');
         });
     }
@@ -356,7 +356,7 @@ class ResponseTest extends TestCase
      */
     public function testSettingContentToNullOn304(): void
     {
-        $this->assertEmptyContentOn(304, function (Response $response) {
+        $this->assertEmptyContentOn(304, function (Response $response): void {
             $this->assertSame($response->content, '');
         });
     }

@@ -1422,7 +1422,7 @@ class Request extends \yii\base\Request
         $auth_token = $this->getHeaders()->get('Authorization');
 
         if ($auth_token !== null && strncasecmp($auth_token, 'basic', 5) === 0) {
-            $parts = array_map(function ($value) {
+            $parts = array_map(function ($value): ?string {
                 return strlen($value) === 0 ? null : $value;
             }, explode(':', base64_decode(mb_substr($auth_token, 6)), 2));
 
@@ -1651,7 +1651,7 @@ class Request extends \yii\base\Request
             $accepts[] = $values;
         }
 
-        usort($accepts, function ($a, $b) {
+        usort($accepts, function ($a, $b): int {
             $a = $a['q']; // index, name, q
             $b = $b['q'];
             if ($a[2] > $b[2]) {
@@ -2006,7 +2006,7 @@ class Request extends \yii\base\Request
 
         $this->_secureForwardedHeaderTrustedParts = array_filter(
             $this->getSecureForwardedHeaderParts(),
-            function ($headerPart) use ($validator) {
+            function ($headerPart) use ($validator): bool {
                 return isset($headerPart['for']) ? !$validator->validate($headerPart['for']) : true;
             }
         );

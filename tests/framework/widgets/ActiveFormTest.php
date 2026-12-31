@@ -159,7 +159,7 @@ HTML,
             [
                 'action' => '/something',
                 'enableClientScript' => false,
-                'on init' => function () use (&$initTriggered) {
+                'on init' => function () use (&$initTriggered): void {
                     $initTriggered = true;
                 }
             ]

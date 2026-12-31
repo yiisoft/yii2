@@ -96,7 +96,7 @@ class CommandTest extends \yiiunit\framework\db\CommandTest
 
         $this->assertEquals('user11', $command->bindValue(':id', 1)->queryScalar());
 
-        $db->cache(function (Connection $db) use ($update) {
+        $db->cache(function (Connection $db) use ($update): void {
             $command = $db->createCommand('SELECT [[name]] FROM {{customer}} WHERE [[id]] = :id');
 
             $this->assertEquals('user2', $command->bindValue(':id', 2)->queryScalar());
@@ -107,7 +107,7 @@ class CommandTest extends \yiiunit\framework\db\CommandTest
 
             $this->assertEquals('user2', $command->bindValue(':id', 2)->queryScalar());
 
-            $db->noCache(function () use ($db) {
+            $db->noCache(function () use ($db): void {
                 $command = $db->createCommand('SELECT [[name]] FROM {{customer}} WHERE [[id]] = :id');
 
                 $this->assertEquals('user22', $command->bindValue(':id', 2)->queryScalar());
@@ -120,7 +120,7 @@ class CommandTest extends \yiiunit\framework\db\CommandTest
 
         $db->enableQueryCache = false;
 
-        $db->cache(function (Connection $db) use ($update) {
+        $db->cache(function (Connection $db) use ($update): void {
             $command = $db->createCommand('SELECT [[name]] FROM {{customer}} WHERE [[id]] = :id');
 
             $this->assertEquals('user22', $command->bindValue(':id', 2)->queryScalar());
@@ -148,7 +148,7 @@ class CommandTest extends \yiiunit\framework\db\CommandTest
 
         $this->assertEquals('user1', $command->bindValue(':id', 1)->queryScalar());
 
-        $db->cache(function (Connection $db) {
+        $db->cache(function (Connection $db): void {
             $command = $db->createCommand('SELECT [[name]] FROM {{customer}} WHERE [[id]] = :id');
 
             $this->assertEquals('user11', $command->bindValue(':id', 1)->queryScalar());

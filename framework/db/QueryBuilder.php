@@ -620,7 +620,7 @@ class QueryBuilder extends \yii\base\BaseObject
         }
         $columnNames = [];
         // Remove all constraints which do not cover the specified column list
-        $constraints = array_values(array_filter($uniqueConstraints, function (Constraint $constraint) use ($schema, $columns, &$columnNames) {
+        $constraints = array_values(array_filter($uniqueConstraints, function (Constraint $constraint) use ($schema, $columns, &$columnNames): bool {
             $constraintColumnNames = array_map([$schema, 'quoteColumnName'], $constraint->columnNames);
             $result = !array_diff($constraintColumnNames, $columns);
             if ($result) {
@@ -1167,7 +1167,7 @@ class QueryBuilder extends \yii\base\BaseObject
             [$rawQuery, $params] = $this->build($subQuery);
             array_walk(
                 $params,
-                function (&$param) {
+                function (&$param): void {
                     $param = $this->db->quoteValue($param);
                 }
             );

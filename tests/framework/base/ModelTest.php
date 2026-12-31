@@ -641,7 +641,7 @@ class ModelTest extends TestCase
         $model = new ComplexModel1();
         $model->id = 1;
         $model->name = 'test';
-        $model->on(Model::EVENT_AFTER_VALIDATE, function () use (&$fired) {
+        $model->on(Model::EVENT_AFTER_VALIDATE, function () use (&$fired): void {
             $fired = true;
         });
         $model->validate();
@@ -654,7 +654,7 @@ class ModelTest extends TestCase
         $model = new ComplexModel1();
         $model->id = 1;
         $model->name = 'test';
-        $model->on(Model::EVENT_BEFORE_VALIDATE, function () use (&$fired) {
+        $model->on(Model::EVENT_BEFORE_VALIDATE, function () use (&$fired): void {
             $fired = true;
         });
         $model->validate();

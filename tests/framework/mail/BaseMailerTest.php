@@ -282,7 +282,7 @@ TEXT
 
         $mailer->fileTransportPath = '@yiiunit/runtime/mail';
         $mailer->useFileTransport = true;
-        $mailer->fileTransportCallback = function () {
+        $mailer->fileTransportCallback = function (): string {
             return 'message.txt';
         };
         $message = $mailer->compose()

@@ -100,7 +100,7 @@ class LinkSorterTest extends DatabaseTestCase
                     'attributes' => ['total'],
                     'route' => 'site/index',
                 ],
-                'on init' => function () use (&$initTriggered) {
+                'on init' => function () use (&$initTriggered): void {
                     $initTriggered = true;
                 }
             ]

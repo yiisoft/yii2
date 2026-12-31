@@ -446,7 +446,7 @@ class UrlManagerCreateUrlTest extends TestCase
      */
     public function testWithEmptyPattern(string $method, bool $showScriptName, string $prefix, array $config): void
     {
-        $assertations = function ($manager) use ($method, $prefix) {
+        $assertations = function ($manager) use ($method, $prefix): void {
             // match first rule
             $url = $manager->$method(['front/site/index']);
             $this->assertEquals("$prefix/", $url);

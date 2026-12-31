@@ -54,7 +54,7 @@ class ColumnTest extends TestCase
     public function testRenderDataCellWithClosureContentOptions(): void
     {
         $column = new Column([
-            'contentOptions' => function ($model, $key, $index, $column) {
+            'contentOptions' => function ($model, $key, $index, $column): array {
                 return ['class' => 'row-' . $index];
             },
             'grid' => $this->getGrid(),
@@ -77,7 +77,7 @@ class ColumnTest extends TestCase
     public function testRenderDataCellContentWithCallback(): void
     {
         $column = new Column([
-            'content' => function ($model, $key, $index, $column) {
+            'content' => function ($model, $key, $index, $column): string {
                 return $model['name'] . '-' . $key;
             },
             'grid' => $this->getGrid(),

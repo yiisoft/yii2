@@ -177,7 +177,7 @@ class HelpController extends Controller
     {
         $commands = $this->getModuleCommands(Yii::$app);
         sort($commands);
-        return array_filter(array_unique($commands), function ($command) {
+        return array_filter(array_unique($commands), function ($command): bool {
             $result = Yii::$app->createController($command);
             if ($result === false || !$result[0] instanceof Controller) {
                 return false;

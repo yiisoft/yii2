@@ -250,7 +250,7 @@ class MigrateController extends BaseMigrateController
             $history[] = $row;
         }
 
-        usort($history, function ($a, $b) {
+        usort($history, function ($a, $b): int {
             if ($a['apply_time'] === $b['apply_time']) {
                 if (($compareResult = strcasecmp($b['canonicalVersion'], $a['canonicalVersion'])) !== 0) {
                     return $compareResult;

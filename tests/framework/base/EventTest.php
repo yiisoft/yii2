@@ -36,13 +36,13 @@ class EventTest extends TestCase
 
     public function testOn(): void
     {
-        Event::on(Post::class, 'save', function ($event) {
+        Event::on(Post::class, 'save', function ($event): void {
             $this->counter += 1;
         });
-        Event::on(ActiveRecord::class, 'save', function ($event) {
+        Event::on(ActiveRecord::class, 'save', function ($event): void {
             $this->counter += 3;
         });
-        Event::on('yiiunit\framework\base\SomeInterface', SomeInterface::EVENT_SUPER_EVENT, function ($event) {
+        Event::on('yiiunit\framework\base\SomeInterface', SomeInterface::EVENT_SUPER_EVENT, function ($event): void {
             $this->counter += 5;
         });
         $this->assertEquals(0, $this->counter);
@@ -62,7 +62,7 @@ class EventTest extends TestCase
 
     public function testOff(): void
     {
-        $handler = function ($event) {
+        $handler = function ($event): void {
             $this->counter++;
         };
         $this->assertFalse(Event::hasHandlers(Post::class, 'save'));
@@ -77,17 +77,17 @@ class EventTest extends TestCase
         $this->assertFalse(Event::hasHandlers(Post::class, 'save'));
         $this->assertFalse(Event::hasHandlers(ActiveRecord::class, 'save'));
         $this->assertFalse(Event::hasHandlers('yiiunit\framework\base\SomeInterface', SomeInterface::EVENT_SUPER_EVENT));
-        Event::on(Post::class, 'save', function ($event) {
+        Event::on(Post::class, 'save', function ($event): void {
             $this->counter += 1;
         });
-        Event::on('yiiunit\framework\base\SomeInterface', SomeInterface::EVENT_SUPER_EVENT, function ($event) {
+        Event::on('yiiunit\framework\base\SomeInterface', SomeInterface::EVENT_SUPER_EVENT, function ($event): void {
             $this->counter++;
         });
         $this->assertTrue(Event::hasHandlers(Post::class, 'save'));
         $this->assertFalse(Event::hasHandlers(ActiveRecord::class, 'save'));
 
         $this->assertFalse(Event::hasHandlers(User::class, 'save'));
-        Event::on(ActiveRecord::class, 'save', function ($event) {
+        Event::on(ActiveRecord::class, 'save', function ($event): void {
             $this->counter += 1;
         });
         $this->assertTrue(Event::hasHandlers(User::class, 'save'));
@@ -100,7 +100,7 @@ class EventTest extends TestCase
      */
     public function testHasHandlersWithWildcard(): void
     {
-        Event::on('\yiiunit\framework\base\*', 'save.*', function () {
+        Event::on('\yiiunit\framework\base\*', 'save.*', function (): void {
         });
 
         $this->assertTrue(Event::hasHandlers('yiiunit\framework\base\SomeInterface', 'save.it'), 'save.it');
@@ -113,7 +113,7 @@ class EventTest extends TestCase
     {
         $triggered = false;
 
-        Event::on('\yiiunit\framework\base\*', 'super*', function ($event) use (&$triggered) {
+        Event::on('\yiiunit\framework\base\*', 'super*', function ($event) use (&$triggered): void {
             $triggered = true;
         });
 
@@ -160,10 +160,10 @@ class EventTest extends TestCase
      */
     public function testOnWildcard(): void
     {
-        Event::on(Post::class, '*', function ($event) {
+        Event::on(Post::class, '*', function ($event): void {
             $this->counter += 1;
         });
-        Event::on('*\Post', 'save', function ($event) {
+        Event::on('*\Post', 'save', function ($event): void {
             $this->counter += 3;
         });
 
@@ -180,7 +180,7 @@ class EventTest extends TestCase
      */
     public function testOffWildcard(): void
     {
-        $handler = function ($event) {
+        $handler = function ($event): void {
             $this->counter++;
         };
         $this->assertFalse(Event::hasHandlers(Post::class, 'save'));
@@ -193,10 +193,10 @@ class EventTest extends TestCase
     public function testOnPrependPlainHandler(): void
     {
         $order = [];
-        Event::on(Post::class, 'save', function () use (&$order) {
+        Event::on(Post::class, 'save', function () use (&$order): void {
             $order[] = 'first';
         });
-        Event::on(Post::class, 'save', function () use (&$order) {
+        Event::on(Post::class, 'save', function () use (&$order): void {
             $order[] = 'prepended';
         }, null, false);
 
@@ -208,10 +208,10 @@ class EventTest extends TestCase
     public function testOnPrependWildcardHandler(): void
     {
         $order = [];
-        Event::on('*\Post', 'save', function () use (&$order) {
+        Event::on('*\Post', 'save', function () use (&$order): void {
             $order[] = 'first';
         });
-        Event::on('*\Post', 'save', function () use (&$order) {
+        Event::on('*\Post', 'save', function () use (&$order): void {
             $order[] = 'prepended';
         }, null, false);
 
@@ -222,9 +222,9 @@ class EventTest extends TestCase
 
     public function testOffWildcardWithNullHandler(): void
     {
-        Event::on('*\Post', 'save', function () {
+        Event::on('*\Post', 'save', function (): void {
         });
-        Event::on('*\Post', 'save', function () {
+        Event::on('*\Post', 'save', function (): void {
         });
         $this->assertTrue(Event::hasHandlers(Post::class, 'save'));
         $this->assertTrue(Event::off('*\Post', 'save'));
@@ -238,7 +238,7 @@ class EventTest extends TestCase
 
     public function testHasHandlersWithObject(): void
     {
-        Event::on(Post::class, 'save', function () {
+        Event::on(Post::class, 'save', function (): void {
         });
         $post = new Post();
         $this->assertTrue(Event::hasHandlers($post, 'save'));
@@ -247,11 +247,11 @@ class EventTest extends TestCase
     public function testTriggerWithHandledEvent(): void
     {
         $order = [];
-        Event::on(Post::class, 'save', function ($event) use (&$order) {
+        Event::on(Post::class, 'save', function ($event) use (&$order): void {
             $order[] = 'first';
             $event->handled = true;
         });
-        Event::on(Post::class, 'save', function () use (&$order) {
+        Event::on(Post::class, 'save', function () use (&$order): void {
             $order[] = 'second';
         });
 
@@ -267,7 +267,7 @@ class EventTest extends TestCase
 
     public function testTriggerWithWildcardNameNoMatch(): void
     {
-        Event::on('*\Post', 'other*', function () {
+        Event::on('*\Post', 'other*', function (): void {
             $this->counter++;
         });
         Event::trigger(Post::class, 'save');
@@ -276,7 +276,7 @@ class EventTest extends TestCase
 
     public function testHasHandlersWildcardNameNoMatch(): void
     {
-        Event::on('*\Post', 'delete*', function () {
+        Event::on('*\Post', 'delete*', function (): void {
         });
         $this->assertFalse(Event::hasHandlers(Post::class, 'save'));
     }
@@ -292,7 +292,7 @@ class EventTest extends TestCase
 
     public function testOffWildcardSpecificHandlerReturnValue(): void
     {
-        $handler = function () {
+        $handler = function (): void {
             $this->counter++;
         };
         Event::on('*\Post', 'save', $handler);
@@ -303,7 +303,7 @@ class EventTest extends TestCase
     public function testTriggerWithObjectSetsSender(): void
     {
         $capturedSender = null;
-        Event::on(Post::class, 'save', function ($event) use (&$capturedSender) {
+        Event::on(Post::class, 'save', function ($event) use (&$capturedSender): void {
             $capturedSender = $event->sender;
         });
         $post = new Post();
@@ -314,10 +314,10 @@ class EventTest extends TestCase
     public function testTriggerWithBothPlainAndWildcardHandlers(): void
     {
         $order = [];
-        Event::on(Post::class, 'save', function () use (&$order) {
+        Event::on(Post::class, 'save', function () use (&$order): void {
             $order[] = 'plain';
         });
-        Event::on('*\Post', 'save', function () use (&$order) {
+        Event::on('*\Post', 'save', function () use (&$order): void {
             $order[] = 'wildcard';
         });
 
@@ -328,9 +328,9 @@ class EventTest extends TestCase
 
     public function testHasHandlersWithMultipleWildcardNamePatterns(): void
     {
-        Event::on('*\Post', 'save*', function () {
+        Event::on('*\Post', 'save*', function (): void {
         });
-        Event::on('*\Post', 'delete*', function () {
+        Event::on('*\Post', 'delete*', function (): void {
         });
 
         $this->assertTrue(Event::hasHandlers(Post::class, 'save.draft'));
@@ -341,10 +341,10 @@ class EventTest extends TestCase
     public function testTriggerWithMultipleWildcardNamePatterns(): void
     {
         $triggered = [];
-        Event::on('*\Post', 'save*', function () use (&$triggered) {
+        Event::on('*\Post', 'save*', function () use (&$triggered): void {
             $triggered[] = 'save';
         });
-        Event::on('*\Post', 'delete*', function () use (&$triggered) {
+        Event::on('*\Post', 'delete*', function () use (&$triggered): void {
             $triggered[] = 'delete';
         });
 
@@ -354,7 +354,7 @@ class EventTest extends TestCase
 
     public function testHasHandlersWithLeadingBackslash(): void
     {
-        Event::on(Post::class, 'save', function () {
+        Event::on(Post::class, 'save', function (): void {
         });
         $this->assertTrue(Event::hasHandlers('\yiiunit\framework\base\Post', 'save'));
     }
@@ -362,7 +362,7 @@ class EventTest extends TestCase
     public function testTriggerWithLeadingBackslash(): void
     {
         $triggered = false;
-        Event::on(Post::class, 'save', function () use (&$triggered) {
+        Event::on(Post::class, 'save', function () use (&$triggered): void {
             $triggered = true;
         });
         Event::trigger('\yiiunit\framework\base\Post', 'save');

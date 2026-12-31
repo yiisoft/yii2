@@ -424,7 +424,7 @@ final class CompareValidatorTest extends TestCase
     {
         $model = new FakedValidationModel();
         $model->attr_test = 'test';
-        $val = new CompareValidator(['compareValue' => function () {
+        $val = new CompareValidator(['compareValue' => function (): string {
             return 'resolved';
         }]);
         $js = $val->clientValidateAttribute($model, 'attr_test', new ViewStub());

@@ -96,7 +96,7 @@ class UrlValidator extends Validator
             }
 
             if ($this->enableIDN) {
-                $value = preg_replace_callback('/:\/\/([^\/]+)/', function ($matches) {
+                $value = preg_replace_callback('/:\/\/([^\/]+)/', function ($matches): string {
                     return '://' . $this->idnToAscii($matches[1]);
                 }, $value);
             }

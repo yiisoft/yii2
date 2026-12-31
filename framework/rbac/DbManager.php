@@ -525,7 +525,7 @@ class DbManager extends BaseManager
 
         $roles = [$roleName => $role];
 
-        $roles += array_filter($this->getRoles(), function (Role $roleItem) use ($result) {
+        $roles += array_filter($this->getRoles(), function (Role $roleItem) use ($result): bool {
             return array_key_exists($roleItem->name, $result);
         });
 

@@ -224,7 +224,7 @@ trait ActiveRecordTestTrait
         $this->assertInstanceOf($customerClass, $customers['user3']);
 
         // indexBy callable
-        $customers = $customerClass::find()->indexBy(function ($customer) {
+        $customers = $customerClass::find()->indexBy(function ($customer): string {
             return $customer->id . '-' . $customer->name;
         })->orderBy('id')->all();
         $this->assertCount(3, $customers);
@@ -257,7 +257,7 @@ trait ActiveRecordTestTrait
         $this->assertArrayHasKey('status', $customers['user3']);
 
         // indexBy callable + asArray
-        $customers = $customerClass::find()->indexBy(function ($customer) {
+        $customers = $customerClass::find()->indexBy(function ($customer): string {
             return $customer['id'] . '-' . $customer['name'];
         })->asArray()->all();
         $this->assertCount(3, $customers);
@@ -1044,7 +1044,7 @@ trait ActiveRecordTestTrait
         $orderClass = $this->getOrderClass();
 
         $afterFindCalls = [];
-        Event::on(BaseActiveRecord::class, BaseActiveRecord::EVENT_AFTER_FIND, function ($event) use (&$afterFindCalls) {
+        Event::on(BaseActiveRecord::class, BaseActiveRecord::EVENT_AFTER_FIND, function ($event) use (&$afterFindCalls): void {
             /** @var BaseActiveRecord $ar */
             $ar = $event->sender;
             $afterFindCalls[] = [\get_class($ar), $ar->getIsNewRecord(), $ar->getPrimaryKey(), $ar->isRelationPopulated('orders')];
@@ -1095,7 +1095,7 @@ trait ActiveRecordTestTrait
         $customerClass = $this->getCustomerClass();
 
         $afterRefreshCalls = [];
-        Event::on(BaseActiveRecord::class, BaseActiveRecord::EVENT_AFTER_REFRESH, function ($event) use (&$afterRefreshCalls) {
+        Event::on(BaseActiveRecord::class, BaseActiveRecord::EVENT_AFTER_REFRESH, function ($event) use (&$afterRefreshCalls): void {
             /** @var BaseActiveRecord $ar */
             $ar = $event->sender;
             $afterRefreshCalls[] = [\get_class($ar), $ar->getIsNewRecord(), $ar->getPrimaryKey(), $ar->isRelationPopulated('orders')];

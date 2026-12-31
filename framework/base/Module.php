@@ -666,7 +666,7 @@ class Module extends ServiceLocator
             return null;
         }
 
-        $className = preg_replace_callback('%-([a-z0-9_])%i', function ($matches) {
+        $className = preg_replace_callback('%-([a-z0-9_])%i', function ($matches): string {
             return ucfirst($matches[1]);
         }, ucfirst($className)) . 'Controller';
         $className = ltrim($this->controllerNamespace . '\\' . str_replace('/', '\\', $prefix) . $className, '\\');

@@ -41,7 +41,7 @@ class HttpCacheTest extends TestCase
     public function testEmptyPragma(): void
     {
         $httpCache = new HttpCache();
-        $httpCache->etagSeed = function ($action, $params) {
+        $httpCache->etagSeed = function ($action, $params): string {
             return '';
         };
         $httpCache->beforeAction($this->createAction());
@@ -102,7 +102,7 @@ class HttpCacheTest extends TestCase
         $response = Yii::$app->getResponse();
         $this->assertFalse($response->getHeaders()->offsetExists('ETag'));
 
-        $httpCache->etagSeed = function ($action, $params) {
+        $httpCache->etagSeed = function ($action, $params): string {
             return '';
         };
         $httpCache->beforeAction($this->createAction());

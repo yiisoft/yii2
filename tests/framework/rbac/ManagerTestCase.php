@@ -628,7 +628,7 @@ abstract class ManagerTestCase extends TestCase
     {
         $this->expectException('yii\base\InvalidValueException');
         $this->expectExceptionMessage('Default roles closure must return an array');
-        $this->auth->defaultRoles = function () {
+        $this->auth->defaultRoles = function (): string {
             return 'test';
         };
     }

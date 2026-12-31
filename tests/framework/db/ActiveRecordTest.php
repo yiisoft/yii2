@@ -389,7 +389,7 @@ abstract class ActiveRecordTest extends DatabaseTestCase
 
         // inner join filtering and eager loading
         $orders = Order::find()->innerJoinWith([
-            'customer' => function ($query) {
+            'customer' => function ($query): void {
                 $query->where('{{customer}}.[[id]]=2');
             },
         ])->orderBy('order.id')->all();
@@ -401,7 +401,7 @@ abstract class ActiveRecordTest extends DatabaseTestCase
 
         // inner join filtering, eager loading, conditions on both primary and relation
         $orders = Order::find()->innerJoinWith([
-            'customer' => function ($query) {
+            'customer' => function ($query): void {
                 $query->where(['customer.id' => 2]);
             },
         ])->where(['order.id' => [1, 2]])->orderBy('order.id')->all();
@@ -411,7 +411,7 @@ abstract class ActiveRecordTest extends DatabaseTestCase
 
         // inner join filtering without eager loading
         $orders = Order::find()->innerJoinWith([
-            'customer' => function ($query) {
+            'customer' => function ($query): void {
                 $query->where('{{customer}}.[[id]]=2');
             },
         ], false)->orderBy('order.id')->all();
@@ -423,7 +423,7 @@ abstract class ActiveRecordTest extends DatabaseTestCase
 
         // inner join filtering without eager loading, conditions on both primary and relation
         $orders = Order::find()->innerJoinWith([
-            'customer' => function ($query) {
+            'customer' => function ($query): void {
                 $query->where(['customer.id' => 2]);
             },
         ], false)->where(['order.id' => [1, 2]])->orderBy('order.id')->all();
@@ -443,10 +443,10 @@ abstract class ActiveRecordTest extends DatabaseTestCase
 
         // join with sub-relation
         $orders = Order::find()->innerJoinWith([
-            'items' => function ($q) {
+            'items' => function ($q): void {
                 $q->orderBy('item.id');
             },
-            'items.category' => function ($q) {
+            'items.category' => function ($q): void {
                 $q->where('{{category}}.[[id]] = 2');
             },
         ])->orderBy('order.id')->all();
@@ -459,7 +459,7 @@ abstract class ActiveRecordTest extends DatabaseTestCase
 
         // join with table alias
         $orders = Order::find()->joinWith([
-            'customer' => function ($q) {
+            'customer' => function ($q): void {
                 $q->from('customer c');
             },
         ])->orderBy('c.id DESC, order.id')->all();
@@ -483,10 +483,10 @@ abstract class ActiveRecordTest extends DatabaseTestCase
 
         // join with table alias sub-relation
         $orders = Order::find()->innerJoinWith([
-            'items as t' => function ($q) {
+            'items as t' => function ($q): void {
                 $q->orderBy('t.id');
             },
-            'items.category as c' => function ($q) {
+            'items.category as c' => function ($q): void {
                 $q->where('{{c}}.[[id]] = 2');
             },
         ])->orderBy('order.id')->all();
@@ -542,14 +542,14 @@ abstract class ActiveRecordTest extends DatabaseTestCase
         $query = Order::findOne(1);
         $customer = $query->getCustomer()
             ->joinWith([
-                'orders' => function ($q) {
+                'orders' => function ($q): void {
                     $q->orderBy([]);
                 },
             ])
             ->one();
         $this->assertEquals(1, $customer->id);
         $order = Order::find()->joinWith([
-            'items' => function ($q) {
+            'items' => function ($q): void {
                 $q->from(['items' => 'item'])
                     ->orderBy('items.id');
             },
@@ -558,10 +558,10 @@ abstract class ActiveRecordTest extends DatabaseTestCase
         // join with sub-relation called inside Closure
         $orders = Order::find()
             ->joinWith([
-                'items' => function ($q) {
+                'items' => function ($q): void {
                     $q->orderBy('item.id');
                     $q->joinWith([
-                        'category' => function ($q) {
+                        'category' => function ($q): void {
                             $q->where('{{category}}.[[id]] = 2');
                         },
                     ]);
@@ -606,7 +606,7 @@ abstract class ActiveRecordTest extends DatabaseTestCase
         $orders = Order::find()
             ->innerJoinWith('customer')
             ->joinWith([
-                'customer' => function ($query) {
+                'customer' => function ($query): void {
                     $query->where('{{customer}}.[[id]]=2');
                 },
             ])->orderBy('order.id')->all();
@@ -626,7 +626,7 @@ abstract class ActiveRecordTest extends DatabaseTestCase
         $orders = Order::find()
             ->innerJoinWith('customer')
             ->joinWith([
-                'customer' => function ($query) {
+                'customer' => function ($query): void {
                     $query->where(['{{customer}}.[[id]]' => 2]);
                 },
             ])->where(['order.id' => [1, 2]])->orderBy('order.id')->all();
@@ -644,7 +644,7 @@ abstract class ActiveRecordTest extends DatabaseTestCase
         $orders = Order::find()
             ->innerJoinWith('items')
             ->joinWith([
-                'items.category' => function ($q) {
+                'items.category' => function ($q): void {
                     $q->where('{{category}}.[[id]] = 2');
                 },
             ])->orderBy('order.id')->all();
@@ -665,7 +665,7 @@ abstract class ActiveRecordTest extends DatabaseTestCase
         $orders = Order::find()
             ->innerJoinWith('customer')
             ->joinWith([
-                'customer' => function ($q) {
+                'customer' => function ($q): void {
                     $q->from('customer c');
                 },
             ])->orderBy('c.id DESC, order.id')->all();
@@ -706,12 +706,12 @@ abstract class ActiveRecordTest extends DatabaseTestCase
         // join with table alias sub-relation
         $orders = Order::find()
             ->innerJoinWith([
-                'items as t' => function ($q) {
+                'items as t' => function ($q): void {
                     $q->orderBy('t.id');
                 },
             ])
             ->joinWith([
-                'items.category as c' => function ($q) {
+                'items.category as c' => function ($q): void {
                     $q->where('{{c}}.[[id]] = 2');
                 },
             ])->orderBy('order.id')->all();
@@ -732,10 +732,10 @@ abstract class ActiveRecordTest extends DatabaseTestCase
         $orders = Order::find()
             ->innerJoinWith('items')
             ->joinWith([
-                'items' => function ($q) {
+                'items' => function ($q): void {
                     $q->orderBy('item.id');
                     $q->joinWith([
-                        'category' => function ($q) {
+                        'category' => function ($q): void {
                             $q->where('{{category}}.[[id]] = 2');
                         },
                     ]);
@@ -774,7 +774,7 @@ abstract class ActiveRecordTest extends DatabaseTestCase
 
         // hasMany
         $customers = Customer::find()->active()->joinWith([
-            'orders' => function ($q) {
+            'orders' => function ($q): void {
                 $q->orderBy('order.id');
             },
         ])->orderBy('customer.id DESC, order.id')->all();
@@ -794,7 +794,7 @@ abstract class ActiveRecordTest extends DatabaseTestCase
     {
         Order::getDb()->getQueryBuilder()->separator = "\n";
         $rows = Order::find()->joinWith('itemsInOrder1')->joinWith([
-            'items' => function ($q) {
+            'items' => function ($q): void {
                 $q->orderBy('item.id');
             },
         ])->all();
@@ -870,10 +870,10 @@ abstract class ActiveRecordTest extends DatabaseTestCase
 
         // joining sub relations
         $query = Order::find()->innerJoinWith([
-            'items i' => function (ActiveQuery $q) {
+            'items i' => function (ActiveQuery $q): void {
                 $q->orderBy('{{i}}.id');
             },
-            'items.category c' => function (ActiveQuery $q) {
+            'items.category c' => function (ActiveQuery $q): void {
                 $q->where('{{c}}.[[id]] = 2');
             },
         ]);
@@ -929,7 +929,7 @@ abstract class ActiveRecordTest extends DatabaseTestCase
 
         // join with sub-relation called inside Closure
         $orders = Order::find()->joinWith([
-            'items' => function (ActiveQuery $q) {
+            'items' => function (ActiveQuery $q): void {
                 $q->orderBy('item.id');
                 $q->joinWith(['category c']);
                 $q->where('{{c}}.[[id]] = 2');
@@ -975,12 +975,12 @@ abstract class ActiveRecordTest extends DatabaseTestCase
         // without eager loading
         $query = Order::find()
             ->joinWith([
-                'itemsIndexed books' => function ($q) {
+                'itemsIndexed books' => function ($q): void {
                     $q->onCondition('[[books.category_id]] = 1');
                 },
             ], false)
             ->joinWith([
-                'itemsIndexed movies' => function ($q) {
+                'itemsIndexed movies' => function ($q): void {
                     $q->onCondition('[[movies.category_id]] = 2');
                 },
             ], false)
@@ -992,12 +992,12 @@ abstract class ActiveRecordTest extends DatabaseTestCase
         // with eager loading, only for one relation as it would be overwritten otherwise.
         $query = Order::find()
             ->joinWith([
-                'itemsIndexed books' => function ($q) {
+                'itemsIndexed books' => function ($q): void {
                     $q->onCondition('[[books.category_id]] = 1');
                 },
             ], false)
             ->joinWith([
-                'itemsIndexed movies' => function ($q) {
+                'itemsIndexed movies' => function ($q): void {
                     $q->onCondition('[[movies.category_id]] = 2');
                 },
             ], true)
@@ -1010,12 +1010,12 @@ abstract class ActiveRecordTest extends DatabaseTestCase
         // with eager loading, and the other relation
         $query = Order::find()
             ->joinWith([
-                'itemsIndexed books' => function ($q) {
+                'itemsIndexed books' => function ($q): void {
                     $q->onCondition('[[books.category_id]] = 1');
                 },
             ], true)
             ->joinWith([
-                'itemsIndexed movies' => function ($q) {
+                'itemsIndexed movies' => function ($q): void {
                     $q->onCondition('[[movies.category_id]] = 2');
                 },
             ], false)
@@ -1292,7 +1292,7 @@ abstract class ActiveRecordTest extends DatabaseTestCase
     {
         // hasMany (object primary) -> hasOne inverse (array related)
         $customer = Customer::find()->with([
-            'orders2' => function (ActiveQuery $query) {
+            'orders2' => function (ActiveQuery $query): void {
                 $query->asArray();
             },
         ])->where(['id' => 1])->one();
@@ -1300,7 +1300,7 @@ abstract class ActiveRecordTest extends DatabaseTestCase
         $this->assertSame($customer, $customer->orders2[0]['customer2']);
 
         $customers = Customer::find()->with([
-            'orders2' => function (ActiveQuery $query) {
+            'orders2' => function (ActiveQuery $query): void {
                 $query->asArray();
             },
         ])->where(['id' => [1, 2, 3]])->orderBy('id')->all();
@@ -1311,7 +1311,7 @@ abstract class ActiveRecordTest extends DatabaseTestCase
         $this->assertEmpty($customers[2]->orders2);
 
         $customer = Customer::find()->with([
-            'orders2' => function (ActiveQuery $query) {
+            'orders2' => function (ActiveQuery $query): void {
                 $query->asArray()->indexBy('id');
             },
         ])->where(['id' => 2])->one();
@@ -1321,7 +1321,7 @@ abstract class ActiveRecordTest extends DatabaseTestCase
 
         // hasOne (object primary) -> hasMany inverse (array related)
         $order = Order::find()->with([
-            'customer2' => function (ActiveQuery $query) {
+            'customer2' => function (ActiveQuery $query): void {
                 $query->asArray();
             },
         ])->where(['id' => 1])->one();
@@ -1329,7 +1329,7 @@ abstract class ActiveRecordTest extends DatabaseTestCase
         $this->assertSame([$order], $order->customer2['orders2']);
 
         $orders = Order::find()->with([
-            'customer2' => function (ActiveQuery $query) {
+            'customer2' => function (ActiveQuery $query): void {
                 $query->asArray();
             },
         ])->where(['id' => [2, 3]])->orderBy('id')->all();
@@ -1338,7 +1338,7 @@ abstract class ActiveRecordTest extends DatabaseTestCase
 
         // hasOne (object primary) -> hasOne inverse (array related)
         $employee = Employee::find()->with([
-            'dossier' => function (ActiveQuery $query) {
+            'dossier' => function (ActiveQuery $query): void {
                 $query->asArray();
             },
         ])->where(['id' => 1, 'department_id' => 1])->one();
@@ -1346,7 +1346,7 @@ abstract class ActiveRecordTest extends DatabaseTestCase
         $this->assertSame($employee, $employee->dossier['employee']);
 
         $employees = Employee::find()->with([
-            'dossier' => function (ActiveQuery $query) {
+            'dossier' => function (ActiveQuery $query): void {
                 $query->asArray();
             },
         ])->where(['department_id' => 2])->orderBy('id')->all();
@@ -1366,14 +1366,14 @@ abstract class ActiveRecordTest extends DatabaseTestCase
 
         // hasOne (object primary) -> hasMany inverse (array related) with null related record
         $order = Order::find()->with([
-            'customer2' => function (ActiveQuery $query) {
+            'customer2' => function (ActiveQuery $query): void {
                 $query->asArray()->andWhere(['id' => 1]);
             },
         ])->where(['id' => 2])->one();
         $this->assertNull($order->customer2);
 
         $orders = Order::find()->with([
-            'customer2' => function (ActiveQuery $query) {
+            'customer2' => function (ActiveQuery $query): void {
                 $query->asArray()->andWhere(['id' => 1]);
             },
         ])->where(['id' => [1, 2]])->orderBy('id')->all();
@@ -1401,14 +1401,14 @@ abstract class ActiveRecordTest extends DatabaseTestCase
 
         // hasOne (object primary) -> hasOne inverse (array related) with null related record
         $employee = Employee::find()->with([
-            'dossier' => function (ActiveQuery $query) {
+            'dossier' => function (ActiveQuery $query): void {
                 $query->asArray()->andWhere(['employee_id' => 1]);
             },
         ])->where(['id' => 2, 'department_id' => 2])->one();
         $this->assertNull($employee->dossier);
 
         $employees = Employee::find()->with([
-            'dossier' => function (ActiveQuery $query) {
+            'dossier' => function (ActiveQuery $query): void {
                 $query->asArray()->andWhere(['employee_id' => 1]);
             },
         ])->where(['department_id' => 2])->orderBy('id')->all();
@@ -1418,7 +1418,7 @@ abstract class ActiveRecordTest extends DatabaseTestCase
 
         // hasMany (object primary) -> hasMany inverse (array related)
         $order = OrderWithPeerOrders::find()->with([
-            'peerOrders' => function (ActiveQuery $query) {
+            'peerOrders' => function (ActiveQuery $query): void {
                 $query->asArray();
             },
         ])->where(['id' => 2])->one();
@@ -1428,7 +1428,7 @@ abstract class ActiveRecordTest extends DatabaseTestCase
         $this->assertSame([$order], $order->peerOrders[1]['peerOrders']);
 
         $orders = OrderWithPeerOrders::find()->with([
-            'peerOrders' => function (ActiveQuery $query) {
+            'peerOrders' => function (ActiveQuery $query): void {
                 $query->asArray();
             },
         ])->where(['id' => [1, 2, 3]])->orderBy('id')->all();
@@ -1440,7 +1440,7 @@ abstract class ActiveRecordTest extends DatabaseTestCase
         $this->assertSame([$orders[1], $orders[2]], $orders[2]->peerOrders[0]['peerOrders']);
 
         $orders = OrderWithPeerOrders::find()->with([
-            'peerOrders' => function (ActiveQuery $query) {
+            'peerOrders' => function (ActiveQuery $query): void {
                 $query->asArray()->andWhere(['id' => 1]);
             },
         ])->where(['id' => [1, 2]])->orderBy('id')->all();
@@ -1574,7 +1574,7 @@ abstract class ActiveRecordTest extends DatabaseTestCase
         $this->assertCount(1, $orders[2]->orderItems);
         $orders = Order::find()
             ->with([
-                'orderItems' => function ($q) {
+                'orderItems' => function ($q): void {
                     $q->indexBy('item_id');
                 },
             ])
@@ -2335,7 +2335,7 @@ abstract class ActiveRecordTest extends DatabaseTestCase
 
         // Test eager loading relations as arrays.
         $customers = Customer::find()->asArray(true)->all();
-        Customer::loadRelationsFor($customers, ['orders.items' => function ($query) {
+        Customer::loadRelationsFor($customers, ['orders.items' => function ($query): void {
             $query->asArray(false);
         }], true);
         foreach ($customers as $customer) {
@@ -2362,11 +2362,11 @@ abstract class ActiveRecordTest extends DatabaseTestCase
 
         // Test eager loading previously loaded relation (relation value should be replaced with a new value loaded from database).
         /** @var Customer $customer */
-        $customer = Customer::find()->where(['id' => 2])->with(['orders' => function ($query) {
+        $customer = Customer::find()->where(['id' => 2])->with(['orders' => function ($query): void {
             $query->orderBy(['id' => SORT_ASC]);
         }])->one();
         $this->assertTrue($customer->orders[0]->id < $customer->orders[1]->id, 'Related models should be sorted by ID in ascending order.');
-        $customer->loadRelations(['orders' => function ($query) {
+        $customer->loadRelations(['orders' => function ($query): void {
             $query->orderBy(['id' => SORT_DESC]);
         }]);
         $this->assertTrue($customer->orders[0]->id > $customer->orders[1]->id, 'Related models should be sorted by ID in descending order.');

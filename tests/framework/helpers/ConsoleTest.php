@@ -307,7 +307,7 @@ class ConsoleTest extends TestCase
 
         // testing custom callable check ("validator" param)
         $this->sendInput('cat', '15');
-        $result = ConsoleStub::prompt('SmthNumeric', ['validator' => function ($value, &$error) {
+        $result = ConsoleStub::prompt('SmthNumeric', ['validator' => function ($value, &$error): bool {
             return is_numeric($value);
         }]);
         $this->assertEquals('SmthNumeric Invalid input.' . PHP_EOL . 'SmthNumeric ', $this->readOutput());
@@ -317,7 +317,7 @@ class ConsoleTest extends TestCase
         // testing custom callable check with custom error message
         $this->sendInput('cat', '15');
         $result = ConsoleStub::prompt('SmthNumeric', [
-            'validator' => function ($value, &$error) {
+            'validator' => function ($value, &$error): bool {
                 if (!$response = is_numeric($value)) {
                     $error = 'RealCustomError';
                 }
@@ -336,7 +336,7 @@ class ConsoleTest extends TestCase
             'required' => true,
             'default' => 'kraken',
             'pattern' => '/^\d+$/',
-            'validator' => function ($value, &$error) {
+            'validator' => function ($value, &$error): bool {
                 return $value == 15;
             },
             'error' => 'CustomError',

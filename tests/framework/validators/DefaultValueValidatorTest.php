@@ -52,7 +52,7 @@ class DefaultValueValidatorTest extends TestCase
     public function testValidateAttributeWithClosure(): void
     {
         $val = new DefaultValueValidator();
-        $val->value = function ($model, $attribute) {
+        $val->value = function ($model, $attribute): string {
             return $attribute . '_default';
         };
         $obj = new class() extends Model {
@@ -107,7 +107,7 @@ class DefaultValueValidatorTest extends TestCase
         $received = [];
 
         $val = new DefaultValueValidator([
-            'value' => function ($model, $attribute) use (&$received) {
+            'value' => function ($model, $attribute) use (&$received): string {
                 $received = [$model, $attribute];
 
                 return 'computed';

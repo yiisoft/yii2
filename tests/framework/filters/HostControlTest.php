@@ -67,14 +67,14 @@ class HostControlTest extends TestCase
                 false,
             ],
             [
-                function () {
+                function (): array {
                     return ['example.com'];
                 },
                 'example.com',
                 true,
             ],
             [
-                function () {
+                function (): array {
                     return ['example.com'];
                 },
                 'fake.com',
@@ -126,7 +126,7 @@ class HostControlTest extends TestCase
         $filter = new HostControl();
         $filter->allowedHosts = ['example.com'];
         $this->denyCallBackCalled = false;
-        $filter->denyCallback = function () {
+        $filter->denyCallback = function (): void {
             $this->denyCallBackCalled = true;
         };
 
@@ -141,7 +141,7 @@ class HostControlTest extends TestCase
         $filter = new HostControl();
         $filter->allowedHosts = ['example.com'];
         $filter->fallbackHostInfo = 'http://yiiframework.com';
-        $filter->denyCallback = function () {
+        $filter->denyCallback = function (): void {
         };
 
         $controller = new Controller('test', Yii::$app);

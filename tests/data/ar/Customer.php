@@ -104,7 +104,7 @@ class Customer extends ActiveRecord
     {
         $rel = $this->hasMany(Item::class, ['id' => 'item_id']);
 
-        return $rel->viaTable('order_item', ['order_id' => 'id'], function (ActiveQuery $q) {
+        return $rel->viaTable('order_item', ['order_id' => 'id'], function (ActiveQuery $q): void {
             $q->viaTable('order', ['customer_id' => 'id']);
         })->orderBy('id');
     }

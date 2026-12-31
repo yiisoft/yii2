@@ -113,7 +113,7 @@ EOD;
     {
         // field will be the html of the model's attribute wrapped with the return string below.
         $field = $this->attributeName;
-        $content = function ($field) {
+        $content = function ($field): string {
             return "<div class=\"custom-container\"> $field </div>";
         };
 
@@ -918,7 +918,7 @@ class TestMaskedInput extends MaskedInput
     public function run()
     {
         return 'Options: ' . implode(', ', array_map(
-            function ($v, $k) {
+            function ($v, $k): string {
                 return sprintf('%s="%s"', $k, $v);
             },
             $this->options,

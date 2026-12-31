@@ -49,7 +49,7 @@ class PjaxTest extends TestCase
         ob_start();
         $pjax = new Pjax(
             [
-                'on init' => function () use (&$initTriggered) {
+                'on init' => function () use (&$initTriggered): void {
                     $initTriggered = true;
                 }
             ]

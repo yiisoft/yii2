@@ -208,7 +208,7 @@ class ActiveRecord extends BaseActiveRecord
 
         $aliases = array_diff(array_keys($tables), $tables);
 
-        return array_map(function ($alias) {
+        return array_map(function ($alias): ?string {
             return preg_replace('/{{(\w+)}}/', '$1', $alias);
         }, array_values($aliases));
     }

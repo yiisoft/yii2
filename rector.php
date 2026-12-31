@@ -7,7 +7,11 @@ use Rector\DeadCode\Rector\ClassMethod\RemoveUselessParamTagRector;
 use Rector\DeadCode\Rector\ClassMethod\RemoveUselessReturnTagRector;
 use Rector\DeadCode\Rector\Property\RemoveUselessVarTagRector;
 use Rector\Php71\Rector\List_\ListToArrayDestructRector;
+use Rector\TypeDeclaration\Rector\ArrowFunction\AddArrowFunctionReturnTypeRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\AddParamTypeBasedOnPHPUnitDataProviderRector;
+use Rector\TypeDeclaration\Rector\Closure\AddClosureVoidReturnTypeWhereNoReturnRector;
+use Rector\TypeDeclaration\Rector\Closure\ClosureReturnTypeFromAssertInstanceOfRector;
+use Rector\TypeDeclaration\Rector\Closure\ClosureReturnTypeRector;
 use yii\di\Container;
 
 return RectorConfig::configure()
@@ -29,6 +33,10 @@ return RectorConfig::configure()
         RemoveUselessVarTagRector::class,
         ListToArrayDestructRector::class,
         AddParamTypeBasedOnPHPUnitDataProviderRector::class,
+        AddClosureVoidReturnTypeWhereNoReturnRector::class,
+        ClosureReturnTypeRector::class,
+        ClosureReturnTypeFromAssertInstanceOfRector::class,
+        AddArrowFunctionReturnTypeRector::class,
     ])
     ->withSkip([
         AddParamTypeBasedOnPHPUnitDataProviderRector::class => [
@@ -43,5 +51,9 @@ return RectorConfig::configure()
         RemoveUselessVarTagRector::class => [
             // the tag adds the "sessionDb" property for PHPStan
             __DIR__ . '/tests/framework/web/session/AbstractDbSessionTest.php',
+        ],
+        ClosureReturnTypeRector::class => [
+            // the source of the closure is compared with the exported one
+            __DIR__ . '/tests/framework/helpers/VarDumperTest.php',
         ],
     ]);

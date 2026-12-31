@@ -137,7 +137,7 @@ class Table extends Widget
      */
     public function setRows(array $rows)
     {
-        $this->rows = array_map(function ($row) {
+        $this->rows = array_map(function ($row): array {
             return array_map(function ($value) {
                 return empty($value) && !is_numeric($value)
                     ? ' '

@@ -394,7 +394,7 @@ abstract class DbManagerTestCase extends ManagerTestCase
 
     private function assertSingleQueryToAssignmentsTable($logTarget): void
     {
-        $messages = array_filter($logTarget->messages, function ($message) {
+        $messages = array_filter($logTarget->messages, function ($message): bool {
             return strpos($message[0], 'auth_assignment') !== false;
         });
         $this->assertCount(1, $messages, 'Only one query should have been performed, but there are the following logs: ' . print_r($logTarget->messages, true));

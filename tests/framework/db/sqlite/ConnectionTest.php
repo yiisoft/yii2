@@ -163,7 +163,7 @@ class ConnectionTest extends \yiiunit\framework\db\ConnectionTest
         $db = $this->prepareMasterSlave(1, 1);
         $this->assertTrue($db->enableSlaves);
         try {
-            $db->useMaster(function (Connection $db) {
+            $db->useMaster(function (Connection $db): void {
                 throw new Exception('fail');
             });
             $this->fail('Exception was caught somewhere');

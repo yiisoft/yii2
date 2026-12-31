@@ -68,7 +68,7 @@ class ArrayHelperTest extends TestCase
             get_class($object) => [
                 'id', 'secret',
                 '_content' => 'content',
-                'length' => function ($post) {
+                'length' => function ($post): int {
                     return strlen($post->content);
                 },
             ],
@@ -746,10 +746,10 @@ class ArrayHelperTest extends TestCase
 
         $result = ArrayHelper::map(
             $array,
-            static function (array $group) {
+            static function (array $group): string {
                 return $group['id'] . $group['name'];
             },
-            static function (array $group) {
+            static function (array $group): string {
                 return $group['name'] . $group['class'];
             }
         );
@@ -762,13 +762,13 @@ class ArrayHelperTest extends TestCase
 
         $result = ArrayHelper::map(
             $array,
-            static function (array $group) {
+            static function (array $group): string {
                 return $group['id'] . $group['name'];
             },
-            static function (array $group) {
+            static function (array $group): string {
                 return $group['name'] . $group['class'];
             },
-            static function (array $group) {
+            static function (array $group): string {
                 return $group['class'] . '-' . $group['class'];
             }
         );
@@ -883,7 +883,7 @@ class ArrayHelperTest extends TestCase
             ['admin.firstname', 'Qiang', 'test'],
             ['admin.lastname', 'Xue'],
             [
-                function ($array, $defaultValue) {
+                function ($array, $defaultValue): string {
                     return $array['date'] . $defaultValue;
                 },
                 '31-12-2113test',

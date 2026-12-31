@@ -59,7 +59,7 @@ class CacheControllerTest extends TestCase
         $this->mockApplication([
             'components' => [
                 'firstCache' => 'yii\caching\ArrayCache',
-                'secondCache' => function () {
+                'secondCache' => function (): ArrayCache {
                     return new ArrayCache();
                 },
                 'thirdCache' => 'yii\caching\CacheInterface',

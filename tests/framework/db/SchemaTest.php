@@ -67,7 +67,7 @@ abstract class SchemaTest extends DatabaseTestCase
 
         $tables = $schema->getTableNames();
         if ($this->driverName === 'sqlsrv') {
-            $tables = array_map(static function ($item) {
+            $tables = array_map(static function ($item): string {
                 return trim($item, '[]');
             }, $tables);
         }

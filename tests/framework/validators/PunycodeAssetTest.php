@@ -77,7 +77,7 @@ class PunycodeAssetTest extends TestCase
         /** @var ArrayObject<int, string> $copies */
         $copies = new ArrayObject();
         if (isset($options['only']) || isset($options['except'])) {
-            $config['afterCopy'] = static function ($from) use ($copies) {
+            $config['afterCopy'] = static function ($from) use ($copies): void {
                 $copies->append(basename($from));
             };
         }
@@ -149,7 +149,7 @@ class PunycodeAssetTest extends TestCase
 
     public function testExistingRawPublicationWithCustomHash(): void
     {
-        $this->manager->hashCallback = static function () {
+        $this->manager->hashCallback = static function (): string {
             return 'v2/punycode';
         };
         [$path] = $this->manager->publish($this->source);

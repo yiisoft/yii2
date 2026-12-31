@@ -53,7 +53,7 @@ abstract class Mutex extends Component
     {
         if ($this->autoRelease) {
             $locks = &$this->_locks;
-            register_shutdown_function(function () use (&$locks) {
+            register_shutdown_function(function () use (&$locks): void {
                 foreach ($locks as $lock) {
                     $this->release($lock);
                 }

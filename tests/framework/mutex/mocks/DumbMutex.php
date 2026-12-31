@@ -26,7 +26,7 @@ class DumbMutex extends Mutex
      */
     protected function acquireLock($name, $timeout = 0)
     {
-        return $this->retryAcquire($timeout, function () {
+        return $this->retryAcquire($timeout, function (): bool {
             $this->attemptsTime[] = \microtime(true);
             if (!static::$locked) {
                 static::$locked = true;

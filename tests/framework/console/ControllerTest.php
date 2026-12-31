@@ -137,7 +137,7 @@ class ControllerTest extends TestCase
 
         $injectionAction = new InlineAction('injection', $this->controller, 'actionInjection');
         $params = ['between' => 'test', 'after' => 'another', 'before' => 'test'];
-        Yii::$container->set(DummyService::class, function () {
+        Yii::$container->set(DummyService::class, function (): void {
             throw new RuntimeException('uh oh');
         });
 

@@ -461,7 +461,7 @@ class AssetManagerTest extends TestCase
     {
         $called = false;
         $am = $this->createManager([
-            'afterCopy' => function ($from, $to) use (&$called) {
+            'afterCopy' => function ($from, $to) use (&$called): void {
                 $called = true;
             },
         ]);
@@ -476,13 +476,13 @@ class AssetManagerTest extends TestCase
         $classCalled = false;
         $optionsCalled = false;
         $am = $this->createManager([
-            'afterCopy' => function ($from, $to) use (&$classCalled) {
+            'afterCopy' => function ($from, $to) use (&$classCalled): void {
                 $classCalled = true;
             },
         ]);
 
         $am->publish(Yii::getAlias('@testSourcePath'), [
-            'afterCopy' => function ($from, $to) use (&$optionsCalled) {
+            'afterCopy' => function ($from, $to) use (&$optionsCalled): void {
                 $optionsCalled = true;
             },
         ]);
@@ -495,7 +495,7 @@ class AssetManagerTest extends TestCase
     {
         $copyCount = 0;
         $am = $this->createManager([
-            'beforeCopy' => function ($from, $to) use (&$copyCount) {
+            'beforeCopy' => function ($from, $to) use (&$copyCount): bool {
                 $copyCount++;
                 return strncmp(basename($from), '.', 1) !== 0;
             },
@@ -516,7 +516,7 @@ class AssetManagerTest extends TestCase
         $copyCount = 0;
         $am = $this->createManager([
             'forceCopy' => true,
-            'beforeCopy' => function ($from, $to) use (&$copyCount) {
+            'beforeCopy' => function ($from, $to) use (&$copyCount): bool {
                 $copyCount++;
                 return strncmp(basename($from), '.', 1) !== 0;
             },
@@ -537,7 +537,7 @@ class AssetManagerTest extends TestCase
         $copyCount = 0;
         $am = $this->createManager([
             'forceCopy' => true,
-            'beforeCopy' => function ($from, $to) use (&$copyCount) {
+            'beforeCopy' => function ($from, $to) use (&$copyCount): bool {
                 $copyCount++;
                 return strncmp(basename($from), '.', 1) !== 0;
             },
@@ -667,7 +667,7 @@ class AssetManagerTest extends TestCase
     public function testHashWithCustomCallback(): void
     {
         $am = $this->createManager([
-            'hashCallback' => function ($path) {
+            'hashCallback' => function ($path): string {
                 return 'custom-hash';
             },
         ]);

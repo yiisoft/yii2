@@ -123,7 +123,7 @@ class BlameableBehaviorTest extends TestCase
     {
         $model = new ActiveRecordBlameable();
         $model->name = __METHOD__;
-        $model->getBlameable()->value = function ($event) {
+        $model->getBlameable()->value = function ($event): int {
             return strlen($event->sender->name); // $model->name;
         };
         $model->beforeSave(true);

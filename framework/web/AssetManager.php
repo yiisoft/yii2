@@ -628,7 +628,7 @@ class AssetManager extends Component
         } elseif ($linkEachFile || $files !== null) {
             // a symlink in place of the target was created without the options and exposes the whole directory
             if ($forceCopy || !is_dir($dstDir) || is_link($dstDir)) {
-                $this->buildPublishedDirectory($src, $dstDir, $forceCopy, function ($tmpDir) use ($src, $options, $files, $linkEachFile) {
+                $this->buildPublishedDirectory($src, $dstDir, $forceCopy, function ($tmpDir) use ($src, $options, $files, $linkEachFile): void {
                     if ($linkEachFile) {
                         $this->linkDirectoryFiles($src, $tmpDir, $options);
                     } else {
@@ -680,7 +680,7 @@ class AssetManager extends Component
             if ($this->beforeCopy !== null) {
                 $opts['beforeCopy'] = $this->beforeCopy;
             } else {
-                $opts['beforeCopy'] = function ($from, $to) {
+                $opts['beforeCopy'] = function ($from, $to): bool {
                     return strncmp(basename($from), '.', 1) !== 0;
                 };
             }
@@ -726,7 +726,7 @@ class AssetManager extends Component
         $beforeCopy = $opts['beforeCopy'];
         $afterCopy = isset($opts['afterCopy']) ? $opts['afterCopy'] : null;
         $dirMode = $this->dirMode;
-        $opts['beforeCopy'] = function ($from, $to) use ($beforeCopy, $afterCopy, $dirMode) {
+        $opts['beforeCopy'] = function ($from, $to) use ($beforeCopy, $afterCopy, $dirMode): bool {
             if (!call_user_func($beforeCopy, $from, $to)) {
                 return false;
             }
@@ -786,7 +786,7 @@ class AssetManager extends Component
     {
         $prefix = FileHelper::normalizePath($src) . DIRECTORY_SEPARATOR;
 
-        return function ($path) use ($prefix, $files) {
+        return function ($path) use ($prefix, $files): bool {
             $path = substr(FileHelper::normalizePath($path), strlen($prefix)) . DIRECTORY_SEPARATOR;
             foreach ($files as $file) {
                 $file .= DIRECTORY_SEPARATOR;

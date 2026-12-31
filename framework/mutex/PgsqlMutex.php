@@ -78,7 +78,7 @@ class PgsqlMutex extends DbMutex
         [$key1, $key2] = $this->getKeysFromName($name);
 
         return $this->retryAcquire($timeout, function () use ($key1, $key2) {
-            return $this->db->useMaster(function ($db) use ($key1, $key2) {
+            return $this->db->useMaster(function ($db) use ($key1, $key2): bool {
                 /** @var \yii\db\Connection $db */
                 return (bool) $db->createCommand(
                     'SELECT pg_try_advisory_lock(:key1, :key2)',
@@ -97,7 +97,7 @@ class PgsqlMutex extends DbMutex
     protected function releaseLock($name)
     {
         [$key1, $key2] = $this->getKeysFromName($name);
-        return $this->db->useMaster(function ($db) use ($key1, $key2) {
+        return $this->db->useMaster(function ($db) use ($key1, $key2): bool {
             /** @var \yii\db\Connection $db */
             return (bool) $db->createCommand(
                 'SELECT pg_advisory_unlock(:key1, :key2)',

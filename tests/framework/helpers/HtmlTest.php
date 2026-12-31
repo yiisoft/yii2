@@ -1007,7 +1007,7 @@ EOD;
 1<label>text2 <input type="checkbox" name="test[]" value="value2" checked></label></div>
 EOD;
         $this->assertEqualsWithoutLE($expected, Html::checkboxList('test', ['value2'], $this->getDataItems(), [
-            'item' => function ($index, $label, $name, $checked, $value) {
+            'item' => function ($index, $label, $name, $checked, $value): string {
                 return $index . Html::label($label . ' ' . Html::checkbox($name, $checked, ['value' => $value]));
             },
         ]));
@@ -1017,7 +1017,7 @@ EOD;
 1<label>text2 <input type="checkbox" name="test[]" value="value2" checked></label>
 EOD;
         $this->assertEqualsWithoutLE($expected, Html::checkboxList('test', ['value2'], $this->getDataItems(), [
-            'item' => function ($index, $label, $name, $checked, $value) {
+            'item' => function ($index, $label, $name, $checked, $value): string {
                 return $index . Html::label($label . ' ' . Html::checkbox($name, $checked, ['value' => $value]));
             },
             'tag' => false,
@@ -1025,7 +1025,7 @@ EOD;
 
 
         $this->assertEqualsWithoutLE($expected, Html::checkboxList('test', new ArrayObject(['value2']), $this->getDataItems(), [
-            'item' => function ($index, $label, $name, $checked, $value) {
+            'item' => function ($index, $label, $name, $checked, $value): string {
                 return $index . Html::label($label . ' ' . Html::checkbox($name, $checked, ['value' => $value]));
             },
             'tag' => false,
@@ -1164,7 +1164,7 @@ EOD;
 1<label>text2 <input type="radio" name="test" value="value2" checked></label></div>
 EOD;
         $this->assertEqualsWithoutLE($expected, Html::radioList('test', ['value2'], $this->getDataItems(), [
-            'item' => function ($index, $label, $name, $checked, $value) {
+            'item' => function ($index, $label, $name, $checked, $value): string {
                 return $index . Html::label($label . ' ' . Html::radio($name, $checked, ['value' => $value]));
             },
         ]));
@@ -1174,14 +1174,14 @@ EOD;
 1<label>text2 <input type="radio" name="test" value="value2" checked></label>
 EOD;
         $this->assertEqualsWithoutLE($expected, Html::radioList('test', ['value2'], $this->getDataItems(), [
-            'item' => function ($index, $label, $name, $checked, $value) {
+            'item' => function ($index, $label, $name, $checked, $value): string {
                 return $index . Html::label($label . ' ' . Html::radio($name, $checked, ['value' => $value]));
             },
             'tag' => false,
         ]));
 
         $this->assertEqualsWithoutLE($expected, Html::radioList('test', new ArrayObject(['value2']), $this->getDataItems(), [
-            'item' => function ($index, $label, $name, $checked, $value) {
+            'item' => function ($index, $label, $name, $checked, $value): string {
                 return $index . Html::label($label . ' ' . Html::radio($name, $checked, ['value' => $value]));
             },
             'tag' => false,
@@ -1252,7 +1252,7 @@ EOD;
 EOD;
         $this->assertEqualsWithoutLE($expected, Html::ul($data, [
             'class' => 'test',
-            'item' => function ($item, $index) {
+            'item' => function ($item, $index): string {
                 return "<li class=\"item-$index\">$item</li>";
             },
         ]));
@@ -1286,7 +1286,7 @@ EOD;
 EOD;
         $this->assertEqualsWithoutLE($expected, Html::ol($data, [
             'class' => 'test',
-            'item' => function ($item, $index) {
+            'item' => function ($item, $index): string {
                 return "<li class=\"item-$index\">$item</li>";
             },
         ]));
@@ -1994,7 +1994,7 @@ EOD;
                 'not_an_integer',
                 [],
                 '<div><p>Please fix the following errors:</p><ul><li>Error message. Here are some chars: &lt; &gt;</li></ul></div>',
-                function (DynamicModel $model) {
+                function (DynamicModel $model): void {
                     $model->addError('name', 'Error message. Here are some chars: < >');
                 },
             ],
@@ -2002,7 +2002,7 @@ EOD;
                 'not_an_integer',
                 ['encode' => false],
                 '<div><p>Please fix the following errors:</p><ul><li>Error message. Here are some chars: < ></li></ul></div>',
-                function (DynamicModel $model) {
+                function (DynamicModel $model): void {
                     $model->addError('name', 'Error message. Here are some chars: < >');
                 },
             ],
@@ -2010,7 +2010,7 @@ EOD;
                 str_repeat('long_string', 60),
                 [],
                 '<div><p>Please fix the following errors:</p><ul><li>Error message. Here are some chars: &lt; &gt;</li></ul></div>',
-                function (DynamicModel $model) {
+                function (DynamicModel $model): void {
                     $model->addError('name', 'Error message. Here are some chars: < >');
                 },
             ],
@@ -2019,7 +2019,7 @@ EOD;
                 ['showAllErrors' => true],
                 '<div><p>Please fix the following errors:</p><ul><li>Error message. Here are some chars: &lt; &gt;</li>
 <li>Error message. Here are even more chars: &quot;&quot;</li></ul></div>',
-                function (DynamicModel $model) {
+                function (DynamicModel $model): void {
                     $model->addError('name', 'Error message. Here are some chars: < >');
                     $model->addError('name', 'Error message. Here are even more chars: ""');
                 },
@@ -2066,7 +2066,7 @@ EOD;
         );
         $this->assertEquals(
             '<div>Error in yiiunit\framework\helpers\stubs\HtmlTestModel - name</div>',
-            Html::error($model, 'name', ['errorSource' => function ($model, $attribute) {
+            Html::error($model, 'name', ['errorSource' => function ($model, $attribute): string {
                 return 'Error in ' . get_class($model) . ' - ' . $attribute;
             }]),
             'Custom error message generated by closure'

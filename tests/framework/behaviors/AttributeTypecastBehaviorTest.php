@@ -221,7 +221,7 @@ class AttributeTypecastBehaviorTest extends TestCase
 
         $beforeInsertHappened = false;
         $model->callback = 'insert';
-        $model->on(ActiveRecordAttributeTypecast::EVENT_BEFORE_INSERT, function (Event $event) use (&$beforeInsertHappened) {
+        $model->on(ActiveRecordAttributeTypecast::EVENT_BEFORE_INSERT, function (Event $event) use (&$beforeInsertHappened): void {
             $beforeInsertHappened = true;
         });
         $model->save(false);
@@ -231,7 +231,7 @@ class AttributeTypecastBehaviorTest extends TestCase
 
         $beforeUpdateHappened = false;
         $model->callback = 'update';
-        $model->on(ActiveRecordAttributeTypecast::EVENT_BEFORE_UPDATE, function (Event $event) use (&$beforeUpdateHappened) {
+        $model->on(ActiveRecordAttributeTypecast::EVENT_BEFORE_UPDATE, function (Event $event) use (&$beforeUpdateHappened): void {
             $beforeUpdateHappened = true;
         });
         $model->save(false);
@@ -254,11 +254,11 @@ class AttributeTypecastBehaviorTest extends TestCase
         $model->callback = 'insert';
 
         $beforeInsertHappened = false;
-        $model->on(ActiveRecordAttributeTypecast::EVENT_BEFORE_INSERT, function (Event $event) use (&$beforeInsertHappened) {
+        $model->on(ActiveRecordAttributeTypecast::EVENT_BEFORE_INSERT, function (Event $event) use (&$beforeInsertHappened): void {
             $beforeInsertHappened = true;
         });
         $afterInsertHappened = false;
-        $model->on(ActiveRecordAttributeTypecast::EVENT_AFTER_INSERT, function (Event $event) use (&$afterInsertHappened) {
+        $model->on(ActiveRecordAttributeTypecast::EVENT_AFTER_INSERT, function (Event $event) use (&$afterInsertHappened): void {
             $afterInsertHappened = true;
         });
         $model->save(false);
@@ -270,11 +270,11 @@ class AttributeTypecastBehaviorTest extends TestCase
 
         $model->callback = 'update';
         $beforeUpdateHappened = false;
-        $model->on(ActiveRecordAttributeTypecast::EVENT_BEFORE_UPDATE, function (Event $event) use (&$beforeUpdateHappened) {
+        $model->on(ActiveRecordAttributeTypecast::EVENT_BEFORE_UPDATE, function (Event $event) use (&$beforeUpdateHappened): void {
             $beforeUpdateHappened = true;
         });
         $afterUpdateHappened = false;
-        $model->on(ActiveRecordAttributeTypecast::EVENT_AFTER_UPDATE, function (Event $event) use (&$afterUpdateHappened) {
+        $model->on(ActiveRecordAttributeTypecast::EVENT_AFTER_UPDATE, function (Event $event) use (&$afterUpdateHappened): void {
             $afterUpdateHappened = true;
         });
         $model->save(false);
@@ -317,7 +317,7 @@ class AttributeTypecastBehaviorTest extends TestCase
      */
     public function testAutoDetectAttributeTypesSkipsConditionalRules(): void
     {
-        $condition = function () {
+        $condition = function (): bool {
             return true;
         };
 
@@ -397,7 +397,7 @@ class ActiveRecordAttributeTypecast extends ActiveRecord
                     'amount' => AttributeTypecastBehavior::TYPE_INTEGER,
                     'price' => AttributeTypecastBehavior::TYPE_FLOAT,
                     'isActive' => AttributeTypecastBehavior::TYPE_BOOLEAN,
-                    'callback' => function ($value) {
+                    'callback' => function ($value): string {
                         return 'callback: ' . $value;
                     },
                 ],

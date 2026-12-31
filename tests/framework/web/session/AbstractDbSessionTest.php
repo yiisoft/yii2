@@ -164,7 +164,7 @@ abstract class AbstractDbSessionTest extends TestCase
     {
         $session = new DbSession();
 
-        $session->writeCallback = function ($session) {
+        $session->writeCallback = function ($session): array {
             return ['data' => 'changed by callback data'];
         };
 
@@ -188,7 +188,7 @@ abstract class AbstractDbSessionTest extends TestCase
         $migration->compact = true;
         $migration->addColumn($session->sessionTable, 'user_id', $migration->integer());
 
-        $session->writeCallback = function ($session) {
+        $session->writeCallback = function ($session): array {
             return ['user_id' => $session['user_id']];
         };
 
@@ -242,7 +242,7 @@ abstract class AbstractDbSessionTest extends TestCase
         $migrate->run($action, $params);
         ob_get_clean();
 
-        return array_map(function ($version) {
+        return array_map(function ($version): string {
             return substr($version, 15);
         }, (new Query())->select(['version'])->from('migration')->column());
     }

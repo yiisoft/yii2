@@ -50,7 +50,7 @@ class RadiobuttonColumnTest extends TestCase
             'value' => 123,
         ];
         $column = new RadioButtonColumn([
-            'radioOptions' => function ($model) {
+            'radioOptions' => function ($model): array {
                 return [
                     'value' => $model['value'],
                 ];
@@ -108,7 +108,7 @@ class RadiobuttonColumnTest extends TestCase
             'columns' => [
                 [
                     'class' => RadioButtonColumn::class,
-                    'radioOptions' => function ($model) {
+                    'radioOptions' => function ($model): array {
                         return [
                             'value' => $model['value'],
                             'checked' => $model['value'] == 2,

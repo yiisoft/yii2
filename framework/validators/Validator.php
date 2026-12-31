@@ -509,7 +509,7 @@ class Validator extends Component
      */
     public function getAttributeNames()
     {
-        return array_map(function ($attribute) {
+        return array_map(function ($attribute): string {
             return ltrim($attribute, '!');
         }, $this->attributes);
     }

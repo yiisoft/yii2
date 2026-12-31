@@ -245,7 +245,7 @@ class AccessRuleTest extends TestCase
                 'update',
                 true,
                 'user2',
-                function () {
+                function (): array {
                     return ['authorID' => 'user2'];
                 },
                 true,
@@ -254,7 +254,7 @@ class AccessRuleTest extends TestCase
                 'update',
                 true,
                 'user2',
-                function () {
+                function (): array {
                     return ['authorID' => 'user1'];
                 },
                 null,
@@ -264,7 +264,7 @@ class AccessRuleTest extends TestCase
                 'update',
                 true,
                 'user1',
-                function () {
+                function (): array {
                     return ['authorID' => 'user1'];
                 },
                 true,
@@ -273,7 +273,7 @@ class AccessRuleTest extends TestCase
                 'update',
                 true,
                 'user1',
-                function () {
+                function (): array {
                     return ['authorID' => 'user2'];
                 },
                 true,
@@ -283,7 +283,7 @@ class AccessRuleTest extends TestCase
                 'update',
                 true,
                 'unknown',
-                function () {
+                function (): array {
                     return ['authorID' => 'user1'];
                 },
                 null,
@@ -292,7 +292,7 @@ class AccessRuleTest extends TestCase
                 'update',
                 true,
                 'unknown',
-                function () {
+                function (): array {
                     return ['authorID' => 'user2'];
                 },
                 null,
@@ -358,7 +358,7 @@ class AccessRuleTest extends TestCase
 
         $rule = new AccessRule();
         $rule->allow = true;
-        $rule->roleParams = function () {
+        $rule->roleParams = function (): void {
             $this->fail('Should not be executed');
         };
 

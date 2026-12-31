@@ -254,7 +254,7 @@ namespace yiiunit\framework\log {
 
             $dispatcher = new Dispatcher(['targets' => ['fakeTarget1' => $target1, 'fakeTarget2' => $target2]]);
 
-            static::$functions['microtime'] = function ($arguments) {
+            static::$functions['microtime'] = function ($arguments): string {
                 $this->assertEquals([true], $arguments);
                 return 'time data';
             };
@@ -298,7 +298,7 @@ namespace yiiunit\framework\log {
         public function testTargetThrow(): void
         {
             $targetFirst = new TargetMock([
-                'collectOverride' => function () {
+                'collectOverride' => function (): void {
                     $this->targetThrowFirstCount++;
                     require_once __DIR__ . DIRECTORY_SEPARATOR . 'mocks' . DIRECTORY_SEPARATOR . 'typed_error.php';
                     // @phpstan-ignore argument.type (We intentionally pass an invalid value here to trigger a `TypeError`)
@@ -306,7 +306,7 @@ namespace yiiunit\framework\log {
                 }
             ]);
             $targetSecond = new TargetMock([
-                'collectOverride' => function ($message, $final) {
+                'collectOverride' => function ($message, $final): void {
                     $this->targetThrowSecondOutputs[] = array_pop($message);
                 }
             ]);

@@ -83,7 +83,7 @@ class ContainerTest extends TestCase
 
         // wiring by closure
         $container = new Container();
-        $container->set('foo', function () {
+        $container->set('foo', function (): Foo {
             $qux = new Qux();
             $bar = new Bar($qux);
             return new Foo($bar);
@@ -165,7 +165,7 @@ class ContainerTest extends TestCase
         ]);
 
         // use component of application
-        $callback = function ($param, QuxInterface $qux, Bar $bar) {
+        $callback = function ($param, QuxInterface $qux, Bar $bar): array {
             /** @var Qux $qux */
             return [$param, get_class($qux), $qux->a, $bar->qux->a];
         };
@@ -173,7 +173,7 @@ class ContainerTest extends TestCase
         $this->assertEquals(['D426', Qux::class, 'belongApp', 'independent'], $result);
 
         // another component of application
-        $callback = function ($param, QuxInterface $qux2, $other = 'default') {
+        $callback = function ($param, QuxInterface $qux2, $other = 'default'): array {
             /** @var Qux $qux2 */
             return [$param, get_class($qux2), $qux2->a, $other];
         };
@@ -181,7 +181,7 @@ class ContainerTest extends TestCase
         $this->assertEquals(['M2792684', Qux::class, 'belongAppQux2', 'default'], $result);
 
         // component not belong application
-        $callback = function ($param, QuxInterface $notBelongApp, $other) {
+        $callback = function ($param, QuxInterface $notBelongApp, $other): array {
             /** @var Qux $notBelongApp */
             return [$param, get_class($notBelongApp), $notBelongApp->a, $other];
         };
@@ -189,7 +189,7 @@ class ContainerTest extends TestCase
         $this->assertEquals(['MDM', Qux::class, 'independent', 'not_default'], $result);
 
 
-        $myFunc = function ($a, NumberValidator $b, $c = 'default') {
+        $myFunc = function ($a, NumberValidator $b, $c = 'default'): array {
             return [$a, \get_class($b), $c];
         };
         $result = Yii::$container->invoke($myFunc, ['a']);
@@ -206,7 +206,7 @@ class ContainerTest extends TestCase
         $this->assertFalse(Yii::$container->invoke(['yii\helpers\ArrayHelper', 'isAssociative'], [$array]));
 
 
-        $myFunc = function (Request $request, Response $response) {
+        $myFunc = function (Request $request, Response $response): array {
             return [$request, $response];
         };
         [$request, $response] = Yii::$container->invoke($myFunc);
@@ -228,7 +228,7 @@ class ContainerTest extends TestCase
                 ],
             ],
         ]);
-        $closure = function ($a, $b, $x = 5) {
+        $closure = function ($a, $b, $x = 5): bool {
             return $a > $b;
         };
         $this->assertFalse(Yii::$container->invoke($closure, ['b' => 5, 'a' => 1]));
@@ -249,7 +249,7 @@ class ContainerTest extends TestCase
                 ],
             ],
         ]);
-        $closure = function ($a, $b) {
+        $closure = function ($a, $b): bool {
             return $a > $b;
         };
         $this->assertEquals([1, 5], Yii::$container->resolveCallableDependencies($closure, ['b' => 5, 'a' => 1]));
@@ -261,7 +261,7 @@ class ContainerTest extends TestCase
     {
         $container = new Container();
         // Test optional unresolvable dependency.
-        $closure = function (?QuxInterface $test = null) {
+        $closure = function (?QuxInterface $test = null): ?QuxInterface {
             return $test;
         };
         $this->assertNull($container->invoke($closure));
@@ -277,7 +277,7 @@ class ContainerTest extends TestCase
                 ['class' => 'yiiunit\data\base\TraversableObject'],
                 [['item1', 'item2']],
             ],
-            'qux.using.closure' => function () {
+            'qux.using.closure' => function (): Qux {
                 return new Qux();
             },
             'rollbar',
@@ -469,7 +469,7 @@ class ContainerTest extends TestCase
                 ['class' => 'yiiunit\data\base\TraversableObject'],
                 [['item1', 'item2']],
             ],
-            'qux.using.closure' => function () {
+            'qux.using.closure' => function (): Qux {
                 return new Qux();
             },
         ]);

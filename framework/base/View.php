@@ -341,7 +341,7 @@ class View extends Component implements DynamicContentAwareInterface
     public function renderPhpFile($_file_, $_params_ = [])
     {
         $_obInitialLevel_ = ob_get_level();
-        $_renderer_ = function () {
+        $_renderer_ = function (): void {
             extract(func_get_arg(1), EXTR_OVERWRITE);
             require func_get_arg(0);
         };

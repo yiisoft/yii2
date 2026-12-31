@@ -203,7 +203,7 @@ class ValidatorTest extends TestCase
     public function testIsEmptyWithCustomCallable(): void
     {
         $val = new TestValidator();
-        $val->isEmpty = function ($value) {
+        $val->isEmpty = function ($value): bool {
             return $value === 'EMPTY';
         };
         $this->assertTrue($val->isEmpty('EMPTY'));
@@ -404,7 +404,7 @@ class ValidatorTest extends TestCase
         $boundModel = null;
 
         $validator = new InlineValidator([
-            'method' => function ($attribute, $params, $validator, $current) use (&$boundModel) {
+            'method' => function ($attribute, $params, $validator, $current) use (&$boundModel): void {
                 $boundModel = $this;
             },
         ]);
@@ -426,7 +426,7 @@ class ValidatorTest extends TestCase
         $boundModel = null;
 
         $validator = new InlineValidator([
-            'clientValidate' => function ($attribute, $params, $validator, $current, $view) use (&$boundModel) {
+            'clientValidate' => function ($attribute, $params, $validator, $current, $view) use (&$boundModel): string {
                 $boundModel = $this;
 
                 return 'js';

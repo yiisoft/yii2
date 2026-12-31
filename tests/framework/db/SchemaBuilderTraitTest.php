@@ -20,7 +20,7 @@ class SchemaBuilderTraitTest extends TestCase
     {
         $schema = $this->createMock(Schema::class);
         $schema->method('createColumnSchemaBuilder')
-            ->willReturnCallback(function ($type, $length = null) {
+            ->willReturnCallback(function ($type, $length = null): ColumnSchemaBuilder {
                 $builder = new ColumnSchemaBuilder($type, $length);
                 return $builder;
             });

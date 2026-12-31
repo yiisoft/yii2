@@ -244,14 +244,14 @@ abstract class ExistValidatorTest extends DatabaseTestCase
 
     public function testTargetRelationWithFilter(): void
     {
-        $val = new ExistValidator(['targetRelation' => 'references', 'filter' => function ($query) {
+        $val = new ExistValidator(['targetRelation' => 'references', 'filter' => function ($query): void {
             $query->andWhere(['a_field' => 'ref_to_2']);
         }]);
         $m = ValidatorTestMainModel::findOne(2);
         $val->validateAttribute($m, 'id');
         $this->assertFalse($m->hasErrors('id'));
 
-        $val = new ExistValidator(['targetRelation' => 'references', 'filter' => function ($query) {
+        $val = new ExistValidator(['targetRelation' => 'references', 'filter' => function ($query): void {
             $query->andWhere(['a_field' => 'ref_to_3']);
         }]);
         $m = ValidatorTestMainModel::findOne(2);
@@ -299,7 +299,7 @@ abstract class ExistValidatorTest extends DatabaseTestCase
         $val = new ExistValidator([
             'targetClass' => ValidatorTestRefModel::class,
             'targetAttribute' => ['id' => 'ref'],
-            'filter' => function ($query) {
+            'filter' => function ($query): void {
                 $query->andWhere(['a_field' => 'ref_to_2']);
             },
         ]);
@@ -321,7 +321,7 @@ abstract class ExistValidatorTest extends DatabaseTestCase
         $val = new ExistValidator([
             'targetClass' => ValidatorTestRefModel::class,
             'targetAttribute' => ['id' => 'ref'],
-            'filter' => function ($query) {
+            'filter' => function ($query): void {
                 $query->andWhere(['a_field' => 'ref_to_3']);
             },
         ]);
@@ -390,7 +390,7 @@ abstract class ExistValidatorTest extends DatabaseTestCase
         ActiveRecord::$db = $connection;
 
         $model = null;
-        $connection->useMaster(function () use (&$model) {
+        $connection->useMaster(function () use (&$model): void {
             $model = ValidatorTestMainModel::findOne(2);
         });
 
@@ -418,7 +418,7 @@ abstract class ExistValidatorTest extends DatabaseTestCase
 
         $model = null;
 
-        $connection->useMaster(function () use (&$model) {
+        $connection->useMaster(function () use (&$model): void {
             $model = ValidatorTestMainModel::findOne(2);
         });
 

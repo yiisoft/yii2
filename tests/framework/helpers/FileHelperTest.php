@@ -218,7 +218,7 @@ class FileHelperTest extends TestCase
 
         $this->assertFileExists($dstDirName, 'Destination directory does not exist!');
 
-        $checker = function ($structure, $dstDirName) use (&$checker) {
+        $checker = function ($structure, $dstDirName) use (&$checker): void {
             foreach ($structure as $name => $content) {
                 if (is_array($content)) {
                     $checker($content, $dstDirName . DIRECTORY_SEPARATOR . $name);
@@ -533,7 +533,7 @@ class FileHelperTest extends TestCase
         $dirName = $basePath . DIRECTORY_SEPARATOR . $dirName;
 
         $options = [
-            'filter' => function ($path) use ($passedFileName) {
+            'filter' => function ($path) use ($passedFileName): bool {
                 return $passedFileName == basename($path);
             },
         ];
@@ -642,7 +642,7 @@ class FileHelperTest extends TestCase
     {
         $basePath = $this->testFilePath . DIRECTORY_SEPARATOR;
         $dirs = ['', 'one', 'one' . DIRECTORY_SEPARATOR . 'two', 'three'];
-        $files = array_fill_keys(array_map(function ($n) {
+        $files = array_fill_keys(array_map(function ($n): string {
             return "a.$n";
         }, range(1, 8)), 'file contents');
 
@@ -671,7 +671,7 @@ class FileHelperTest extends TestCase
         // range
         $foundFiles = FileHelper::findFiles($basePath, ['except' => ['a.[2-8]']]);
         sort($foundFiles);
-        $expect = array_values(array_filter($flat, function ($p) {
+        $expect = array_values(array_filter($flat, function ($p): bool {
             return substr($p, -3) === 'a.1';
         }));
         $this->assertEquals($expect, $foundFiles);
@@ -679,7 +679,7 @@ class FileHelperTest extends TestCase
         // suffix
         $foundFiles = FileHelper::findFiles($basePath, ['except' => ['*.1']]);
         sort($foundFiles);
-        $expect = array_values(array_filter($flat, function ($p) {
+        $expect = array_values(array_filter($flat, function ($p): bool {
             return substr($p, -3) !== 'a.1';
         }));
         $this->assertEquals($expect, $foundFiles);
@@ -687,7 +687,7 @@ class FileHelperTest extends TestCase
         // dir
         $foundFiles = FileHelper::findFiles($basePath, ['except' => ['/one']]);
         sort($foundFiles);
-        $expect = array_values(array_filter($flat, function ($p) {
+        $expect = array_values(array_filter($flat, function ($p): bool {
             return strpos($p, DIRECTORY_SEPARATOR . 'one') === false;
         }));
         $this->assertEquals($expect, $foundFiles);
@@ -695,7 +695,7 @@ class FileHelperTest extends TestCase
         // dir contents
         $foundFiles = FileHelper::findFiles($basePath, ['except' => ['?*/a.1']]);
         sort($foundFiles);
-        $expect = array_values(array_filter($flat, function ($p) {
+        $expect = array_values(array_filter($flat, function ($p): bool {
             return substr($p, -11, 10) === 'one' . DIRECTORY_SEPARATOR . 'two' . DIRECTORY_SEPARATOR . 'a.' || (
                 substr($p, -8) !== DIRECTORY_SEPARATOR . 'one' . DIRECTORY_SEPARATOR . 'a.1' &&
                 substr($p, -10) !== DIRECTORY_SEPARATOR . 'three' . DIRECTORY_SEPARATOR . 'a.1'
@@ -706,7 +706,7 @@ class FileHelperTest extends TestCase
         // negative pattern
         $foundFiles = FileHelper::findFiles($basePath, ['except' => ['/one/*', '!/one/two']]);
         sort($foundFiles);
-        $expect = array_values(array_filter($flat, function ($p) {
+        $expect = array_values(array_filter($flat, function ($p): bool {
             return strpos($p, DIRECTORY_SEPARATOR . 'one') === false || strpos($p, DIRECTORY_SEPARATOR . 'two') !== false;
         }));
 
@@ -993,7 +993,7 @@ class FileHelperTest extends TestCase
             $dirName . DIRECTORY_SEPARATOR . 'second_sub_dir'
         ];
         $options = [
-            'filter' => function ($path) {
+            'filter' => function ($path): bool {
                 return 'second_sub_dir' === basename($path);
             },
         ];
