@@ -511,11 +511,14 @@ class FormatConverterTest extends TestCase
             'escaped word' => ['j \\d\\e F \\d\\e Y', "d 'de' MM 'de' yy"],
             'escaped word with ordinal suffix' => ['jS \\o\\f F Y', "d 'of' MM yy"],
             'escaped multibyte character' => ['j F Y \\г.', "d MM yy 'г'."],
+            'multibyte character in another encoding' => ["Y \xE9", "yy \xE9"],
             'escaped backslash' => ['Y\\\\m', "yy'\\'mm"],
             'single quote' => ["j F 'y", "d MM ''y"],
             'single quotes around a format' => ["'d'", "''dd''"],
             'single quote in escaped text' => ["\\o'\\c\\l\\o\\c\\k d", "'o''clock' dd"],
             'single quote before escaped text' => ["y'\\d", "y'''d'"],
+            'escaped text around unsupported formats' => ['Y \\aH\\bi\\c', "yy 'abc'"],
+            'unsupported format in another case after escaped text' => ['\\dz', "'d'o"],
             'characters with a meaning in jQuery UI only' => ['d @ m!', "dd '@' mm'!'"],
         ];
     }

@@ -526,12 +526,15 @@ class BaseFormatConverter
             'U' => '@',     // Seconds since the Unix Epoch (January 1 1970 00:00:00 GMT)
         ];
 
+        $unsupported = implode('', array_keys($formats, '', true));
+
         // Escaped characters, single quotes and the characters that only have a meaning in jQuery UI formats are literal text.
-        return preg_replace_callback("/((?:\\\\.|['@!])+)|[a-z]/isu", static function ($matches) use ($formats) {
+        // Unsupported formats inside it are dropped here, since `'a''b'` is a single quoted text in jQuery UI.
+        return preg_replace_callback("/((?:\\\\.[\x80-\xBF]*|['@!])(?:\\\\.[\x80-\xBF]*|['@!$unsupported])*+)|[a-zA-Z]/s", static function ($matches) use ($formats, $unsupported) {
             if (!isset($matches[1])) {
                 return isset($formats[$matches[0]]) ? $formats[$matches[0]] : $matches[0];
             }
-            $text = preg_replace('/\\\\(.)/su', '$1', $matches[1]);
+            $text = preg_replace("/\\\\(.)|[$unsupported]/s", '$1', $matches[1]);
             // `''` is a single quote, inside and outside of quoted text. Quoted text can not start with it.
             $quotes = strspn($text, "'");
             $text = substr($text, $quotes);
