@@ -31,7 +31,7 @@ return [
     'Aliases available: {aliases}' => '',
     'An internal server error occurred.' => 'Une erreur de serveur interne s\'est produite.',
     'Are you sure you want to delete this item?' => 'Êtes-vous sûr de vouloir supprimer cet élément ?',
-    'Condition for "{attribute}" should be either a value or valid operator specification.' => 'La condition pour "{atttribute}" doit être soit une valeur, soit une spécification d\'opérateur valide.',
+    'Condition for "{attribute}" should be either a value or valid operator specification.' => 'La condition pour "{attribute}" doit être soit une valeur, soit une spécification d\'opérateur valide.',
     'Delete' => 'Supprimer',
     'Error' => 'Erreur',
     'File upload failed.' => 'Le téléchargement du fichier a échoué.',
