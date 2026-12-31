@@ -11,6 +11,7 @@ use Rector\PHPUnit\CodeQuality\Rector\MethodCall\AssertComparisonToSpecificMetho
 use Rector\PHPUnit\CodeQuality\Rector\MethodCall\AssertEqualsToSameRector;
 use Rector\PHPUnit\CodeQuality\Rector\MethodCall\AssertFalseStrposToContainsRector;
 use Rector\PHPUnit\CodeQuality\Rector\MethodCall\AssertIssetToSpecificMethodRector;
+use Rector\PHPUnit\CodeQuality\Rector\MethodCall\AssertSameBoolNullToSpecificMethodRector;
 use Rector\PHPUnit\CodeQuality\Rector\MethodCall\AssertSameTrueFalseToAssertTrueFalseRector;
 use Rector\PHPUnit\CodeQuality\Rector\MethodCall\AssertTrueFalseToSpecificMethodRector;
 use Rector\Php71\Rector\List_\ListToArrayDestructRector;
@@ -43,6 +44,7 @@ return RectorConfig::configure()
         AssertFalseStrposToContainsRector::class,
         AssertComparisonToSpecificMethodRector::class,
         AssertSameTrueFalseToAssertTrueFalseRector::class,
+        AssertSameBoolNullToSpecificMethodRector::class,
     ])
     ->withSkip([
         AddParamTypeBasedOnPHPUnitDataProviderRector::class => [

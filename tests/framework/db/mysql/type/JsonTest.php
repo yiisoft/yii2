@@ -31,7 +31,7 @@ class JsonTest extends DatabaseTestCase
         $command = $db->createCommand();
         $command->createTable('json', ['id' => Schema::TYPE_PK, 'data' => Schema::TYPE_JSON])->execute();
 
-        $this->assertNotSame(null, $db->getTableSchema('json'));
+        $this->assertNotNull($db->getTableSchema('json'));
         $this->assertSame('data', $db->getTableSchema('json')->getColumn('data')->name);
         $this->assertSame('json', $db->getTableSchema('json')->getColumn('data')->type);
     }
