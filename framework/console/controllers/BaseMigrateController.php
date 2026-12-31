@@ -26,6 +26,9 @@ use yii\helpers\Inflector;
 /**
  * BaseMigrateController is the base class for migrate controllers.
  *
+ * @property-read \yii\console\ProgramStatus $statusReporter Reports the progress of the migration
+ * to the terminal.
+ *
  * @author Qiang Xue <qiang.xue@gmail.com>
  * @since 2.0
  *
@@ -189,53 +192,66 @@ abstract class BaseMigrateController extends Controller
      */
     public function actionUp($limit = 0)
     {
-        $migrations = $this->getNewMigrations();
-        if (empty($migrations)) {
-            $this->stdout("No new migrations found. Your system is up-to-date.\n", Console::FG_GREEN);
+        return $this->runWithProgramStatus(function () use ($limit) {
+            $migrations = $this->getNewMigrations();
+            if (empty($migrations)) {
+                $this->stdout("No new migrations found. Your system is up-to-date.\n", Console::FG_GREEN);
+                $this->statusReporter->done('no new migrations');
 
-            return ExitCode::OK;
-        }
-
-        $total = count($migrations);
-        $limit = (int) $limit;
-        if ($limit > 0) {
-            $migrations = array_slice($migrations, 0, $limit);
-        }
-
-        $n = count($migrations);
-        if ($n === $total) {
-            $this->stdout("Total $n new " . ($n === 1 ? 'migration' : 'migrations') . " to be applied:\n", Console::FG_YELLOW);
-        } else {
-            $this->stdout("Total $n out of $total new " . ($total === 1 ? 'migration' : 'migrations') . " to be applied:\n", Console::FG_YELLOW);
-        }
-
-        foreach ($migrations as $migration) {
-            $nameLimit = $this->getMigrationNameLimit();
-            if ($nameLimit !== null && strlen($migration) > $nameLimit) {
-                $this->stdout("\nThe migration name '$migration' is too long. Its not possible to apply this migration.\n", Console::FG_RED);
-                return ExitCode::UNSPECIFIED_ERROR;
+                return ExitCode::OK;
             }
-            $this->stdout("\t$migration\n");
-        }
-        $this->stdout("\n");
 
-        $applied = 0;
-        if ($this->confirm('Apply the above ' . ($n === 1 ? 'migration' : 'migrations') . '?')) {
+            $total = count($migrations);
+            $limit = (int) $limit;
+            if ($limit > 0) {
+                $migrations = array_slice($migrations, 0, $limit);
+            }
+
+            $n = count($migrations);
+            if ($n === $total) {
+                $this->stdout("Total $n new " . ($n === 1 ? 'migration' : 'migrations') . " to be applied:\n", Console::FG_YELLOW);
+            } else {
+                $this->stdout("Total $n out of $total new " . ($total === 1 ? 'migration' : 'migrations') . " to be applied:\n", Console::FG_YELLOW);
+            }
+
             foreach ($migrations as $migration) {
-                if (!$this->migrateUp($migration)) {
-                    $this->stdout("\n$applied from $n " . ($applied === 1 ? 'migration was' : 'migrations were') . " applied.\n", Console::FG_RED);
-                    $this->stdout("\nMigration failed. The rest of the migrations are canceled.\n", Console::FG_RED);
+                $nameLimit = $this->getMigrationNameLimit();
+                if ($nameLimit !== null && strlen($migration) > $nameLimit) {
+                    $this->stdout("\nThe migration name '$migration' is too long. Its not possible to apply this migration.\n", Console::FG_RED);
+                    $this->statusReporter->error('migration name too long');
 
                     return ExitCode::UNSPECIFIED_ERROR;
                 }
-                $applied++;
+                $this->stdout("\t$migration\n");
+            }
+            $this->stdout("\n");
+
+            $applied = 0;
+            if ($this->interactive) {
+                $this->statusReporter->blocked('waiting for confirmation to apply ' . ($n === 1 ? '1 migration' : "$n migrations"));
+            }
+            if ($this->confirm('Apply the above ' . ($n === 1 ? 'migration' : 'migrations') . '?')) {
+                foreach ($migrations as $migration) {
+                    $this->statusReporter->working("applying $migration");
+                    if (!$this->migrateUp($migration)) {
+                        $this->statusReporter->error("migration $migration failed");
+                        $this->stdout("\n$applied from $n " . ($applied === 1 ? 'migration was' : 'migrations were') . " applied.\n", Console::FG_RED);
+                        $this->stdout("\nMigration failed. The rest of the migrations are canceled.\n", Console::FG_RED);
+
+                        return ExitCode::UNSPECIFIED_ERROR;
+                    }
+                    $applied++;
+                }
+
+                $this->statusReporter->done($n === 1 ? '1 migration applied' : "$n migrations applied");
+                $this->stdout("\n$n " . ($n === 1 ? 'migration was' : 'migrations were') . " applied.\n", Console::FG_GREEN);
+                $this->stdout("\nMigrated up successfully.\n", Console::FG_GREEN);
+            } else {
+                $this->statusReporter->idle();
             }
 
-            $this->stdout("\n$n " . ($n === 1 ? 'migration was' : 'migrations were') . " applied.\n", Console::FG_GREEN);
-            $this->stdout("\nMigrated up successfully.\n", Console::FG_GREEN);
-        }
-
-        return ExitCode::OK;
+            return ExitCode::OK;
+        });
     }
 
     /**
@@ -257,48 +273,59 @@ abstract class BaseMigrateController extends Controller
      */
     public function actionDown($limit = 1)
     {
-        if ($limit === 'all') {
-            $limit = null;
-        } else {
-            $limit = (int) $limit;
-            if ($limit < 1) {
-                throw new Exception('The step argument must be greater than 0.');
+        return $this->runWithProgramStatus(function () use ($limit) {
+            if ($limit === 'all') {
+                $limit = null;
+            } else {
+                $limit = (int) $limit;
+                if ($limit < 1) {
+                    throw new Exception('The step argument must be greater than 0.');
+                }
             }
-        }
 
-        $migrations = $this->getMigrationHistory($limit);
+            $migrations = $this->getMigrationHistory($limit);
 
-        if (empty($migrations)) {
-            $this->stdout("No migration has been done before.\n", Console::FG_YELLOW);
+            if (empty($migrations)) {
+                $this->stdout("No migration has been done before.\n", Console::FG_YELLOW);
+                $this->statusReporter->done('no migrations to revert');
+
+                return ExitCode::OK;
+            }
+
+            $migrations = array_keys($migrations);
+
+            $n = count($migrations);
+            $this->stdout("Total $n " . ($n === 1 ? 'migration' : 'migrations') . " to be reverted:\n", Console::FG_YELLOW);
+            foreach ($migrations as $migration) {
+                $this->stdout("\t$migration\n");
+            }
+            $this->stdout("\n");
+
+            $reverted = 0;
+            if ($this->interactive) {
+                $this->statusReporter->blocked('waiting for confirmation to revert ' . ($n === 1 ? '1 migration' : "$n migrations"));
+            }
+            if ($this->confirm('Revert the above ' . ($n === 1 ? 'migration' : 'migrations') . '?')) {
+                foreach ($migrations as $migration) {
+                    $this->statusReporter->working("reverting $migration");
+                    if (!$this->migrateDown($migration)) {
+                        $this->statusReporter->error("migration $migration failed");
+                        $this->stdout("\n$reverted from $n " . ($reverted === 1 ? 'migration was' : 'migrations were') . " reverted.\n", Console::FG_RED);
+                        $this->stdout("\nMigration failed. The rest of the migrations are canceled.\n", Console::FG_RED);
+
+                        return ExitCode::UNSPECIFIED_ERROR;
+                    }
+                    $reverted++;
+                }
+                $this->statusReporter->done($n === 1 ? '1 migration reverted' : "$n migrations reverted");
+                $this->stdout("\n$n " . ($n === 1 ? 'migration was' : 'migrations were') . " reverted.\n", Console::FG_GREEN);
+                $this->stdout("\nMigrated down successfully.\n", Console::FG_GREEN);
+            } else {
+                $this->statusReporter->idle();
+            }
 
             return ExitCode::OK;
-        }
-
-        $migrations = array_keys($migrations);
-
-        $n = count($migrations);
-        $this->stdout("Total $n " . ($n === 1 ? 'migration' : 'migrations') . " to be reverted:\n", Console::FG_YELLOW);
-        foreach ($migrations as $migration) {
-            $this->stdout("\t$migration\n");
-        }
-        $this->stdout("\n");
-
-        $reverted = 0;
-        if ($this->confirm('Revert the above ' . ($n === 1 ? 'migration' : 'migrations') . '?')) {
-            foreach ($migrations as $migration) {
-                if (!$this->migrateDown($migration)) {
-                    $this->stdout("\n$reverted from $n " . ($reverted === 1 ? 'migration was' : 'migrations were') . " reverted.\n", Console::FG_RED);
-                    $this->stdout("\nMigration failed. The rest of the migrations are canceled.\n", Console::FG_RED);
-
-                    return ExitCode::UNSPECIFIED_ERROR;
-                }
-                $reverted++;
-            }
-            $this->stdout("\n$n " . ($n === 1 ? 'migration was' : 'migrations were') . " reverted.\n", Console::FG_GREEN);
-            $this->stdout("\nMigrated down successfully.\n", Console::FG_GREEN);
-        }
-
-        return ExitCode::OK;
+        });
     }
 
     /**
@@ -321,52 +348,65 @@ abstract class BaseMigrateController extends Controller
      */
     public function actionRedo($limit = 1)
     {
-        if ($limit === 'all') {
-            $limit = null;
-        } else {
-            $limit = (int) $limit;
-            if ($limit < 1) {
-                throw new Exception('The step argument must be greater than 0.');
+        return $this->runWithProgramStatus(function () use ($limit) {
+            if ($limit === 'all') {
+                $limit = null;
+            } else {
+                $limit = (int) $limit;
+                if ($limit < 1) {
+                    throw new Exception('The step argument must be greater than 0.');
+                }
             }
-        }
 
-        $migrations = $this->getMigrationHistory($limit);
+            $migrations = $this->getMigrationHistory($limit);
 
-        if (empty($migrations)) {
-            $this->stdout("No migration has been done before.\n", Console::FG_YELLOW);
+            if (empty($migrations)) {
+                $this->stdout("No migration has been done before.\n", Console::FG_YELLOW);
+                $this->statusReporter->done('no migrations to redo');
+
+                return ExitCode::OK;
+            }
+
+            $migrations = array_keys($migrations);
+
+            $n = count($migrations);
+            $this->stdout("Total $n " . ($n === 1 ? 'migration' : 'migrations') . " to be redone:\n", Console::FG_YELLOW);
+            foreach ($migrations as $migration) {
+                $this->stdout("\t$migration\n");
+            }
+            $this->stdout("\n");
+
+            if ($this->interactive) {
+                $this->statusReporter->blocked('waiting for confirmation to redo ' . ($n === 1 ? '1 migration' : "$n migrations"));
+            }
+            if ($this->confirm('Redo the above ' . ($n === 1 ? 'migration' : 'migrations') . '?')) {
+                foreach ($migrations as $migration) {
+                    $this->statusReporter->working("reverting $migration");
+                    if (!$this->migrateDown($migration)) {
+                        $this->statusReporter->error("migration $migration failed");
+                        $this->stdout("\nMigration failed. The rest of the migrations are canceled.\n", Console::FG_RED);
+
+                        return ExitCode::UNSPECIFIED_ERROR;
+                    }
+                }
+                foreach (array_reverse($migrations) as $migration) {
+                    $this->statusReporter->working("applying $migration");
+                    if (!$this->migrateUp($migration)) {
+                        $this->statusReporter->error("migration $migration failed");
+                        $this->stdout("\nMigration failed. The rest of the migrations are canceled.\n", Console::FG_RED);
+
+                        return ExitCode::UNSPECIFIED_ERROR;
+                    }
+                }
+                $this->statusReporter->done($n === 1 ? '1 migration redone' : "$n migrations redone");
+                $this->stdout("\n$n " . ($n === 1 ? 'migration was' : 'migrations were') . " redone.\n", Console::FG_GREEN);
+                $this->stdout("\nMigration redone successfully.\n", Console::FG_GREEN);
+            } else {
+                $this->statusReporter->idle();
+            }
 
             return ExitCode::OK;
-        }
-
-        $migrations = array_keys($migrations);
-
-        $n = count($migrations);
-        $this->stdout("Total $n " . ($n === 1 ? 'migration' : 'migrations') . " to be redone:\n", Console::FG_YELLOW);
-        foreach ($migrations as $migration) {
-            $this->stdout("\t$migration\n");
-        }
-        $this->stdout("\n");
-
-        if ($this->confirm('Redo the above ' . ($n === 1 ? 'migration' : 'migrations') . '?')) {
-            foreach ($migrations as $migration) {
-                if (!$this->migrateDown($migration)) {
-                    $this->stdout("\nMigration failed. The rest of the migrations are canceled.\n", Console::FG_RED);
-
-                    return ExitCode::UNSPECIFIED_ERROR;
-                }
-            }
-            foreach (array_reverse($migrations) as $migration) {
-                if (!$this->migrateUp($migration)) {
-                    $this->stdout("\nMigration failed. The rest of the migrations are canceled.\n", Console::FG_RED);
-
-                    return ExitCode::UNSPECIFIED_ERROR;
-                }
-            }
-            $this->stdout("\n$n " . ($n === 1 ? 'migration was' : 'migrations were') . " redone.\n", Console::FG_GREEN);
-            $this->stdout("\nMigration redone successfully.\n", Console::FG_GREEN);
-        }
-
-        return ExitCode::OK;
+        });
     }
 
     /**
@@ -395,17 +435,19 @@ abstract class BaseMigrateController extends Controller
      */
     public function actionTo($version)
     {
-        if (($namespaceVersion = $this->extractNamespaceMigrationVersion($version)) !== false) {
-            return $this->migrateToVersion($namespaceVersion);
-        } elseif (($migrationName = $this->extractMigrationVersion($version)) !== false) {
-            return $this->migrateToVersion($migrationName);
-        } elseif ((string) (int) $version == $version) {
-            return $this->migrateToTime($version);
-        } elseif (($time = strtotime($version)) !== false) {
-            return $this->migrateToTime($time);
-        } else {
-            throw new Exception("The version argument must be either a timestamp (e.g. 101129_185401),\n the full name of a migration (e.g. m101129_185401_create_user_table),\n the full namespaced name of a migration (e.g. app\\migrations\\M101129185401CreateUserTable),\n a UNIX timestamp (e.g. 1392853000), or a datetime string parseable\nby the strtotime() function (e.g. 2014-02-15 13:00:50).");
-        }
+        return $this->runWithProgramStatus(function () use ($version) {
+            if (($namespaceVersion = $this->extractNamespaceMigrationVersion($version)) !== false) {
+                return $this->migrateToVersion($namespaceVersion);
+            } elseif (($migrationName = $this->extractMigrationVersion($version)) !== false) {
+                return $this->migrateToVersion($migrationName);
+            } elseif ((string) (int) $version == $version) {
+                return $this->migrateToTime($version);
+            } elseif (($time = strtotime($version)) !== false) {
+                return $this->migrateToTime($time);
+            } else {
+                throw new Exception("The version argument must be either a timestamp (e.g. 101129_185401),\n the full name of a migration (e.g. m101129_185401_create_user_table),\n the full namespaced name of a migration (e.g. app\\migrations\\M101129185401CreateUserTable),\n a UNIX timestamp (e.g. 1392853000), or a datetime string parseable\nby the strtotime() function (e.g. 2014-02-15 13:00:50).");
+            }
+        });
     }
 
     /**
@@ -485,21 +527,28 @@ abstract class BaseMigrateController extends Controller
      */
     public function actionFresh()
     {
-        if (YII_ENV_PROD) {
-            $this->stdout("YII_ENV is set to 'prod'.\nRefreshing migrations is not possible on production systems.\n");
+        return $this->runWithProgramStatus(function () {
+            if (YII_ENV_PROD) {
+                $this->stdout("YII_ENV is set to 'prod'.\nRefreshing migrations is not possible on production systems.\n");
+
+                return ExitCode::OK;
+            }
+
+            if ($this->interactive) {
+                $this->statusReporter->blocked('waiting for confirmation to drop all tables');
+            }
+            if ($this->confirm("Are you sure you want to drop all tables and related constraints and start the migration from the beginning?\nAll data will be lost irreversibly!")) {
+                $this->statusReporter->working('dropping all tables');
+                $this->truncateDatabase();
+
+                return $this->actionUp();
+            }
+
+            $this->statusReporter->idle();
+            $this->stdout('Action was cancelled by user. Nothing has been performed.');
 
             return ExitCode::OK;
-        }
-
-        if ($this->confirm("Are you sure you want to drop all tables and related constraints and start the migration from the beginning?\nAll data will be lost irreversibly!")) {
-            $this->truncateDatabase();
-
-            return $this->actionUp();
-        }
-
-        $this->stdout('Action was cancelled by user. Nothing has been performed.');
-
-        return ExitCode::OK;
+        });
     }
 
     /**
@@ -865,6 +914,7 @@ abstract class BaseMigrateController extends Controller
         }
         if ($count === 0) {
             $this->stdout("Nothing needs to be done.\n", Console::FG_GREEN);
+            $this->statusReporter->done('nothing to migrate');
         } else {
             return $this->actionDown($count);
         }
@@ -896,6 +946,7 @@ abstract class BaseMigrateController extends Controller
             if (strpos($migration, $version) === 0) {
                 if ($i === 0) {
                     $this->stdout("Already at '$originalVersion'. Nothing needs to be done.\n", Console::FG_YELLOW);
+                    $this->statusReporter->done('nothing to migrate');
                 } else {
                     return $this->actionDown($i);
                 }
