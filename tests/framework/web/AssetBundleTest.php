@@ -277,8 +277,6 @@ EOF;
 
     /**
      * @dataProvider positionProvider
-     * @param int $pos
-     * @param bool $jqAlreadyRegistered
      */
     public function testPositionDependency(int $pos, bool $jqAlreadyRegistered): void
     {
@@ -348,8 +346,6 @@ EOF;
 
     /**
      * @dataProvider positionProvider
-     * @param int $pos
-     * @param bool $jqAlreadyRegistered
      */
     public function testPositionDependencyConflict(int $pos, bool $jqAlreadyRegistered): void
     {
@@ -520,10 +516,6 @@ EOF;
     /**
      * @dataProvider registerFileDataProvider
      * @param string $type either `js` or `css`
-     * @param string $path
-     * @param string|bool $appendTimestamp
-     * @param string $expected
-     * @param string|null $webAlias
      */
     public function testRegisterFileAppendTimestamp(string $type, string $path, bool $appendTimestamp, string $expected, ?string $webAlias = null): void
     {

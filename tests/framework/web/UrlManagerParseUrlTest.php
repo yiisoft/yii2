@@ -116,7 +116,6 @@ class UrlManagerParseUrlTest extends TestCase
 
     /**
      * @dataProvider suffixProvider
-     * @param string $suffix
      */
     public function testWithoutRulesWithSuffix(string $suffix): void
     {
@@ -203,7 +202,6 @@ class UrlManagerParseUrlTest extends TestCase
 
     /**
      * @dataProvider suffixProvider
-     * @param string $suffix
      */
     public function testSimpleRulesWithSuffix(string $suffix): void
     {
@@ -248,7 +246,6 @@ class UrlManagerParseUrlTest extends TestCase
 
     /**
      * @dataProvider suffixProvider
-     * @param string $suffix
      */
     public function testSimpleRulesWithSuffixStrict(string $suffix): void
     {

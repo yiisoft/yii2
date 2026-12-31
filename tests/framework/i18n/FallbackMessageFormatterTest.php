@@ -179,9 +179,6 @@ _MSG_
 
     /**
      * @dataProvider patterns
-     * @param string $pattern
-     * @param string $expected
-     * @param array $args
      */
     public function testNamedArguments(string $pattern, string $expected, array $args): void
     {

@@ -445,11 +445,6 @@ class FormatterTest extends TestCase
 
     /**
      * @dataProvider lengthDataProvider
-     * @param mixed $message
-     * @param mixed $arguments
-     * @param mixed $expected
-     * @param mixed $_shortLength
-     * @param mixed $expectedException
      */
     public function testIntlAsLength(string $message, array $arguments, string $expected, string $_shortLength, array $expectedException = []): void
     {
@@ -463,11 +458,6 @@ class FormatterTest extends TestCase
 
     /**
      * @dataProvider lengthDataProvider
-     * @param mixed $message
-     * @param mixed $arguments
-     * @param mixed $_length
-     * @param mixed $expected
-     * @param mixed $expectedException
      */
     public function testIntlAsShortLength(string $message, array $arguments, string $_length, string $expected, array $expectedException = []): void
     {
@@ -544,11 +534,6 @@ class FormatterTest extends TestCase
 
     /**
      * @dataProvider weightDataProvider
-     * @param mixed $message
-     * @param mixed $arguments
-     * @param mixed $expected
-     * @param mixed $_shortWeight
-     * @param mixed $expectedException
      */
     public function testIntlAsWeight(string $message, array $arguments, string $expected, string $_shortWeight, array $expectedException = []): void
     {
@@ -562,11 +547,6 @@ class FormatterTest extends TestCase
 
     /**
      * @dataProvider weightDataProvider
-     * @param mixed $message
-     * @param mixed $arguments
-     * @param mixed $_weight
-     * @param mixed $expected
-     * @param mixed $expectedException
      */
     public function testIntlAsShortWeight(string $message, array $arguments, string $_weight, string $expected, array $expectedException = []): void
     {

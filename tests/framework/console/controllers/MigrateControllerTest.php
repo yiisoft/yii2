@@ -336,9 +336,6 @@ class MigrateControllerTest extends TestCase
     }
 
     /**
-     * @param string $expectedFile
-     * @param string $migrationName
-     * @param string $table
      * @param array $params
      * @dataProvider generateMigrationDataProvider
      */
@@ -378,10 +375,6 @@ class MigrateControllerTest extends TestCase
     }
 
     /**
-     * @param string $migrationName
-     * @param string $junctionTable
-     * @param string $firstTable
-     * @param string $secondTable
      * @dataProvider generateJunctionMigrationDataProvider
      */
     public function testGenerateJunctionMigration(string $migrationName, string $junctionTable, string $firstTable, string $secondTable): void

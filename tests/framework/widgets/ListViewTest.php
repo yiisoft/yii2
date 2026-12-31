@@ -164,7 +164,6 @@ HTML,
     /**
      * @dataProvider itemViewOptions
      * @param mixed $itemView
-     * @param string $expected
      */
     public function testItemViewOptions($itemView, string $expected): void
     {
@@ -209,8 +208,6 @@ HTML,
 
     /**
      * @dataProvider itemOptions
-     * @param mixed $itemOptions
-     * @param string $expected
      */
     public function testItemOptions(?\Closure $itemOptions, string $expected): void
     {

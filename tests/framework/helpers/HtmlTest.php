@@ -375,9 +375,6 @@ class HtmlTest extends TestCase
 
     /**
      * @dataProvider dataProviderBeginFormSimulateViaPost
-     *
-     * @param string $expected
-     * @param string $method
      */
     public function testBeginFormSimulateViaPost(string $expected, string $method): void
     {
@@ -521,9 +518,6 @@ class HtmlTest extends TestCase
 
     /**
      * @dataProvider imgDataProvider
-     * @param string $expected
-     * @param string $src
-     * @param array $options
      */
     public function testImg(string $expected, string $src, array $options): void
     {
@@ -636,10 +630,7 @@ class HtmlTest extends TestCase
 
     /**
      * @dataProvider textareaDataProvider
-     * @param string $expected
-     * @param string $name
      * @param string $value
-     * @param array $options
      */
     public function testTextarea(string $expected, string $name, ?string $value, array $options): void
     {
@@ -1824,9 +1815,6 @@ EOD;
 
     /**
      * @dataProvider dataProviderActiveTextInput
-     *
-     * @param string $value
-     * @param string $expectedHtml
      */
     public function testActiveTextInput(string $value, array $options, string $expectedHtml): void
     {
@@ -1896,10 +1884,6 @@ EOD;
 
     /**
      * @dataProvider dataProviderActiveTextInputMaxLength
-     *
-     * @param string $value
-     * @param string $expectedHtmlForTitle
-     * @param string $expectedHtmlForAlias
      */
     public function testActiveTextInputMaxLength(string $value, array $options, string $expectedHtmlForTitle, string $expectedHtmlForAlias): void
     {
@@ -1941,9 +1925,6 @@ EOD;
 
     /**
      * @dataProvider dataProviderActivePasswordInput
-     *
-     * @param string $value
-     * @param string $expectedHtml
      */
     public function testActivePasswordInput(string $value, array $options, string $expectedHtml): void
     {
@@ -1983,9 +1964,6 @@ EOD;
 
     /**
      * @dataProvider dataProviderActiveInputTypeText
-     *
-     * @param string $value
-     * @param string $expectedHtml
      */
     public function testActiveInputTypeText(string $value, array $options, string $expectedHtml): void
     {
@@ -2057,8 +2035,6 @@ EOD;
     /**
      * @dataProvider errorSummaryDataProvider
      *
-     * @param string $value
-     * @param string $expectedHtml
      * @param Closure $beforeValidate
      */
     public function testErrorSummary(string $value, array $options, string $expectedHtml, ?\Closure $beforeValidate = null): void
@@ -2172,9 +2148,6 @@ EOD;
 
     /**
      * @dataProvider dataProviderActiveTextArea
-     *
-     * @param string $value
-     * @param string $expectedHtml
      */
     public function testActiveTextArea(string $value, array $options, string $expectedHtml): void
     {
@@ -2234,9 +2207,6 @@ EOD;
 
     /**
      * @dataProvider dataProviderActiveRadio
-     *
-     * @param bool $value
-     * @param string $expectedHtml
      */
     public function testActiveRadio(bool $value, array $options, string $expectedHtml): void
     {
@@ -2277,9 +2247,6 @@ EOD;
 
     /**
      * @dataProvider dataProviderActiveCheckbox
-     *
-     * @param bool $value
-     * @param string $expectedHtml
      */
     public function testActiveCheckbox(bool $value, array $options, string $expectedHtml): void
     {
@@ -2340,8 +2307,6 @@ EOD;
 
     /**
      * @dataProvider invalidAttributeNamesProvider
-     *
-     * @param string $name
      */
     public function testAttributeNameException(string $name): void
     {
@@ -2368,10 +2333,6 @@ EOD;
 
     /**
      * @dataProvider attributeErrorKeyProvider
-     *
-     * @param string $attribute
-     * @param string|null $errorKey
-     * @param string $expected
      */
     public function testGetAttributeErrorKey(string $attribute, ?string $errorKey, string $expected): void
     {
@@ -2385,8 +2346,6 @@ EOD;
 
     /**
      * @dataProvider invalidAttributeNamesProvider
-     *
-     * @param string $attribute
      */
     public function testGetAttributeErrorKeyException(string $attribute): void
     {

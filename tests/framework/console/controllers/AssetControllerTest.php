@@ -612,9 +612,6 @@ EOL;
 
     /**
      * @dataProvider findRealPathDataProvider
-     *
-     * @param string $sourcePath
-     * @param string $expectedRealPath
      */
     public function testFindRealPath(string $sourcePath, string $expectedRealPath): void
     {

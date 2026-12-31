@@ -97,10 +97,6 @@ class UrlManagerCreateUrlTest extends TestCase
      * without rules.
      *
      * @dataProvider variationsProvider
-     * @param string $method
-     * @param bool $showScriptName
-     * @param string $prefix
-     * @param array $config
      */
     public function testWithoutRules(string $method, bool $showScriptName, string $prefix, array $config): void
     {
@@ -133,10 +129,6 @@ class UrlManagerCreateUrlTest extends TestCase
      * - with UrlManager::$suffix.
      *
      * @dataProvider variationsProvider
-     * @param string $method
-     * @param bool $showScriptName
-     * @param string $prefix
-     * @param array $config
      */
     public function testWithoutRulesWithSuffix(string $method, bool $showScriptName, string $prefix, array $config): void
     {
@@ -191,10 +183,6 @@ class UrlManagerCreateUrlTest extends TestCase
      * with simple rules.
      *
      * @dataProvider variationsProvider
-     * @param string $method
-     * @param bool $showScriptName
-     * @param string $prefix
-     * @param array $config
      */
     public function testSimpleRules(string $method, bool $showScriptName, string $prefix, array $config): void
     {
@@ -250,10 +238,6 @@ class UrlManagerCreateUrlTest extends TestCase
      * - with UrlManager::$suffix.
      *
      * @dataProvider variationsProvider
-     * @param string $method
-     * @param bool $showScriptName
-     * @param string $prefix
-     * @param array $config
      */
     public function testSimpleRulesWithSuffix(string $method, bool $showScriptName, string $prefix, array $config): void
     {
@@ -303,10 +287,6 @@ class UrlManagerCreateUrlTest extends TestCase
      * with rules that have varadic controller/actions.
      *
      * @dataProvider variationsProvider
-     * @param string $method
-     * @param bool $showScriptName
-     * @param string $prefix
-     * @param array $config
      */
     public function testControllerActionParams(string $method, bool $showScriptName, string $prefix, array $config): void
     {
@@ -354,10 +334,6 @@ class UrlManagerCreateUrlTest extends TestCase
      * with rules that have default values for parameters.
      *
      * @dataProvider variationsProvider
-     * @param string $method
-     * @param bool $showScriptName
-     * @param string $prefix
-     * @param array $config
      */
     public function testRulesWithDefaultParams(string $method, bool $showScriptName, string $prefix, array $config): void
     {
@@ -432,10 +408,6 @@ class UrlManagerCreateUrlTest extends TestCase
      *
      * @dataProvider variationsProvider
      * @see https://github.com/yiisoft/yii2/issues/10935
-     * @param string $method
-     * @param bool $showScriptName
-     * @param string $prefix
-     * @param array $config
      */
     public function testWithNullParams(string $method, bool $showScriptName, string $prefix, array $config): void
     {
@@ -471,10 +443,6 @@ class UrlManagerCreateUrlTest extends TestCase
      *
      * @dataProvider variationsProvider
      * @see https://github.com/yiisoft/yii2/issues/6717
-     * @param string $method
-     * @param bool $showScriptName
-     * @param string $prefix
-     * @param array $config
      */
     public function testWithEmptyPattern(string $method, bool $showScriptName, string $prefix, array $config): void
     {
@@ -542,9 +510,6 @@ class UrlManagerCreateUrlTest extends TestCase
     /**
      * Test rules that have host info in the patterns.
      * @dataProvider absolutePatternsVariations
-     * @param bool $showScriptName
-     * @param string $prefix
-     * @param array $config
      */
     public function testAbsolutePatterns(bool $showScriptName, string $prefix, array $config): void
     {
@@ -603,9 +568,6 @@ class UrlManagerCreateUrlTest extends TestCase
      * Test rules that have host info in the patterns, that are protocol relative.
      * @dataProvider absolutePatternsVariations
      * @see https://github.com/yiisoft/yii2/issues/12691
-     * @param bool $showScriptName
-     * @param string $prefix
-     * @param array $config
      */
     public function testProtocolRelativeAbsolutePattern(bool $showScriptName, string $prefix, array $config): void
     {
@@ -697,7 +659,6 @@ class UrlManagerCreateUrlTest extends TestCase
      *
      * @dataProvider multipleHostsRulesDataProvider
      * @see https://github.com/yiisoft/yii2/issues/7948
-     * @param string $host
      */
     public function testMultipleHostsRules(string $host): void
     {

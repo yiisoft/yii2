@@ -87,8 +87,6 @@ class HostControlTest extends TestCase
      * @dataProvider hostInfoValidationDataProvider
      *
      * @param mixed $allowedHosts
-     * @param string $host
-     * @param bool $allowed
      */
     public function testFilter($allowedHosts, string $host, bool $allowed): void
     {

@@ -625,9 +625,7 @@ class FileValidatorTest extends TestCase
     }
 
     /**
-     * @param string $fileName
      * @param array|string|null $allowedExtensions
-     * @param bool $expectFailure
      * @dataProvider casesForCheckExtensionByMimeType
      */
     public function testCheckExtensionByMimeType(string $fileName, $allowedExtensions, bool $expectFailure): void

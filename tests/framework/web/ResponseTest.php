@@ -57,10 +57,6 @@ class ResponseTest extends TestCase
 
     /**
      * @dataProvider rightRanges
-     * @param string $rangeHeader
-     * @param string $expectedHeader
-     * @param int $length
-     * @param string $expectedContent
      */
     public function testSendFileRanges(string $rangeHeader, string $expectedHeader, int $length, string $expectedContent): void
     {
@@ -97,7 +93,6 @@ class ResponseTest extends TestCase
 
     /**
      * @dataProvider wrongRanges
-     * @param string $rangeHeader
      */
     public function testSendFileWrongRanges(string $rangeHeader): void
     {

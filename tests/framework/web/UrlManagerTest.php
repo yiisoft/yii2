@@ -74,8 +74,6 @@ class UrlManagerTest extends TestCase
 
     /**
      * @dataProvider ignoredOptionsProvider
-     * @param bool $showScriptName
-     * @param bool $enableStrictParsing
      */
     public function testCreateUrlSimple(bool $showScriptName, bool $enableStrictParsing): void
     {
@@ -99,8 +97,6 @@ class UrlManagerTest extends TestCase
 
     /**
      * @dataProvider ignoredOptionsProvider
-     * @param bool $showScriptName
-     * @param bool $enableStrictParsing
      */
     public function testCreateUrlWithParams(bool $showScriptName, bool $enableStrictParsing): void
     {
@@ -122,8 +118,6 @@ class UrlManagerTest extends TestCase
      * @dataProvider ignoredOptionsProvider
      *
      * @see https://github.com/yiisoft/yii2/pull/9596
-     * @param bool $showScriptName
-     * @param bool $enableStrictParsing
      */
     public function testCreateUrlWithAnchor(bool $showScriptName, bool $enableStrictParsing): void
     {
@@ -147,8 +141,6 @@ class UrlManagerTest extends TestCase
 
     /**
      * @dataProvider ignoredOptionsProvider
-     * @param bool $showScriptName
-     * @param bool $enableStrictParsing
      */
     public function testCreateAbsoluteUrl(bool $showScriptName, bool $enableStrictParsing): void
     {
@@ -195,8 +187,6 @@ class UrlManagerTest extends TestCase
     /**
      * Test normalisation of different routes.
      * @dataProvider ignoredOptionsProvider
-     * @param bool $showScriptName
-     * @param bool $enableStrictParsing
      */
     public function testCreateUrlRouteVariants(bool $showScriptName, bool $enableStrictParsing): void
     {
@@ -226,7 +216,6 @@ class UrlManagerTest extends TestCase
 
     /**
      * @dataProvider routeParamProvider
-     * @param string $routeParam
      */
     public function testParseRequest(string $routeParam): void
     {

@@ -80,10 +80,7 @@ class IndexActionTest extends TestCase
      *
      * @param Pagination|array|false $pagination
      * @param Sort|array|false $sort
-     * @param int|null $expectedPaginationPageSize
      * @param int|null $expectedPaginationDefaultPageSize
-     * @param array $expectedSortOrders
-     * @param array|null $expectedSortDefaultOrder
      */
     public function testPrepareDataProviderWithPaginationAndSorting(
         $pagination,

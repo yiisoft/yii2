@@ -1120,7 +1120,6 @@ SELECT*from/*foo*/`T_constraints_1`WHERE not`C_check`=\'foo\'\'bar\'--bar
 
     /**
      * @dataProvider sqlProvider
-     * @param string $sql
      */
     public function testTokenizer(string $sql, SqlToken $expectedToken): void
     {

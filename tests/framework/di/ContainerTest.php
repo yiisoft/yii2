@@ -607,8 +607,6 @@ class ContainerTest extends TestCase
      * @dataProvider dataNotInstantiableException
      *
      * @see https://github.com/yiisoft/yii2/pull/18379
-     *
-     * @param string $class
      */
     public function testNotInstantiableException(string $class): void
     {

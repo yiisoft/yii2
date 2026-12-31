@@ -298,8 +298,6 @@ EOT;
 
     /**
      * @dataProvider arrayAttributeErrorsProvider
-     * @param string $prefix
-     * @param string $expectedId
      */
     public function testArrayAttributeErrors(string $prefix, string $expectedId): void
     {
@@ -326,8 +324,6 @@ EOT;
 
     /**
      * @dataProvider arrayAttributeBaseErrorsProvider
-     * @param string $attribute
-     * @param string $expectedId
      */
     public function testArrayAttributeBaseErrors(string $attribute, string $expectedId): void
     {
@@ -353,7 +349,6 @@ EOT;
     /**
      * @dataProvider hintDataProvider
      * @param mixed $hint
-     * @param string $expectedHtml
      */
     public function testHint($hint, string $expectedHtml): void
     {

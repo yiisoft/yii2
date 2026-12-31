@@ -407,12 +407,8 @@ class SerializerTest extends TestCase
 
     /**
      * @dataProvider dataProviderSerializeDataProvider
-     *
-     * @param DataProviderInterface $dataProvider
-     * @param array $expectedResult
-     * @param bool $saveKeys
      */
-    public function testSerializeDataProvider(ArrayDataProvider $dataProvider, array $expectedResult, bool $saveKeys = false): void
+    public function testSerializeDataProvider(DataProviderInterface $dataProvider, array $expectedResult, bool $saveKeys = false): void
     {
         $serializer = new Serializer();
         $serializer->preserveKeys = $saveKeys;

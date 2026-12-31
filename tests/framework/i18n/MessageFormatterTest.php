@@ -341,9 +341,7 @@ _MSG_
 
     /**
      * @dataProvider patterns
-     * @param string $pattern
      * @param string $expected
-     * @param array $args
      */
     public function testNamedArguments(string $pattern, $expected, array $args): void
     {
@@ -354,10 +352,6 @@ _MSG_
 
     /**
      * @dataProvider parsePatterns
-     * @param string $pattern
-     * @param string $expected
-     * @param array $args
-     * @param string $locale
      */
     public function testParseNamedArguments(string $pattern, string $expected, array $args, string $locale = 'en-US'): void
     {

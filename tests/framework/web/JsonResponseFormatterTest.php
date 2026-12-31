@@ -160,7 +160,7 @@ class JsonResponseFormatterTest extends FormatterTest
     }
 
     /**
-     * @param mixed  $data the data to be formatted
+     * @param array $data the data to be formatted
      * @param string $json the expected JSON body
      * @param string $prettyJson the expected pretty JSON body
      * @dataProvider formatArrayDataProvider

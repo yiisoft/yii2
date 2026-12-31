@@ -1087,7 +1087,6 @@ TEXT;
 
     /**
      * @dataProvider maskProvider
-     * @param mixed $unmaskedToken
      */
     public function testMasking(string $unmaskedToken): void
     {

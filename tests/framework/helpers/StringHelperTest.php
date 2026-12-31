@@ -152,9 +152,6 @@ class StringHelperTest extends TestCase
 
     /**
      * @dataProvider providerStartsWith
-     * @param bool $result
-     * @param string $string
-     * @param string|null $with
      */
     public function testStartsWith(bool $result, string $string, ?string $with): void
     {
@@ -208,9 +205,6 @@ class StringHelperTest extends TestCase
 
     /**
      * @dataProvider providerEndsWith
-     * @param bool $result
-     * @param string $string
-     * @param string|null $with
      */
     public function testEndsWith(bool $result, string $string, ?string $with): void
     {
@@ -389,11 +383,6 @@ class StringHelperTest extends TestCase
 
     /**
      * @dataProvider dataProviderMatchWildcard
-     *
-     * @param string $pattern
-     * @param string $string
-     * @param bool $expectedResult
-     * @param array $options
      */
     public function testMatchWildcard(string $pattern, string $string, bool $expectedResult, array $options = []): void
     {
@@ -414,7 +403,6 @@ class StringHelperTest extends TestCase
 
     /**
      * @param string $string
-     * @param string $expectedResult
      * @dataProvider dataProviderMbUcfirst
      */
     public function testMbUcfirst(?string $string, string $expectedResult): void
@@ -443,7 +431,6 @@ class StringHelperTest extends TestCase
 
     /**
      * @param string $string
-     * @param string $expectedResult
      * @dataProvider dataProviderMbUcwords
      */
     public function testMbUcwords(?string $string, string $expectedResult): void
@@ -452,8 +439,6 @@ class StringHelperTest extends TestCase
     }
 
     /**
-     * @param string $string
-     * @param string $expectedResult
      * @dataProvider dataProviderDirname
      */
     public function testDirname(string $string, string $expectedResult): void
@@ -507,9 +492,6 @@ class StringHelperTest extends TestCase
     }
 
     /**
-     * @param string $string
-     * @param string $start
-     * @param string $end
      * @param string $expectedResult
      * @dataProvider dataProviderFindBetween
      */

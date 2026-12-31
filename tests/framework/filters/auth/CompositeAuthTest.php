@@ -248,10 +248,6 @@ class CompositeAuthTest extends TestCase
     }
 
     /**
-     * @param array $authMethods
-     * @param string $actionId
-     * @param bool $expectedAuth
-     *
      * @dataProvider compositeAuthDataProvider
      */
     public function testCompositeAuth(array $authMethods, string $actionId, bool $expectedAuth): void

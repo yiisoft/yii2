@@ -149,7 +149,6 @@ class PageCacheTest extends TestCase
 
     /**
      * @dataProvider cacheTestCaseProvider
-     * @param array $testCase
      */
     public function testCache(array $testCase): void
     {

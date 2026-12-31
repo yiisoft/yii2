@@ -1221,7 +1221,6 @@ class ArrayHelperTest extends TestCase
     /**
      * @dataProvider dataProviderSetValue
      *
-     * @param array $array_input
      * @param string|array|null $key
      * @param mixed $value
      * @param mixed $expected

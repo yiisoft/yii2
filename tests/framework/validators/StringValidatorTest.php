@@ -141,7 +141,6 @@ class StringValidatorTest extends TestCase
      * @dataProvider dataProviderIsEmpty
      *
      * @param mixed $value
-     * @param bool $expected
      */
     public function testIsEmpty($value, bool $expected): void
     {

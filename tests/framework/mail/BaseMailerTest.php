@@ -255,9 +255,6 @@ TEXT
 
     /**
      * @dataProvider htmlAndPlainProvider
-     * @param int $i
-     * @param string $htmlViewFileContent
-     * @param string $expectedTextRendering
      */
     public function testComposePlainTextFallback(int $i, string $htmlViewFileContent, string $expectedTextRendering): void
     {

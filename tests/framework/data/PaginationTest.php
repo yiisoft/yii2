@@ -73,11 +73,8 @@ class PaginationTest extends TestCase
     /**
      * @dataProvider dataProviderCreateUrl
      *
-     * @param int $page
      * @param int $pageSize
-     * @param string $expectedUrl
      * @param array $params
-     * @param bool $absolute
      */
     public function testCreateUrl(int $page, ?int $pageSize, string $expectedUrl, ?array $params, bool $absolute = false): void
     {
@@ -134,10 +131,6 @@ class PaginationTest extends TestCase
 
     /**
      * @dataProvider dataProviderPageCount
-     *
-     * @param int $pageSize
-     * @param int $totalCount
-     * @param int $pageCount
      */
     public function testPageCount(int $pageSize, int $totalCount, int $pageCount): void
     {
@@ -174,9 +167,6 @@ class PaginationTest extends TestCase
     /**
      * @dataProvider dataProviderSetPage
      *
-     * @param int|null $value
-     * @param bool $validate
-     * @param int $totalCount
      * @param int $page
      */
     public function testSetPage(?int $value, bool $validate, int $totalCount, ?int $page): void
@@ -203,9 +193,6 @@ class PaginationTest extends TestCase
 
     /**
      * @dataProvider dataProviderGetPageSize
-     *
-     * @param array|bool $pageSizeLimit
-     * @param int $pageSize
      */
     public function testGetPageSize(array $pageSizeLimit, int $pageSize): void
     {
@@ -236,10 +223,7 @@ class PaginationTest extends TestCase
     /**
      * @dataProvider dataProviderSetPageSize
      *
-     * @param int|null $value
-     * @param bool $validate
      * @param array|false $pageSizeLimit
-     * @param int $pageSize
      */
     public function testSetPageSize(?int $value, bool $validate, $pageSizeLimit, int $pageSize): void
     {
@@ -263,10 +247,6 @@ class PaginationTest extends TestCase
 
     /**
      * @dataProvider dataProviderGetOffset
-     *
-     * @param int $pageSize
-     * @param int $page
-     * @param int $offset
      */
     public function testGetOffset(int $pageSize, int $page, int $offset): void
     {
@@ -288,9 +268,6 @@ class PaginationTest extends TestCase
 
     /**
      * @dataProvider dataProviderGetLimit
-     *
-     * @param int $pageSize
-     * @param int $limit
      */
     public function testGetLimit(int $pageSize, int $limit): void
     {
@@ -380,15 +357,6 @@ class PaginationTest extends TestCase
 
     /**
      * @dataProvider dataProviderGetLinks
-     *
-     * @param int $page
-     * @param int $pageSize
-     * @param int $totalCount
-     * @param string $self
-     * @param string|null $first
-     * @param string|null $last
-     * @param string|null $prev
-     * @param string|null $next
      */
     public function testGetLinks(int $page, int $pageSize, int $totalCount, string $self, ?string $first, ?string $last, ?string $prev, ?string $next): void
     {

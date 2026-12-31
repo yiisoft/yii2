@@ -595,8 +595,6 @@ class RequestTest extends TestCase
 
     /**
      * @dataProvider getHostInfoDataProvider
-     * @param array $server
-     * @param array $expected
      */
     public function testGetHostInfo(array $server, array $expected): void
     {
@@ -886,10 +884,6 @@ class RequestTest extends TestCase
 
     /**
      * @dataProvider getScriptUrlPathInfoProvider
-     *
-     * @param array $server
-     * @param string $scriptFile
-     * @param string $expected
      */
     public function testGetScriptUrlResolvesEntryScriptUrl(array $server, string $scriptFile, string $expected): void
     {
@@ -1022,8 +1016,6 @@ class RequestTest extends TestCase
 
     /**
      * @dataProvider isSecureServerDataProvider
-     * @param array $server
-     * @param bool $expected
      */
     public function testGetIsSecureConnection(array $server, bool $expected): void
     {
@@ -1076,8 +1068,6 @@ class RequestTest extends TestCase
 
     /**
      * @dataProvider isSecureServerWithoutTrustedHostDataProvider
-     * @param array $server
-     * @param bool $expected
      */
     public function testGetIsSecureConnectionWithoutTrustedHost(array $server, bool $expected): void
     {
@@ -1240,8 +1230,6 @@ class RequestTest extends TestCase
 
     /**
      * @dataProvider getUserIPDataProvider
-     * @param array $server
-     * @param string $expected
      */
     public function testGetUserIP(array $server, string $expected): void
     {
@@ -1296,8 +1284,6 @@ class RequestTest extends TestCase
 
     /**
     * @dataProvider getUserIPWithoutTruestHostDataProvider
-    * @param array $server
-    * @param string $expected
     */
     public function testGetUserIPWithoutTrustedHost(array $server, string $expected): void
     {
@@ -1343,8 +1329,6 @@ class RequestTest extends TestCase
 
     /**
      * @dataProvider getMethodDataProvider
-     * @param array $server
-     * @param string $expected
      */
     public function testGetMethod(array $server, string $expected): void
     {
@@ -1375,8 +1359,6 @@ class RequestTest extends TestCase
 
     /**
      * @dataProvider getIsAjaxDataProvider
-     * @param array $server
-     * @param bool $expected
      */
     public function testGetIsAjax(array $server, bool $expected): void
     {
@@ -1408,8 +1390,6 @@ class RequestTest extends TestCase
 
     /**
      * @dataProvider getIsPjaxDataProvider
-     * @param array $server
-     * @param bool $expected
      */
     public function testGetIsPjax(array $server, bool $expected): void
     {
@@ -1448,8 +1428,6 @@ class RequestTest extends TestCase
 
     /**
      * @dataProvider httpAuthorizationHeadersProvider
-     * @param string $secret
-     * @param array $expected
      */
     public function testHttpAuthCredentialsFromHttpAuthorizationHeader(string $secret, array $expected): void
     {
