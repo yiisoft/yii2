@@ -90,7 +90,7 @@ class HostControlTest extends TestCase
      * @param string $host
      * @param bool $allowed
      */
-    public function testFilter($allowedHosts, $host, $allowed): void
+    public function testFilter($allowedHosts, string $host, bool $allowed): void
     {
         $_SERVER['HTTP_HOST'] = $host;
 

@@ -1080,7 +1080,7 @@ TEXT;
     /**
      * @dataProvider dataProviderCompareStrings
      */
-    public function testCompareStrings($expected, $actual): void
+    public function testCompareStrings(string $expected, string $actual): void
     {
         $this->assertEquals(strcmp($expected, $actual) === 0, $this->security->compareString($expected, $actual));
     }
@@ -1089,7 +1089,7 @@ TEXT;
      * @dataProvider maskProvider
      * @param mixed $unmaskedToken
      */
-    public function testMasking($unmaskedToken): void
+    public function testMasking(string $unmaskedToken): void
     {
         $maskedToken = $this->security->maskToken($unmaskedToken);
         $this->assertGreaterThan(mb_strlen($unmaskedToken, '8bit') * 2, mb_strlen($maskedToken, '8bit'));

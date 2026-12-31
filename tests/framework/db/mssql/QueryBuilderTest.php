@@ -919,7 +919,7 @@ ALTER TABLE [foo1] DROP COLUMN [bar]";
     /**
      * @dataProvider oldBuildOrderByAndLimitProvider
      */
-    public function testOldBuildOrderByAndLimit(string $sql, array $orderBy, $limit, $offset, string $expected): void
+    public function testOldBuildOrderByAndLimit(string $sql, array $orderBy, $limit, ?int $offset, string $expected): void
     {
         $qb = $this->getQueryBuilder();
         $method = new \ReflectionMethod($qb, 'oldBuildOrderByAndLimit');

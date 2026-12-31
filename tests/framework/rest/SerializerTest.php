@@ -412,7 +412,7 @@ class SerializerTest extends TestCase
      * @param array $expectedResult
      * @param bool $saveKeys
      */
-    public function testSerializeDataProvider($dataProvider, $expectedResult, $saveKeys = false): void
+    public function testSerializeDataProvider(ArrayDataProvider $dataProvider, array $expectedResult, bool $saveKeys = false): void
     {
         $serializer = new Serializer();
         $serializer->preserveKeys = $saveKeys;

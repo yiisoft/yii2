@@ -502,7 +502,7 @@ class LoggerTest extends TestCase
     /**
      * @dataProvider providerForNonProfilingMessages
      */
-    public function testGatheringNonProfilingMessages($level): void
+    public function testGatheringNonProfilingMessages(int $level): void
     {
         $logger = new Logger(['flushInterval' => 0]);
         $logger->log('aaa', $level);

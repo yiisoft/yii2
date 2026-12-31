@@ -610,7 +610,7 @@ class ContainerTest extends TestCase
      *
      * @param string $class
      */
-    public function testNotInstantiableException($class): void
+    public function testNotInstantiableException(string $class): void
     {
         $this->expectException('yii\di\NotInstantiableException');
         (new Container())->get($class);

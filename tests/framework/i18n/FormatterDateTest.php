@@ -560,7 +560,7 @@ class FormatterDateTest extends TestCase
      * @param mixed $value
      * @param mixed|null $expectedException
      */
-    public function testIntlDateInput($expected, $value, $expectedException = null): void
+    public function testIntlDateInput($expected, string $value, ?string $expectedException = null): void
     {
         $this->testDateInput($expected, $value, $expectedException);
     }
@@ -571,7 +571,7 @@ class FormatterDateTest extends TestCase
      * @param mixed $value
      * @param mixed|null $expectedException
      */
-    public function testDateInput($expected, $value, $expectedException = null): void
+    public function testDateInput($expected, string $value, ?string $expectedException = null): void
     {
         if ($expectedException !== null) {
             $this->expectException($expectedException);
@@ -812,7 +812,7 @@ class FormatterDateTest extends TestCase
      * @dataProvider provideTimezones
      * @param string $dtz
      */
-    public function testIssue6263($dtz): void
+    public function testIssue6263(string $dtz): void
     {
         $this->formatter->defaultTimeZone = $dtz;
 

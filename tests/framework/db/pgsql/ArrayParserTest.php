@@ -45,7 +45,7 @@ class ArrayParserTest extends TestCase
     /**
      * @dataProvider convertProvider
      */
-    public function testConvert($string, $expected): void
+    public function testConvert(string $string, array $expected): void
     {
         $this->assertSame($expected, $this->arrayParser->parse($string));
     }

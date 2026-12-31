@@ -156,7 +156,7 @@ class StringHelperTest extends TestCase
      * @param string $string
      * @param string|null $with
      */
-    public function testStartsWith($result, $string, $with): void
+    public function testStartsWith(bool $result, string $string, ?string $with): void
     {
         // case sensitive version check
         $this->assertSame($result, StringHelper::startsWith($string, $with));
@@ -212,7 +212,7 @@ class StringHelperTest extends TestCase
      * @param string $string
      * @param string|null $with
      */
-    public function testEndsWith($result, $string, $with): void
+    public function testEndsWith(bool $result, string $string, ?string $with): void
     {
         // case sensitive version check
         $this->assertSame($result, StringHelper::endsWith($string, $with));
@@ -288,7 +288,7 @@ class StringHelperTest extends TestCase
     /**
      * @dataProvider base64UrlEncodedStringsProvider
      */
-    public function testBase64UrlEncode($input, $base64UrlEncoded): void
+    public function testBase64UrlEncode(string $input, string $base64UrlEncoded): void
     {
         $encoded = StringHelper::base64UrlEncode($input);
         $this->assertEquals($base64UrlEncoded, $encoded);
@@ -297,7 +297,7 @@ class StringHelperTest extends TestCase
     /**
      * @dataProvider base64UrlEncodedStringsProvider
      */
-    public function testBase64UrlDecode($output, $base64UrlEncoded): void
+    public function testBase64UrlDecode(string $output, string $base64UrlEncoded): void
     {
         $decoded = StringHelper::base64UrlDecode($base64UrlEncoded);
         $this->assertEquals($output, $decoded);
@@ -395,7 +395,7 @@ class StringHelperTest extends TestCase
      * @param bool $expectedResult
      * @param array $options
      */
-    public function testMatchWildcard($pattern, $string, $expectedResult, $options = []): void
+    public function testMatchWildcard(string $pattern, string $string, bool $expectedResult, array $options = []): void
     {
         $this->assertSame($expectedResult, StringHelper::matchWildcard($pattern, $string, $options));
     }
@@ -417,7 +417,7 @@ class StringHelperTest extends TestCase
      * @param string $expectedResult
      * @dataProvider dataProviderMbUcfirst
      */
-    public function testMbUcfirst($string, $expectedResult): void
+    public function testMbUcfirst(?string $string, string $expectedResult): void
     {
         $this->assertSame($expectedResult, StringHelper::mb_ucfirst($string));
     }
@@ -446,7 +446,7 @@ class StringHelperTest extends TestCase
      * @param string $expectedResult
      * @dataProvider dataProviderMbUcwords
      */
-    public function testMbUcwords($string, $expectedResult): void
+    public function testMbUcwords(?string $string, string $expectedResult): void
     {
         $this->assertSame($expectedResult, StringHelper::mb_ucwords($string));
     }
@@ -456,7 +456,7 @@ class StringHelperTest extends TestCase
      * @param string $expectedResult
      * @dataProvider dataProviderDirname
      */
-    public function testDirname($string, $expectedResult): void
+    public function testDirname(string $string, string $expectedResult): void
     {
         $this->assertSame($expectedResult, StringHelper::dirname($string));
     }
@@ -513,7 +513,7 @@ class StringHelperTest extends TestCase
      * @param string $expectedResult
      * @dataProvider dataProviderFindBetween
      */
-    public function testFindBetween($string, $start, $end, $expectedResult): void
+    public function testFindBetween(string $string, string $start, string $end, ?string $expectedResult): void
     {
         $this->assertSame($expectedResult, StringHelper::findBetween($string, $start, $end));
     }

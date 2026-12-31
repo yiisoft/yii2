@@ -183,7 +183,7 @@ _MSG_
      * @param string $expected
      * @param array $args
      */
-    public function testNamedArguments($pattern, $expected, $args): void
+    public function testNamedArguments(string $pattern, string $expected, array $args): void
     {
         $formatter = new FallbackMessageFormatter();
         $result = $formatter->fallbackFormat($pattern, $args, 'en-US');

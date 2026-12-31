@@ -88,10 +88,10 @@ class IndexActionTest extends TestCase
     public function testPrepareDataProviderWithPaginationAndSorting(
         $pagination,
         $sort,
-        $expectedPaginationPageSize = null,
+        ?int $expectedPaginationPageSize = null,
         $expectedPaginationDefaultPageSize = null,
-        $expectedSortOrders = [],
-        $expectedSortDefaultOrder = null
+        array $expectedSortOrders = [],
+        ?array $expectedSortDefaultOrder = null
     ): void {
         Yii::$app->getRequest()->setBodyParams([
             'per-page' => 11,

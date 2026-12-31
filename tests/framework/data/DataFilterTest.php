@@ -265,7 +265,7 @@ class DataFilterTest extends TestCase
      * @param bool $expectedResult
      * @param array $expectedErrors
      */
-    public function testValidate($filter, $expectedResult, $expectedErrors): void
+    public function testValidate($filter, bool $expectedResult, array $expectedErrors): void
     {
         $builder = new DataFilter();
         $searchModel = (new DynamicModel([
@@ -422,7 +422,7 @@ class DataFilterTest extends TestCase
      * @param array $filter
      * @param array $expectedResult
      */
-    public function testNormalize($filter, $expectedResult): void
+    public function testNormalize($filter, array $expectedResult): void
     {
         $builder = new DataFilter();
         $searchModel = (new DynamicModel([

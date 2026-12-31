@@ -182,7 +182,7 @@ class FormatConverterTest extends TestCase
     /**
      * @dataProvider providerForICU2PHPPatterns
      */
-    public function testEscapedIcuToPhpSinglePattern($pattern, $expected): void
+    public function testEscapedIcuToPhpSinglePattern(string $pattern, string $expected): void
     {
         $this->assertEquals($expected, FormatConverter::convertDateIcuToPhp($pattern));
     }
@@ -330,7 +330,7 @@ class FormatConverterTest extends TestCase
     /**
      * @dataProvider providerForICU2JUIPatterns
      */
-    public function testEscapedIcuToJuiSinglePattern($pattern, $expected): void
+    public function testEscapedIcuToJuiSinglePattern(string $pattern, string $expected): void
     {
         $this->assertEquals($expected, FormatConverter::convertDateIcuToJui($pattern));
     }
@@ -475,7 +475,7 @@ class FormatConverterTest extends TestCase
     /**
      * @dataProvider providerForPHP2ICUPatterns
      */
-    public function testPhpToICUSinglePattern($pattern, $expected): void
+    public function testPhpToICUSinglePattern(string $pattern, string $expected): void
     {
         $this->assertEquals($expected, FormatConverter::convertDatePhpToIcu($pattern));
     }
@@ -543,7 +543,7 @@ class FormatConverterTest extends TestCase
     /**
      * @dataProvider providerForPHP2JUIPatterns
      */
-    public function testEscapedPhpToJuiSinglePattern($pattern, $expected): void
+    public function testEscapedPhpToJuiSinglePattern(string $pattern, string $expected): void
     {
         $this->assertEquals($expected, FormatConverter::convertDatePhpToJui($pattern));
     }

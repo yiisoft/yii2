@@ -148,7 +148,7 @@ class PHPMessageControllerTest extends BaseMessageControllerTest
     /**
      * @dataProvider messageFileCategoriesDataProvider
      */
-    public function testRemoveUnusedBehavior($category, $isUnused, $removeUnused, $isExpectedToExist): void
+    public function testRemoveUnusedBehavior(string $category, bool $isUnused, bool $removeUnused, bool $isExpectedToExist): void
     {
         $this->saveMessages(['test message' => 'test translation'], $category);
         $filePath = $this->getMessageFilePath($category);

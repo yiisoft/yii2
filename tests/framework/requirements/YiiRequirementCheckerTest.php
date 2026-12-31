@@ -167,7 +167,7 @@ class YiiRequirementCheckerTest extends TestCase
      * @param string  $verboseValue     verbose value.
      * @param int $expectedByteSize expected byte size.
      */
-    public function testGetByteSize($verboseValue, $expectedByteSize): void
+    public function testGetByteSize(string $verboseValue, int $expectedByteSize): void
     {
         $requirementsChecker = new YiiRequirementChecker();
 
@@ -197,7 +197,7 @@ class YiiRequirementCheckerTest extends TestCase
      * @param string  $compare                  comparison.
      * @param bool $expectedComparisonResult expected comparison result.
      */
-    public function testCompareByteSize($a, $b, $compare, $expectedComparisonResult): void
+    public function testCompareByteSize(string $a, string $b, string $compare, bool $expectedComparisonResult): void
     {
         $requirementsChecker = new YiiRequirementChecker();
         $this->assertEquals($expectedComparisonResult, $requirementsChecker->compareByteSize($a, $b, $compare), "Wrong compare '{$a}{$compare}{$b}'");

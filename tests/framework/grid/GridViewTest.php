@@ -65,7 +65,7 @@ class GridViewTest extends TestCase
      * @param string $expectedText
      * @throws Exception
      */
-    public function testEmpty($emptyText, $expectedText): void
+    public function testEmpty($emptyText, string $expectedText): void
     {
         $html = GridView::widget([
             'id' => 'grid',

@@ -630,7 +630,7 @@ class FileValidatorTest extends TestCase
      * @param bool $expectFailure
      * @dataProvider casesForCheckExtensionByMimeType
      */
-    public function testCheckExtensionByMimeType($fileName, $allowedExtensions, $expectFailure): void
+    public function testCheckExtensionByMimeType(string $fileName, $allowedExtensions, bool $expectFailure): void
     {
         $m = FakedValidationModel::createWithAttributes(
             [

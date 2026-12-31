@@ -143,7 +143,7 @@ class StringValidatorTest extends TestCase
      * @param mixed $value
      * @param bool $expected
      */
-    public function testIsEmpty($value, $expected): void
+    public function testIsEmpty($value, bool $expected): void
     {
         $this->assertSame($expected, (new StringValidator())->isEmpty($value));
     }

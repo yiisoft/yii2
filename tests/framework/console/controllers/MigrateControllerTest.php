@@ -342,7 +342,7 @@ class MigrateControllerTest extends TestCase
      * @param array $params
      * @dataProvider generateMigrationDataProvider
      */
-    public function testGenerateMigration($expectedFile, $migrationName, $table, $params): void
+    public function testGenerateMigration(string $expectedFile, string $migrationName, string $table, $params): void
     {
         $this->migrationNamespace = 'yiiunit\runtime\test_migrations';
 
@@ -384,7 +384,7 @@ class MigrateControllerTest extends TestCase
      * @param string $secondTable
      * @dataProvider generateJunctionMigrationDataProvider
      */
-    public function testGenerateJunctionMigration($migrationName, $junctionTable, $firstTable, $secondTable): void
+    public function testGenerateJunctionMigration(string $migrationName, string $junctionTable, string $firstTable, string $secondTable): void
     {
         $this->migrationNamespace = 'yiiunit\runtime\test_migrations';
 

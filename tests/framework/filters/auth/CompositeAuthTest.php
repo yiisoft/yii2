@@ -254,7 +254,7 @@ class CompositeAuthTest extends TestCase
      *
      * @dataProvider compositeAuthDataProvider
      */
-    public function testCompositeAuth($authMethods, $actionId, $expectedAuth): void
+    public function testCompositeAuth(array $authMethods, string $actionId, bool $expectedAuth): void
     {
         Yii::$app->request->headers->set('X-Api-Key', 'user1');
         $controller = new TestController('test', Yii::$app, ['authMethods' => $authMethods]);

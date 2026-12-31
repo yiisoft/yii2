@@ -201,7 +201,7 @@ class ConsoleTest extends TestCase
      * @param string $ansi
      * @param string $html
      */
-    public function testAnsi2Html($ansi, $html): void
+    public function testAnsi2Html($ansi, string $html): void
     {
         $this->assertEquals($html, Console::ansiToHtml($ansi));
     }

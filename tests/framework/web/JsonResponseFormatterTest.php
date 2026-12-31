@@ -165,7 +165,7 @@ class JsonResponseFormatterTest extends FormatterTest
      * @param string $prettyJson the expected pretty JSON body
      * @dataProvider formatArrayDataProvider
      */
-    public function testFormatArraysPretty($data, $json, $prettyJson): void
+    public function testFormatArraysPretty(array $data, string $json, string $prettyJson): void
     {
         $this->response->data = $data;
         $this->formatter->prettyPrint = true;
@@ -178,7 +178,7 @@ class JsonResponseFormatterTest extends FormatterTest
      * @param string $contentTypeExpected Expected value of the response `Content-Type` header.
      * @dataProvider contentTypeGenerationDataProvider
      */
-    public function testContentTypeGeneration($configuration, $contentTypeExpected): void
+    public function testContentTypeGeneration(array $configuration, string $contentTypeExpected): void
     {
         $formatter = $this->getFormatterInstance($configuration);
         $formatter->format($this->response);
@@ -267,7 +267,7 @@ class JsonResponseFormatterTest extends FormatterTest
     /**
      * @dataProvider validJsonpCallbackProvider
      */
-    public function testFormatJsonpValidCallback($callback, $expected): void
+    public function testFormatJsonpValidCallback(string $callback, string $expected): void
     {
         $formatter = $this->getFormatterInstance(['useJsonp' => true]);
         $this->response->data = ['callback' => $callback, 'data' => ['test' => 1]];

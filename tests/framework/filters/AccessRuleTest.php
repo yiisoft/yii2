@@ -310,7 +310,7 @@ class AccessRuleTest extends TestCase
      * @param array|Closure $roleParams params for $roleParams
      * @param bool $expected the expected result or null
      */
-    public function testMatchRole($actionid, $allow, $userid, $roleParams, $expected): void
+    public function testMatchRole(string $actionid, bool $allow, string $userid, $roleParams, ?bool $expected): void
     {
         $action = $this->mockAction();
         $auth = $this->mockAuthManager();

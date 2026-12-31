@@ -102,7 +102,7 @@ class UrlManagerCreateUrlTest extends TestCase
      * @param string $prefix
      * @param array $config
      */
-    public function testWithoutRules($method, $showScriptName, $prefix, $config): void
+    public function testWithoutRules(string $method, bool $showScriptName, string $prefix, array $config): void
     {
         $manager = $this->getUrlManager($config, $showScriptName);
 
@@ -138,7 +138,7 @@ class UrlManagerCreateUrlTest extends TestCase
      * @param string $prefix
      * @param array $config
      */
-    public function testWithoutRulesWithSuffix($method, $showScriptName, $prefix, $config): void
+    public function testWithoutRulesWithSuffix(string $method, bool $showScriptName, string $prefix, array $config): void
     {
         $config['suffix'] = '.html';
         $manager = $this->getUrlManager($config, $showScriptName);
@@ -196,7 +196,7 @@ class UrlManagerCreateUrlTest extends TestCase
      * @param string $prefix
      * @param array $config
      */
-    public function testSimpleRules($method, $showScriptName, $prefix, $config): void
+    public function testSimpleRules(string $method, bool $showScriptName, string $prefix, array $config): void
     {
         $config['rules'] = [
             'post/<id:\d+>' => 'post/view',
@@ -255,7 +255,7 @@ class UrlManagerCreateUrlTest extends TestCase
      * @param string $prefix
      * @param array $config
      */
-    public function testSimpleRulesWithSuffix($method, $showScriptName, $prefix, $config): void
+    public function testSimpleRulesWithSuffix(string $method, bool $showScriptName, string $prefix, array $config): void
     {
         $config['rules'] = [
             'post/<id:\d+>' => 'post/view',
@@ -308,7 +308,7 @@ class UrlManagerCreateUrlTest extends TestCase
      * @param string $prefix
      * @param array $config
      */
-    public function testControllerActionParams($method, $showScriptName, $prefix, $config): void
+    public function testControllerActionParams(string $method, bool $showScriptName, string $prefix, array $config): void
     {
         $config['rules'] = [
             '<controller>/<id:\d+>' => '<controller>/view',
@@ -359,7 +359,7 @@ class UrlManagerCreateUrlTest extends TestCase
      * @param string $prefix
      * @param array $config
      */
-    public function testRulesWithDefaultParams($method, $showScriptName, $prefix, $config): void
+    public function testRulesWithDefaultParams(string $method, bool $showScriptName, string $prefix, array $config): void
     {
         $config['rules'] = [
             [
@@ -437,7 +437,7 @@ class UrlManagerCreateUrlTest extends TestCase
      * @param string $prefix
      * @param array $config
      */
-    public function testWithNullParams($method, $showScriptName, $prefix, $config): void
+    public function testWithNullParams(string $method, bool $showScriptName, string $prefix, array $config): void
     {
         $config['rules'] = [
             '<param1>/<param2>' => 'site/index',
@@ -476,7 +476,7 @@ class UrlManagerCreateUrlTest extends TestCase
      * @param string $prefix
      * @param array $config
      */
-    public function testWithEmptyPattern($method, $showScriptName, $prefix, $config): void
+    public function testWithEmptyPattern(string $method, bool $showScriptName, string $prefix, array $config): void
     {
         $assertations = function ($manager) use ($method, $prefix) {
             // match first rule
@@ -546,7 +546,7 @@ class UrlManagerCreateUrlTest extends TestCase
      * @param string $prefix
      * @param array $config
      */
-    public function testAbsolutePatterns($showScriptName, $prefix, $config): void
+    public function testAbsolutePatterns(bool $showScriptName, string $prefix, array $config): void
     {
         $config['rules'] = [
             [
@@ -607,7 +607,7 @@ class UrlManagerCreateUrlTest extends TestCase
      * @param string $prefix
      * @param array $config
      */
-    public function testProtocolRelativeAbsolutePattern($showScriptName, $prefix, $config): void
+    public function testProtocolRelativeAbsolutePattern(bool $showScriptName, string $prefix, array $config): void
     {
         $config['rules'] = [
             [
@@ -699,7 +699,7 @@ class UrlManagerCreateUrlTest extends TestCase
      * @see https://github.com/yiisoft/yii2/issues/7948
      * @param string $host
      */
-    public function testMultipleHostsRules($host): void
+    public function testMultipleHostsRules(string $host): void
     {
         $manager = new UrlManager([
             'enablePrettyUrl' => true,

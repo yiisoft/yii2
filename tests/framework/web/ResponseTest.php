@@ -62,7 +62,7 @@ class ResponseTest extends TestCase
      * @param int $length
      * @param string $expectedContent
      */
-    public function testSendFileRanges($rangeHeader, $expectedHeader, $length, $expectedContent): void
+    public function testSendFileRanges(string $rangeHeader, string $expectedHeader, int $length, string $expectedContent): void
     {
         $dataFile = Yii::getAlias('@yiiunit/data/web/data.txt');
         $fullContent = file_get_contents($dataFile);
@@ -99,7 +99,7 @@ class ResponseTest extends TestCase
      * @dataProvider wrongRanges
      * @param string $rangeHeader
      */
-    public function testSendFileWrongRanges($rangeHeader): void
+    public function testSendFileWrongRanges(string $rangeHeader): void
     {
         $this->expectException('yii\web\RangeNotSatisfiableHttpException');
 
@@ -189,7 +189,7 @@ class ResponseTest extends TestCase
     /**
      * @dataProvider dataProviderAjaxRedirectInternetExplorer11
      */
-    public function testAjaxRedirectInternetExplorer11($userAgent, $statusCodes): void
+    public function testAjaxRedirectInternetExplorer11(string $userAgent, array $statusCodes): void
     {
         $_SERVER['REQUEST_URI'] = 'http://test-domain.com/';
         $request = Yii::$app->request;
@@ -316,7 +316,7 @@ class ResponseTest extends TestCase
     /**
      * @dataProvider formatDataProvider
      */
-    public function testSkipFormatter($format, $content): void
+    public function testSkipFormatter(string $format, string $content): void
     {
         $response = new Response();
         $response->format = $format;

@@ -101,10 +101,10 @@ class AttributesBehaviorTest extends TestCase
      * @param string|null $alias
      */
     public function testPreserveNonEmptyValues(
-        $aliasExpected,
-        $preserveNonEmptyValues,
-        $name,
-        $alias
+        string $aliasExpected,
+        bool $preserveNonEmptyValues,
+        string $name,
+        ?string $alias
     ): void {
         $model = new ActiveRecordWithAttributesBehavior();
         $model->attributesBehavior->preserveNonEmptyValues = $preserveNonEmptyValues;
@@ -143,10 +143,10 @@ class AttributesBehaviorTest extends TestCase
      * @param string $alias
      */
     public function testOrder(
-        $aliasExpected,
-        $order,
-        $name,
-        $alias
+        string $aliasExpected,
+        array $order,
+        string $name,
+        string $alias
     ): void {
         $model = new ActiveRecordWithAttributesBehavior();
         $model->attributesBehavior->order = $order;

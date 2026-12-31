@@ -451,7 +451,7 @@ class FormatterTest extends TestCase
      * @param mixed $_shortLength
      * @param mixed $expectedException
      */
-    public function testIntlAsLength($message, $arguments, $expected, $_shortLength, $expectedException = []): void
+    public function testIntlAsLength(string $message, array $arguments, string $expected, string $_shortLength, array $expectedException = []): void
     {
         $this->ensureIntlUnitDataIsAvailable();
         if ($expectedException !== []) {
@@ -469,7 +469,7 @@ class FormatterTest extends TestCase
      * @param mixed $expected
      * @param mixed $expectedException
      */
-    public function testIntlAsShortLength($message, $arguments, $_length, $expected, $expectedException = []): void
+    public function testIntlAsShortLength(string $message, array $arguments, string $_length, string $expected, array $expectedException = []): void
     {
         $this->ensureIntlUnitDataIsAvailable();
         if ($expectedException !== []) {
@@ -550,7 +550,7 @@ class FormatterTest extends TestCase
      * @param mixed $_shortWeight
      * @param mixed $expectedException
      */
-    public function testIntlAsWeight($message, $arguments, $expected, $_shortWeight, $expectedException = []): void
+    public function testIntlAsWeight(string $message, array $arguments, string $expected, string $_shortWeight, array $expectedException = []): void
     {
         $this->ensureIntlUnitDataIsAvailable();
         if ($expectedException !== []) {
@@ -568,7 +568,7 @@ class FormatterTest extends TestCase
      * @param mixed $expected
      * @param mixed $expectedException
      */
-    public function testIntlAsShortWeight($message, $arguments, $_weight, $expected, $expectedException = []): void
+    public function testIntlAsShortWeight(string $message, array $arguments, string $_weight, string $expected, array $expectedException = []): void
     {
         $this->ensureIntlUnitDataIsAvailable();
         if ($expectedException !== []) {

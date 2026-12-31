@@ -598,7 +598,7 @@ class RequestTest extends TestCase
      * @param array $server
      * @param array $expected
      */
-    public function testGetHostInfo($server, $expected): void
+    public function testGetHostInfo(array $server, array $expected): void
     {
         $original = $_SERVER;
         $_SERVER = $server;
@@ -891,7 +891,7 @@ class RequestTest extends TestCase
      * @param string $scriptFile
      * @param string $expected
      */
-    public function testGetScriptUrlResolvesEntryScriptUrl($server, $scriptFile, $expected): void
+    public function testGetScriptUrlResolvesEntryScriptUrl(array $server, string $scriptFile, string $expected): void
     {
         $_SERVER = $server;
 
@@ -1025,7 +1025,7 @@ class RequestTest extends TestCase
      * @param array $server
      * @param bool $expected
      */
-    public function testGetIsSecureConnection($server, $expected): void
+    public function testGetIsSecureConnection(array $server, bool $expected): void
     {
         $original = $_SERVER;
         $_SERVER = $server;
@@ -1079,7 +1079,7 @@ class RequestTest extends TestCase
      * @param array $server
      * @param bool $expected
      */
-    public function testGetIsSecureConnectionWithoutTrustedHost($server, $expected): void
+    public function testGetIsSecureConnectionWithoutTrustedHost(array $server, bool $expected): void
     {
         $original = $_SERVER;
         $_SERVER = $server;
@@ -1243,7 +1243,7 @@ class RequestTest extends TestCase
      * @param array $server
      * @param string $expected
      */
-    public function testGetUserIP($server, $expected): void
+    public function testGetUserIP(array $server, string $expected): void
     {
         $original = $_SERVER;
         $_SERVER = $server;
@@ -1299,7 +1299,7 @@ class RequestTest extends TestCase
     * @param array $server
     * @param string $expected
     */
-    public function testGetUserIPWithoutTrustedHost($server, $expected): void
+    public function testGetUserIPWithoutTrustedHost(array $server, string $expected): void
     {
         $original = $_SERVER;
         $_SERVER = $server;
@@ -1346,7 +1346,7 @@ class RequestTest extends TestCase
      * @param array $server
      * @param string $expected
      */
-    public function testGetMethod($server, $expected): void
+    public function testGetMethod(array $server, string $expected): void
     {
         $original = $_SERVER;
         $_SERVER = $server;
@@ -1378,7 +1378,7 @@ class RequestTest extends TestCase
      * @param array $server
      * @param bool $expected
      */
-    public function testGetIsAjax($server, $expected): void
+    public function testGetIsAjax(array $server, bool $expected): void
     {
         $original = $_SERVER;
         $_SERVER = $server;
@@ -1411,7 +1411,7 @@ class RequestTest extends TestCase
      * @param array $server
      * @param bool $expected
      */
-    public function testGetIsPjax($server, $expected): void
+    public function testGetIsPjax(array $server, bool $expected): void
     {
         $original = $_SERVER;
         $_SERVER = $server;
@@ -1451,7 +1451,7 @@ class RequestTest extends TestCase
      * @param string $secret
      * @param array $expected
      */
-    public function testHttpAuthCredentialsFromHttpAuthorizationHeader($secret, $expected): void
+    public function testHttpAuthCredentialsFromHttpAuthorizationHeader(string $secret, array $expected): void
     {
         $original = $_SERVER;
 
@@ -1523,7 +1523,7 @@ class RequestTest extends TestCase
     /**
      * @dataProvider getBodyParamsDataProvider
      */
-    public function testGetBodyParams($contentType, $rawBody, array $expected): void
+    public function testGetBodyParams(string $contentType, string $rawBody, array $expected): void
     {
         $_SERVER['CONTENT_TYPE'] = $contentType;
         $request = new Request();
@@ -1558,7 +1558,7 @@ class RequestTest extends TestCase
     /**
      * @dataProvider trustedHostAndInjectedXForwardedForDataProvider
      */
-    public function testTrustedHostAndInjectedXForwardedFor($remoteAddress, $xForwardedFor, $ipHeaders, $trustedHosts, $expectedUserIp): void
+    public function testTrustedHostAndInjectedXForwardedFor(string $remoteAddress, string $xForwardedFor, ?array $ipHeaders, array $trustedHosts, string $expectedUserIp): void
     {
         $_SERVER['REMOTE_ADDR'] = $remoteAddress;
         $_SERVER['HTTP_X_FORWARDED_FOR'] = $xForwardedFor;
@@ -1587,7 +1587,7 @@ class RequestTest extends TestCase
     /**
      * @dataProvider trustedHostAndXForwardedPortDataProvider
      */
-    public function testTrustedHostAndXForwardedPort($remoteAddress, $requestPort, $xForwardedPort, $trustedHosts, $expectedPort): void
+    public function testTrustedHostAndXForwardedPort(string $remoteAddress, int $requestPort, ?int $xForwardedPort, ?array $trustedHosts, int $expectedPort): void
     {
         $_SERVER['REMOTE_ADDR'] = $remoteAddress;
         $_SERVER['SERVER_PORT'] = $requestPort;
@@ -1703,7 +1703,7 @@ class RequestTest extends TestCase
     /**
      * @dataProvider alreadyResolvedIpDataProvider
      */
-    public function testAlreadyResolvedIp($remoteAddress, $xForwardedFor, $xForwardedProto, $trustedHosts, $expectedRemoteAddress, $expectedUserIp, $expectedIsSecureConnection): void
+    public function testAlreadyResolvedIp(string $remoteAddress, string $xForwardedFor, string $xForwardedProto, array $trustedHosts, string $expectedRemoteAddress, string $expectedUserIp, bool $expectedIsSecureConnection): void
     {
         $_SERVER['REMOTE_ADDR'] = $remoteAddress;
         $_SERVER['HTTP_X_FORWARDED_FOR'] = $xForwardedFor;
@@ -1768,7 +1768,7 @@ class RequestTest extends TestCase
     /**
      * @dataProvider parseForwardedHeaderDataProvider
      */
-    public function testParseForwardedHeaderParts($remoteAddress, $forwardedHeader, $expectedHostInfo, $expectedUserIp): void
+    public function testParseForwardedHeaderParts(string $remoteAddress, string $forwardedHeader, string $expectedHostInfo, string $expectedUserIp): void
     {
         $_SERVER['REMOTE_ADDR'] = $remoteAddress;
         $_SERVER['HTTP_HOST'] = 'example.com';

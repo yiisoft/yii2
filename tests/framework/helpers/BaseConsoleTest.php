@@ -64,7 +64,7 @@ class BaseConsoleTest extends TestCase
      * @test
      * @dataProvider ansiColorizedSubstrWithColorsData
      */
-    public function ansiColorizedSubstrWithColors($str, $start, $length, $expected): void
+    public function ansiColorizedSubstrWithColors(string $str, int $start, int $length, string $expected): void
     {
         $ansiStr = BaseConsole::renderColoredString($str);
 

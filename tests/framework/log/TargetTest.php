@@ -68,7 +68,7 @@ class TargetTest extends TestCase
      * @param array $filter
      * @param array $expected
      */
-    public function testFilter($filter, $expected): void
+    public function testFilter(array $filter, array $expected): void
     {
         $logger = new Logger();
         $dispatcher = new Dispatcher([
