@@ -820,7 +820,7 @@ abstract class ActiveRecordTest extends DatabaseTestCase
             $lazyItemsCount += count($customer->items);
         }
 
-        $this->assertEquals($eagerItemsCount, $lazyItemsCount);
+        $this->assertSame($eagerItemsCount, $lazyItemsCount);
     }
 
     /**
@@ -2195,7 +2195,7 @@ abstract class ActiveRecordTest extends DatabaseTestCase
         $order->populateRelation('orderItems', [$orderItem]);
         $order->save();
 
-        $this->assertEquals(1, sizeof($order->orderItems));
+        $this->assertSame(1, sizeof($order->orderItems));
     }
 
     public function testIssetThrowable(): void

@@ -178,7 +178,7 @@ class UserTest extends TestCase
         $cookie->value = 'junk';
         $cookiesMock->add($cookie);
         Yii::$app->user->getIdentity();
-        $this->assertEquals(strlen($cookiesMock->getValue(Yii::$app->user->identityCookie['name'])), 0);
+        $this->assertSame(strlen($cookiesMock->getValue(Yii::$app->user->identityCookie['name'])), 0);
         $this->assertSame($id1, Yii::$app->session->id);
 
         Yii::$app->user->login(UserIdentity::findIdentity('user1'), 3600);
@@ -191,7 +191,7 @@ class UserTest extends TestCase
         Yii::$app->user->login(UserIdentity::findIdentity('user2'), 0);
         $this->assertFalse(Yii::$app->user->isGuest);
         $this->assertSame(Yii::$app->user->id, 'user2');
-        $this->assertEquals(strlen($cookiesMock->getValue(Yii::$app->user->identityCookie['name'])), 0);
+        $this->assertSame(strlen($cookiesMock->getValue(Yii::$app->user->identityCookie['name'])), 0);
         $id3 = Yii::$app->session->id;
         $this->assertNotSame($id2, $id3);
     }

@@ -51,7 +51,7 @@ class InflectorTest extends TestCase
 
         foreach ($testData as $testIn => $testOut) {
             $this->assertEquals($testOut, Inflector::pluralize($testIn));
-            $this->assertEquals(ucfirst($testOut), ucfirst(Inflector::pluralize($testIn)));
+            $this->assertSame(ucfirst($testOut), ucfirst(Inflector::pluralize($testIn)));
         }
     }
 
@@ -81,7 +81,7 @@ class InflectorTest extends TestCase
         ];
         foreach ($testData as $testIn => $testOut) {
             $this->assertEquals($testOut, Inflector::singularize($testIn));
-            $this->assertEquals(ucfirst($testOut), ucfirst(Inflector::singularize($testIn)));
+            $this->assertSame(ucfirst($testOut), ucfirst(Inflector::singularize($testIn)));
         }
     }
 

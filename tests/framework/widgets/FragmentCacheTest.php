@@ -45,7 +45,7 @@ class FragmentCacheTest extends TestCase
         $this->assertEquals('cached fragment', ob_get_clean());
 
         ob_end_clean();
-        $this->assertEquals($expectedLevel, ob_get_level(), 'Output buffer not closed correctly.');
+        $this->assertSame($expectedLevel, ob_get_level(), 'Output buffer not closed correctly.');
     }
 
     public function testCacheDisabled1(): void
@@ -67,7 +67,7 @@ class FragmentCacheTest extends TestCase
         $this->assertEquals('cached fragment', ob_get_clean());
 
         ob_end_clean();
-        $this->assertEquals($expectedLevel, ob_get_level(), 'Output buffer not closed correctly.');
+        $this->assertSame($expectedLevel, ob_get_level(), 'Output buffer not closed correctly.');
     }
 
     public function testCacheDisabled2(): void
@@ -89,7 +89,7 @@ class FragmentCacheTest extends TestCase
         $this->assertEquals('cached fragment other', ob_get_clean());
 
         ob_end_clean();
-        $this->assertEquals($expectedLevel, ob_get_level(), 'Output buffer not closed correctly.');
+        $this->assertSame($expectedLevel, ob_get_level(), 'Output buffer not closed correctly.');
     }
 
     public function testSingleDynamicFragment(): void

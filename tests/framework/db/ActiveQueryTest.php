@@ -297,14 +297,14 @@ abstract class ActiveQueryTest extends DatabaseTestCase
         $categories = Category::find()->with('orders')->indexBy('id')->all();
         $category = $categories[1];
         $orders = $category->orders;
-        $this->assertEquals(2, count($orders));
+        $this->assertSame(2, count($orders));
         $ids = [$orders[0]->id, $orders[1]->id];
         sort($ids);
         $this->assertEquals([1, 3], $ids);
 
         $category = $categories[2];
         $orders = $category->orders;
-        $this->assertEquals(1, count($orders));
+        $this->assertSame(1, count($orders));
         $this->assertEquals(2, $orders[0]->id);
     }
 }

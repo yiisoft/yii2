@@ -211,7 +211,7 @@ class ArrayHelperTest extends TestCase
         // empty key
         $dataEmpty = [];
         ArrayHelper::multisort($dataEmpty, '');
-        $this->assertEquals([], $dataEmpty);
+        $this->assertSame([], $dataEmpty);
 
         // single key
         $array = [
@@ -943,7 +943,7 @@ class ArrayHelperTest extends TestCase
             $object = new Post1();
             ArrayHelper::getValue($object, 'nonExisting');
         } catch (Throwable $th) {
-            $this->assertEquals('Undefined property: yiiunit\framework\helpers\Post1::$nonExisting', $th->getMessage());
+            $this->assertSame('Undefined property: yiiunit\framework\helpers\Post1::$nonExisting', $th->getMessage());
         }
     }
 

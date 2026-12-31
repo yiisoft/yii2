@@ -1649,11 +1649,11 @@ EOD;
     {
         $options = ['class' => 'test test2 test3'];
         Html::removeCssClass($options, 'test2');
-        $this->assertEquals(['class' => 'test test3'], $options);
+        $this->assertSame(['class' => 'test test3'], $options);
         Html::removeCssClass($options, 'test2');
-        $this->assertEquals(['class' => 'test test3'], $options);
+        $this->assertSame(['class' => 'test test3'], $options);
         Html::removeCssClass($options, 'test');
-        $this->assertEquals(['class' => 'test3'], $options);
+        $this->assertSame(['class' => 'test3'], $options);
         Html::removeCssClass($options, 'test3');
         $this->assertEquals([], $options);
 

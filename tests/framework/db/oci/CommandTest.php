@@ -277,13 +277,13 @@ class CommandTest extends \yiiunit\framework\db\CommandTest
                 'IN (1,2,3) ORDER BY [[int_col]]'
             )->queryAll();
 
-            $this->assertEquals(3, \count($data));
+            $this->assertSame(3, \count($data));
             $this->assertEquals(1, $data[0]['int_col']);
             $this->assertEquals(2, $data[1]['int_col']);
             $this->assertEquals(3, $data[2]['int_col']);
-            $this->assertEquals('A', rtrim($data[0]['char_col'])); // rtrim because Postgres padds the column with whitespace
-            $this->assertEquals('B', rtrim($data[1]['char_col']));
-            $this->assertEquals('C', rtrim($data[2]['char_col']));
+            $this->assertSame('A', rtrim($data[0]['char_col'])); // rtrim because Postgres padds the column with whitespace
+            $this->assertSame('B', rtrim($data[1]['char_col']));
+            $this->assertSame('C', rtrim($data[2]['char_col']));
             $this->assertEquals('9.735', $data[0]['float_col']);
             $this->assertEquals('-2.123', $data[1]['float_col']);
             $this->assertEquals('2.123', $data[2]['float_col']);

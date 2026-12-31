@@ -39,8 +39,8 @@ class DependencyTest extends TestCase
         $dependency->data = 'dummy';
 
         $result = $this->invokeMethod($dependency, 'generateReusableHash');
-        $this->assertEquals(5, strlen($dependency->data));
-        $this->assertEquals(40, strlen($result));
+        $this->assertSame(5, strlen($dependency->data));
+        $this->assertSame(40, strlen($result));
     }
 
     public function testIsChanged(): void
