@@ -504,4 +504,38 @@ class IpValidatorTest extends TestCase
         $this->assertFalse($validator->validate("2008:fa::1\n"));
         $this->assertFalse($subnetValidator->validate("192.168.10.0/24\n"));
     }
+
+    /**
+     * @dataProvider provideNotConvertibleIPs
+     */
+    public function testValidateRangeRejectsNotConvertibleIP(string $ip): void
+    {
+        $validator = new IpValidator(['ranges' => ['!private', '!linklocal', '!2001:db8::/32', 'any']]);
+        $error = null;
+
+        $this->assertFalse($validator->validate($ip, $error));
+        $this->assertSame('the input value must be a valid IP address.', $error);
+    }
+
+    public static function provideNotConvertibleIPs(): array
+    {
+        return [
+            ['010.0.0.1'],
+            ['192.168.005.001'],
+            ['2001:db8::192.0.2.01'],
+            ['fe80::1%eth0'],
+        ];
+    }
+
+    public function testValidateAttributeDoesNotExpandNotConvertibleIPv6(): void
+    {
+        $validator = new IpValidator(['expandIPv6' => true]);
+        $model = new FakedValidationModel();
+
+        $model->attr_ip = '::ffff:192.0.2.01';
+        $validator->validateAttribute($model, 'attr_ip');
+
+        $this->assertSame('attr_ip must be a valid IP address.', $model->getFirstError('attr_ip'));
+        $this->assertSame('::ffff:192.0.2.01', $model->attr_ip);
+    }
 }
