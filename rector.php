@@ -69,6 +69,8 @@ return RectorConfig::configure()
             __DIR__ . '/tests/framework/db/ConnectionTest.php',
         ],
         AssertEqualsToSameRector::class => [
+            // the driver changes the type of params bound by reference
+            __DIR__ . '/tests/framework/db/mssql/CommandTest.php',
             // PHPStan does not see that the cookie is changed by the login before the assert
             __DIR__ . '/tests/framework/web/UserTest.php',
         ],
