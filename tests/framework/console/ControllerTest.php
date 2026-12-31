@@ -57,12 +57,12 @@ class ControllerTest extends TestCase
         $controller = new FakeController('fake', Yii::$app);
 
         $params = ['from params'];
-        list($fromParam, $other) = $controller->run('aksi1', $params);
+        [$fromParam, $other] = $controller->run('aksi1', $params);
         $this->assertEquals('from params', $fromParam);
         $this->assertEquals('default', $other);
 
         $params = ['from params', 'notdefault'];
-        list($fromParam, $other) = $controller->run('aksi1', $params);
+        [$fromParam, $other] = $controller->run('aksi1', $params);
         $this->assertEquals('from params', $fromParam);
         $this->assertEquals('notdefault', $other);
 
@@ -83,17 +83,17 @@ class ControllerTest extends TestCase
         $this->assertEquals('testAlias', $result);
 
         $params = ['_aliases' => ['ta' => 'from params,notdefault']];
-        list($fromParam, $other) = $controller->runAction('aksi6', $params);
+        [$fromParam, $other] = $controller->runAction('aksi6', $params);
         $this->assertEquals('from params', $fromParam);
         $this->assertEquals('notdefault', $other);
 
         $params = ['test-array' => 'from params,notdefault'];
-        list($fromParam, $other) = $controller->runAction('aksi6', $params);
+        [$fromParam, $other] = $controller->runAction('aksi6', $params);
         $this->assertEquals('from params', $fromParam);
         $this->assertEquals('notdefault', $other);
 
         $params = ['from params', 'notdefault'];
-        list($fromParam, $other) = $controller->run('trimargs', $params);
+        [$fromParam, $other] = $controller->run('trimargs', $params);
         $this->assertEquals('from params', $fromParam);
         $this->assertEquals('notdefault', $other);
 

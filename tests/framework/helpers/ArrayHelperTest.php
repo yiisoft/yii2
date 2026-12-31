@@ -144,9 +144,6 @@ class ArrayHelperTest extends TestCase
         $this->assertEquals('defaultValue', $default);
     }
 
-    /**
-     * @return void
-     */
     public function testRemoveWithFloat(): void
     {
         if (version_compare(PHP_VERSION, '8.1.0', '>=')) {
@@ -900,8 +897,6 @@ class ArrayHelperTest extends TestCase
     /**
      * @dataProvider valueProvider
      *
-     * @param $key
-     * @param $expected
      * @param null $default
      */
     public function testGetValue($key, $expected, $default = null): void
@@ -1391,15 +1386,28 @@ class ArrayHelperTest extends TestCase
         ArrayHelper::isSubset('a', new ArrayObject(['a', 'b']));
     }
 
-    public function testIsArray(): void
+    /**
+     * @dataProvider dataProviderIsTraversable
+     *
+     * @param mixed $var The variable to check.
+     * @param bool $expected The expected result.
+     */
+    public function testIsTraversable($var, bool $expected): void
     {
-        $this->assertTrue(ArrayHelper::isTraversable(['a']));
-        $this->assertTrue(ArrayHelper::isTraversable(new ArrayObject(['1'])));
-        $this->assertFalse(ArrayHelper::isTraversable(new stdClass()));
-        $this->assertFalse(ArrayHelper::isTraversable('A,B,C'));
-        $this->assertFalse(ArrayHelper::isTraversable(12));
-        $this->assertFalse(ArrayHelper::isTraversable(false));
-        $this->assertFalse(ArrayHelper::isTraversable(null));
+        $this->assertSame($expected, ArrayHelper::isTraversable($var));
+    }
+
+    public static function dataProviderIsTraversable(): array
+    {
+        return [
+            'array' => [['a'], true],
+            'Traversable object' => [new ArrayObject(['1']), true],
+            'non-Traversable object' => [new stdClass(), false],
+            'string' => ['A,B,C', false],
+            'integer' => [12, false],
+            'boolean' => [false, false],
+            'null' => [null, false],
+        ];
     }
 
     public function testFilter(): void
@@ -1568,8 +1576,6 @@ class ArrayHelperTest extends TestCase
 
     /**
      * @dataProvider dataProviderRecursiveSort
-     *
-     * @return void
      */
     public function testRecursiveSort($expected_result, $input_array): void
     {

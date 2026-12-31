@@ -432,7 +432,6 @@ SQL;
      * @param mixed $columns
      * @param mixed $values
      * @param mixed $expected
-     * @param array $expectedParams
      */
     public function testBatchInsertSQL($table, $columns, $values, $expected, array $expectedParams = []): void
     {
@@ -615,7 +614,6 @@ SQL;
 
     /**
      * Data provider for testInsertSelectFailed.
-     * @return array
      */
     public static function invalidSelectColumns(): array
     {
@@ -1030,8 +1028,6 @@ SQL;
 
     /**
      * @dataProvider upsertProvider
-     * @param array $firstData
-     * @param array $secondData
      */
     public function testUpsert(array $firstData, array $secondData): void
     {
@@ -1109,8 +1105,6 @@ SQL;
     /**
      * @dataProvider addPrimaryKeyProvider
      *
-     * @param string $name
-     * @param string $tableName
      * @param list<string>|string $pk
      */
     public function testAddDropPrimaryKey(string $name, string $tableName, $pk): void
@@ -1178,8 +1172,6 @@ SQL;
     /**
      * @dataProvider addForeignKeyProvider
      *
-     * @param string $name
-     * @param string $tableName
      * @param list<string>|string $fkColumns
      * @param list<string>|string $refColumns
      */
@@ -1306,8 +1298,6 @@ SQL;
     /**
      * @dataProvider addUniqueProvider
      *
-     * @param string $name
-     * @param string $tableName
      * @param list<string>|string $columns
      */
     public function testAddDropUnique(string $name, string $tableName, $columns): void
@@ -1534,7 +1524,6 @@ SQL;
      * @dataProvider dataProviderGetRawSql
      *
      * @param string $sql
-     * @param array $params
      * @param string $expectedRawSql
      */
     public function testGetRawSql($sql, array $params, $expectedRawSql): void

@@ -238,7 +238,7 @@ trait ActiveRelationTrait
         } elseif (is_array($this->via)) {
             // via relation
             /** @var self<ActiveRecord|array<string, mixed>>|ActiveQueryTrait $viaQuery */
-            list($viaName, $viaQuery) = $this->via;
+            [$viaName, $viaQuery] = $this->via;
             if ($viaQuery->asArray === null) {
                 // inherit asArray from primary query
                 $viaQuery->asArray($this->asArray);

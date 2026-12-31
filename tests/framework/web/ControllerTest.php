@@ -60,12 +60,12 @@ class ControllerTest extends TestCase
         $aksi1 = new InlineAction('aksi1', $this->controller, 'actionAksi1');
 
         $params = ['fromGet' => 'from query params', 'q' => 'd426', 'validator' => 'available'];
-        list($fromGet, $other) = $this->controller->bindActionParams($aksi1, $params);
+        [$fromGet, $other] = $this->controller->bindActionParams($aksi1, $params);
         $this->assertEquals('from query params', $fromGet);
         $this->assertEquals('default', $other);
 
         $params = ['fromGet' => 'from query params', 'q' => 'd426', 'other' => 'available'];
-        list($fromGet, $other) = $this->controller->bindActionParams($aksi1, $params);
+        [$fromGet, $other] = $this->controller->bindActionParams($aksi1, $params);
         $this->assertEquals('from query params', $fromGet);
         $this->assertEquals('available', $other);
     }
@@ -252,7 +252,7 @@ class ControllerTest extends TestCase
         $aksi1 = new InlineAction('aksi1', $this->controller, 'actionAksi1');
 
         $params = ['foo' => '100', 'bar' => null, 'true' => 'on', 'false' => 'false', 'string' => 'strong'];
-        list($foo, $bar, $true, $false, $string) = $this->controller->bindActionParams($aksi1, $params);
+        [$foo, $bar, $true, $false, $string] = $this->controller->bindActionParams($aksi1, $params);
         $this->assertSame(100, $foo);
         $this->assertSame(null, $bar);
         $this->assertSame(true, $true);
@@ -262,22 +262,22 @@ class ControllerTest extends TestCase
         // allow nullable argument to be set to empty string (as null)
         // https://github.com/yiisoft/yii2/issues/18450
         $params = ['foo' => 100, 'bar' => '', 'true' => true, 'false' => true, 'string' => 'strong'];
-        list(, $bar) = $this->controller->bindActionParams($aksi1, $params);
+        [, $bar] = $this->controller->bindActionParams($aksi1, $params);
         $this->assertSame(null, $bar);
 
         // make sure nullable string argument is not set to null when empty string is passed
         $stringy = new InlineAction('stringy', $this->controller, 'actionStringy');
-        list($foo) = $this->controller->bindActionParams($stringy, ['foo' => '']);
+        [$foo] = $this->controller->bindActionParams($stringy, ['foo' => '']);
         $this->assertSame('', $foo);
 
         // make sure mixed type works
         $params = ['foo' => 100];
         $mixedParameter = new InlineAction('mixed-parameter', $this->controller, 'actionMixedParameter');
-        list($foo) = $this->controller->bindActionParams($mixedParameter, $params);
+        [$foo] = $this->controller->bindActionParams($mixedParameter, $params);
         $this->assertSame(100, $foo);
         $params = ['foo' => 'foobar'];
         $mixedParameter = new InlineAction('mixed-parameter', $this->controller, 'actionMixedParameter');
-        list($foo) = $this->controller->bindActionParams($mixedParameter, $params);
+        [$foo] = $this->controller->bindActionParams($mixedParameter, $params);
         $this->assertSame('foobar', $foo);
 
 

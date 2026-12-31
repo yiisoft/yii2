@@ -407,7 +407,6 @@ class FileValidatorTest extends TestCase
     }
 
     /**
-     * @param $fileName
      * @return UploadedFile
      */
     protected function getRealTestFile($fileName)
@@ -581,8 +580,6 @@ class FileValidatorTest extends TestCase
     }
 
     /**
-     * @param string $_
-     * @param string $allowedExtensions
      * @dataProvider \yiiunit\framework\validators\providers\FileValidatorProvider::invalidMimeTypes
      */
     public function testValidateFileByExtensionUsingMimeTypeInvalid(string $fileName, string $_, string $allowedExtensions): void
@@ -631,7 +628,6 @@ class FileValidatorTest extends TestCase
      * @param string $fileName
      * @param array|string|null $allowedExtensions
      * @param bool $expectFailure
-     * @return void
      * @dataProvider casesForCheckExtensionByMimeType
      */
     public function testCheckExtensionByMimeType($fileName, $allowedExtensions, $expectFailure): void

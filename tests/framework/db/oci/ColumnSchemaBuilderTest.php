@@ -30,9 +30,6 @@ class ColumnSchemaBuilderTest extends \yiiunit\framework\db\ColumnSchemaBuilderT
         return new ColumnSchemaBuilder($type, $length, $this->getConnection());
     }
 
-    /**
-     * @return array
-     */
     public static function typesProvider(): array
     {
         return [

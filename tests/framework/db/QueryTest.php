@@ -588,10 +588,8 @@ abstract class QueryTest extends DatabaseTestCase
     }
 
     /**
-     * @param Connection $db
      * @param string $tableName
      * @param string $columnName
-     * @param array $condition
      * @param string $operator
      * @return int
      */
@@ -750,7 +748,7 @@ abstract class QueryTest extends DatabaseTestCase
         $groupBy = 'id';
         $having = ['>', 'articles_count', 0];
         $params = [':min_user_id' => 100];
-        list($joinType, $joinTable, $joinOn) = $join =  ['INNER', 'articles', 'articles.author_id=users.id'];
+        [$joinType, $joinTable, $joinOn] = $join =  ['INNER', 'articles', 'articles.author_id=users.id'];
 
         $unionQuery = (new Query())
             ->select('id, name, 1000 as articles_count')

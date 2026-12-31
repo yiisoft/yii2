@@ -1,0 +1,10 @@
+{
+    "license": "BSD-3-Clause",
+    "require-dev": {
+        "rector/rector": "2.9.8",
+        "mspirkov/yii2-rector": "^1.0"
+    },
+    "replace": {
+        "yiisoft/yii2": "2.0.x-dev"
+    }
+}

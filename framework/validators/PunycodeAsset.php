@@ -47,7 +47,7 @@ class PunycodeAsset extends AssetBundle
                 $options['except'] = (array) ($options['except'] ?? []);
                 $options['except'][] = '/' . self::BROWSER_SCRIPT;
             }
-            list($path, $url) = $am->publish($this->sourcePath, $options);
+            [$path, $url] = $am->publish($this->sourcePath, $options);
             $this->publishBrowserScript($path, $options['forceCopy'] ?? $am->forceCopy, $am->fileMode);
             $this->basePath = $path;
             $this->baseUrl = $url;

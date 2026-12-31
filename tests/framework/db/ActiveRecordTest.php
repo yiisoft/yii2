@@ -1999,8 +1999,6 @@ abstract class ActiveRecordTest extends DatabaseTestCase
 
     /**
      * @dataProvider filterTableNamesFromAliasesProvider
-     * @param $fromParams
-     * @param $expectedAliases
      * @throws InvalidConfigException
      */
     public function testFilterTableNamesFromAliases($fromParams, $expectedAliases): void
