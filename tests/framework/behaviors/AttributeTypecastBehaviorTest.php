@@ -317,7 +317,7 @@ class AttributeTypecastBehaviorTest extends TestCase
      */
     public function testAutoDetectAttributeTypesSkipsConditionalRules(): void
     {
-        $condition = function () {
+        $condition = function (): bool {
             return true;
         };
 
@@ -397,7 +397,7 @@ class ActiveRecordAttributeTypecast extends ActiveRecord
                     'amount' => AttributeTypecastBehavior::TYPE_INTEGER,
                     'price' => AttributeTypecastBehavior::TYPE_FLOAT,
                     'isActive' => AttributeTypecastBehavior::TYPE_BOOLEAN,
-                    'callback' => function ($value) {
+                    'callback' => function ($value): string {
                         return 'callback: ' . $value;
                     },
                 ],

@@ -190,7 +190,7 @@ abstract class SqlTokenizer extends Component
         }
 
         if (!is_array(reset($with))) {
-            usort($with, function ($string1, $string2) {
+            usort($with, function ($string1, $string2): int {
                 return mb_strlen($string2, 'UTF-8') - mb_strlen($string1, 'UTF-8');
             });
             $map = [];

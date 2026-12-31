@@ -224,7 +224,7 @@ trait ActiveRecordTestTrait
         $this->assertInstanceOf($customerClass, $customers['user3']);
 
         // indexBy callable
-        $customers = $customerClass::find()->indexBy(function ($customer) {
+        $customers = $customerClass::find()->indexBy(function ($customer): string {
             return $customer->id . '-' . $customer->name;
         })->orderBy('id')->all();
         $this->assertCount(3, $customers);
@@ -257,7 +257,7 @@ trait ActiveRecordTestTrait
         $this->assertArrayHasKey('status', $customers['user3']);
 
         // indexBy callable + asArray
-        $customers = $customerClass::find()->indexBy(function ($customer) {
+        $customers = $customerClass::find()->indexBy(function ($customer): string {
             return $customer['id'] . '-' . $customer['name'];
         })->asArray()->all();
         $this->assertCount(3, $customers);

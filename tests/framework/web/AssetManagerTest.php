@@ -495,7 +495,7 @@ class AssetManagerTest extends TestCase
     {
         $copyCount = 0;
         $am = $this->createManager([
-            'beforeCopy' => function ($from, $to) use (&$copyCount) {
+            'beforeCopy' => function ($from, $to) use (&$copyCount): bool {
                 $copyCount++;
                 return strncmp(basename($from), '.', 1) !== 0;
             },
@@ -516,7 +516,7 @@ class AssetManagerTest extends TestCase
         $copyCount = 0;
         $am = $this->createManager([
             'forceCopy' => true,
-            'beforeCopy' => function ($from, $to) use (&$copyCount) {
+            'beforeCopy' => function ($from, $to) use (&$copyCount): bool {
                 $copyCount++;
                 return strncmp(basename($from), '.', 1) !== 0;
             },
@@ -537,7 +537,7 @@ class AssetManagerTest extends TestCase
         $copyCount = 0;
         $am = $this->createManager([
             'forceCopy' => true,
-            'beforeCopy' => function ($from, $to) use (&$copyCount) {
+            'beforeCopy' => function ($from, $to) use (&$copyCount): bool {
                 $copyCount++;
                 return strncmp(basename($from), '.', 1) !== 0;
             },
@@ -667,7 +667,7 @@ class AssetManagerTest extends TestCase
     public function testHashWithCustomCallback(): void
     {
         $am = $this->createManager([
-            'hashCallback' => function ($path) {
+            'hashCallback' => function ($path): string {
                 return 'custom-hash';
             },
         ]);

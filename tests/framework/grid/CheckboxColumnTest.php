@@ -73,7 +73,7 @@ class CheckboxColumnTest extends TestCase
         $this->assertStringContainsString('value="42"', $column->renderDataCell([], 1, 0));
 
         $column = new CheckboxColumn([
-            'checkboxOptions' => function ($model, $key, $index, $column) {
+            'checkboxOptions' => function ($model, $key, $index, $column): array {
                 return [];
             },
             'grid' => $this->getGrid(),
@@ -83,7 +83,7 @@ class CheckboxColumnTest extends TestCase
         $this->assertStringContainsString('value="[1,42]"', $column->renderDataCell([], [1, 42], 0));
 
         $column = new CheckboxColumn([
-            'checkboxOptions' => function ($model, $key, $index, $column) {
+            'checkboxOptions' => function ($model, $key, $index, $column): array {
                 return ['value' => 42];
             },
             'grid' => $this->getGrid(),

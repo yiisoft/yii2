@@ -141,7 +141,7 @@ HTML,
 </div>',
             ],
             [
-                function ($model, $key, $index, $widget) {
+                function ($model, $key, $index, $widget): string {
                     return "Item #{$index}: {$model['login']} - Widget: " . get_class($widget);
                 },
                 '<div id="w0" class="list-view"><div class="summary">Showing <b>1-3</b> of <b>3</b> items.</div>
@@ -186,7 +186,7 @@ HTML,
 </div>',
             ],
             [
-                function ($model, $key, $index, $widget) {
+                function ($model, $key, $index, $widget): array {
                     return [
                         'tag' => 'span',
                         'data' => [
@@ -220,11 +220,11 @@ HTML,
 
     public function testBeforeAndAfterItem(): void
     {
-        $before = function ($model, $key, $index, $widget) {
+        $before = function ($model, $key, $index, $widget): string {
             $widget = get_class($widget);
             return "<!-- before: {$model['id']}, key: $key, index: $index, widget: $widget -->";
         };
-        $after = function ($model, $key, $index, $widget) {
+        $after = function ($model, $key, $index, $widget): ?string {
             if ($model['id'] === 1) {
                 return null;
             }

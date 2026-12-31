@@ -100,7 +100,7 @@ class ConnectionTest extends \yiiunit\framework\db\ConnectionTest
     {
         $connection = $this->getConnection(true);
 
-        $result = $connection->transaction(static function (Connection $db) {
+        $result = $connection->transaction(static function (Connection $db): bool {
             $db->createCommand()->insert('profile', ['description' => 'test transaction shortcut'])->execute();
             return true;
         }, Transaction::READ_COMMITTED);

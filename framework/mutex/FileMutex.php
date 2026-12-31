@@ -102,7 +102,7 @@ class FileMutex extends Mutex
     protected function acquireLock($name, $timeout = 0)
     {
         $filePath = $this->getLockFilePath($name);
-        return $this->retryAcquire($timeout, function () use ($filePath, $name) {
+        return $this->retryAcquire($timeout, function () use ($filePath, $name): bool {
             $file = fopen($filePath, 'w+');
             if ($file === false) {
                 return false;

@@ -326,7 +326,7 @@ class AssetController extends Controller
             if (!isset($target['baseUrl'])) {
                 throw new Exception("Please specify 'baseUrl' for the '$name' target.");
             }
-            usort($target['depends'], function ($a, $b) use ($bundleOrders) {
+            usort($target['depends'], function ($a, $b) use ($bundleOrders): int {
                 if ($bundleOrders[$a] == $bundleOrders[$b]) {
                     return 0;
                 }

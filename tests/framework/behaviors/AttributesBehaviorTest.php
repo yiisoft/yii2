@@ -178,7 +178,7 @@ class ActiveRecordWithAttributesBehavior extends ActiveRecord
                         },
                     ],
                     'name' => [
-                        self::EVENT_BEFORE_VALIDATE => function ($event, $attribute) {
+                        self::EVENT_BEFORE_VALIDATE => function ($event, $attribute): string {
                             return $attribute . ': ' . $event->sender->alias;
                         },
                     ],

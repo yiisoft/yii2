@@ -254,7 +254,7 @@ namespace yiiunit\framework\log {
 
             $dispatcher = new Dispatcher(['targets' => ['fakeTarget1' => $target1, 'fakeTarget2' => $target2]]);
 
-            static::$functions['microtime'] = function ($arguments) {
+            static::$functions['microtime'] = function ($arguments): string {
                 $this->assertEquals([true], $arguments);
                 return 'time data';
             };

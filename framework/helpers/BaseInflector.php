@@ -521,7 +521,7 @@ class BaseInflector
             $parts = [static::transliterate($string)];
         }
 
-        $replaced = array_map(function ($element) use ($replacement) {
+        $replaced = array_map(function ($element) use ($replacement): ?string {
             $element = preg_replace('/[^a-zA-Z0-9=\s—–-]+/u', '', $element);
             return preg_replace('/[=\s—–-]+/u', $replacement, $element);
         }, $parts);

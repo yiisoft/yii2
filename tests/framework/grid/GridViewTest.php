@@ -433,10 +433,10 @@ HTML, $result);
                 'allModels' => [['id' => 1], ['id' => 2]],
             ]),
             'columns' => ['id'],
-            'beforeRow' => function ($model, $key, $index, $grid) {
+            'beforeRow' => function ($model, $key, $index, $grid): string {
                 return '<tr class="before"><td>Before ' . $model['id'] . '</td></tr>';
             },
-            'afterRow' => function ($model, $key, $index, $grid) {
+            'afterRow' => function ($model, $key, $index, $grid): string {
                 return '<tr class="after"><td>After ' . $model['id'] . '</td></tr>';
             },
         ]);
@@ -455,10 +455,10 @@ HTML, $result);
                 'allModels' => [['id' => 1]],
             ]),
             'columns' => ['id'],
-            'beforeRow' => function ($model, $key, $index, $grid) {
+            'beforeRow' => function ($model, $key, $index, $grid): string {
                 return '';
             },
-            'afterRow' => function ($model, $key, $index, $grid) {
+            'afterRow' => function ($model, $key, $index, $grid): string {
                 return '';
             },
         ]);
@@ -474,7 +474,7 @@ HTML, $result);
                 'allModels' => [['id' => 1]],
             ]),
             'columns' => ['id'],
-            'rowOptions' => function ($model, $key, $index, $grid) {
+            'rowOptions' => function ($model, $key, $index, $grid): array {
                 return ['class' => 'row-' . $model['id']];
             },
         ]);

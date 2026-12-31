@@ -42,7 +42,7 @@ class ServiceLocatorTest extends TestCase
         // anonymous function
         $container = new ServiceLocator();
         $className = TestClass::class;
-        $container->set($className, function () {
+        $container->set($className, function (): TestClass {
             return new TestClass([
                 'prop1' => 100,
                 'prop2' => 200,

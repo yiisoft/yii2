@@ -393,7 +393,7 @@ class ComponentTest extends TestCase
 
         $component = new NewComponent();
         // @phpstan-ignore property.notFound (Since the property contains a space in its name, the error cannot be resolved using PHPDoc.)
-        $component->{'as f'} = function () {
+        $component->{'as f'} = function (): NewBehavior {
             return new NewBehavior();
         };
         $this->assertNotNull($component->getBehavior('f'));

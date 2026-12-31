@@ -93,7 +93,7 @@ class Order extends ActiveRecord
     public function getOrderItems3()
     {
         return $this->hasMany(OrderItem::class, ['order_id' => 'id'])
-            ->indexBy(function ($row) {
+            ->indexBy(function ($row): string {
                 return $row['order_id'] . '_' . $row['item_id'];
             });
     }

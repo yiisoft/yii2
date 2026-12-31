@@ -158,7 +158,7 @@ class StringValidatorTest extends TestCase
 
     public function testIsEmptyUsesCustomCallback(): void
     {
-        $val = new StringValidator(['isEmpty' => static function ($value) {
+        $val = new StringValidator(['isEmpty' => static function ($value): bool {
             return $value === 'skip';
         }]);
         $this->assertTrue($val->isEmpty('skip'));

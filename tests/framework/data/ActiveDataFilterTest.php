@@ -192,10 +192,10 @@ class ActiveDataFilterTest extends TestCase
 
         $builder->setSearchModel($searchModel);
 
-        $builder->conditionBuilders['OR'] = function ($operator, $condition) {
+        $builder->conditionBuilders['OR'] = function ($operator, $condition): array {
             return ['CALLBACK-OR', $condition];
         };
-        $builder->conditionBuilders['LIKE'] = function ($operator, $condition, $attribute) {
+        $builder->conditionBuilders['LIKE'] = function ($operator, $condition, $attribute): array {
             return ['CALLBACK-LIKE', $operator, $condition, $attribute];
         };
 

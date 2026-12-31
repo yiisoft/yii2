@@ -134,7 +134,7 @@ class TimestampBehaviorTest extends TestCase
     {
         return [
             [
-                function () {
+                function (): string {
                     return '2015-01-01';
                 },
                 '2015-01-01',

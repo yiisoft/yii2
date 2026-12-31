@@ -149,7 +149,7 @@ class PunycodeAssetTest extends TestCase
 
     public function testExistingRawPublicationWithCustomHash(): void
     {
-        $this->manager->hashCallback = static function () {
+        $this->manager->hashCallback = static function (): string {
             return 'v2/punycode';
         };
         [$path] = $this->manager->publish($this->source);

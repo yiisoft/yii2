@@ -57,7 +57,7 @@ class IndexActionTest extends TestCase
                     'index' => [
                         'class' => IndexAction::class,
                         'modelClass' => IndexActionModel::class,
-                        'prepareSearchQuery' => function ($query, $requestParams) use (&$sql) {
+                        'prepareSearchQuery' => function ($query, $requestParams) use (&$sql): Query {
                             $this->assertTrue($query instanceof Query);
                             $sql = $query->createCommand()->getRawSql();
 

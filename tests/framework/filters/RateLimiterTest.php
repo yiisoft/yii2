@@ -160,7 +160,7 @@ class RateLimiterTest extends TestCase
     public function testUserWithClosureFunction(): void
     {
         $rateLimiter = new RateLimiter();
-        $rateLimiter->user = function ($action) {
+        $rateLimiter->user = function ($action): User {
             return new User(['identityClass' => RateLimit::class]);
         };
         $rateLimiter->beforeAction($this->createAction());

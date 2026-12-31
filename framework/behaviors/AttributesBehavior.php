@@ -132,7 +132,7 @@ class AttributesBehavior extends Behavior
     public function events()
     {
         return array_fill_keys(
-            array_reduce($this->attributes, function ($carry, $item) {
+            array_reduce($this->attributes, function ($carry, $item): array {
                 return array_merge($carry, array_keys($item));
             }, []),
             'evaluateAttributes'
@@ -152,7 +152,7 @@ class AttributesBehavior extends Behavior
         ) {
             return;
         }
-        $attributes = array_keys(array_filter($this->attributes, function ($carry) use ($event) {
+        $attributes = array_keys(array_filter($this->attributes, function ($carry) use ($event): bool {
             return array_key_exists($event->name, $carry);
         }));
         if (!empty($this->order[$event->name])) {

@@ -614,7 +614,7 @@ class ArrayableCallableFieldsStub extends Model implements Arrayable
         return [
             'firstName',
             'lastName',
-            'fullName' => function ($model, $field) {
+            'fullName' => function ($model, $field): string {
                 return $model->firstName . ' ' . $model->lastName;
             },
         ];

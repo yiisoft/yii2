@@ -36,7 +36,7 @@ class CallbackDependencyTest extends TestCase
         $cache = new ArrayCache();
 
         $dependency = new CallbackDependency();
-        $dependency->callback = function () {
+        $dependency->callback = function (): int {
             return 2 + 2;
         };
 

@@ -77,7 +77,7 @@ class WidgetTest extends TestCase
     {
         Yii::$container = new Container();
         Yii::$container->setDefinitions([
-            TestWidgetB::class => function () {
+            TestWidgetB::class => function (): TestWidget {
                 return new TestWidget(['id' => 'test']);
             }
         ]);

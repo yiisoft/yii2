@@ -52,7 +52,7 @@ class ActionColumnTest extends TestCase
 
         $this->invokeMethod($column, 'initDefaultButton', ['approve', 'check']);
 
-        $column->urlCreator = function () {
+        $column->urlCreator = function (): string {
             return '/test';
         };
 
@@ -66,7 +66,7 @@ class ActionColumnTest extends TestCase
         $column = new ActionColumn([
             'template' => '{view}',
             'icons' => [],
-            'urlCreator' => function () {
+            'urlCreator' => function (): string {
                 return '/test';
             },
         ]);
@@ -127,7 +127,7 @@ class ActionColumnTest extends TestCase
     public function testRenderDataCell(): void
     {
         $column = new ActionColumn();
-        $column->urlCreator = function ($model, $key, $index) {
+        $column->urlCreator = function ($model, $key, $index): string {
             return 'http://test.com';
         };
         $columnContents = $column->renderDataCell(['id' => 1], 1, 0);
@@ -138,7 +138,7 @@ class ActionColumnTest extends TestCase
         $this->assertEquals($expectedHtml, $columnContents);
 
         $column = new ActionColumn();
-        $column->urlCreator = function ($model, $key, $index) {
+        $column->urlCreator = function ($model, $key, $index): string {
             return 'http://test.com';
         };
         $column->template = '{update}';
@@ -152,7 +152,7 @@ class ActionColumnTest extends TestCase
         $this->assertEquals($expectedHtml, $columnContents);
 
         $column->buttons = [
-            'update' => function ($url, $model, $key) {
+            'update' => function ($url, $model, $key): string {
                 return 'update_button';
             },
         ];
@@ -170,7 +170,7 @@ class ActionColumnTest extends TestCase
 
         //test visible button (condition is callback)
         $column->visibleButtons = [
-            'update' => function ($model, $key, $index) {
+            'update' => function ($model, $key, $index): bool {
                 return $model['id'] == 1;
             },
         ];
@@ -187,7 +187,7 @@ class ActionColumnTest extends TestCase
 
         //test invisible button (condition is callback)
         $column->visibleButtons = [
-            'update' => function ($model, $key, $index) {
+            'update' => function ($model, $key, $index): bool {
                 return $model['id'] != 1;
             },
         ];

@@ -95,7 +95,7 @@ class BaseYiiTest extends TestCase
 
         // Test passing in of normal params combined with DI params.
         // @phpstan-ignore argument.type (The DI container resolves the closure parameters, which cannot be described with the current type system)
-        $this->assertTrue(Yii::createObject(function (Singer $singer, $a) {
+        $this->assertTrue(Yii::createObject(function (Singer $singer, $a): bool {
             return $a === 'a';
         }, ['a']));
 
@@ -103,13 +103,13 @@ class BaseYiiTest extends TestCase
         $singer = new Singer();
         $singer->firstName = 'Bob';
         // @phpstan-ignore argument.type (The DI container resolves the closure parameters, which cannot be described with the current type system)
-        $this->assertTrue(Yii::createObject(function (Singer $singer, $a) {
+        $this->assertTrue(Yii::createObject(function (Singer $singer, $a): bool {
             return $singer->firstName === 'Bob';
         }, [$singer, 'a']));
 
 
         // @phpstan-ignore argument.type (The DI container resolves the closure parameters, which cannot be described with the current type system)
-        $this->assertTrue(Yii::createObject(function (Singer $singer, $a = 3) {
+        $this->assertTrue(Yii::createObject(function (Singer $singer, $a = 3): bool {
             return $a === 3;
         }));
 

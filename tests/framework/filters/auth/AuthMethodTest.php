@@ -63,7 +63,7 @@ class AuthMethodTest extends TestCase
     {
         $action = $this->createAction();
 
-        $filter = $this->createFilter(function () {
+        $filter = $this->createFilter(function (): \stdClass {
             return new stdClass();
         });
         $this->assertTrue($filter->beforeAction($action));
@@ -86,7 +86,7 @@ class AuthMethodTest extends TestCase
             $method->setAccessible(true);
         }
 
-        $filter = $this->createFilter(function () {
+        $filter = $this->createFilter(function (): \stdClass {
             return new stdClass();
         });
 

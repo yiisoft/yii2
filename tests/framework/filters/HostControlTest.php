@@ -67,14 +67,14 @@ class HostControlTest extends TestCase
                 false,
             ],
             [
-                function () {
+                function (): array {
                     return ['example.com'];
                 },
                 'example.com',
                 true,
             ],
             [
-                function () {
+                function (): array {
                     return ['example.com'];
                 },
                 'fake.com',

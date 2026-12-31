@@ -105,7 +105,7 @@ class AssetBundleTest extends TestCase
     {
         $view = $this->getView([
             'linkAssets' => true,
-            'hashCallback' => function ($path) {
+            'hashCallback' => function ($path): string {
                 return sprintf('%x/%x', crc32($path), crc32(Yii::getVersion()));
             },
         ]);
@@ -116,7 +116,7 @@ class AssetBundleTest extends TestCase
     public function testSourcesPublishAssetManagerBeforeCopy(): void
     {
         $view = $this->getView([
-            'beforeCopy' => function ($from, $to) {
+            'beforeCopy' => function ($from, $to): bool {
                 return false;
             },
         ]);
@@ -139,7 +139,7 @@ class AssetBundleTest extends TestCase
 
         $bundle = new TestSourceAsset();
         $bundle->publishOptions = [
-            'beforeCopy' => function ($from, $to) {
+            'beforeCopy' => function ($from, $to): bool {
                 return false;
             },
         ];
@@ -547,7 +547,7 @@ EOF;
         $errors = [];
 
         set_error_handler(
-            static function ($errno, $errstr) use (&$errors) {
+            static function ($errno, $errstr) use (&$errors): bool {
                 if (strpos($errstr, 'filemtime(): stat failed') !== false) {
                     $errors[] = $errstr;
 

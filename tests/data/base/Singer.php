@@ -30,7 +30,7 @@ class Singer extends Model
             [['lastName'], 'required'],
             [['lastName'], 'string', 'max' => 25],
             [['underscore_style'], 'yii\captcha\CaptchaValidator'],
-            [['test'], 'required', 'when' => function ($model) {
+            [['test'], 'required', 'when' => function ($model): bool {
                 return $model->firstName === 'cebe';
             }],
         ];

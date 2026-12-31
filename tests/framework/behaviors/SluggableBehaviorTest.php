@@ -151,7 +151,7 @@ class SluggableBehaviorTest extends TestCase
         $model->save();
 
         $model = new ActiveRecordSluggableUnique();
-        $model->sluggable->uniqueSlugGenerator = function ($baseSlug, $iteration) {
+        $model->sluggable->uniqueSlugGenerator = function ($baseSlug, $iteration): string {
             return $baseSlug . '-callback';
         };
         $model->name = $name;

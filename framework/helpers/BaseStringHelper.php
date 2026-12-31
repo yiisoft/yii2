@@ -330,7 +330,7 @@ class BaseStringHelper
             if ($trim === true) {
                 $trim = 'trim';
             } elseif (!is_callable($trim)) {
-                $trim = function ($v) use ($trim) {
+                $trim = function ($v) use ($trim): string {
                     return trim($v, $trim);
                 };
             }
@@ -341,7 +341,7 @@ class BaseStringHelper
             $result = array_values(
                 array_filter(
                     $result,
-                    function ($value) {
+                    function ($value): bool {
                         return $value !== '';
                     }
                 )

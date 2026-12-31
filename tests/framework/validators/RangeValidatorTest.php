@@ -167,7 +167,7 @@ class RangeValidatorTest extends TestCase
     public function testValidateAttributeWithClosureRange(): void
     {
         $val = new RangeValidator([
-            'range' => function ($model, $attribute) {
+            'range' => function ($model, $attribute): array {
                 return [1, 2];
             },
         ]);
@@ -206,7 +206,7 @@ class RangeValidatorTest extends TestCase
             'Client script must pin the whole option set.',
         );
 
-        $val->range = function ($model, $attribute) {
+        $val->range = function ($model, $attribute): array {
             return [3, 4];
         };
 

@@ -68,7 +68,7 @@ class MysqlMutex extends DbMutex
      */
     protected function acquireLock($name, $timeout = 0)
     {
-        return $this->db->useMaster(function ($db) use ($name, $timeout) {
+        return $this->db->useMaster(function ($db) use ($name, $timeout): bool {
             /** @var \yii\db\Connection $db */
             $nameData = $this->prepareName();
             return (bool)$db->createCommand(
@@ -89,7 +89,7 @@ class MysqlMutex extends DbMutex
      */
     protected function releaseLock($name)
     {
-        return $this->db->useMaster(function ($db) use ($name) {
+        return $this->db->useMaster(function ($db) use ($name): bool {
             /** @var \yii\db\Connection $db */
             $nameData = $this->prepareName();
             return (bool)$db->createCommand(

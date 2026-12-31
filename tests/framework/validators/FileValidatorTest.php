@@ -356,7 +356,7 @@ class FileValidatorTest extends TestCase
      */
     protected function createTestFiles($params = [])
     {
-        $rndString = function ($len = 10) {
+        $rndString = function ($len = 10): string {
             $characters = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
             $randomString = '';
             for ($i = 0; $i < $len; $i++) {

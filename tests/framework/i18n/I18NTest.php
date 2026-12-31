@@ -254,7 +254,7 @@ class I18NTest extends TestCase
         Yii::$app->sourceLanguage = $sourceLanguage;
         $logger = Yii::getLogger();
         $logger->messages = [];
-        $filter = function ($array) {
+        $filter = function ($array): bool {
             // Ensures that error message is related to PhpMessageSource
             $className = $this->getMessageSourceClass();
             return substr_compare($array[2], $className, 0, strlen($className)) === 0;

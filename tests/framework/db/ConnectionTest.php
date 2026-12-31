@@ -263,7 +263,7 @@ abstract class ConnectionTest extends DatabaseTestCase
     {
         $connection = $this->getConnection(true);
 
-        $result = $connection->transaction(function () use ($connection) {
+        $result = $connection->transaction(function () use ($connection): bool {
             $connection->createCommand()->insert('profile', ['description' => 'test transaction shortcut'])->execute();
             return true;
         });
@@ -281,7 +281,7 @@ abstract class ConnectionTest extends DatabaseTestCase
     {
         $connection = $this->getConnection(true);
 
-        $result = $connection->transaction(function (Connection $db) {
+        $result = $connection->transaction(function (Connection $db): bool {
             $db->createCommand()->insert('profile', ['description' => 'test transaction shortcut'])->execute();
             return true;
         }, Transaction::READ_UNCOMMITTED);

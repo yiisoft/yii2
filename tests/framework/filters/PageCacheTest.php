@@ -476,7 +476,7 @@ class PageCacheTest extends TestCase
     public function testClosureVariations(): void
     {
         $keys = $this->invokeMethod(new PageCache([
-            'variations' => function () {
+            'variations' => function (): array {
                 return [
                     'foobar'
                 ];
@@ -486,7 +486,7 @@ class PageCacheTest extends TestCase
 
         // test type cast of string
         $keys = $this->invokeMethod(new PageCache([
-            'variations' => function () {
+            'variations' => function (): string {
                 return 'foobarstring';
             }
         ]), 'calculateCacheKey');

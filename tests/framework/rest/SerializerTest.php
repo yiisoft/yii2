@@ -530,7 +530,7 @@ class TestModel3 extends Model implements JsonSerializable
     public function fields()
     {
         return [
-            'customField' => function () {
+            'customField' => function (): string {
                 return $this->field3 . '/' . $this->field4;
             },
         ];
@@ -583,7 +583,7 @@ class TestModel5 extends Model
         $fields['testModel4'] = function () {
             return $this->getTestModel4();
         };
-        $fields['testModelArray'] = function () {
+        $fields['testModelArray'] = function (): array {
             return [$this->getTestModel3(), $this->getTestModel4()];
         };
         return $fields;

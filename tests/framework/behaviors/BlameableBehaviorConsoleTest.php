@@ -90,7 +90,7 @@ class ActiveRecordBlameableConsoleWithDefaultValueClosure extends ActiveRecordBl
         return [
             'blameable' => [
                 'class' => BlameableBehavior::class,
-                'defaultValue' => function () {
+                'defaultValue' => function (): int {
                     return 10 + 1;
                 }
             ],

@@ -66,7 +66,7 @@ class ModuleTest extends TestCase
         $module->setVersion($version);
         $this->assertEquals($version, $module->getVersion());
 
-        $module->setVersion(function (TestModule $module) {
+        $module->setVersion(function (TestModule $module): string {
             return 'version.' . $module->getUniqueId();
         });
         $this->assertEquals('version.test', $module->getVersion());

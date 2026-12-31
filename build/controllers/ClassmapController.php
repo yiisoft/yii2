@@ -40,7 +40,7 @@ class ClassmapController extends Controller
             $mapFile = YII2_PATH . '/classes.php';
         }
         $options = [
-            'filter' => function ($path) {
+            'filter' => function ($path): ?bool {
                 if (is_file($path)) {
                     $file = basename($path);
                     if ($file[0] < 'A' || $file[0] > 'Z') {

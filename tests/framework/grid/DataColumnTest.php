@@ -422,7 +422,7 @@ HTML
             'columns' => [
                 [
                     'attribute' => 'id',
-                    'content' => function ($model, $key, $index, $column) {
+                    'content' => function ($model, $key, $index, $column): string {
                         return 'custom-' . $model['id'];
                     },
                 ],

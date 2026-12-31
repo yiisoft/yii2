@@ -2500,7 +2500,7 @@ class BaseHtml
         // requires the `u` modifier, kept below among the supported ones.
         $pattern = preg_replace_callback(
             '/\\\\x(?:\{([0-9a-fA-F]+)\}|([0-9a-fA-F]{1,2}))/',
-            function ($matches) {
+            function ($matches): string {
                 $code = hexdec($matches[1] !== '' ? $matches[1] : $matches[2]);
 
                 return $code > 0xFFFF ? sprintf('\u{%X}', $code) : sprintf('\u%04X', $code);

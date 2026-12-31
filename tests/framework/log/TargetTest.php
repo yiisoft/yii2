@@ -274,7 +274,7 @@ class TargetTest extends TestCase
         $target->enabled = false;
         $this->assertFalse($target->enabled);
 
-        $target->enabled = function ($target) {
+        $target->enabled = function ($target): bool {
             return empty($target->messages);
         };
         $this->assertTrue($target->enabled);
@@ -326,7 +326,7 @@ class TargetTest extends TestCase
     public function testBreakProfilingWithFlushWithProfilingDisabled(): void
     {
         $dispatcher = $this->createPartialMock('yii\log\Dispatcher', ['dispatch']);
-        $dispatcher->expects($this->once())->method('dispatch')->with($this->callback(function ($messages) {
+        $dispatcher->expects($this->once())->method('dispatch')->with($this->callback(function ($messages): bool {
             return count($messages) === 2
                 && $messages[0][0] === 'token.a'
                 && $messages[0][1] == Logger::LEVEL_PROFILE_BEGIN

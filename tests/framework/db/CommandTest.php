@@ -1606,7 +1606,7 @@ SQL;
         $hitHandler = false;
         $hitCatch = false;
         $command = $connection->createCommand("INSERT INTO {{profile}}([[id]], [[description]]) VALUES(1, 'command retry')");
-        $this->invokeMethod($command, 'setRetryHandler', [function ($exception, $attempt) use (&$attempts, &$hitHandler) {
+        $this->invokeMethod($command, 'setRetryHandler', [function ($exception, $attempt) use (&$attempts, &$hitHandler): bool {
             $attempts = $attempt;
             $hitHandler = true;
             return $attempt <= 2;
