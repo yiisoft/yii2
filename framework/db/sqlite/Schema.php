@@ -349,7 +349,7 @@ class Schema extends BaseSchema implements ConstraintFinderInterface
         $column->phpType = $this->getColumnPhpType($column);
 
         if (!$column->isPrimaryKey) {
-            if ($info['dflt_value'] === 'null' || $info['dflt_value'] === '' || $info['dflt_value'] === null) {
+            if ($info['dflt_value'] === null || $info['dflt_value'] === '' || strcasecmp($info['dflt_value'], 'NULL') === 0) {
                 $column->defaultValue = null;
             } elseif ($column->type === 'timestamp' && $info['dflt_value'] === 'CURRENT_TIMESTAMP') {
                 $column->defaultValue = new Expression('CURRENT_TIMESTAMP');
