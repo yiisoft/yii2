@@ -129,6 +129,58 @@ class StringHelperTest extends TestCase
         $this->assertEquals('<div><ul><li>bullet1</li><li><div>b</div></li></ul></div>...', StringHelper::truncate('<div><ul><li>bullet1</li><li><div>bullet2</div></li></ul><br></div>', 8, '...', null, true));
     }
 
+    public function testTruncateHtmlAddsSuffixOnlyWhenTextIsCut(): void
+    {
+        $this->assertSame('<p>abc</p>', StringHelper::truncate('<p>abc</p>', 3, '...', null, true));
+        $this->assertSame("<p>ab</p>" . PHP_EOL . "<p>c</p>", StringHelper::truncate("<p>ab</p>\n<p>c</p>\n", 4, '...', null, true));
+        $this->assertSame('<p>ab</p><img src="c.png" />', StringHelper::truncate('<p>ab</p><img src="c.png" />', 2, '...', null, true));
+        $this->assertSame('<p>ab</p><p>c</p>...', StringHelper::truncate('<p>ab</p><p>c</p><p>d</p>', 3, '...', null, true));
+
+        $this->assertSame('<p>one two three</p>', StringHelper::truncateWords('<p>one two three</p>', 3, '...', true));
+        $this->assertSame('<p>one two</p><p>three</p>', StringHelper::truncateWords('<p>one two</p><p>three</p>', 3, '...', true));
+        $this->assertSame('<p>one two</p>...', StringHelper::truncateWords('<p>one two</p><p>three</p>', 2, '...', true));
+    }
+
+    public function testTruncateHtmlUnicodeWhitespace(): void
+    {
+        $nbsp = "\u{00A0}";
+        $this->assertSame('<p>' . $nbsp . '</p><p>world</p>', StringHelper::truncateWords('<p>&nbsp;</p><p>world</p>', 10, '...', true));
+        $this->assertSame('<p>' . $nbsp . 'hello</p><p>world</p>', StringHelper::truncateWords('<p>&nbsp;hello</p><p>world</p>', 2, '...', true));
+        $this->assertSame('<p>abc</p>', StringHelper::truncate('<p>abc&nbsp;</p>', 3, '...', null, true));
+        $this->assertSame('<p>abc</p>', StringHelper::truncate('<p>abc</p>&nbsp;', 3, '...', null, true));
+        $this->assertSame('<p>abc</p>' . $nbsp, StringHelper::truncateWords('<p>abc</p>&nbsp;', 1, '...', true));
+    }
+
+    public function testTruncateHtmlClosesTagsAtExactLimit(): void
+    {
+        $this->assertSame('<ul><li>abc</li></ul>', StringHelper::truncate('<ul><li>abc</ul>', 3, '...', null, true));
+        $this->assertSame('<ul><li>abc</li></ul>', StringHelper::truncateWords('<ul><li>abc</ul>', 1, '...', true));
+    }
+
+    public function testTruncateHtmlIgnoresUnmatchedClosingTagsAtExactLimit(): void
+    {
+        // DirectLex preserves unmatched closing tags that DOMLex would discard.
+        $schema = \HTMLPurifier_ConfigSchema::instance();
+        $directLex = clone $schema;
+        $directLex->defaultPlist = clone $schema->defaultPlist;
+        $directLex->defaultPlist->set('Core.LexerImpl', 'DirectLex');
+        \HTMLPurifier_ConfigSchema::instance($directLex);
+        try {
+            $html = '<p>a</p></div>';
+            $this->assertSame('<p>a</p>', StringHelper::truncate($html, 1, '...', null, true));
+            $this->assertSame('<p>a</p>', StringHelper::truncateWords($html, 1, '...', true));
+        } finally {
+            \HTMLPurifier_ConfigSchema::instance($schema);
+        }
+    }
+
+    public function testTruncateHtmlStopsWhereTextIsCut(): void
+    {
+        // The limit is right after a space, which is dropped from the end of the text.
+        $this->assertSame('<p>This is a</p>...', StringHelper::truncate('<p>This is a test</p>', 10, '...', null, true));
+        $this->assertSame('<p>This is a</p>...', StringHelper::truncate('<p>This is a test</p><p>xyz</p>', 10, '...', null, true));
+    }
+
     public function testTruncateWords(): void
     {
         $this->assertEquals('это тестовая multibyte строка', StringHelper::truncateWords('это тестовая multibyte строка', 5));

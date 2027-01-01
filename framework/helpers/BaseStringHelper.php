@@ -211,24 +211,35 @@ class BaseStringHelper
         $totalCount = 0;
         $depth = 0;
         $truncated = [];
-        foreach ($tokens as $token) {
+        $isTruncated = false;
+        $lastTextIndex = -1;
+        // Only try to match trailing whitespace at the start of a run, not at every space.
+        $trimPattern = '/\A\s++|(?<!\s)\s++\z/u';
+        foreach ($tokens as $index => $token) {
+            if ($token instanceof \HTMLPurifier_Token_Text && preg_match('/\S/u', $token->data)) {
+                $lastTextIndex = $index;
+            }
+        }
+        foreach ($tokens as $index => $token) {
             if ($token instanceof \HTMLPurifier_Token_Start) { //Tag begins
                 $openTokens[$depth] = $token->name;
                 $truncated[] = $token;
                 ++$depth;
             } elseif ($token instanceof \HTMLPurifier_Token_Text && $totalCount <= $count) { //Text
+                $text = preg_replace($trimPattern, '', $token->data);
                 if (false === $encoding) {
                     preg_match('/^(\s*)/um', $token->data, $prefixSpace) ?: $prefixSpace = ['', ''];
-                    $token->data = $prefixSpace[1] . self::truncateWords(ltrim($token->data), $count - $totalCount, '');
+                    $token->data = $prefixSpace[1] . self::truncateWords(substr($token->data, strlen($prefixSpace[1])), $count - $totalCount, '');
                     $currentCount = self::countWords($token->data);
                 } else {
                     $token->data = self::truncate($token->data, $count - $totalCount, '', $encoding);
                     $currentCount = mb_strlen($token->data, $encoding);
                 }
                 $totalCount += $currentCount;
+                $isTruncated = preg_replace($trimPattern, '', $token->data) !== $text;
                 $truncated[] = $token;
             } elseif ($token instanceof \HTMLPurifier_Token_End) { //Tag ends
-                if ($token->name === $openTokens[$depth - 1]) {
+                if ($depth > 0 && $token->name === $openTokens[$depth - 1]) {
                     --$depth;
                     unset($openTokens[$depth]);
                     $truncated[] = $token;
@@ -236,19 +247,21 @@ class BaseStringHelper
             } elseif ($token instanceof \HTMLPurifier_Token_Empty) { //Self contained tags, i.e. <img/> etc.
                 $truncated[] = $token;
             }
-            if ($totalCount >= $count) {
-                if (0 < count($openTokens)) {
-                    krsort($openTokens);
-                    foreach ($openTokens as $name) {
-                        $truncated[] = new \HTMLPurifier_Token_End($name);
-                    }
-                }
+            // Reaching the limit cuts something off only if more text follows.
+            if ($isTruncated || ($totalCount >= $count && $index < $lastTextIndex)) {
+                $isTruncated = true;
                 break;
+            }
+        }
+        if ($isTruncated || $totalCount >= $count) {
+            krsort($openTokens);
+            foreach ($openTokens as $name) {
+                $truncated[] = new \HTMLPurifier_Token_End($name);
             }
         }
         $context = new \HTMLPurifier_Context();
         $generator = new \HTMLPurifier_Generator($config, $context);
-        return $generator->generateFromTokens($truncated) . ($totalCount >= $count ? $suffix : '');
+        return $generator->generateFromTokens($truncated) . ($isTruncated ? $suffix : '');
     }
 
     /**
