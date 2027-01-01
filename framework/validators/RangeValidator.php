@@ -75,17 +75,18 @@ class RangeValidator extends Validator
      */
     protected function validateValue($value)
     {
-        $in = false;
-
-        if (
-            $this->allowArray
-            && ($value instanceof \Traversable || is_array($value))
-            && ArrayHelper::isSubset($value, $this->range, $this->strict)
-        ) {
-            $in = true;
+        $range = $this->range;
+        $checkSubset = $this->allowArray && ($value instanceof \Traversable || is_array($value));
+        if ($checkSubset && $range instanceof \Traversable) {
+            // If the subset check fails, the whole value can still be a member.
+            $range = iterator_to_array($range, false);
+            if ($value === $this->range) {
+                $value = $range;
+            }
         }
 
-        if (!$in && ArrayHelper::isIn($value, $this->range, $this->strict)) {
+        $in = $checkSubset && ArrayHelper::isSubset($value, $range, $this->strict);
+        if (!$in && ArrayHelper::isIn($value, $range, $this->strict)) {
             $in = true;
         }
 

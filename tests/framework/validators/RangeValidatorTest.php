@@ -77,6 +77,26 @@ class RangeValidatorTest extends TestCase
         $this->assertTrue($val->validate([]));
     }
 
+    public function testValidateArrayWithGeneratorRange(): void
+    {
+        $range = static function (): \Generator {
+            yield 0 => 'a';
+            yield 0 => 'b';
+            yield ['c', 'd'];
+        };
+        $validator = new RangeValidator(['allowArray' => true, 'range' => $range(), 'strict' => true]);
+        $this->assertFalse($validator->validate(['missing']));
+
+        $validator->range = $range();
+        $this->assertTrue($validator->validate(['c', 'd']));
+
+        $validator->range = $range();
+        $this->assertTrue($validator->validate(['b', 'a']));
+
+        $validator->range = $range();
+        $this->assertTrue($validator->validate($validator->range));
+    }
+
     public function testValidateArrayValue(): void
     {
         $val = new RangeValidator(['range' => range(1, 10, 1)]);

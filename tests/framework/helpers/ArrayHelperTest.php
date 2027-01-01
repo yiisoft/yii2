@@ -1408,6 +1408,41 @@ class ArrayHelperTest extends TestCase
         })()));
     }
 
+    public function testIsSubsetWithSharedIterator(): void
+    {
+        $values = (static function (): \Generator {
+            yield 'a';
+            yield 'b';
+        })();
+        $this->assertTrue(ArrayHelper::isSubset($values, $values, true));
+
+        $iterator = new \NoRewindIterator(new \ArrayIterator(['a', 'b']));
+        $this->assertTrue(ArrayHelper::isSubset($iterator, $iterator));
+    }
+
+    public function testIsSubsetComparesEachNeedleBeforeAdvancing(): void
+    {
+        $needles = (static function (): \Generator {
+            $value = (object) ['id' => 1];
+            yield $value;
+            $value->id = 2;
+            yield $value;
+        })();
+
+        $this->assertFalse(ArrayHelper::isSubset($needles, new \ArrayIterator([(object) ['id' => 2]])));
+    }
+
+    public function testIsSubsetRespectsCustomMembership(): void
+    {
+        $helper = new class extends ArrayHelper {
+            public static function isIn($needle, $haystack, $strict = false)
+            {
+                return parent::isIn(strtolower($needle), $haystack, $strict);
+            }
+        };
+        $this->assertTrue($helper::isSubset(['B', 'A'], new \ArrayIterator(['a', 'b']), true));
+    }
+
     public function testIsSubsetException(): void
     {
         $this->expectException('yii\base\InvalidParamException');

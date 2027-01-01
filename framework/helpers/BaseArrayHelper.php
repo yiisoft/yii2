@@ -910,30 +910,34 @@ class BaseArrayHelper
             throw new InvalidArgumentException('Argument $needles must be an array or implement Traversable');
         }
 
+        if ($haystack instanceof Traversable && $needles === $haystack) {
+            // The same iterator cannot supply the two nested loops independently.
+            $needles = $haystack = iterator_to_array($haystack, false);
+        }
+
         if ($haystack instanceof Traversable) {
-            // An iterator such as a generator may not be rewindable.
-            $remaining = is_array($needles) ? $needles : iterator_to_array($needles, false);
-            if ($remaining === []) {
-                return true;
-            }
-
-            foreach ($haystack as $value) {
-                foreach ($remaining as $key => $needle) {
-                    if ($strict ? $needle === $value : $needle == $value) {
-                        unset($remaining[$key]);
-                    }
+            // Replay only the prefix already visited. Leave the iterator at the matching
+            // value until a later search needs another value.
+            $iterator = new \IteratorIterator($haystack);
+            $seen = [];
+            $replay = static function () use ($iterator, &$seen) {
+                yield from $seen;
+                if ($seen === []) {
+                    $iterator->rewind();
+                } else {
+                    $iterator->next();
                 }
-
-                if ($remaining === []) {
-                    return true;
+                while ($iterator->valid()) {
+                    $value = $iterator->current();
+                    $seen[] = $value;
+                    yield $value;
+                    $iterator->next();
                 }
-            }
-
-            return false;
+            };
         }
 
         foreach ($needles as $needle) {
-            if (!static::isIn($needle, $haystack, $strict)) {
+            if (!static::isIn($needle, isset($replay) ? $replay() : $haystack, $strict)) {
                 return false;
             }
         }
