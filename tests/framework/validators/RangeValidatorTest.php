@@ -77,6 +77,12 @@ class RangeValidatorTest extends TestCase
         $this->assertTrue($val->validate([]));
     }
 
+    public function testValidateTraversableBeforeWholeValueComparison(): void
+    {
+        $validator = new RangeValidator(['allowArray' => true, 'range' => new \ArrayIterator([1, 2])]);
+        $this->assertTrue($validator->validate(new ArrayObject([2])));
+    }
+
     public function testValidateArrayWithGeneratorRange(): void
     {
         $range = static function (): \Generator {

@@ -79,17 +79,19 @@ class RangeValidator extends Validator
         $checkSubset = $this->allowArray && ($value instanceof \Traversable || is_array($value));
         if ($checkSubset && $range instanceof \Traversable && $value !== $range) {
             // A one-pass range cannot be searched again if the subset check fails.
-            // Check for the whole value as we go, without reading past a successful subset.
-            $wholeMatch = false;
-            $values = (function () use ($value, $range, &$wholeMatch) {
+            // Defer whole-value comparisons: comparing a Traversable object with a
+            // number can raise a notice even when the subset check would succeed.
+            $candidates = [];
+            $values = (static function () use ($value, $range, &$candidates) {
                 foreach ($range as $item) {
-                    if (!$wholeMatch && ($this->strict ? $value === $item : $value == $item)) {
-                        $wholeMatch = true;
+                    if (!is_array($value) || is_array($item) || is_bool($item)) {
+                        $candidates[] = $item;
                     }
                     yield $item;
                 }
             })();
-            $in = ArrayHelper::isSubset($value, $values, $this->strict) || $wholeMatch;
+            $in = ArrayHelper::isSubset($value, $values, $this->strict)
+                || ArrayHelper::isIn($value, $candidates, $this->strict);
         } else {
             $in = ($checkSubset && ArrayHelper::isSubset($value, $range, $this->strict))
                 || ArrayHelper::isIn($value, $range, $this->strict);

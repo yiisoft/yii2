@@ -1497,6 +1497,17 @@ class ArrayHelperTest extends TestCase
         };
 
         $this->assertTrue(ArrayHelper::isSubset([(object) ['id' => 2], (object) ['id' => 1]], $haystack));
+        $needles = new \ArrayIterator([(object) ['id' => 2], (object) ['id' => 1]]);
+        $this->assertTrue(ArrayHelper::isSubset($needles, $haystack));
+    }
+
+    public function testIsSubsetStrictScalarTypes(): void
+    {
+        $this->assertFalse(ArrayHelper::isSubset([1, '1'], new \ArrayIterator([1]), true));
+        $this->assertFalse(ArrayHelper::isSubset([false], new \ArrayIterator([0]), true));
+        $this->assertFalse(ArrayHelper::isSubset([NAN, 1], new \ArrayIterator([NAN, 1]), true));
+        $this->assertTrue(ArrayHelper::isSubset([0.0, null, true, '1', '1'], new \ArrayIterator(['1', true, null, -0.0]), true));
+        $this->assertFalse(ArrayHelper::isSubset(range(101, 200), new \ArrayIterator(range(1, 100)), true));
     }
 
     public function testIsSubsetException(): void
