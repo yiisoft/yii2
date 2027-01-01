@@ -910,6 +910,28 @@ class BaseArrayHelper
             throw new InvalidArgumentException('Argument $needles must be an array or implement Traversable');
         }
 
+        if ($haystack instanceof Traversable) {
+            // An iterator such as a generator may not be rewindable.
+            $remaining = is_array($needles) ? $needles : iterator_to_array($needles, false);
+            if ($remaining === []) {
+                return true;
+            }
+
+            foreach ($haystack as $value) {
+                foreach ($remaining as $key => $needle) {
+                    if ($strict ? $needle === $value : $needle == $value) {
+                        unset($remaining[$key]);
+                    }
+                }
+
+                if ($remaining === []) {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
         foreach ($needles as $needle) {
             if (!static::isIn($needle, $haystack, $strict)) {
                 return false;

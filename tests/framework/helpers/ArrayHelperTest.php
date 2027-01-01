@@ -1377,6 +1377,37 @@ class ArrayHelperTest extends TestCase
         $this->assertFalse(ArrayHelper::isSubset(new ArrayObject([1]), ['1', 'b'], true));
     }
 
+    public function testIsSubsetWithSinglePassHaystack(): void
+    {
+        $haystack = static function (): \Generator {
+            yield 0 => 'a';
+            yield 0 => 'b';
+            yield 'c';
+        };
+
+        $this->assertTrue(ArrayHelper::isSubset(['b', 'a', 'b'], $haystack()));
+        $needles = static function (): \Generator {
+            yield 0 => 'b';
+            yield 0 => 'a';
+        };
+        $this->assertTrue(ArrayHelper::isSubset($needles(), $haystack(), true));
+        $this->assertFalse(ArrayHelper::isSubset(['b', 'missing'], $haystack()));
+        $this->assertTrue(ArrayHelper::isSubset(['b', 'a'], new \NoRewindIterator(new \ArrayIterator(['a', 'b']))));
+
+        $numbers = static function (): \Generator {
+            yield '1';
+            yield '2';
+        };
+        $this->assertTrue(ArrayHelper::isSubset([2, 1], $numbers()));
+        $this->assertFalse(ArrayHelper::isSubset([2, 1], $numbers(), true));
+
+        $this->assertTrue(ArrayHelper::isSubset(['b', 'a'], (static function (): \Generator {
+            yield 'a';
+            yield 'b';
+            throw new \RuntimeException('The generator must not be consumed further.');
+        })()));
+    }
+
     public function testIsSubsetException(): void
     {
         $this->expectException('yii\base\InvalidParamException');
