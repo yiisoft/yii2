@@ -6,6 +6,7 @@ use Rector\Config\RectorConfig;
 use Rector\DeadCode\Rector\ClassMethod\RemoveUselessParamTagRector;
 use Rector\DeadCode\Rector\ClassMethod\RemoveUselessReturnTagRector;
 use Rector\DeadCode\Rector\Property\RemoveUselessVarTagRector;
+use Rector\Php70\Rector\Ternary\TernaryToNullCoalescingRector;
 use Rector\Php71\Rector\List_\ListToArrayDestructRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\AddParamTypeBasedOnPHPUnitDataProviderRector;
 use yii\di\Container;
@@ -27,6 +28,7 @@ return RectorConfig::configure()
         RemoveUselessParamTagRector::class,
         RemoveUselessReturnTagRector::class,
         RemoveUselessVarTagRector::class,
+        TernaryToNullCoalescingRector::class,
         ListToArrayDestructRector::class,
         AddParamTypeBasedOnPHPUnitDataProviderRector::class,
     ])
@@ -43,5 +45,9 @@ return RectorConfig::configure()
         RemoveUselessVarTagRector::class => [
             // the tag adds the "sessionDb" property for PHPStan
             __DIR__ . '/tests/framework/web/session/AbstractDbSessionTest.php',
+        ],
+        TernaryToNullCoalescingRector::class => [
+            // has to be parsed by old PHP versions to report them
+            __DIR__ . '/framework/requirements/YiiRequirementChecker.php',
         ],
     ]);

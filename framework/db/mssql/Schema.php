@@ -391,7 +391,7 @@ SQL;
         $column->autoIncrement = $info['is_identity'] == 1;
         $column->isComputed = (bool)$info['is_computed'];
         $column->unsigned = stripos($column->dbType, 'unsigned') !== false;
-        $column->comment = $info['comment'] === null ? '' : $info['comment'];
+        $column->comment = $info['comment'] ?? '';
 
         $column->type = self::TYPE_STRING;
         if (preg_match('/^(\w+)(?:\(([^\)]+)\))?/', $column->dbType, $matches)) {

@@ -670,7 +670,7 @@ class DbManager extends BaseManager
     public function getRule($name)
     {
         if ($this->rules !== null) {
-            return isset($this->rules[$name]) ? $this->rules[$name] : null;
+            return $this->rules[$name] ?? null;
         }
 
         $row = (new Query())->select(['data'])

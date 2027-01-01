@@ -51,8 +51,8 @@ class UrlRuleTest extends TestCase
             foreach ($tests as $j => $test) {
                 $request->pathInfo = $test[0];
                 $route = $test[1];
-                $params = isset($test[2]) ? $test[2] : [];
-                $_POST['_METHOD'] = isset($test[3]) ? $test[3] : 'GET';
+                $params = $test[2] ?? [];
+                $_POST['_METHOD'] = $test[3] ?? 'GET';
                 $result = $rule->parseRequest($manager, $request);
                 if ($route === false) {
                     $this->assertFalse($result, "Test#$i-$j: $name");

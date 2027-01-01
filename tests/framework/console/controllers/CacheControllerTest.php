@@ -65,10 +65,10 @@ class CacheControllerTest extends TestCase
                 'thirdCache' => 'yii\caching\CacheInterface',
                 'session' => 'yii\web\CacheSession', // should be ignored at `actionFlushAll()`
                 'db' => [
-                    'class' => isset($config['class']) ? $config['class'] : 'yii\db\Connection',
+                    'class' => $config['class'] ?? 'yii\db\Connection',
                     'dsn' => $config['dsn'],
-                    'username' => isset($config['username']) ? $config['username'] : null,
-                    'password' => isset($config['password']) ? $config['password'] : null,
+                    'username' => $config['username'] ?? null,
+                    'password' => $config['password'] ?? null,
                     'enableSchemaCache' => true,
                     'schemaCache' => 'firstCache',
                 ],

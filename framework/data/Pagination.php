@@ -278,8 +278,8 @@ class Pagination extends BaseObject implements Linkable
         } else {
             unset($params[$this->pageSizeParam]);
         }
-        $params[0] = $this->route === null ? Yii::$app->controller->getRoute() : $this->route;
-        $urlManager = $this->urlManager === null ? Yii::$app->getUrlManager() : $this->urlManager;
+        $params[0] = $this->route ?? Yii::$app->controller->getRoute();
+        $urlManager = $this->urlManager ?? Yii::$app->getUrlManager();
         if ($absolute) {
             return $urlManager->createAbsoluteUrl($params);
         }

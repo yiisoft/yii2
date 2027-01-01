@@ -81,7 +81,7 @@ class UrlRuleTest extends TestCase
             $rule = new UrlRule($config);
             foreach ($tests as $j => $test) {
                 $request->pathInfo = $test[0];
-                $expected = isset($test[2]) ? $test[2] : $test[1];
+                $expected = $test[2] ?? $test[1];
                 try {
                     $result = $rule->parseRequest($manager, $request);
                     if ($expected === false) {
@@ -112,7 +112,7 @@ class UrlRuleTest extends TestCase
             $rule = new UrlRule($config);
             foreach ($tests as $j => $test) {
                 $request->pathInfo = $test[0];
-                $expected = isset($test[2]) ? $test[2] : $test[1];
+                $expected = $test[2] ?? $test[1];
                 try {
                     $result = $rule->parseRequest($manager, $request);
                     if ($expected === false) {
@@ -141,7 +141,7 @@ class UrlRuleTest extends TestCase
             $rule = new UrlRule($config);
             foreach ($tests as $j => $test) {
                 $request->pathInfo = $test[0];
-                $expected = isset($test[2]) ? $test[2] : $test[1];
+                $expected = $test[2] ?? $test[1];
                 try {
                     $result = $rule->parseRequest($manager, $request);
                     if ($expected === false) {
@@ -198,7 +198,7 @@ class UrlRuleTest extends TestCase
             $rule = new UrlRule($config);
             foreach ($tests as $j => $test) {
                 $request->pathInfo = $test[0];
-                $expected = isset($test[2]) ? $test[2] : $test[1];
+                $expected = $test[2] ?? $test[1];
                 $result = $rule->parseRequest($manager, $request);
                 if ($expected === false) {
                     $this->assertFalse($result, "Test#$i-$j: $name");

@@ -894,7 +894,7 @@ class BaseConsole
             static::output($options['error']);
             goto top;
         } elseif ($options['validator'] && !call_user_func_array($options['validator'], [$input, &$error])) {
-            static::output(isset($error) ? $error : $options['error']);
+            static::output($error ?? $options['error']);
             goto top;
         }
 

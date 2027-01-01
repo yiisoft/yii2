@@ -318,7 +318,7 @@ class View extends \yii\base\View
             $bundle = $am->getBundle($name);
             $this->assetBundles[$name] = false;
             // register dependencies
-            $pos = isset($bundle->jsOptions['position']) ? $bundle->jsOptions['position'] : null;
+            $pos = $bundle->jsOptions['position'] ?? null;
             foreach ($bundle->depends as $dep) {
                 $this->registerAssetBundle($dep, $pos);
             }
@@ -330,7 +330,7 @@ class View extends \yii\base\View
         }
 
         if ($position !== null) {
-            $pos = isset($bundle->jsOptions['position']) ? $bundle->jsOptions['position'] : null;
+            $pos = $bundle->jsOptions['position'] ?? null;
             if ($pos === null) {
                 $bundle->jsOptions['position'] = $pos = $position;
             } elseif ($pos > $position) {

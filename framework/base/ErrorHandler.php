@@ -48,7 +48,7 @@ abstract class ErrorHandler extends Component
      */
     public $exception;
     /**
-     * @var bool if true - `handleException()` will finish script with `ExitCode::OK`.
+     * @var bool|null if true - `handleException()` will finish script with `ExitCode::OK`.
      * false - `ExitCode::UNSPECIFIED_ERROR`.
      * @since 2.0.36
      */
@@ -74,7 +74,7 @@ abstract class ErrorHandler extends Component
 
     public function init()
     {
-        $this->silentExitOnException = $this->silentExitOnException !== null ? $this->silentExitOnException : YII_ENV_TEST;
+        $this->silentExitOnException = $this->silentExitOnException ?? YII_ENV_TEST;
         parent::init();
     }
 

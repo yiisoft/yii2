@@ -48,7 +48,7 @@ class CompareValidator extends Validator
      */
     public const TYPE_NUMBER = 'number';
     /**
-     * @var string the name of the attribute to be compared with. When both this property
+     * @var string|null the name of the attribute to be compared with. When both this property
      * and [[compareValue]] are set, the latter takes precedence. If neither is set,
      * it assumes the comparison is against another attribute whose name is formed by
      * appending '_repeat' to the attribute being validated. For example, if 'password' is
@@ -157,7 +157,7 @@ class CompareValidator extends Validator
             }
             $compareLabel = $compareValue = $compareValueOrAttribute = $this->compareValue;
         } else {
-            $compareAttribute = $this->compareAttribute === null ? $attribute . '_repeat' : $this->compareAttribute;
+            $compareAttribute = $this->compareAttribute ?? $attribute . '_repeat';
             $compareValue = $model->$compareAttribute;
             $compareLabel = $compareValueOrAttribute = $model->getAttributeLabel($compareAttribute);
 
@@ -272,7 +272,7 @@ class CompareValidator extends Validator
             $options['compareValue'] = $this->compareValue;
             $compareLabel = $compareValue = $compareValueOrAttribute = $this->compareValue;
         } else {
-            $compareAttribute = $this->compareAttribute === null ? $attribute . '_repeat' : $this->compareAttribute;
+            $compareAttribute = $this->compareAttribute ?? $attribute . '_repeat';
             $compareValue = $model->getAttributeLabel($compareAttribute);
             $options['compareAttribute'] = Html::getInputId($model, $compareAttribute);
             $options['compareAttributeName'] = Html::getInputName($model, $compareAttribute);

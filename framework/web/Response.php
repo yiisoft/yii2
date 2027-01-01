@@ -288,7 +288,7 @@ class Response extends \yii\base\Response
             throw new InvalidArgumentException("The HTTP status code is invalid: $value");
         }
         if ($text === null) {
-            $this->statusText = isset(static::$httpStatuses[$this->_statusCode]) ? static::$httpStatuses[$this->_statusCode] : '';
+            $this->statusText = static::$httpStatuses[$this->_statusCode] ?? '';
         } else {
             $this->statusText = $text;
         }
@@ -582,7 +582,7 @@ class Response extends \yii\base\Response
             $this->content = $content;
         }
 
-        $mimeType = isset($options['mimeType']) ? $options['mimeType'] : 'application/octet-stream';
+        $mimeType = $options['mimeType'] ?? 'application/octet-stream';
         $this->setDownloadHeaders($attachmentName, $mimeType, !empty($options['inline']), $end - $begin + 1);
 
         $this->format = self::FORMAT_RAW;
@@ -639,7 +639,7 @@ class Response extends \yii\base\Response
             $this->setStatusCode(200);
         }
 
-        $mimeType = isset($options['mimeType']) ? $options['mimeType'] : 'application/octet-stream';
+        $mimeType = $options['mimeType'] ?? 'application/octet-stream';
         $this->setDownloadHeaders($attachmentName, $mimeType, !empty($options['inline']), $end - $begin + 1);
 
         $this->format = self::FORMAT_RAW;

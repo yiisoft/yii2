@@ -517,7 +517,7 @@ abstract class BaseActiveRecord extends Model implements ActiveRecordInterface
      */
     public function getAttribute($name)
     {
-        return isset($this->_attributes[$name]) ? $this->_attributes[$name] : null;
+        return $this->_attributes[$name] ?? null;
     }
 
     /**
@@ -548,7 +548,7 @@ abstract class BaseActiveRecord extends Model implements ActiveRecordInterface
      */
     public function getOldAttributes()
     {
-        return $this->_oldAttributes === null ? [] : $this->_oldAttributes;
+        return $this->_oldAttributes ?? [];
     }
 
     /**
@@ -573,7 +573,7 @@ abstract class BaseActiveRecord extends Model implements ActiveRecordInterface
      */
     public function getOldAttribute($name)
     {
-        return isset($this->_oldAttributes[$name]) ? $this->_oldAttributes[$name] : null;
+        return $this->_oldAttributes[$name] ?? null;
     }
 
     /**
@@ -841,7 +841,7 @@ abstract class BaseActiveRecord extends Model implements ActiveRecordInterface
 
         $changedAttributes = [];
         foreach ($values as $name => $value) {
-            $changedAttributes[$name] = isset($this->_oldAttributes[$name]) ? $this->_oldAttributes[$name] : null;
+            $changedAttributes[$name] = $this->_oldAttributes[$name] ?? null;
             $this->_oldAttributes[$name] = $value;
         }
         $this->afterSave(false, $changedAttributes);
@@ -1091,7 +1091,7 @@ abstract class BaseActiveRecord extends Model implements ActiveRecordInterface
             return false;
         }
         foreach ($this->attributes() as $name) {
-            $this->_attributes[$name] = isset($record->_attributes[$name]) ? $record->_attributes[$name] : null;
+            $this->_attributes[$name] = $record->_attributes[$name] ?? null;
         }
         $this->_oldAttributes = $record->_oldAttributes;
         $this->_related = [];
@@ -1142,12 +1142,12 @@ abstract class BaseActiveRecord extends Model implements ActiveRecordInterface
     {
         $keys = static::primaryKey();
         if (!$asArray && count($keys) === 1) {
-            return isset($this->_attributes[$keys[0]]) ? $this->_attributes[$keys[0]] : null;
+            return $this->_attributes[$keys[0]] ?? null;
         }
 
         $values = [];
         foreach ($keys as $name) {
-            $values[$name] = isset($this->_attributes[$name]) ? $this->_attributes[$name] : null;
+            $values[$name] = $this->_attributes[$name] ?? null;
         }
 
         return $values;
@@ -1173,12 +1173,12 @@ abstract class BaseActiveRecord extends Model implements ActiveRecordInterface
             throw new Exception(get_class($this) . ' does not have a primary key. You should either define a primary key for the corresponding table or override the primaryKey() method.');
         }
         if (!$asArray && count($keys) === 1) {
-            return isset($this->_oldAttributes[$keys[0]]) ? $this->_oldAttributes[$keys[0]] : null;
+            return $this->_oldAttributes[$keys[0]] ?? null;
         }
 
         $values = [];
         foreach ($keys as $name) {
-            $values[$name] = isset($this->_oldAttributes[$name]) ? $this->_oldAttributes[$name] : null;
+            $values[$name] = $this->_oldAttributes[$name] ?? null;
         }
 
         return $values;

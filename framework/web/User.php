@@ -420,7 +420,7 @@ class User extends Component
             $url = null;
         }
 
-        return $url === null ? Yii::$app->getHomeUrl() : $url;
+        return $url ?? Yii::$app->getHomeUrl();
     }
 
     /**
@@ -832,6 +832,6 @@ class User extends Component
      */
     protected function getAccessChecker()
     {
-        return $this->accessChecker !== null ? $this->accessChecker : $this->getAuthManager();
+        return $this->accessChecker ?? $this->getAuthManager();
     }
 }

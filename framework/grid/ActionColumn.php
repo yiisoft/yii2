@@ -197,9 +197,8 @@ class ActionColumn extends Column
                     'aria-label' => $title,
                     'data-pjax' => '0',
                 ], $additionalOptions, $this->buttonOptions);
-                $icon = isset($this->icons[$iconName])
-                    ? $this->icons[$iconName]
-                    : Html::tag('span', '', ['class' => "glyphicon glyphicon-$iconName"]);
+                $icon = $this->icons[$iconName]
+                    ?? Html::tag('span', '', ['class' => "glyphicon glyphicon-$iconName"]);
                 return Html::a($icon, $url, $options);
             };
         }

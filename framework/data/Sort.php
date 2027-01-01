@@ -364,7 +364,7 @@ class Sort extends BaseObject
     {
         $orders = $this->getAttributeOrders();
 
-        return isset($orders[$attribute]) ? $orders[$attribute] : null;
+        return $orders[$attribute] ?? null;
     }
 
     /**
@@ -433,8 +433,8 @@ class Sort extends BaseObject
             $params = $request instanceof Request ? $request->getQueryParams() : [];
         }
         $params[$this->sortParam] = $this->createSortParam($attribute);
-        $params[0] = $this->route === null ? Yii::$app->controller->getRoute() : $this->route;
-        $urlManager = $this->urlManager === null ? Yii::$app->getUrlManager() : $this->urlManager;
+        $params[0] = $this->route ?? Yii::$app->controller->getRoute();
+        $urlManager = $this->urlManager ?? Yii::$app->getUrlManager();
         if ($absolute) {
             return $urlManager->createAbsoluteUrl($params);
         }
@@ -470,7 +470,7 @@ class Sort extends BaseObject
 
             unset($directions[$attribute]);
         } else {
-            $direction = isset($definition['default']) ? $definition['default'] : SORT_ASC;
+            $direction = $definition['default'] ?? SORT_ASC;
         }
 
         if ($this->enableMultiSort) {

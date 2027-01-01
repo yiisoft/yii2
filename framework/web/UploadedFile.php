@@ -261,8 +261,8 @@ class UploadedFile extends BaseObject
                         $info['type'],
                         $info['size'],
                         $info['error'],
-                        isset($info['full_path']) ? $info['full_path'] : [],
-                        isset($info['tmp_resource']) ? $info['tmp_resource'] : []
+                        $info['full_path'] ?? [],
+                        $info['tmp_resource'] ?? []
                     );
                 }
             }
@@ -294,8 +294,8 @@ class UploadedFile extends BaseObject
                     $types[$i],
                     $sizes[$i],
                     $errors[$i],
-                    isset($fullPaths[$i]) ? $fullPaths[$i] : null,
-                    isset($tempResources[$i]) ? $tempResources[$i] : null
+                    $fullPaths[$i] ?? null,
+                    $tempResources[$i] ?? null
                 );
             }
 

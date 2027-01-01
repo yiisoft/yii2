@@ -52,7 +52,7 @@ class GroupUrlRuleTest extends TestCase
             foreach ($tests as $j => $test) {
                 $request->pathInfo = $test[0];
                 $route = $test[1];
-                $params = isset($test[2]) ? $test[2] : [];
+                $params = $test[2] ?? [];
                 $result = $rule->parseRequest($manager, $request);
                 if ($route === false) {
                     $this->assertFalse($result, "Test#$i-$j: $name");

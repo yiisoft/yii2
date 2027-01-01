@@ -90,7 +90,7 @@ class Controller extends BaseController
      */
     public function beforeAction($action)
     {
-        $silentExit = $this->silentExitOnException !== null ? $this->silentExitOnException : YII_ENV_TEST;
+        $silentExit = $this->silentExitOnException ?? YII_ENV_TEST;
         Yii::$app->errorHandler->silentExitOnException = $silentExit;
 
         return parent::beforeAction($action);
@@ -107,7 +107,7 @@ class Controller extends BaseController
      */
     public function isColorEnabled($stream = \STDOUT)
     {
-        return $this->color === null ? Console::streamSupportsAnsiColors($stream) : $this->color;
+        return $this->color ?? Console::streamSupportsAnsiColors($stream);
     }
 
     /**
@@ -389,7 +389,7 @@ class Controller extends BaseController
             return Console::prompt($text, $options);
         }
 
-        return isset($options['default']) ? $options['default'] : '';
+        return $options['default'] ?? '';
     }
 
     /**
@@ -690,7 +690,7 @@ class Controller extends BaseController
             $name = Inflector::camel2id($name, '-', true);
 
             if (isset($tags['var']) || isset($tags['property'])) {
-                $doc = isset($tags['var']) ? $tags['var'] : $tags['property'];
+                $doc = $tags['var'] ?? $tags['property'];
                 if (is_array($doc)) {
                     $doc = reset($doc);
                 }

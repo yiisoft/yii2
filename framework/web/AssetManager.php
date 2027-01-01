@@ -724,7 +724,7 @@ class AssetManager extends Component
     {
         $opts = $this->getCopyOptions($options);
         $beforeCopy = $opts['beforeCopy'];
-        $afterCopy = isset($opts['afterCopy']) ? $opts['afterCopy'] : null;
+        $afterCopy = $opts['afterCopy'] ?? null;
         $dirMode = $this->dirMode;
         $opts['beforeCopy'] = function ($from, $to) use ($beforeCopy, $afterCopy, $dirMode) {
             if (!call_user_func($beforeCopy, $from, $to)) {
