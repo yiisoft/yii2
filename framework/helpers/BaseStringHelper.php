@@ -213,6 +213,8 @@ class BaseStringHelper
         $truncated = [];
         $isTruncated = false;
         $lastTextIndex = -1;
+        // Only try to match trailing whitespace at the start of a run, not at every space.
+        $trimPattern = '/\A\s++|(?<!\s)\s++\z/u';
         foreach ($tokens as $index => $token) {
             if ($token instanceof \HTMLPurifier_Token_Text && preg_match('/\S/u', $token->data)) {
                 $lastTextIndex = $index;
@@ -224,7 +226,7 @@ class BaseStringHelper
                 $truncated[] = $token;
                 ++$depth;
             } elseif ($token instanceof \HTMLPurifier_Token_Text && $totalCount <= $count) { //Text
-                $text = preg_replace('/^\s+|\s+$/u', '', $token->data);
+                $text = preg_replace($trimPattern, '', $token->data);
                 if (false === $encoding) {
                     preg_match('/^(\s*)/um', $token->data, $prefixSpace) ?: $prefixSpace = ['', ''];
                     $token->data = $prefixSpace[1] . self::truncateWords(substr($token->data, strlen($prefixSpace[1])), $count - $totalCount, '');
@@ -234,7 +236,7 @@ class BaseStringHelper
                     $currentCount = mb_strlen($token->data, $encoding);
                 }
                 $totalCount += $currentCount;
-                $isTruncated = preg_replace('/^\s+|\s+$/u', '', $token->data) !== $text;
+                $isTruncated = preg_replace($trimPattern, '', $token->data) !== $text;
                 $truncated[] = $token;
             } elseif ($token instanceof \HTMLPurifier_Token_End) { //Tag ends
                 if ($token->name === $openTokens[$depth - 1]) {
