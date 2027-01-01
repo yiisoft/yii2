@@ -910,13 +910,106 @@ class BaseArrayHelper
             throw new InvalidArgumentException('Argument $needles must be an array or implement Traversable');
         }
 
+        if ($haystack instanceof Traversable && $needles === $haystack) {
+            // The same iterator cannot supply the two nested loops independently.
+            $needles = $haystack = iterator_to_array($haystack, false);
+        }
+
+        // Built-in array containers have stable entries. Use them without advancing a
+        // user-defined iterator that might mutate its current needle on next().
+        if (
+            $haystack instanceof Traversable
+            && is_object($needles)
+            && (get_class($needles) === \ArrayIterator::class
+                || (get_class($needles) === \ArrayObject::class && $needles->getIteratorClass() === \ArrayIterator::class))
+        ) {
+            $needles = $needles->getArrayCopy();
+        }
+
+        // An overridden isIn() may need to inspect the entire sequence.
+        if (
+            is_array($needles)
+            && $haystack instanceof Traversable
+            && (new \ReflectionMethod(static::class, 'isIn'))->getDeclaringClass()->getName() === self::class
+        ) {
+            // Match each value while it is current: an iterator may reuse a mutable object.
+            // Keep only unmatched needles, not a copy of the entire haystack.
+            if ($needles === []) {
+                return true;
+            }
+
+            // Index strict scalar needles by type and value. Non-scalars still need
+            // PHP's comparison semantics, as do all non-strict comparisons.
+            $pending = [];
+            if ($strict && count($needles) > 1) {
+                foreach ($needles as $key => $needle) {
+                    if (is_scalar($needle) || $needle === null) {
+                        $pending[self::scalarKey($needle)] = true;
+                        unset($needles[$key]);
+                    }
+                }
+            }
+
+            foreach ($haystack as $value) {
+                if ($pending && (is_scalar($value) || $value === null) && !(is_float($value) && is_nan($value))) {
+                    unset($pending[self::scalarKey($value)]);
+                }
+                foreach ($needles as $key => $needle) {
+                    if ($strict ? $needle === $value : $needle == $value) {
+                        unset($needles[$key]);
+                    }
+                }
+                if ($needles === [] && !$pending) {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        if ($haystack instanceof Traversable) {
+            // Replay only the prefix already visited. Leave the iterator at the matching
+            // value until a later search needs another value.
+            $iterator = null;
+            $seen = [];
+            $replay = static function () use ($haystack, &$iterator, &$seen) {
+                yield from $seen;
+                if ($iterator === null) {
+                    $iterator = new \IteratorIterator($haystack);
+                    $iterator->rewind();
+                } else {
+                    $iterator->next();
+                }
+                while ($iterator->valid()) {
+                    $value = $iterator->current();
+                    $seen[] = $value;
+                    yield $value;
+                    $iterator->next();
+                }
+            };
+        }
+
         foreach ($needles as $needle) {
-            if (!static::isIn($needle, $haystack, $strict)) {
+            if (!static::isIn($needle, isset($replay) ? $replay() : $haystack, $strict)) {
                 return false;
             }
         }
 
         return true;
+    }
+
+    /**
+     * @param scalar|null $value
+     * @return string
+     */
+    private static function scalarKey($value)
+    {
+        if (is_float($value)) {
+            // Signed zero compares equal; NaN never does.
+            return 'd' . pack('d', $value == 0.0 ? 0.0 : $value);
+        }
+
+        return gettype($value) . ':' . $value;
     }
 
     /**

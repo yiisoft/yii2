@@ -1377,6 +1377,139 @@ class ArrayHelperTest extends TestCase
         $this->assertFalse(ArrayHelper::isSubset(new ArrayObject([1]), ['1', 'b'], true));
     }
 
+    public function testIsSubsetWithSinglePassHaystack(): void
+    {
+        $haystack = static function (): \Generator {
+            yield 0 => 'a';
+            yield 0 => 'b';
+            yield 'c';
+        };
+
+        $this->assertTrue(ArrayHelper::isSubset(['b', 'a', 'b'], $haystack()));
+        $needles = static function (): \Generator {
+            yield 0 => 'b';
+            yield 0 => 'a';
+        };
+        $this->assertTrue(ArrayHelper::isSubset($needles(), $haystack(), true));
+        $this->assertFalse(ArrayHelper::isSubset(['b', 'missing'], $haystack()));
+        $this->assertTrue(ArrayHelper::isSubset(['b', 'a'], new \NoRewindIterator(new \ArrayIterator(['a', 'b']))));
+
+        $numbers = static function (): \Generator {
+            yield '1';
+            yield '2';
+        };
+        $this->assertTrue(ArrayHelper::isSubset([2, 1], $numbers()));
+        $this->assertFalse(ArrayHelper::isSubset([2, 1], $numbers(), true));
+
+        $this->assertTrue(ArrayHelper::isSubset(['b', 'a'], (static function (): \Generator {
+            yield 'a';
+            yield 'b';
+            throw new \RuntimeException('The generator must not be consumed further.');
+        })()));
+    }
+
+    public function testIsSubsetWithSharedIterator(): void
+    {
+        $values = (static function (): \Generator {
+            yield 'a';
+            yield 'b';
+        })();
+        $this->assertTrue(ArrayHelper::isSubset($values, $values, true));
+
+        $iterator = new \NoRewindIterator(new \ArrayIterator(['a', 'b']));
+        $this->assertTrue(ArrayHelper::isSubset($iterator, $iterator));
+    }
+
+    public function testIsSubsetComparesEachNeedleBeforeAdvancing(): void
+    {
+        $needles = (static function (): \Generator {
+            $value = (object) ['id' => 1];
+            yield $value;
+            $value->id = 2;
+            yield $value;
+        })();
+
+        $this->assertFalse(ArrayHelper::isSubset($needles, new \ArrayIterator([(object) ['id' => 2]])));
+    }
+
+    public function testIsSubsetRespectsCustomMembership(): void
+    {
+        $helper = new class extends ArrayHelper {
+            public static function isIn($needle, $haystack, $strict = false)
+            {
+                return parent::isIn(strtolower($needle), $haystack, $strict);
+            }
+        };
+        $this->assertTrue($helper::isSubset(['B', 'A'], new \ArrayIterator(['a', 'b']), true));
+    }
+
+    public function testIsSubsetOffersEntireHaystackToCustomMembership(): void
+    {
+        $helper = new class extends ArrayHelper {
+            public static function isIn($needle, $haystack, $strict = false)
+            {
+                $values = is_array($haystack) ? $haystack : iterator_to_array($haystack, false);
+
+                return in_array($needle, array_slice($values, 1), $strict);
+            }
+        };
+        $this->assertTrue($helper::isSubset(['b'], new \ArrayIterator(['a', 'b'])));
+        $this->assertFalse($helper::isSubset(['a'], new \ArrayIterator(['a', 'b'])));
+    }
+
+    public function testIsSubsetDoesNotOpenHaystackForEmptyNeedles(): void
+    {
+        $haystack = new class implements \IteratorAggregate {
+            public function getIterator(): \Traversable
+            {
+                throw new \RuntimeException('Empty needles must not open the haystack.');
+            }
+        };
+        $this->assertTrue(ArrayHelper::isSubset([], $haystack));
+        $this->assertTrue(ArrayHelper::isSubset(new \ArrayIterator([]), $haystack));
+    }
+
+    public function testIsSubsetReleasesUnmatchedValues(): void
+    {
+        $haystack = (function (): \Generator {
+            $value = new \stdClass();
+            $first = \WeakReference::create($value);
+            yield $value;
+            unset($value);
+            yield new \stdClass();
+            yield new \stdClass();
+            $this->assertNull($first->get());
+        })();
+
+        $this->assertFalse(ArrayHelper::isSubset([new \stdClass()], $haystack, true));
+    }
+
+    public function testIsSubsetMatchesReusedHaystackObjectBeforeItChanges(): void
+    {
+        $haystack = new class implements \IteratorAggregate {
+            public function getIterator(): \Traversable
+            {
+                $value = (object) ['id' => 1];
+                yield $value;
+                $value->id = 2;
+                yield $value;
+            }
+        };
+
+        $this->assertTrue(ArrayHelper::isSubset([(object) ['id' => 2], (object) ['id' => 1]], $haystack));
+        $needles = new \ArrayIterator([(object) ['id' => 2], (object) ['id' => 1]]);
+        $this->assertTrue(ArrayHelper::isSubset($needles, $haystack));
+    }
+
+    public function testIsSubsetStrictScalarTypes(): void
+    {
+        $this->assertFalse(ArrayHelper::isSubset([1, '1'], new \ArrayIterator([1]), true));
+        $this->assertFalse(ArrayHelper::isSubset([false], new \ArrayIterator([0]), true));
+        $this->assertFalse(ArrayHelper::isSubset([NAN, 1], new \ArrayIterator([NAN, 1]), true));
+        $this->assertTrue(ArrayHelper::isSubset([0.0, null, true, '1', '1'], new \ArrayIterator(['1', true, null, -0.0]), true));
+        $this->assertFalse(ArrayHelper::isSubset(range(101, 200), new \ArrayIterator(range(1, 100)), true));
+    }
+
     public function testIsSubsetException(): void
     {
         $this->expectException('yii\base\InvalidParamException');

@@ -77,6 +77,42 @@ class RangeValidatorTest extends TestCase
         $this->assertTrue($val->validate([]));
     }
 
+    public function testValidateTraversableBeforeWholeValueComparison(): void
+    {
+        $validator = new RangeValidator(['allowArray' => true, 'range' => new \ArrayIterator([1, 2])]);
+        $this->assertTrue($validator->validate(new ArrayObject([2])));
+    }
+
+    public function testValidateArrayWithGeneratorRange(): void
+    {
+        $range = static function (): \Generator {
+            yield 0 => 'a';
+            yield 0 => 'b';
+            yield ['c', 'd'];
+        };
+        $validator = new RangeValidator(['allowArray' => true, 'range' => $range(), 'strict' => true]);
+        $this->assertFalse($validator->validate(['missing']));
+
+        $validator->range = $range();
+        $this->assertTrue($validator->validate(['c', 'd']));
+
+        $validator->range = $range();
+        $this->assertTrue($validator->validate(['b', 'a']));
+
+        $validator->range = $range();
+        $this->assertTrue($validator->validate($validator->range));
+    }
+
+    public function testValidateArrayStopsAfterMatchingRangeValue(): void
+    {
+        $range = (static function (): \Generator {
+            yield 'a';
+            throw new \RuntimeException('The range must not be read past the match.');
+        })();
+        $validator = new RangeValidator(['allowArray' => true, 'range' => $range]);
+        $this->assertTrue($validator->validate(['a']));
+    }
+
     public function testValidateArrayValue(): void
     {
         $val = new RangeValidator(['range' => range(1, 10, 1)]);
