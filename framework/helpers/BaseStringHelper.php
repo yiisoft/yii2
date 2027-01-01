@@ -214,7 +214,7 @@ class BaseStringHelper
         $isTruncated = false;
         $lastTextIndex = -1;
         foreach ($tokens as $index => $token) {
-            if ($token instanceof \HTMLPurifier_Token_Text && trim($token->data) !== '') {
+            if ($token instanceof \HTMLPurifier_Token_Text && preg_match('/\S/u', $token->data)) {
                 $lastTextIndex = $index;
             }
         }
@@ -224,17 +224,17 @@ class BaseStringHelper
                 $truncated[] = $token;
                 ++$depth;
             } elseif ($token instanceof \HTMLPurifier_Token_Text && $totalCount <= $count) { //Text
-                $text = trim($token->data);
+                $text = preg_replace('/^\s+|\s+$/u', '', $token->data);
                 if (false === $encoding) {
                     preg_match('/^(\s*)/um', $token->data, $prefixSpace) ?: $prefixSpace = ['', ''];
-                    $token->data = $prefixSpace[1] . self::truncateWords(ltrim($token->data), $count - $totalCount, '');
+                    $token->data = $prefixSpace[1] . self::truncateWords(substr($token->data, strlen($prefixSpace[1])), $count - $totalCount, '');
                     $currentCount = self::countWords($token->data);
                 } else {
                     $token->data = self::truncate($token->data, $count - $totalCount, '', $encoding);
                     $currentCount = mb_strlen($token->data, $encoding);
                 }
                 $totalCount += $currentCount;
-                $isTruncated = trim($token->data) !== $text;
+                $isTruncated = preg_replace('/^\s+|\s+$/u', '', $token->data) !== $text;
                 $truncated[] = $token;
             } elseif ($token instanceof \HTMLPurifier_Token_End) { //Tag ends
                 if ($token->name === $openTokens[$depth - 1]) {
@@ -248,13 +248,13 @@ class BaseStringHelper
             // Reaching the limit cuts something off only if more text follows.
             if ($isTruncated || ($totalCount >= $count && $index < $lastTextIndex)) {
                 $isTruncated = true;
-                if (0 < count($openTokens)) {
-                    krsort($openTokens);
-                    foreach ($openTokens as $name) {
-                        $truncated[] = new \HTMLPurifier_Token_End($name);
-                    }
-                }
                 break;
+            }
+        }
+        if ($isTruncated || $totalCount >= $count) {
+            krsort($openTokens);
+            foreach ($openTokens as $name) {
+                $truncated[] = new \HTMLPurifier_Token_End($name);
             }
         }
         $context = new \HTMLPurifier_Context();

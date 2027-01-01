@@ -132,13 +132,29 @@ class StringHelperTest extends TestCase
     public function testTruncateHtmlAddsSuffixOnlyWhenTextIsCut(): void
     {
         $this->assertSame('<p>abc</p>', StringHelper::truncate('<p>abc</p>', 3, '...', null, true));
-        $this->assertSame("<p>ab</p>\n<p>c</p>", StringHelper::truncate("<p>ab</p>\n<p>c</p>\n", 4, '...', null, true));
+        $this->assertSame("<p>ab</p>" . PHP_EOL . "<p>c</p>", StringHelper::truncate("<p>ab</p>\n<p>c</p>\n", 4, '...', null, true));
         $this->assertSame('<p>ab</p><img src="c.png" />', StringHelper::truncate('<p>ab</p><img src="c.png" />', 2, '...', null, true));
         $this->assertSame('<p>ab</p><p>c</p>...', StringHelper::truncate('<p>ab</p><p>c</p><p>d</p>', 3, '...', null, true));
 
         $this->assertSame('<p>one two three</p>', StringHelper::truncateWords('<p>one two three</p>', 3, '...', true));
         $this->assertSame('<p>one two</p><p>three</p>', StringHelper::truncateWords('<p>one two</p><p>three</p>', 3, '...', true));
         $this->assertSame('<p>one two</p>...', StringHelper::truncateWords('<p>one two</p><p>three</p>', 2, '...', true));
+    }
+
+    public function testTruncateHtmlUnicodeWhitespace(): void
+    {
+        $nbsp = "\u{00A0}";
+        $this->assertSame('<p>' . $nbsp . '</p><p>world</p>', StringHelper::truncateWords('<p>&nbsp;</p><p>world</p>', 10, '...', true));
+        $this->assertSame('<p>' . $nbsp . 'hello</p><p>world</p>', StringHelper::truncateWords('<p>&nbsp;hello</p><p>world</p>', 2, '...', true));
+        $this->assertSame('<p>abc</p>', StringHelper::truncate('<p>abc&nbsp;</p>', 3, '...', null, true));
+        $this->assertSame('<p>abc</p>', StringHelper::truncate('<p>abc</p>&nbsp;', 3, '...', null, true));
+        $this->assertSame('<p>abc</p>' . $nbsp, StringHelper::truncateWords('<p>abc</p>&nbsp;', 1, '...', true));
+    }
+
+    public function testTruncateHtmlClosesTagsAtExactLimit(): void
+    {
+        $this->assertSame('<ul><li>abc</li></ul>', StringHelper::truncate('<ul><li>abc</ul>', 3, '...', null, true));
+        $this->assertSame('<ul><li>abc</li></ul>', StringHelper::truncateWords('<ul><li>abc</ul>', 1, '...', true));
     }
 
     public function testTruncateHtmlStopsWhereTextIsCut(): void
