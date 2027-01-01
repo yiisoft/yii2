@@ -58,6 +58,26 @@ class SchemaTest extends \yiiunit\framework\db\SchemaTest
         $this->assertEquals('item_id', $table->foreignKeys[0]['item_id']);
     }
 
+    public function testNullDefaultValues(): void
+    {
+        $db = $this->getConnection();
+
+        $table = $db->getSchema()->getTableSchema('null_values');
+
+        $this->assertNull($table->getColumn('var3')->defaultValue);
+        $this->assertNull($table->getColumn('stringcol')->defaultValue);
+
+        $db->createCommand()->createTable('test_null_default', [
+            'lower' => 'varchar(32) DEFAULT null',
+            'text' => "varchar(32) DEFAULT 'NULL'",
+        ])->execute();
+
+        $table = $db->getSchema()->getTableSchema('test_null_default');
+
+        $this->assertNull($table->getColumn('lower')->defaultValue);
+        $this->assertSame('NULL', $table->getColumn('text')->defaultValue);
+    }
+
     public static function constraintsProvider(): array
     {
         $result = parent::constraintsProvider();
