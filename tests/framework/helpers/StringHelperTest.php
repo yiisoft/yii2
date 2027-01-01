@@ -157,6 +157,23 @@ class StringHelperTest extends TestCase
         $this->assertSame('<ul><li>abc</li></ul>', StringHelper::truncateWords('<ul><li>abc</ul>', 1, '...', true));
     }
 
+    public function testTruncateHtmlIgnoresUnmatchedClosingTagsAtExactLimit(): void
+    {
+        // DirectLex preserves unmatched closing tags that DOMLex would discard.
+        $schema = \HTMLPurifier_ConfigSchema::instance();
+        $directLex = clone $schema;
+        $directLex->defaultPlist = clone $schema->defaultPlist;
+        $directLex->defaultPlist->set('Core.LexerImpl', 'DirectLex');
+        \HTMLPurifier_ConfigSchema::instance($directLex);
+        try {
+            $html = '<p>a</p></div>';
+            $this->assertSame('<p>a</p>', StringHelper::truncate($html, 1, '...', null, true));
+            $this->assertSame('<p>a</p>', StringHelper::truncateWords($html, 1, '...', true));
+        } finally {
+            \HTMLPurifier_ConfigSchema::instance($schema);
+        }
+    }
+
     public function testTruncateHtmlStopsWhereTextIsCut(): void
     {
         // The limit is right after a space, which is dropped from the end of the text.

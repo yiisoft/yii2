@@ -239,7 +239,7 @@ class BaseStringHelper
                 $isTruncated = preg_replace($trimPattern, '', $token->data) !== $text;
                 $truncated[] = $token;
             } elseif ($token instanceof \HTMLPurifier_Token_End) { //Tag ends
-                if ($token->name === $openTokens[$depth - 1]) {
+                if ($depth > 0 && $token->name === $openTokens[$depth - 1]) {
                     --$depth;
                     unset($openTokens[$depth]);
                     $truncated[] = $token;
