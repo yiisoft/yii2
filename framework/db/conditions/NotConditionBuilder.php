@@ -32,13 +32,12 @@ class NotConditionBuilder implements ExpressionBuilderInterface
      */
     public function build(ExpressionInterface $expression, array &$params = [])
     {
-        $operand = $expression->getCondition();
-        if ($operand === '') {
+        $condition = $this->queryBuilder->buildCondition($expression->getCondition(), $params);
+        if ($condition === '') {
             return '';
         }
 
-        $expession = $this->queryBuilder->buildCondition($operand, $params);
-        return "{$this->getNegationOperator()} ($expession)";
+        return "{$this->getNegationOperator()} ($condition)";
     }
 
     /**
