@@ -1443,6 +1443,62 @@ class ArrayHelperTest extends TestCase
         $this->assertTrue($helper::isSubset(['B', 'A'], new \ArrayIterator(['a', 'b']), true));
     }
 
+    public function testIsSubsetOffersEntireHaystackToCustomMembership(): void
+    {
+        $helper = new class extends ArrayHelper {
+            public static function isIn($needle, $haystack, $strict = false)
+            {
+                $values = is_array($haystack) ? $haystack : iterator_to_array($haystack, false);
+
+                return in_array($needle, array_slice($values, 1), $strict);
+            }
+        };
+        $this->assertTrue($helper::isSubset(['b'], new \ArrayIterator(['a', 'b'])));
+        $this->assertFalse($helper::isSubset(['a'], new \ArrayIterator(['a', 'b'])));
+    }
+
+    public function testIsSubsetDoesNotOpenHaystackForEmptyNeedles(): void
+    {
+        $haystack = new class implements \IteratorAggregate {
+            public function getIterator(): \Traversable
+            {
+                throw new \RuntimeException('Empty needles must not open the haystack.');
+            }
+        };
+        $this->assertTrue(ArrayHelper::isSubset([], $haystack));
+        $this->assertTrue(ArrayHelper::isSubset(new \ArrayIterator([]), $haystack));
+    }
+
+    public function testIsSubsetReleasesUnmatchedValues(): void
+    {
+        $haystack = (function (): \Generator {
+            $value = new \stdClass();
+            $first = \WeakReference::create($value);
+            yield $value;
+            unset($value);
+            yield new \stdClass();
+            yield new \stdClass();
+            $this->assertNull($first->get());
+        })();
+
+        $this->assertFalse(ArrayHelper::isSubset([new \stdClass()], $haystack, true));
+    }
+
+    public function testIsSubsetMatchesReusedHaystackObjectBeforeItChanges(): void
+    {
+        $haystack = new class implements \IteratorAggregate {
+            public function getIterator(): \Traversable
+            {
+                $value = (object) ['id' => 1];
+                yield $value;
+                $value->id = 2;
+                yield $value;
+            }
+        };
+
+        $this->assertTrue(ArrayHelper::isSubset([(object) ['id' => 2], (object) ['id' => 1]], $haystack));
+    }
+
     public function testIsSubsetException(): void
     {
         $this->expectException('yii\base\InvalidParamException');

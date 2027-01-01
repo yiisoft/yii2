@@ -97,6 +97,16 @@ class RangeValidatorTest extends TestCase
         $this->assertTrue($validator->validate($validator->range));
     }
 
+    public function testValidateArrayStopsAfterMatchingRangeValue(): void
+    {
+        $range = (static function (): \Generator {
+            yield 'a';
+            throw new \RuntimeException('The range must not be read past the match.');
+        })();
+        $validator = new RangeValidator(['allowArray' => true, 'range' => $range]);
+        $this->assertTrue($validator->validate(['a']));
+    }
+
     public function testValidateArrayValue(): void
     {
         $val = new RangeValidator(['range' => range(1, 10, 1)]);

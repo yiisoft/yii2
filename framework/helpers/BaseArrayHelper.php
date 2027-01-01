@@ -915,14 +915,41 @@ class BaseArrayHelper
             $needles = $haystack = iterator_to_array($haystack, false);
         }
 
+        // An overridden isIn() may need to inspect the entire sequence.
+        if (
+            is_array($needles)
+            && $haystack instanceof Traversable
+            && (new \ReflectionMethod(static::class, 'isIn'))->getDeclaringClass()->getName() === self::class
+        ) {
+            // Match each value while it is current: an iterator may reuse a mutable object.
+            // Keep only unmatched needles, not a copy of the entire haystack.
+            if ($needles === []) {
+                return true;
+            }
+
+            foreach ($haystack as $value) {
+                foreach ($needles as $key => $needle) {
+                    if ($strict ? $needle === $value : $needle == $value) {
+                        unset($needles[$key]);
+                    }
+                }
+                if ($needles === []) {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
         if ($haystack instanceof Traversable) {
             // Replay only the prefix already visited. Leave the iterator at the matching
             // value until a later search needs another value.
-            $iterator = new \IteratorIterator($haystack);
+            $iterator = null;
             $seen = [];
-            $replay = static function () use ($iterator, &$seen) {
+            $replay = static function () use ($haystack, &$iterator, &$seen) {
                 yield from $seen;
-                if ($seen === []) {
+                if ($iterator === null) {
+                    $iterator = new \IteratorIterator($haystack);
                     $iterator->rewind();
                 } else {
                     $iterator->next();
