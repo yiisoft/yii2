@@ -129,6 +129,25 @@ class StringHelperTest extends TestCase
         $this->assertEquals('<div><ul><li>bullet1</li><li><div>b</div></li></ul></div>...', StringHelper::truncate('<div><ul><li>bullet1</li><li><div>bullet2</div></li></ul><br></div>', 8, '...', null, true));
     }
 
+    public function testTruncateHtmlAddsSuffixOnlyWhenTextIsCut(): void
+    {
+        $this->assertSame('<p>abc</p>', StringHelper::truncate('<p>abc</p>', 3, '...', null, true));
+        $this->assertSame("<p>ab</p>\n<p>c</p>", StringHelper::truncate("<p>ab</p>\n<p>c</p>\n", 4, '...', null, true));
+        $this->assertSame('<p>ab</p><img src="c.png" />', StringHelper::truncate('<p>ab</p><img src="c.png" />', 2, '...', null, true));
+        $this->assertSame('<p>ab</p><p>c</p>...', StringHelper::truncate('<p>ab</p><p>c</p><p>d</p>', 3, '...', null, true));
+
+        $this->assertSame('<p>one two three</p>', StringHelper::truncateWords('<p>one two three</p>', 3, '...', true));
+        $this->assertSame('<p>one two</p><p>three</p>', StringHelper::truncateWords('<p>one two</p><p>three</p>', 3, '...', true));
+        $this->assertSame('<p>one two</p>...', StringHelper::truncateWords('<p>one two</p><p>three</p>', 2, '...', true));
+    }
+
+    public function testTruncateHtmlStopsWhereTextIsCut(): void
+    {
+        // The limit is right after a space, which is dropped from the end of the text.
+        $this->assertSame('<p>This is a</p>...', StringHelper::truncate('<p>This is a test</p>', 10, '...', null, true));
+        $this->assertSame('<p>This is a</p>...', StringHelper::truncate('<p>This is a test</p><p>xyz</p>', 10, '...', null, true));
+    }
+
     public function testTruncateWords(): void
     {
         $this->assertEquals('это тестовая multibyte строка', StringHelper::truncateWords('это тестовая multibyte строка', 5));

@@ -211,12 +211,20 @@ class BaseStringHelper
         $totalCount = 0;
         $depth = 0;
         $truncated = [];
-        foreach ($tokens as $token) {
+        $isTruncated = false;
+        $lastTextIndex = -1;
+        foreach ($tokens as $index => $token) {
+            if ($token instanceof \HTMLPurifier_Token_Text && trim($token->data) !== '') {
+                $lastTextIndex = $index;
+            }
+        }
+        foreach ($tokens as $index => $token) {
             if ($token instanceof \HTMLPurifier_Token_Start) { //Tag begins
                 $openTokens[$depth] = $token->name;
                 $truncated[] = $token;
                 ++$depth;
             } elseif ($token instanceof \HTMLPurifier_Token_Text && $totalCount <= $count) { //Text
+                $text = trim($token->data);
                 if (false === $encoding) {
                     preg_match('/^(\s*)/um', $token->data, $prefixSpace) ?: $prefixSpace = ['', ''];
                     $token->data = $prefixSpace[1] . self::truncateWords(ltrim($token->data), $count - $totalCount, '');
@@ -226,6 +234,7 @@ class BaseStringHelper
                     $currentCount = mb_strlen($token->data, $encoding);
                 }
                 $totalCount += $currentCount;
+                $isTruncated = trim($token->data) !== $text;
                 $truncated[] = $token;
             } elseif ($token instanceof \HTMLPurifier_Token_End) { //Tag ends
                 if ($token->name === $openTokens[$depth - 1]) {
@@ -236,7 +245,9 @@ class BaseStringHelper
             } elseif ($token instanceof \HTMLPurifier_Token_Empty) { //Self contained tags, i.e. <img/> etc.
                 $truncated[] = $token;
             }
-            if ($totalCount >= $count) {
+            // Reaching the limit cuts something off only if more text follows.
+            if ($isTruncated || ($totalCount >= $count && $index < $lastTextIndex)) {
+                $isTruncated = true;
                 if (0 < count($openTokens)) {
                     krsort($openTokens);
                     foreach ($openTokens as $name) {
@@ -248,7 +259,7 @@ class BaseStringHelper
         }
         $context = new \HTMLPurifier_Context();
         $generator = new \HTMLPurifier_Generator($config, $context);
-        return $generator->generateFromTokens($truncated) . ($totalCount >= $count ? $suffix : '');
+        return $generator->generateFromTokens($truncated) . ($isTruncated ? $suffix : '');
     }
 
     /**
