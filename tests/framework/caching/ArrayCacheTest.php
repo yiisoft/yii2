@@ -73,4 +73,33 @@ class ArrayCacheTest extends CacheTestCase
 
         $this->assertNotEquals($firstCacheKey, $secondCacheKey);
     }
+
+    /**
+     * @see https://github.com/yiisoft/yii2/issues/17292
+     */
+    public function testMultiSetAndMultiAddPassStringKeysToBackend(): void
+    {
+        $cache = new class extends ArrayCache {
+            public array $keys = [];
+
+            protected function setValue($key, $value, $duration)
+            {
+                $this->keys[] = $key;
+
+                return parent::setValue($key, $value, $duration);
+            }
+
+            protected function addValue($key, $value, $duration)
+            {
+                $this->keys[] = $key;
+
+                return parent::addValue($key, $value, $duration);
+            }
+        };
+
+        $cache->multiSet(['11' => 'a']);
+        $cache->multiAdd(['22' => 'b']);
+
+        $this->assertSame(['11', '22'], $cache->keys);
+    }
 }

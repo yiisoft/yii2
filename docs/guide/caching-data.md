@@ -179,7 +179,7 @@ you have to specify a key for it. Later when you retrieve the data item from cac
 the corresponding key.
 
 You may use a string or an arbitrary value as a cache key. When a key is not a string, it will be automatically
-serialized into a string.
+serialized into a string. An integer key is the same as the equal numeric string, for example `11` and `'11'`.
 
 A common strategy of defining a cache key is to include all determining factors in terms of an array.
 For example, [[yii\db\Schema]] uses the following key to cache schema information about a database table:

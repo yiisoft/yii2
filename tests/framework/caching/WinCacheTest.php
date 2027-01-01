@@ -38,4 +38,39 @@ class WinCacheTest extends CacheTestCase
 
         return $this->_cacheInstance;
     }
+
+    /**
+     * WinCache shortens integer keys in arrays to 32 bits, so larger keys have to be stored one by one.
+     *
+     * @see https://github.com/yiisoft/yii2/issues/17292
+     */
+    public function testMultiSetAndMultiAddStoreLargeIntegerKeysOneByOne(): void
+    {
+        if (PHP_INT_SIZE < 8) {
+            $this->markTestSkipped('Integer keys larger than 32 bits need 64-bit PHP.');
+        }
+
+        $cache = new class extends WinCache {
+            public array $keys = [];
+
+            protected function setValue($key, $value, $duration)
+            {
+                $this->keys[] = $key;
+
+                return true;
+            }
+
+            protected function addValue($key, $value, $duration)
+            {
+                $this->keys[] = $key;
+                trigger_error('function called with a key which already exists', E_USER_WARNING);
+
+                return false;
+            }
+        };
+
+        $this->assertSame([], $cache->multiSet(['2147483648' => 'a']));
+        $this->assertSame([2147483648], $cache->multiAdd(['2147483648' => 'b']));
+        $this->assertSame(['2147483648', '2147483648'], $cache->keys);
+    }
 }
