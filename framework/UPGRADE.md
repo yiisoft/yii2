@@ -51,6 +51,13 @@ if you want to upgrade from version A to version C and there is
 version B between A and C, you need to follow the instructions
 for both A and B.
 
+Upgrade from Yii 2.0.56
+-----------------------
+
+* A `not` condition whose operand turns out empty, such as `['not', []]`, is now left out, like `['not', '']` and
+  other empty conditions. Before, it caused an SQL error. Check that dynamic conditions are not empty before you
+  pass them to `updateAll()` or `deleteAll()`, because an empty condition affects every row.
+
 Upgrade from Yii 2.0.55
 -----------------------
 
