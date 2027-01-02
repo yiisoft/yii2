@@ -1123,6 +1123,12 @@ abstract class QueryBuilderTest extends DatabaseTestCase
 
             // not
             [['not', 'name'], 'NOT (name)', []],
+            [['not', ''], '', []],
+            [['not', []], '', []],
+            [['not', null], '', []],
+            [['not', ['and', '', []]], '', []],
+            [['not', ['not', []]], '', []],
+            [['and', 'id=1', ['not', ['or']]], 'id=1', []],
             [['not', (new Query())->select('exists')->from('some_table')], 'NOT ((SELECT [[exists]] FROM [[some_table]]))', []],
 
             // and
